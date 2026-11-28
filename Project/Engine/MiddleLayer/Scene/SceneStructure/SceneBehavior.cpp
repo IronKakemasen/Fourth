@@ -27,7 +27,7 @@ SceneBehavior::SceneBehavior(InstancingLicense license_)
 
 SceneBehavior::~SceneBehavior() = default;
 
-void SceneBehavior::Update()
+void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
 	//ゲームオブジェクト、モデルのトランスフォームの更新フラグをリセットする
 	objSystems->ResetObjTransformFrameFlag();
@@ -50,7 +50,8 @@ void SceneBehavior::Update()
 	//ゲームオブジェクトの更新、トランスフォームの更新
 	objSystems->UpdateObjController
 	(
-		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces)
+		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces),
+		debugContextDiplomat_
 	);
 	
 	//このシーンのモデルのトランスフォームのアップデートを呼ぶ

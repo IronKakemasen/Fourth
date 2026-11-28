@@ -13,7 +13,7 @@ public:
 	);
 
 	//シーンの制御、更新処理
-	void Run();
+	void Run(DebugContextDiplomat& debugContextDiplomat_);
 
 	SceneBehavior::Output const& WatchCurrentSceneOutput()const;
 

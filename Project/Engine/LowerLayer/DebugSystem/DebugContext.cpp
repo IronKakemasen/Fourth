@@ -26,10 +26,13 @@ DebugContext::DebugContext
 
 #endif // DEBUG
 
+	auto executionAgentUnique = std::make_unique<ExecutionAgent>(proof_, *this);
+	executionAgent = executionAgentUnique.get();
+
 	diplomat = std::make_unique<DebugContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *this,*imGuiDebugger)
+		std::move(executionAgentUnique)
 	);
 	Logger::End("DebugContext: DebugContextDiplomat");
 	Logger::End("DebugContext: ExecutionAgent");
@@ -57,6 +60,8 @@ void DebugContext::InstantiateImguiDebugger
 
 	Logger::Log("Instantiate: ImGuiDebugger", fileName);
 
+	executionAgent->SetImGuiDebuggerPtr(proof_,imGuiDebugger.get());
+	
 }
 
 

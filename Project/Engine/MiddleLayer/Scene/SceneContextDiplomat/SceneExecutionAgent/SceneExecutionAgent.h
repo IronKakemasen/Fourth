@@ -18,7 +18,11 @@ public:
 
 	SceneBehavior::Output const& WatchCurSceneOutput(RenderContextProof proof_);
 
-	void RunScenePipeline(NexusFieldProof proof_);
+	void RunScenePipeline
+	(
+		NexusFieldProof proof_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 
 	void BatchSceneData
 	(

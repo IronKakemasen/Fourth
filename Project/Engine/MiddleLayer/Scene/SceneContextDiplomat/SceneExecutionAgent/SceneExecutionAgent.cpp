@@ -13,9 +13,13 @@ SceneBehavior::Output const& SceneContext::ExecutionAgent::WatchCurSceneOutput(R
 	return scenePipeline.WatchCurSceneOutput(AgentKey{});
 }
 
-void SceneContext::ExecutionAgent::RunScenePipeline(NexusFieldProof proof_)
+void SceneContext::ExecutionAgent::RunScenePipeline
+(
+	NexusFieldProof proof_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
-	scenePipeline.Run(proof_, AgentKey{});
+	scenePipeline.Run(proof_, AgentKey{}, debugContextDiplomat_);
 }
 
 void SceneContext::ExecutionAgent::BatchSceneData

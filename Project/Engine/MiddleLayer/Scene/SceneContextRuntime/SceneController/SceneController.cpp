@@ -13,9 +13,9 @@ SceneContext::ScenePipeline::SceneController::SceneController
 }
 
 
-void SceneContext::ScenePipeline::SceneController::Run()
+void SceneContext::ScenePipeline::SceneController::Run(DebugContextDiplomat& debugContextDiplomat_)
 {
-	curScene->Update();
+	curScene->Update(debugContextDiplomat_);
 
 }
 

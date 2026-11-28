@@ -41,7 +41,7 @@ void Nexus::Run(aFourthProof proof_)
 	debug_ExecutionAgent.BeginImGuiNewFrame(DebugContext::NexusFieldProof{});
 
 	//シーンの更新処理
-	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{});
+	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{}, debug_Diplomat);
 
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});

@@ -69,7 +69,7 @@ private:
 	void SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_);
 
 	//SceneContext::SceneControllerのみ呼べる
-	void Update();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 
 	//SceneControllerにこのシーンで使われているリソース伝えるため
 	Output const& WatchSceneOutput()const;

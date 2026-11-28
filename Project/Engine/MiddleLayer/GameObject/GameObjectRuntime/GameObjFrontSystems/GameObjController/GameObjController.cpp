@@ -6,9 +6,14 @@
 
 
 
+//外部
+#include "../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../LowerLayer/DebugSystem/ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
+
+
 GameObjectContext::FrontlineSystems::GameObjController::GameObjController(NexusFieldProof proof_)
 {
-
+	objDebugger = std::make_unique<ObjDebugger>(proof_);
 }
 
 GameObjectContext::FrontlineSystems::GameObjController::~GameObjController()
@@ -19,15 +24,50 @@ GameObjectContext::FrontlineSystems::GameObjController::~GameObjController()
 void GameObjectContext::FrontlineSystems::GameObjController::Run
 (
 	ObjLibrary& objLibrary_,
-	SceneRuntimeInterface& runtimeInterface_
+	SceneRuntimeInterface& runtimeInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	UpdateAllGameObj(objLibrary_, runtimeInterface_);
+	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
 }
 
 void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFrameFlag(ObjLibrary& objLibrary_)
 {
 	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
+
+	//トランスフォームのフレームフラグ関連をリセットする
+	for (auto* obj : sortedObjContainer)
+	{
+		if (!obj->IsActive())
+		{
+			continue;
+		}
+
+		auto* trans = obj->GetSystemPtr<Transform>();
+		if (!trans) continue;
+
+		//更新1フレームガードをリセット
+		trans->ResetFrameFlag();
+		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
+		trans->DecrementNeedOverrideBufferCnt();
+	}
+
+}
+
+
+void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
+(
+	ObjLibrary& objLibrary_,
+	SceneRuntimeInterface& runtimeInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	//デバッグコンテキストの代行者
+	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加したいので
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	//GameObjectContextである証
+	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
+
 
 	//デバッグUI表示用
 #ifndef NDEBUG
@@ -37,60 +77,30 @@ void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFr
 
 #endif // !NDEBUG
 
-
-	//トランスフォームのフレームフラグ関連をリセットする
+	//全ゲームオブジェクトのAwake()とStart()を呼ぶ
+	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
 	for (auto* obj : sortedObjContainer)
 	{
-
 		if (!obj->IsActive())
 		{
 
 #ifndef NDEBUG
 
 			//ヒエラルキーウィンドウの非アクティブリストに追加
-			objDebugger->AddInActiveList(objNameList[objCnt++]);
+			debugAgent.AddToHierarchyWindowAsInActive(proof, objNameList[objCnt++]);
 
 #endif // !NDEBUG
 
 			continue;
 		}
 
+
 #ifndef NDEBUG
 
 		//ヒエラルキーウィンドウのアクティブリストに追加
-		objDebugger->AddActiveList(objNameList[objCnt++]);
+		debugAgent.AddToHierarchyWindowAsActive(proof, objNameList[objCnt++]);
 
 #endif // !NDEBUG
-
-
-		auto* trans = obj->GetSystemPtr<Transform>();
-		if (!trans) continue;
-
-		//更新1フレームガードをリセット
-		trans->ResetFrameFlag();
-		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
-		trans->DecrementNeedOverrideBufferCnt();
-
-
-	}
-
-	//ヒエラルキーウィンドウを開く
-	objDebugger->ShowHierarchyWindow();
-
-}
-
-
-void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
-(
-	ObjLibrary& objLibrary_,
-	SceneRuntimeInterface& runtimeInterface_
-)
-{
-	//全ゲームオブジェクトのAwake()とStart()を呼ぶ
-	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
-	for (auto* obj : sortedObjContainer)
-	{
-		if (!obj->IsActive())continue;
 
 		//ゲームオブジェクトの更新処理
 		obj->Update(runtimeInterface_);
@@ -125,9 +135,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::InitAllGameObj
 	//まずはゲームオブジェクトをソートする
 	objLibrary_.Sort(objPriorityList);
 	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
-
-	//オブジェクトのデバッガーに、そうオブジェクト数を知らせる
-	objDebugger = std::make_unique<ObjDebugger>(sortedObjContainer.size());
 
 	//全ゲームオブジェクトのAwake()とStart()を呼ぶ
 	for (auto* obj : sortedObjContainer)

@@ -31,7 +31,8 @@ public:
 	void Run
 	(
 		NexusFieldProof proof_ ,
-		AgentKey key_
+		AgentKey key_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 
 	//シーンデータのバッチングを行う

@@ -44,6 +44,9 @@ private:
 	std::unique_ptr<ImGuiDebugger> imGuiDebugger;
 	std::unique_ptr<PrimaryDebugger> primaryDebugger;
 	std::unique_ptr<DebugContextDiplomat> diplomat;
+
+	//特例的に
+	ExecutionAgent* executionAgent = nullptr;
 };
 
 

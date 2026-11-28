@@ -9484,10 +9484,12 @@ DebugContext::DebugContext
 	primaryDebugger = std::make_unique<PrimaryDebugger>(proof_);
 	Logger::Log("Instantiate: PrimaryDebugger", fileName);
 #endif // DEBUG
+	auto executionAgentUnique = std::make_unique<ExecutionAgent>(proof_, *this);
+	executionAgent = executionAgentUnique.get();
 	diplomat = std::make_unique<DebugContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *this,*imGuiDebugger)
+		std::move(executionAgentUnique)
 	);
 	Logger::End("DebugContext: DebugContextDiplomat");
 	Logger::End("DebugContext: ExecutionAgent");
@@ -9510,6 +9512,7 @@ void DebugContext::InstantiateImguiDebugger
 		descriptorHeapContextDip_
 	);
 	Logger::Log("Instantiate: ImGuiDebugger", fileName);
+	executionAgent->SetImGuiDebuggerPtr(proof_,imGuiDebugger.get());
 }
 DebugContext::~DebugContext()
 {
@@ -9552,6 +9555,8 @@ private:
 	std::unique_ptr<ImGuiDebugger> imGuiDebugger;
 	std::unique_ptr<PrimaryDebugger> primaryDebugger;
 	std::unique_ptr<DebugContextDiplomat> diplomat;
+	//特例的に
+	ExecutionAgent* executionAgent = nullptr;
 };
 struct DebugContext::NexusFieldProof
 {
@@ -9638,13 +9643,22 @@ private:
 #include "DebugExecutionAgent.h"
 #include "DebugAgentLicences.h"
 #include "../../ImGuiDebugger/ImGuiDebugger.h"
+#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
+#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
 DebugContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_, 
-	DebugContext& debugContext_,
-	ImGuiDebugger& imGuiDebugger_
-):debugContext(debugContext_), imGuiDebugger(imGuiDebugger_)
+	DebugContext& debugContext_
+):debugContext(debugContext_)
 {
+}
+void DebugContext::ExecutionAgent::SetImGuiDebuggerPtr
+(
+	NexusFieldProof proof_,
+	ImGuiDebugger* imGuiDebugger_
+)
+{
+	imGuiDebugger = imGuiDebugger_;
 }
 void DebugContext::ExecutionAgent::InstantiateImguiDebugger
 (
@@ -9668,7 +9682,7 @@ void DebugContext::ExecutionAgent::BeginImGuiNewFrame
 	NexusFieldProof proof_
 )
 {
-	imGuiDebugger.BeginNewFrame(proof_, AgentKey{});
+	imGuiDebugger->BeginNewFrame(proof_, AgentKey{});
 }
 void DebugContext::ExecutionAgent::RenderImGui
 (
@@ -9677,7 +9691,23 @@ void DebugContext::ExecutionAgent::RenderImGui
 	CommandContextDiplomat& commandContextDiplomat_
 )
 {
-	imGuiDebugger.Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
+	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
+}
+template<>
+void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
+(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
+{
+	AgentKey key;
+	imGuiDebugger->RefHierarchyWindow(key).AddToActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
+		(key, proof_, name_);
+}
+template<>
+void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
+(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
+{
+	AgentKey key;
+	imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
+		(key, proof_,name_);
 }
 
 ========================================
@@ -9692,9 +9722,12 @@ public:
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
-		DebugContext& debugContext_,
-		ImGuiDebugger& imGuiDebugger_
+		DebugContext& debugContext_
 	);
+	template<typename ProofType>
+	void AddToHierarchyWindowAsActive(ProofType proof_ , std::string const& name_);
+	template<typename ProofType>
+	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
 	void InstantiateImguiDebugger
 	(
 		NexusFieldProof proof_,
@@ -9712,9 +9745,15 @@ public:
 		D3D12_GPU_DESCRIPTOR_HANDLE finalRefBufferGpuHandle_,
 		CommandContextDiplomat& commandContextDiplomat_
 	);
+	//対症療法的だが
+	void SetImGuiDebuggerPtr
+	(
+		NexusFieldProof proof_,
+		ImGuiDebugger* imGuiDebugger_
+	);
 private:
 	DebugContext& debugContext;
-	ImGuiDebugger& imGuiDebugger;
+	ImGuiDebugger* imGuiDebugger;
 };
 
 ========================================
@@ -9802,7 +9841,7 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 		deviceContextDip_,
 		descriptorHeapContextDip_
 	);
-	hierarchyWindow = std::make_unique<HierarchyWindow>();
+	hierarchyWindow = std::make_unique<HierarchyWindow>(proof_);
 	Logger::Log("Instantiate: hierarchyWindow", fileName);
 }
 DebugContext::ImGuiDebugger::~ImGuiDebugger() {}
@@ -9826,6 +9865,8 @@ void DebugContext::ImGuiDebugger::Render
 ) 
 {
 #ifndef NDEBUG
+	//ヒエラルキーウィンドウの表示
+	hierarchyWindow->ShowHierarchyWindow();
 	static float const imageWidth  = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
 	static float const imageheight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
 	//ウィンドウの位置とサイズを決定
@@ -9854,6 +9895,10 @@ void DebugContext::ImGuiDebugger::Render
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), cndList);
 #endif
 }
+DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHierarchyWindow(AgentKey key_)
+{
+	return *hierarchyWindow;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiDebugger.h ===
@@ -9863,8 +9908,8 @@ void DebugContext::ImGuiDebugger::Render
 class DebugContext::ImGuiDebugger
 {
 	class SetUpper;
-	class HierarchyWindow;
 public:
+	class HierarchyWindow;
 	ImGuiDebugger
 	(
 		NexusFieldProof proof_,
@@ -9884,6 +9929,7 @@ public:
 		D3D12_GPU_DESCRIPTOR_HANDLE finalRefBufferGpuHandle_,
 		CommandContextDiplomat& commandContextDiplomat_
 	);
+	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 private:
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
 };
@@ -9925,7 +9971,7 @@ namespace
 {
 	auto const fileName = "HierarchyWindow.cpp";
 }
-DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow()
+DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof proof_)
 {
 #ifndef NDEBUG
 	Reserve<Tag::kGameObject>();
@@ -9935,6 +9981,7 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow()
 		"なにかがリザーブされてない(エンジン)",
 		fileName
 	);
+	callChecker = Tag(0);
 #endif
 }
 void DebugContext::ImGuiDebugger::HierarchyWindow::ShowHierarchyWindow()
@@ -9960,6 +10007,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowHierarchyWindow()
 		"なにかがリザーブされてない(エンジン)",
 		fileName
 	);
+	callChecker = Tag(0);
 #endif // !NDEBUG
 }
 template<DebugContext::ImGuiDebugger::HierarchyWindow::Tag tag>
@@ -10000,29 +10048,36 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContex
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
 public:
+	//各種証明
+	struct GameObjectContextProof;
+	//新しく追加したら、Traitsと呼び出しの追加などなど
+	//といってもそんな種類はないはず
 	enum class Tag
 	{
 		kGameObject,
 		kCount
 	};
-	HierarchyWindow();
+	HierarchyWindow(NexusFieldProof proof_);
 	//ヒエラルキーウィンドウの表示
 	void ShowHierarchyWindow();
 	//アクティブリストへの追加
-	template<Tag tag>
-	void AddToActiveList(AgentKey key_,std::string const& name_)
+	template<typename ProofType>
+	void AddToActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
 	{
-		activeListArr[UINT(tag)].emplace_back(&name_);
+		activeListArr[UINT(ProofTypeTraits<ProofType>::kTag)].emplace_back(&name_);
 	}
 	//非アクティブリストへの追加
-	template<Tag tag>
-	void AddToInActiveList(AgentKey key_, std::string const& name_)
+	template<typename ProofType>
+	void AddToInActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
 	{
-		inActiveListArr[UINT(tag)].emplace_back(&name_);
+		inActiveListArr[UINT(ProofTypeTraits<ProofType>::kTag)].emplace_back(&name_);
 	}
 private:
 	template<Tag tag>
 	struct TagTraits;
+	//Proofからタグへ
+	template<typename ProofType>
+	struct ProofTypeTraits;
 	//サイズ確保
 	template<Tag tag>
 	void Reserve()
@@ -10069,6 +10124,25 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 {
 	static constexpr UINT kListSize = 1000;
 	static inline char const* kName = "GameObject";
+};
+/////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
+{
+	static constexpr Tag kTag = Tag::kGameObject;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindowProof.h ===
+========================================
+#pragma once
+#include "HierarchyWindow.h"
+class GameObjectContext;
+struct DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof
+{
+private:
+	friend class GameObjectContext;
+	explicit GameObjectContextProof() = default;
 };
 
 ========================================
@@ -20300,10 +20374,11 @@ void GameObjectContext::FrontlineSystems::ImportObj
 }
 void GameObjectContext::FrontlineSystems::UpdateObjController
 (
-	SceneRuntimeInterface& runtimeInterface_
+	SceneRuntimeInterface& runtimeInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	gameObjController->Run(*objLibrary, runtimeInterface_);
+	gameObjController->Run(*objLibrary, runtimeInterface_, debugContextDiplomat_);
 }
 std::vector<GameObjectBehavior*>& GameObjectContext::FrontlineSystems::FindObjects(std::string const& objName_)
 {
@@ -20321,6 +20396,7 @@ void GameObjectContext::FrontlineSystems::ResetObjTransformFrameFlag()
 #pragma once
 #include "../../GameObjectCreator/GameObjectCreator.h"
 #include "../../GameObjSetupper/GameObjSetupper.h"
+class DebugContextDiplomat;
 class GameObjectContext::FrontlineSystems
 {
 	class ObjLibrary;
@@ -20360,7 +20436,8 @@ public:
 	//ゲームオブジェクトコントローラーの更新
 	void UpdateObjController
 	(
-		SceneRuntimeInterface& runtimeInterface_
+		SceneRuntimeInterface& runtimeInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 	//オブジェを名前から検索する
 	std::vector<GameObjectBehavior*>& FindObjects(std::string const& objName_);
@@ -20386,8 +20463,12 @@ private:
 #include "ObjDataLoader/ObjDataLoader.h"
 #include "../GameObjLibrary/GameObjLibrary.h"
 #include "ObjDebugger/ObjDebugger.h"
+//外部
+#include "../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../LowerLayer/DebugSystem/ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
 GameObjectContext::FrontlineSystems::GameObjController::GameObjController(NexusFieldProof proof_)
 {
+	objDebugger = std::make_unique<ObjDebugger>(proof_);
 }
 GameObjectContext::FrontlineSystems::GameObjController::~GameObjController()
 {
@@ -20395,34 +20476,22 @@ GameObjectContext::FrontlineSystems::GameObjController::~GameObjController()
 void GameObjectContext::FrontlineSystems::GameObjController::Run
 (
 	ObjLibrary& objLibrary_,
-	SceneRuntimeInterface& runtimeInterface_
+	SceneRuntimeInterface& runtimeInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	UpdateAllGameObj(objLibrary_, runtimeInterface_);
+	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
 }
 void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFrameFlag(ObjLibrary& objLibrary_)
 {
 	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
-	//デバッグUI表示用
-#ifndef NDEBUG
-	UINT objCnt{};
-	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
-#endif // !NDEBUG
 	//トランスフォームのフレームフラグ関連をリセットする
 	for (auto* obj : sortedObjContainer)
 	{
 		if (!obj->IsActive())
 		{
-#ifndef NDEBUG
-			//ヒエラルキーウィンドウの非アクティブリストに追加
-			objDebugger->AddInActiveList(objNameList[objCnt++]);
-#endif // !NDEBUG
 			continue;
 		}
-#ifndef NDEBUG
-		//ヒエラルキーウィンドウのアクティブリストに追加
-		objDebugger->AddActiveList(objNameList[objCnt++]);
-#endif // !NDEBUG
 		auto* trans = obj->GetSystemPtr<Transform>();
 		if (!trans) continue;
 		//更新1フレームガードをリセット
@@ -20430,20 +20499,40 @@ void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFr
 		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
 		trans->DecrementNeedOverrideBufferCnt();
 	}
-	//ヒエラルキーウィンドウを開く
-	objDebugger->ShowHierarchyWindow();
 }
 void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 (
 	ObjLibrary& objLibrary_,
-	SceneRuntimeInterface& runtimeInterface_
+	SceneRuntimeInterface& runtimeInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
 )
 {
+	//デバッグコンテキストの代行者
+	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加したいので
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	//GameObjectContextである証
+	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
+	//デバッグUI表示用
+#ifndef NDEBUG
+	UINT objCnt{};
+	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
+#endif // !NDEBUG
 	//全ゲームオブジェクトのAwake()とStart()を呼ぶ
 	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
 	for (auto* obj : sortedObjContainer)
 	{
-		if (!obj->IsActive())continue;
+		if (!obj->IsActive())
+		{
+#ifndef NDEBUG
+			//ヒエラルキーウィンドウの非アクティブリストに追加
+			debugAgent.AddToHierarchyWindowAsInActive(proof, objNameList[objCnt++]);
+#endif // !NDEBUG
+			continue;
+		}
+#ifndef NDEBUG
+		//ヒエラルキーウィンドウのアクティブリストに追加
+		debugAgent.AddToHierarchyWindowAsActive(proof, objNameList[objCnt++]);
+#endif // !NDEBUG
 		//ゲームオブジェクトの更新処理
 		obj->Update(runtimeInterface_);
 		auto* trans = obj->GetSystemPtr<Transform>();
@@ -20470,8 +20559,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::InitAllGameObj
 	//まずはゲームオブジェクトをソートする
 	objLibrary_.Sort(objPriorityList);
 	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
-	//オブジェクトのデバッガーに、そうオブジェクト数を知らせる
-	objDebugger = std::make_unique<ObjDebugger>(sortedObjContainer.size());
 	//全ゲームオブジェクトのAwake()とStart()を呼ぶ
 	for (auto* obj : sortedObjContainer)
 	{
@@ -20510,16 +20597,19 @@ public:
 	void Run
 	(
 		ObjLibrary& objLibrary_,
-		SceneRuntimeInterface& runtimeInterface_
+		SceneRuntimeInterface& runtimeInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 	//ゲームオブジェクトのトランスフォームの更新フラグをリセットする
+	//一律で同じ場所でトランスフォームのリセット呼びたいので別の場所で呼び出す
 	void ResetObjTransformFrameFlag(ObjLibrary& objLibrary_);
 private:
 	//ゲームオブジェクトの更新処理を呼ぶ
 	void UpdateAllGameObj
 	(
 		ObjLibrary& objLibrary_,
-		SceneRuntimeInterface& runtimeInterface_
+		SceneRuntimeInterface& runtimeInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 	std::unique_ptr<ObjDebugger> objDebugger;
 };
@@ -20557,51 +20647,8 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 #include "ObjDebugger.h"
 #include "ImGuiInterface.h"
 using namespace ProjectConfig;
-GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger(size_t sumGameObject_)
+GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger(NexusFieldProof proof_)
 {
-	activeList.reserve(sumGameObject_);
-	inActiveList.reserve(sumGameObject_);
-}
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowHierarchyWindow()
-{
-#ifndef NDEBUG
-	//ウィンドウのサイズと位置を指定
-	ImGuiInterface::SetNextWindowSize(Debug::ImGuiLayout::kHierarchyWindowRateX, Debug::ImGuiLayout::kHierarchyWindowRateY);
-	ImGuiInterface::SetNextWindowPos(0.0f, 0.0f);
-	ImGuiInterface::Window window
-	(
-		kHierarchyWindowName,
-		ImGuiInterface::WindowAttach::kNoMove	  |
-		ImGuiInterface::WindowAttach::kNoCollapse |
-		ImGuiInterface::WindowAttach::kNoResize
-	);
-	ImGuiInterface::Text(kActiveListWindoName);
-	ImGuiInterface::BeginChild(kActiveListWindoName, 0.0f, 215.0f);
-	for (auto const* name_ : activeList)
-	{
-		ImGuiInterface::Text(name_->c_str());
-	}
-	ImGuiInterface::EndChild();
-	ImGuiInterface::Separator();
-	ImGuiInterface::Separator();
-	ImGuiInterface::Text(kInActiveListWindoName);
-	ImGuiInterface::BeginChild(kInActiveListWindoName, 0.0f, 215.0f);
-	for (auto const* name_ : inActiveList)
-	{
-		ImGuiInterface::Text(name_->c_str());
-	}
-	ImGuiInterface::EndChild();
-	activeList.clear();
-	inActiveList.clear();
-#endif // !NDEBUG
-}
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AddActiveList(std::string const& name_)
-{
-	activeList.emplace_back(&name_);
-}
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AddInActiveList(std::string const& name_)
-{
-	inActiveList.emplace_back(&name_);
 }
 
 ========================================
@@ -20612,16 +20659,8 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AddInA
 class GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger
 {
 public:
-	ObjDebugger(size_t sumGameObject_);
-	void ShowHierarchyWindow();
-	void AddActiveList(std::string const& name_);
-	void AddInActiveList(std::string const& name_);
+	ObjDebugger(NexusFieldProof proof_);
 private:
-	char const* kHierarchyWindowName	= "Hierarchy";
-	char const* kActiveListWindoName	= "ActiveList";
-	char const* kInActiveListWindoName	= "InActiveList";
-	std::vector<std::string const*> activeList;
-	std::vector<std::string const*> inActiveList;
 };
 
 ========================================
@@ -25294,9 +25333,13 @@ SceneBehavior::Output const& SceneContext::ExecutionAgent::WatchCurSceneOutput(R
 {
 	return scenePipeline.WatchCurSceneOutput(AgentKey{});
 }
-void SceneContext::ExecutionAgent::RunScenePipeline(NexusFieldProof proof_)
+void SceneContext::ExecutionAgent::RunScenePipeline
+(
+	NexusFieldProof proof_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
-	scenePipeline.Run(proof_, AgentKey{});
+	scenePipeline.Run(proof_, AgentKey{}, debugContextDiplomat_);
 }
 void SceneContext::ExecutionAgent::BatchSceneData
 (
@@ -25335,7 +25378,11 @@ public:
 	struct RenderContextProof;
 	ExecutionAgent(NexusFieldProof proof_, ScenePipeline& scenePipeline_);
 	SceneBehavior::Output const& WatchCurSceneOutput(RenderContextProof proof_);
-	void RunScenePipeline(NexusFieldProof proof_);
+	void RunScenePipeline
+	(
+		NexusFieldProof proof_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 	void BatchSceneData
 	(
 		NexusFieldProof proof_,
@@ -25437,11 +25484,12 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 void SceneContext::ScenePipeline::Run
 (
 	NexusFieldProof proof_,
-	AgentKey key_
+	AgentKey key_,
+	DebugContextDiplomat& debugContextDiplomat_
 )
 {
 	//シーンの制御、更新処理
-	sceneController->Run();	
+	sceneController->Run(debugContextDiplomat_);
 }
 void SceneContext::ScenePipeline::BatchSceneData
 (
@@ -25494,7 +25542,8 @@ public:
 	void Run
 	(
 		NexusFieldProof proof_ ,
-		AgentKey key_
+		AgentKey key_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 	//シーンデータのバッチングを行う
 	void BatchSceneData
@@ -25552,9 +25601,9 @@ SceneContext::ScenePipeline::SceneController::SceneController
 ):sceneLib(sceneLib_)
 {
 }
-void SceneContext::ScenePipeline::SceneController::Run()
+void SceneContext::ScenePipeline::SceneController::Run(DebugContextDiplomat& debugContextDiplomat_)
 {
-	curScene->Update();
+	curScene->Update(debugContextDiplomat_);
 }
 void SceneContext::ScenePipeline::SceneController::ChangeScene(std::string const& next_)
 {
@@ -25581,7 +25630,7 @@ public:
 		SceneLibrary& sceneLib_
 	);
 	//シーンの制御、更新処理
-	void Run();
+	void Run(DebugContextDiplomat& debugContextDiplomat_);
 	SceneBehavior::Output const& WatchCurrentSceneOutput()const;
 	void ChangeScene(std::string const& next_);
 private:
@@ -25952,7 +26001,7 @@ SceneBehavior::SceneBehavior(InstancingLicense license_)
 	output = std::make_unique<Output>();
 }
 SceneBehavior::~SceneBehavior() = default;
-void SceneBehavior::Update()
+void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
 	//ゲームオブジェクト、モデルのトランスフォームの更新フラグをリセットする
 	objSystems->ResetObjTransformFrameFlag();
@@ -25972,7 +26021,8 @@ void SceneBehavior::Update()
 	//ゲームオブジェクトの更新、トランスフォームの更新
 	objSystems->UpdateObjController
 	(
-		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces)
+		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces),
+		debugContextDiplomat_
 	);
 	//このシーンのモデルのトランスフォームのアップデートを呼ぶ
 	modelSystems->UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
@@ -26142,7 +26192,7 @@ private:
 	//jsonファイルから設定を読み込み書き込まれたデータを取り込む
 	void SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_);
 	//SceneContext::SceneControllerのみ呼べる
-	void Update();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 	//SceneControllerにこのシーンで使われているリソース伝えるため
 	Output const& WatchSceneOutput()const;
 	//ゲームオブジェクトの初期化専用インターフェースを削除する
@@ -27072,7 +27122,7 @@ void Nexus::Run(aFourthProof proof_)
 	//ImGuiのフレーム開始関数を呼ぶ
 	debug_ExecutionAgent.BeginImGuiNewFrame(DebugContext::NexusFieldProof{});
 	//シーンの更新処理
-	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{});
+	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{}, debug_Diplomat);
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});
 	//コマンドの記録開始
@@ -28097,5 +28147,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 605
-Effective Lines  : 20557
+Total Files      : 606
+Effective Lines  : 20589
