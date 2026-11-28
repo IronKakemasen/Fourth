@@ -5,9 +5,10 @@
 class DebugContext::ImGuiDebugger
 {
 	class SetUpper;
-	class HierarchyWindow;
 
 public:
+
+	class HierarchyWindow;
 
 	ImGuiDebugger
 	(
@@ -32,10 +33,10 @@ public:
 		CommandContextDiplomat& commandContextDiplomat_
 	);
 
+	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
+
 private:
 
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
-
-
 };
 

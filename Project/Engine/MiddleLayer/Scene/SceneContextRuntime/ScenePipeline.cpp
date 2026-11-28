@@ -56,11 +56,12 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 void SceneContext::ScenePipeline::Run
 (
 	NexusFieldProof proof_,
-	AgentKey key_
+	AgentKey key_,
+	DebugContextDiplomat& debugContextDiplomat_
 )
 {
 	//シーンの制御、更新処理
-	sceneController->Run();	
+	sceneController->Run(debugContextDiplomat_);
 }
 
 void SceneContext::ScenePipeline::BatchSceneData

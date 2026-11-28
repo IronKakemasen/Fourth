@@ -10,7 +10,7 @@ namespace
 	auto const fileName = "HierarchyWindow.cpp";
 }
 
-DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow()
+DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof proof_)
 {
 #ifndef NDEBUG
 
@@ -23,6 +23,7 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow()
 		fileName
 	);
 
+	callChecker = Tag(0);
 #endif
 }
 
@@ -57,6 +58,8 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowHierarchyWindow()
 		"なにかがリザーブされてない(エンジン)",
 		fileName
 	);
+
+	callChecker = Tag(0);
 
 #endif // !NDEBUG
 

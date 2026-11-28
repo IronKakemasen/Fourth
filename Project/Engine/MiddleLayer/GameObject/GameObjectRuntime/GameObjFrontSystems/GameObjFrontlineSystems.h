@@ -2,6 +2,10 @@
 #include "../../GameObjectCreator/GameObjectCreator.h"
 #include "../../GameObjSetupper/GameObjSetupper.h"
 
+
+class DebugContextDiplomat;
+
+
 class GameObjectContext::FrontlineSystems
 {
 	class ObjLibrary;
@@ -50,7 +54,8 @@ public:
 	//ゲームオブジェクトコントローラーの更新
 	void UpdateObjController
 	(
-		SceneRuntimeInterface& runtimeInterface_
+		SceneRuntimeInterface& runtimeInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 
 	//オブジェを名前から検索する

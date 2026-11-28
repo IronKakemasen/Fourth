@@ -10,9 +10,14 @@ public:
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
-		DebugContext& debugContext_,
-		ImGuiDebugger& imGuiDebugger_
+		DebugContext& debugContext_
 	);
+
+	template<typename ProofType>
+	void AddToHierarchyWindowAsActive(ProofType proof_ , std::string const& name_);
+
+	template<typename ProofType>
+	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
 
 	void InstantiateImguiDebugger
 	(
@@ -34,10 +39,18 @@ public:
 		CommandContextDiplomat& commandContextDiplomat_
 	);
 
+	//対症療法的だが
+	void SetImGuiDebuggerPtr
+	(
+		NexusFieldProof proof_,
+		ImGuiDebugger* imGuiDebugger_
+	);
+
+
 private:
 
 	DebugContext& debugContext;
-	ImGuiDebugger& imGuiDebugger;
+	ImGuiDebugger* imGuiDebugger;
 
 };
 

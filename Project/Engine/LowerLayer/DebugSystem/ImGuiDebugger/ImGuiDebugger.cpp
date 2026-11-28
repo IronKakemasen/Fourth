@@ -33,7 +33,7 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 		descriptorHeapContextDip_
 	);
 
-	hierarchyWindow = std::make_unique<HierarchyWindow>();
+	hierarchyWindow = std::make_unique<HierarchyWindow>(proof_);
 	Logger::Log("Instantiate: hierarchyWindow", fileName);
 }
 
@@ -64,6 +64,10 @@ void DebugContext::ImGuiDebugger::Render
 ) 
 {
 #ifndef NDEBUG
+
+	//ヒエラルキーウィンドウの表示
+	hierarchyWindow->ShowHierarchyWindow();
+
 
 	static float const imageWidth  = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
 	static float const imageheight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
@@ -100,4 +104,10 @@ void DebugContext::ImGuiDebugger::Render
 
 #endif
 
+}
+
+
+DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHierarchyWindow(AgentKey key_)
+{
+	return *hierarchyWindow;
 }

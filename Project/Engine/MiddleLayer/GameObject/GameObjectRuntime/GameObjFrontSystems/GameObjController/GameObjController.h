@@ -30,10 +30,12 @@ public:
 	void Run
 	(
 		ObjLibrary& objLibrary_,
-		SceneRuntimeInterface& runtimeInterface_
+		SceneRuntimeInterface& runtimeInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 
 	//ゲームオブジェクトのトランスフォームの更新フラグをリセットする
+	//一律で同じ場所でトランスフォームのリセット呼びたいので別の場所で呼び出す
 	void ResetObjTransformFrameFlag(ObjLibrary& objLibrary_);
 
 private:
@@ -42,7 +44,8 @@ private:
 	void UpdateAllGameObj
 	(
 		ObjLibrary& objLibrary_,
-		SceneRuntimeInterface& runtimeInterface_
+		SceneRuntimeInterface& runtimeInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 
 	std::unique_ptr<ObjDebugger> objDebugger;
