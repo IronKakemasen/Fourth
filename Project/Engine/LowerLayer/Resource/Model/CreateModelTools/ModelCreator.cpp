@@ -62,16 +62,16 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 		//モデルの要素を組み立てる
 		auto [modelConstants, meshletSize] = AssembleModelDescParts(modelFileName_);
 
-		//マテリアルの入れ物を作成する
+		//マテリアルの入れ物を作成し、該当マテリアルをアタッチする
 		//サブメッシュ分用意する
 		std::vector<Materials> materials;
-		materials.reserve(meshletSize.size());
-
-		for (UINT k = 0;k < meshletSize.size();++k)
-		{
-			//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
-			materials.emplace_back(materialAttacher->CreateMaterials());
-		}
+		CreateMaterials
+		(
+			modelFileName_,
+			materials,
+			meshletSize.size(),
+			modelRenderStates_
+		);
 
 		///一つのDescに詰める
 		ModelDescription modelDesc
@@ -99,44 +99,58 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 	return modelUniques;
 }
 
-
-void ModelContext::ModelCreator::InputMaterialStandard(std::string const& modelFileName_, Model& model_)
+void ModelContext::ModelCreator::CreateMaterials
+(
+	std::string const& modelFileName_,
+	std::vector<Materials>& dst_,
+	size_t numMesh_,
+	std::vector<RenderState> const& modelRenderStates_
+)
 {
-	auto const numMesh = model_.changeableParams.materialsContainer.size();
+	dst_.reserve(numMesh_);
 
-	//モデルのレンダーステートにMaterialStandardタイプがあるかチェック
-#ifdef _DEBUG
-
-	UINT passCnt{};
-	for (auto const& renderState : model_.modelDesc.WatchRenderStates())
+	for (UINT k = 0;k < numMesh_;++k)
 	{
-		for (auto const& materialType : renderState.materialTypes)
-		{
-			if (materialType == Material::Type::kStandard) passCnt++;
-		}
+		//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
+		dst_.emplace_back(materialAttacher->CreateMaterials());
 	}
-
-	ErrorMessageOutput::Assert::DetectError
-	(
-		passCnt == numMesh,
-		model_.WatchName() + ": MaterialStandardをレンダーステートに登録していないのに入力すな",
-		fileName
-	);
-
-#endif // _DEBUG
 
 	//モデルファイル名からマテリアルデータを拾う
 	std::vector<Material::StandardGPU> src = modelDescAssembler->LoadModelMaterialData(modelFileName_);
 
-	//データ入力
-	for (size_t i = 0;i < numMesh;++i)
+	for (UINT k = 0;k < numMesh_;++k)
 	{
-		auto& dst = model_.changeableParams.materialsContainer[i];
-		dst.Ref<Material::Type::kStandard>() = src[i];
+		auto const& renderState = modelRenderStates_[k];
+
+		for (auto const& materialType : renderState.materialTypes)
+		{
+			if (materialType == Material::Type::kStandard)
+			{
+				auto& dst = materialAttacher->Attach<Material::Type::kStandard>(dst_[k]);
+
+				//モデルファイルのマテリアルデータを代入
+				dst = src[k];
+
+			}
+			else if (materialType == Material::Type::kGridLine)
+			{
+				materialAttacher->Attach<Material::Type::kGridLine>(dst_[k]);
+			}
+			else
+			{
+
+#ifdef _DEBUG
+				ErrorMessageOutput::Assert::OutputError
+				(
+					"ModelCreator.cppに分岐を記述してない…", fileName
+				);
+#endif // _DEBUG
+
+			}
+		}
 	}
+
 }
-
-
 
 std::vector<RenderState>const& ModelContext::ModelCreator::WatchRenderStateCache(AgentKey key_)const
 {

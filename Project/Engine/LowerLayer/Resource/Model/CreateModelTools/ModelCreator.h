@@ -7,6 +7,8 @@
 //パフォーマンスのため
 #include "../../Material/MaterialContext.h"
 
+//残念ながら、マテリアルタイプの分岐を追記しなくてはいけなくなりました
+
 
 class ModelContext::ModelCreator
 {
@@ -39,16 +41,22 @@ public:
 		std::string const& modelName_
 	);
 
-	//モデルのMaterial::StandardGPUをモデルファイルから入力する
-	void InputMaterialStandard(std::string const& modelFileName_, Model& model_);
-
-
 	//PSO生成時に必要
 	std::vector<RenderState> const& WatchRenderStateCache(AgentKey key_)const;
 	//↑を呼出し後、renderStatesCacheは削除
 	void DeleteRenderStateCache(NexusFieldProof proof_, AgentKey key_);
 
 private:
+
+	//マテリアルを作成しそのIDを付与。modelRenderStates_のマテリアルタイプから
+	//マテリアルをアタッチする
+	void CreateMaterials
+	(
+		std::string const& modelFileName_,
+		std::vector<Materials>& dst_,
+		size_t numMesh_,
+		std::vector<RenderState> const& modelRenderStates_
+	);
 
 	ModelDescParts AssembleModelDescParts
 	(
@@ -61,7 +69,7 @@ private:
 	std::unique_ptr<ModelDescAssembler> modelDescAssembler;
 	//PSO生成時に生成された全モデルのレンダーステートパターンが必要
 	std::vector<RenderState> renderStatesCache;
-	//モデルに必須のマテリアルをアタッチする
+	//モデルにrenderStateにあったマテリアルタイプから該当のマテリアルをアタッチする
 	MaterialContext::MaterialAttacher* materialAttacher;
 	
 };
