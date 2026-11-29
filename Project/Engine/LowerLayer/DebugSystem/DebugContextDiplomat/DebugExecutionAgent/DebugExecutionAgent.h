@@ -50,7 +50,7 @@ public:
 private:
 
 	DebugContext& debugContext;
-	ImGuiDebugger* imGuiDebugger;
+	ImGuiDebugger* imGuiDebugger = nullptr;
 
 };
 

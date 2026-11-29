@@ -3,7 +3,7 @@
 
 #include "ImGuiInterface.h"
 
-using namespace ProjectConfig;
+using namespace ProjectConfig::Debug;
 
 namespace
 {
@@ -27,13 +27,13 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof pr
 #endif
 }
 
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowHierarchyWindow()
+void DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 {
 #ifndef NDEBUG
 
 	//ウィンドウのサイズと位置を指定
-	ImGuiInterface::SetNextWindowSize(Debug::ImGuiLayout::kHierarchyWindowRateX, Debug::ImGuiLayout::kHierarchyWindowRateY);
-	ImGuiInterface::SetNextWindowPos(0.0f, 0.0f);
+	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kHierarchyWindowRateX, ImGuiLayout::kHierarchyWindowRateY);
+	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kHierarchyWindowPosX, ImGuiLayout::kHierarchyWindowPosY);
 
 	ImGuiInterface::Window window
 	(
@@ -42,6 +42,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowHierarchyWindow()
 		ImGuiInterface::WindowAttach::kNoCollapse |
 		ImGuiInterface::WindowAttach::kNoResize
 	);
+
 
 	//ゲームオブジェクト一覧表示
 	ShowChildWindow<Tag::kGameObject>();
@@ -72,7 +73,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow()
 	if (ImGuiInterface::TreeNodeBool(TagTraits<tag>::kName))
 	{
 		ImGuiInterface::Text(kActiveListWindowName);
-		ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, 215.0f);
+		ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, kChildWIndowHeight);
 
 		auto const& dstActiveList = activeListArr.at((UINT)tag);
 
@@ -88,7 +89,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow()
 		ImGuiInterface::Separator();
 
 		ImGuiInterface::Text(kInActiveListWindowName);
-		ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, 215.0f);
+		ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, kChildWIndowHeight);
 
 		auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
 

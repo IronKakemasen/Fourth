@@ -9709,6 +9709,12 @@ void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
 	imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
 		(key, proof_,name_);
 }
+template<>
+void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
+(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);
+template<>
+void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
+(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugExecutionAgent\DebugExecutionAgent.h ===
@@ -9753,7 +9759,7 @@ public:
 	);
 private:
 	DebugContext& debugContext;
-	ImGuiDebugger* imGuiDebugger;
+	ImGuiDebugger* imGuiDebugger = nullptr;
 };
 
 ========================================
@@ -9816,12 +9822,10 @@ namespace ErrorMessageOutput
 #include "ImGuiDebugger.h"
 #include "ImGuiSetUpper/ImGuiSetUpper.h"
 #include "ImGuiInclude.h"
-#include "ImGuiInterface/ImGuiInterface.h"
 #include "HierarchyWindow/HierarchyWindow.h"
+#include "SceneViewWindow/SceneViewWindow.h"
 //外部
 #include "../../Core/Command/CommandContextDiplomats.h"
-using namespace ProjectConfig;
-using namespace ProjectConfig::Debug;
 namespace
 {
 	auto const fileName = "ImGuiDebugger.cpp";
@@ -9843,6 +9847,8 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	);
 	hierarchyWindow = std::make_unique<HierarchyWindow>(proof_);
 	Logger::Log("Instantiate: hierarchyWindow", fileName);
+	sceneViewWindow = std::make_unique<SceneViewWindow>(proof_);
+	Logger::Log("Instantiate: SceneViewWindow", fileName);
 }
 DebugContext::ImGuiDebugger::~ImGuiDebugger() {}
 void DebugContext::ImGuiDebugger::BeginNewFrame
@@ -9864,29 +9870,16 @@ void DebugContext::ImGuiDebugger::Render
 	CommandContextDiplomat& commandContextDiplomat_
 ) 
 {
-#ifndef NDEBUG
 	//ヒエラルキーウィンドウの表示
-	hierarchyWindow->ShowHierarchyWindow();
-	static float const imageWidth  = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
-	static float const imageheight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
-	//ウィンドウの位置とサイズを決定
-	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kSceneViewWindowRateX, ImGuiLayout::kSceneViewWindowRateY);
-	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kHierarchyWindowRateX, 0.0f);
-	//最終描画結果をImGUiウィンドウで描画
-	ImGui::Begin
-	(
-		"SceneView",
-		nullptr, 
-		ImGuiWindowFlags_NoMove		|
-		ImGuiWindowFlags_NoCollapse |
-		ImGuiWindowFlags_NoResize
-	);
-	ImGui::Image
-	(
-		ImMapTextures(finalRefBufferGpuHandle_.ptr), 
-		ImVec2(imageWidth, imageheight)
-	);
-	ImGui::End();
+	hierarchyWindow->Show();
+	//シーンビューウィンドウの表示
+	sceneViewWindow->Show(finalRefBufferGpuHandle_);
+	//commandListにImguiの描画コマンドを積む
+	RenderDrawData(commandContextDiplomat_);
+}
+void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& commandContextDiplomat_)
+{
+#ifndef NDEBUG
 	//コマンドリストを借りる
 	auto* cndList = &commandContextDiplomat_.Access<CommandContext::ToolLender>().
 		Lend<ID3D12GraphicsCommandList6>(CommandContext::ToolLender::LicenceType<ID3D12GraphicsCommandList6>{});
@@ -9910,6 +9903,7 @@ class DebugContext::ImGuiDebugger
 	class SetUpper;
 public:
 	class HierarchyWindow;
+	class SceneViewWindow;
 	ImGuiDebugger
 	(
 		NexusFieldProof proof_,
@@ -9931,7 +9925,10 @@ public:
 	);
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 private:
+	//commandListにImguiの描画コマンドを積む
+	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
+	std::unique_ptr<SceneViewWindow> sceneViewWindow;
 };
 
 ========================================
@@ -9966,7 +9963,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler
 #include "PreCompileHeader.h"
 #include "HierarchyWindow.h"
 #include "ImGuiInterface.h"
-using namespace ProjectConfig;
+using namespace ProjectConfig::Debug;
 namespace
 {
 	auto const fileName = "HierarchyWindow.cpp";
@@ -9984,12 +9981,12 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof pr
 	callChecker = Tag(0);
 #endif
 }
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowHierarchyWindow()
+void DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 {
 #ifndef NDEBUG
 	//ウィンドウのサイズと位置を指定
-	ImGuiInterface::SetNextWindowSize(Debug::ImGuiLayout::kHierarchyWindowRateX, Debug::ImGuiLayout::kHierarchyWindowRateY);
-	ImGuiInterface::SetNextWindowPos(0.0f, 0.0f);
+	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kHierarchyWindowRateX, ImGuiLayout::kHierarchyWindowRateY);
+	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kHierarchyWindowPosX, ImGuiLayout::kHierarchyWindowPosY);
 	ImGuiInterface::Window window
 	(
 		kHierarchyWindowName,
@@ -10016,7 +10013,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow()
 	if (ImGuiInterface::TreeNodeBool(TagTraits<tag>::kName))
 	{
 		ImGuiInterface::Text(kActiveListWindowName);
-		ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, 215.0f);
+		ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, kChildWIndowHeight);
 		auto const& dstActiveList = activeListArr.at((UINT)tag);
 		for (auto const* name_ : dstActiveList)
 		{
@@ -10027,7 +10024,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow()
 		ImGuiInterface::Separator();
 		ImGuiInterface::Separator();
 		ImGuiInterface::Text(kInActiveListWindowName);
-		ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, 215.0f);
+		ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, kChildWIndowHeight);
 		auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
 		for (auto const* name_ : dstInActiveList)
 		{
@@ -10059,7 +10056,7 @@ public:
 	};
 	HierarchyWindow(NexusFieldProof proof_);
 	//ヒエラルキーウィンドウの表示
-	void ShowHierarchyWindow();
+	void Show();
 	//アクティブリストへの追加
 	template<typename ProofType>
 	void AddToActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
@@ -10111,9 +10108,10 @@ private:
 	//子ウィンドウでリストを表示する
 	template<Tag tag>
 	void ShowChildWindow();
-	char const* kHierarchyWindowName	= "Hierarchy";
-	char const* kActiveListWindowName	= "ActiveList";
-	char const* kInActiveListWindowName	= "InActiveList";
+	char const* kHierarchyWindowName	= "---Hierarchy---";
+	char const* kActiveListWindowName	= "[ ActiveList ]";
+	char const* kInActiveListWindowName	= "[ InActiveList ]";
+	static float constexpr kChildWIndowHeight = 300.0f;
 	std::array<std::vector<std::string const*> ,UINT(Tag::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(Tag::kCount)>  inActiveListArr;
 	//デバッグ用
@@ -10392,6 +10390,16 @@ void ImGuiInterface::SetNextWindowPos(float stScaleX_, float stScaleY_)
 	);
 #endif
 }
+void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_)
+{
+#ifndef NDEBUG
+	ImGui::Image
+	(
+		ImMapTextures(gpuHandle_.ptr),
+		ImVec2(sizeX_, sizeY_)
+	);
+#endif
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
@@ -10468,6 +10476,8 @@ public:
 	static bool BeginMenuBool(char const* label_);
 	static void EndMenu();
 	static bool MenuItemBool(char const* label_);
+	//テクスチャ描画
+	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
 private:
 	//アタッチフラグをImGuiように変換
 	static int ConvertAttachFlagsToImGuiStyle(WindowAttach flags_);
@@ -10500,6 +10510,7 @@ void ImGuiInterface::Slider(char const* label_, float& value_, float min_, float
 #include "../../../Core/DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
 #include "../../../Core/DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
 #include "../../../Core/DescriptorHeap/ViewCreator/ViewCreator.h"
+#include "../../../../../External/AI/ImGui/ImGuiVisual.h"
 void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
 (
 	NexusFieldProof proof_,
@@ -10537,23 +10548,8 @@ void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
 		imguiHandle.gpu
 	);
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-	ImGuiStyle& style = ImGui::GetStyle();
-	//テキスト
-	style.Colors[ImGuiCol_Text] =
-		ImVec4(0xDC / 255.0f, 0xE6 / 255.0f, 0xEF / 255.0f, 1.0f);
-	//通常時
-	style.Colors[ImGuiCol_Border] =
-		ImVec4(0x45 / 255.0f, 0x4B / 255.0f, 0x55 / 255.0f, 1.0f);
-	//選択時
-	style.Colors[ImGuiCol_Header] =
-		ImVec4(0x35 / 255.0f, 0xA9 / 255.0f, 0xC9 / 255.0f, 1.0f);
-	style.Colors[ImGuiCol_HeaderHovered] =
-		ImVec4(0x35 / 255.0f, 0xA9 / 255.0f, 0xC9 / 255.0f, 0.8f);
-	style.Colors[ImGuiCol_HeaderActive] =
-		ImVec4(0x35 / 255.0f, 0xA9 / 255.0f, 0xC9 / 255.0f, 1.0f);
-	//警告時
-	style.Colors[ImGuiCol_PlotHistogram] =
-		ImVec4(0xC7 / 255.0f, 0x8B / 255.0f, 0x45 / 255.0f, 1.0f);
+	//AIに書いてもらったビジュアル設定
+	ImGuiVisualAI::ApplyModernStyle();
 	Logger::Log("Complete ImGui Initializing", "ImGuiSetUpper.cpp");
 #endif
 }
@@ -10573,6 +10569,51 @@ class DebugContext::ImGuiDebugger::SetUpper
 		DeviceContextDiplomat& deviceContextDip_,
 		DescriptorHeapContextDiplomat& descriptorHeapContextDip_
 	);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneViewWindow.h"
+#include "../ImGuiInterface/ImGuiInterface.h"
+using namespace ProjectConfig;
+using namespace ProjectConfig::Debug;
+DebugContext::ImGuiDebugger::SceneViewWindow::SceneViewWindow(NexusFieldProof proof_)
+{
+}
+void DebugContext::ImGuiDebugger::SceneViewWindow::Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_)
+{
+#ifndef NDEBUG
+	static float const imageWidth = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
+	static float const imageHeight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
+	//ウィンドウの位置とサイズを決定
+	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kSceneViewWindowRateX, ImGuiLayout::kSceneViewWindowRateY);
+	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kSceneViewWindowPosX, ImGuiLayout::kSceneViewWindowPosY);
+	//最終描画結果をImGUiウィンドウで描画
+	ImGuiInterface::Window window
+	(
+		kWindowName,
+		ImGuiInterface::WindowAttach::kNoMove     |
+		ImGuiInterface::WindowAttach::kNoCollapse |
+		ImGuiInterface::WindowAttach::kNoResize
+	);
+	ImGuiInterface::Image(finalColorBufferGpuHandle_, imageWidth, imageHeight);
+#endif // !NDEBUG
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+class DebugContext::ImGuiDebugger::SceneViewWindow
+{
+public:
+	SceneViewWindow(NexusFieldProof proof_);
+	void Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_);
+private:
+	static inline char const* kWindowName = "---SceneView---";
 };
 
 ========================================
@@ -20504,16 +20545,16 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
-	DebugContextDiplomat& debugContextDiplomat_
+	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_
 )
 {
+	//デバッグUI表示用
+#ifndef NDEBUG
 	//デバッグコンテキストの代行者
 	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加したいので
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	//GameObjectContextである証
 	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
-	//デバッグUI表示用
-#ifndef NDEBUG
 	UINT objCnt{};
 	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
 #endif // !NDEBUG
@@ -27292,12 +27333,25 @@ namespace ProjectConfig
 		constexpr bool kEnableImGuiCallCheck = true;
 		struct ImGuiLayout
 		{
+		private:
+			static float constexpr kLittleSpaceX = 0.0025f;
+			static float constexpr kLittleSpaceY = 0.005f;
+		public:
+			//シーンビューのサイズ
 			static float constexpr kSceneViewImageRateX		= 0.675f;
 			static float constexpr kSceneViewImageRateY		= kSceneViewImageRateX;
+			//シーンビューウィンドウのサイズ
 			static float constexpr kSceneViewWindowRateX	= kSceneViewImageRateX + 0.0125f;
-			static float constexpr kSceneViewWindowRateY	= kSceneViewImageRateY + 0.05f;
+			static float constexpr kSceneViewWindowRateY	= kSceneViewImageRateY + 0.071f;
+			//ヒエラルキーウィンドウのサイズ
 			static float constexpr kHierarchyWindowRateX	= 0.125f;
-			static float constexpr kHierarchyWindowRateY	= kSceneViewWindowRateY;
+			static float constexpr kHierarchyWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+			//ヒエラルキーウィンドウのポジション
+			static float constexpr kHierarchyWindowPosX		= kLittleSpaceX;
+			static float constexpr kHierarchyWindowPosY		= kLittleSpaceY;
+			//シーンビューウィンドウのポジション
+			static float constexpr kSceneViewWindowPosX = kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
+			static float constexpr kSceneViewWindowPosY = kLittleSpaceY;
 		};
 #endif
 	}
@@ -28147,5 +28201,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 606
-Effective Lines  : 20589
+Total Files      : 608
+Effective Lines  : 20619

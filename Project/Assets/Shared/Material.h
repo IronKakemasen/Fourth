@@ -116,15 +116,13 @@ namespace Material
     {
     private:
 
-        Vector4<float> gridColor = { 0.15f, 0.20f, 0.3f, 1.0f };
-        Vector4<float> backgroundColor = { 0.5f, 0.5f, 0.5f, 1.0f };
-        float gridRatio = 0.04f;
+        Vector4<float> gridColor = { 0.175f, 0.25f, 0.4f, 1.0f };
+        Vector4<float> backgroundColor = { 0.05f, 0.05f, 0.05f, 1.0f };
 
     public:
 
         void ChangeGridColor(Vector4<float> const& dst_) { gridColor = dst_; }
         void ChangeBackgroundColor(Vector4<float> const& dst_) { backgroundColor = dst_; }
-        void ChangeGridRatio(float dst_) { gridRatio = dst_; }
 
     };
 
@@ -168,7 +166,6 @@ struct MaterialGridLine
 {
     float4 gridColor;
     float4 backgroundColor;
-    float gridRatio;
 };
 
 

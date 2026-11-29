@@ -86,14 +86,31 @@ namespace ProjectConfig
 
 		struct ImGuiLayout
 		{
+		private:
+			static float constexpr kLittleSpaceX = 0.0025f;
+			static float constexpr kLittleSpaceY = 0.005f;
+
+		public:
+
+			//シーンビューのサイズ
 			static float constexpr kSceneViewImageRateX		= 0.675f;
 			static float constexpr kSceneViewImageRateY		= kSceneViewImageRateX;
 
+			//シーンビューウィンドウのサイズ
 			static float constexpr kSceneViewWindowRateX	= kSceneViewImageRateX + 0.0125f;
-			static float constexpr kSceneViewWindowRateY	= kSceneViewImageRateY + 0.05f;
+			static float constexpr kSceneViewWindowRateY	= kSceneViewImageRateY + 0.071f;
 
+			//ヒエラルキーウィンドウのサイズ
 			static float constexpr kHierarchyWindowRateX	= 0.125f;
-			static float constexpr kHierarchyWindowRateY	= kSceneViewWindowRateY;
+			static float constexpr kHierarchyWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+
+			//ヒエラルキーウィンドウのポジション
+			static float constexpr kHierarchyWindowPosX		= kLittleSpaceX;
+			static float constexpr kHierarchyWindowPosY		= kLittleSpaceY;
+
+			//シーンビューウィンドウのポジション
+			static float constexpr kSceneViewWindowPosX = kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
+			static float constexpr kSceneViewWindowPosY = kLittleSpaceY;
 
 		};
 

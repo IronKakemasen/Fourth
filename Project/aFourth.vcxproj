@@ -201,6 +201,7 @@
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ErrorMessageOutput\ErrorMessageOutput.cpp" />
     <ClCompile Include="Engine\ProjectConfig\ProjectConfig.cpp" />
+    <ClCompile Include="External\AI\ImGui\ImGuiVisual.cpp" />
     <ClCompile Include="External\Audio\xaudio_player_mf.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -472,6 +473,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Material\MaterialFSDispatcher\MaterialFSDispatcher.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjController\ObjDebugger\ObjDebugger.cpp" />
+    <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\AllCameraIncludes.h" />
@@ -659,6 +661,7 @@
     <ClInclude Include="Engine\Utility\Comparison\Comparison.h" />
     <ClInclude Include="Engine\Utility\RegistryLoader\RegistryLoader.h" />
     <ClInclude Include="Engine\Utility\StringProcessing\StringProcessing.h" />
+    <ClInclude Include="External\AI\ImGui\ImGuiVisual.h" />
     <ClInclude Include="External\AI\PassCreationHelper\RenderPassFactoryTable.h" />
     <ClInclude Include="External\Audio\SoundCommon.h" />
     <ClInclude Include="External\Audio\xaudio_player_core.h" />
@@ -858,6 +861,7 @@
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjController\ObjDebugger\ObjDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindow.h" />
+    <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

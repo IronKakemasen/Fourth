@@ -370,3 +370,18 @@ void ImGuiInterface::SetNextWindowPos(float stScaleX_, float stScaleY_)
 #endif
 
 }
+
+void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_)
+{
+
+#ifndef NDEBUG
+
+	ImGui::Image
+	(
+		ImMapTextures(gpuHandle_.ptr),
+		ImVec2(sizeX_, sizeY_)
+	);
+
+#endif
+
+}

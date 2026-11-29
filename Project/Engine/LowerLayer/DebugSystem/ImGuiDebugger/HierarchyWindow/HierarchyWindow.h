@@ -22,7 +22,7 @@ public:
 	HierarchyWindow(NexusFieldProof proof_);
 
 	//ヒエラルキーウィンドウの表示
-	void ShowHierarchyWindow();
+	void Show();
 	
 	//アクティブリストへの追加
 	template<typename ProofType>
@@ -91,9 +91,11 @@ private:
 	void ShowChildWindow();
 
 
-	char const* kHierarchyWindowName	= "Hierarchy";
-	char const* kActiveListWindowName	= "ActiveList";
-	char const* kInActiveListWindowName	= "InActiveList";
+	char const* kHierarchyWindowName	= "---Hierarchy---";
+	char const* kActiveListWindowName	= "[ ActiveList ]";
+	char const* kInActiveListWindowName	= "[ InActiveList ]";
+	static float constexpr kChildWIndowHeight = 300.0f;
+
 
 	std::array<std::vector<std::string const*> ,UINT(Tag::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(Tag::kCount)>  inActiveListArr;

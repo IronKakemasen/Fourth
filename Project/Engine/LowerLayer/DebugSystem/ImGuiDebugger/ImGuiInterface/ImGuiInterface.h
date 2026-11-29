@@ -106,7 +106,11 @@ public:
 	static void EndMenu();
 	static bool MenuItemBool(char const* label_);
 	
-	
+	//テクスチャ描画
+	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
+
+
+
 private:
 
 	//アタッチフラグをImGuiように変換

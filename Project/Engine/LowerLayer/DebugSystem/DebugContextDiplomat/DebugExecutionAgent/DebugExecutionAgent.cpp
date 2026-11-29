@@ -75,9 +75,19 @@ template<>
 void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
 (DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
 {
-
 	AgentKey key;
 
 	imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
 		(key, proof_,name_);
 }
+
+
+
+
+template<>
+void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
+(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);
+
+template<>
+void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
+(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);
