@@ -5,11 +5,13 @@
 class DebugContext::ImGuiDebugger
 {
 	class SetUpper;
+	class InspectorWindow;
+	class SceneViewWindow;
+	class WorkspaceWindow;
 
 public:
 
 	class HierarchyWindow;
-	class SceneViewWindow;
 
 	ImGuiDebugger
 	(
@@ -43,5 +45,8 @@ private:
 
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
+	std::unique_ptr<WorkspaceWindow> workspaceWindow;
+	std::unique_ptr<InspectorWindow> inspectorWindow;
+
 };
 

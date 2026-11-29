@@ -9824,6 +9824,8 @@ namespace ErrorMessageOutput
 #include "ImGuiInclude.h"
 #include "HierarchyWindow/HierarchyWindow.h"
 #include "SceneViewWindow/SceneViewWindow.h"
+#include "InspectorWindow/InspectorWindow.h"
+#include "WorkspaceWindow/WorkspaceWindow.h"
 //外部
 #include "../../Core/Command/CommandContextDiplomats.h"
 namespace
@@ -9838,6 +9840,7 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	DescriptorHeapContextDiplomat& descriptorHeapContextDip_
 ) 
 {
+#ifndef NDEBUG
 	SetUpper::InitializeImGui
 	(
 		proof_,
@@ -9849,6 +9852,11 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	Logger::Log("Instantiate: hierarchyWindow", fileName);
 	sceneViewWindow = std::make_unique<SceneViewWindow>(proof_);
 	Logger::Log("Instantiate: SceneViewWindow", fileName);
+	workspaceWindow = std::make_unique<WorkspaceWindow>(proof_);
+	Logger::Log("Instantiate: WorkspaceWindow", fileName);
+	inspectorWindow = std::make_unique<InspectorWindow>(proof_);
+	Logger::Log("Instantiate: InspectorWindow", fileName);
+#endif // !NDEBUG
 }
 DebugContext::ImGuiDebugger::~ImGuiDebugger() {}
 void DebugContext::ImGuiDebugger::BeginNewFrame
@@ -9874,6 +9882,10 @@ void DebugContext::ImGuiDebugger::Render
 	hierarchyWindow->Show();
 	//シーンビューウィンドウの表示
 	sceneViewWindow->Show(finalRefBufferGpuHandle_);
+	//ワークスペースウィンドウの表示
+	workspaceWindow->Show();
+	//インスペクターウィンドウの表示
+	inspectorWindow->Show("");
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
 }
@@ -9901,9 +9913,11 @@ DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHi
 class DebugContext::ImGuiDebugger
 {
 	class SetUpper;
+	class InspectorWindow;
+	class SceneViewWindow;
+	class WorkspaceWindow;
 public:
 	class HierarchyWindow;
-	class SceneViewWindow;
 	ImGuiDebugger
 	(
 		NexusFieldProof proof_,
@@ -9929,6 +9943,8 @@ private:
 	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
+	std::unique_ptr<WorkspaceWindow> workspaceWindow;
+	std::unique_ptr<InspectorWindow> inspectorWindow;
 };
 
 ========================================
@@ -10044,9 +10060,6 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContex
 #include "../ImGuiDebugger.h"
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
-public:
-	//各種証明
-	struct GameObjectContextProof;
 	//新しく追加したら、Traitsと呼び出しの追加などなど
 	//といってもそんな種類はないはず
 	enum class Tag
@@ -10054,6 +10067,9 @@ public:
 		kGameObject,
 		kCount
 	};
+public:
+	//各種証明
+	struct GameObjectContextProof;
 	HierarchyWindow(NexusFieldProof proof_);
 	//ヒエラルキーウィンドウの表示
 	void Show();
@@ -10111,7 +10127,7 @@ private:
 	char const* kHierarchyWindowName	= "---Hierarchy---";
 	char const* kActiveListWindowName	= "[ ActiveList ]";
 	char const* kInActiveListWindowName	= "[ InActiveList ]";
-	static float constexpr kChildWIndowHeight = 300.0f;
+	static float constexpr kChildWIndowHeight = 275.0f;
 	std::array<std::vector<std::string const*> ,UINT(Tag::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(Tag::kCount)>  inActiveListArr;
 	//デバッグ用
@@ -10379,13 +10395,12 @@ void ImGuiInterface::SetNextWindowSize(float windowScaleX_, float windowScaleY_)
 void ImGuiInterface::SetNextWindowPos(float stScaleX_, float stScaleY_)
 {
 #ifndef NDEBUG
-	static constexpr float adjustPixel = 1.0f;
 	ImGui::SetNextWindowPos
 	(
 		ImVec2
 		(
-			(float)ProjectConfig::Window::Width() * stScaleX_ + adjustPixel,
-			(float)ProjectConfig::Window::Height() * stScaleY_ + adjustPixel
+			(float)ProjectConfig::Window::Width() * stScaleX_,
+			(float)ProjectConfig::Window::Height() * stScaleY_
 		)
 	);
 #endif
@@ -10572,11 +10587,51 @@ class DebugContext::ImGuiDebugger::SetUpper
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\InspectorWindow\InspectorWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InspectorWindow.h"
+#include "ImGuiInterface.h"
+using namespace ProjectConfig::Debug;
+DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof proof_)
+{
+}
+void DebugContext::ImGuiDebugger::InspectorWindow::Show(std::string const& slectedName_)
+{
+#ifndef NDEBUG
+	//ウィンドウの位置とサイズを決定
+	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);
+	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
+	//最終描画結果をImGUiウィンドウで描画
+	ImGuiInterface::Window window
+	(
+		kWindowName,
+		ImGuiInterface::WindowAttach::kNoCollapse |
+		ImGuiInterface::WindowAttach::kNoResize
+	);
+#endif
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\InspectorWindow\InspectorWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+class DebugContext::ImGuiDebugger::InspectorWindow
+{
+public:
+	InspectorWindow(NexusFieldProof proof_);
+	void Show(std::string const& slectedName_);
+private:
+	static inline char const* kWindowName = "---Inspector---";
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneViewWindow.h"
-#include "../ImGuiInterface/ImGuiInterface.h"
+#include "ImGuiInterface.h"
 using namespace ProjectConfig;
 using namespace ProjectConfig::Debug;
 DebugContext::ImGuiDebugger::SceneViewWindow::SceneViewWindow(NexusFieldProof proof_)
@@ -10614,6 +10669,47 @@ public:
 	void Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_);
 private:
 	static inline char const* kWindowName = "---SceneView---";
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "WorkspaceWindow.h"
+#include "ImGuiInterface.h"
+using namespace ProjectConfig::Debug;
+DebugContext::ImGuiDebugger::WorkspaceWindow::WorkspaceWindow(NexusFieldProof proof_)
+{
+}
+void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
+{
+#ifndef NDEBUG
+	//ウィンドウの位置とサイズを決定
+	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kWorkspaceWindowRateX, ImGuiLayout::kWorkspaceWindowRateY);
+	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kWorkspaceWindowPosX, ImGuiLayout::kWorkspaceWindowPosY);
+	//最終描画結果をImGUiウィンドウで描画
+	ImGuiInterface::Window window
+	(
+		kWindowName,
+		ImGuiInterface::WindowAttach::kNoMove |
+		ImGuiInterface::WindowAttach::kNoCollapse |
+		ImGuiInterface::WindowAttach::kNoResize
+	);
+#endif // !NDEBUG
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+class DebugContext::ImGuiDebugger::WorkspaceWindow
+{
+public:
+	WorkspaceWindow(NexusFieldProof proof_);
+	void Show();
+private:
+	static inline char const* kWindowName = "---Workspace---";
 };
 
 ========================================
@@ -27346,12 +27442,28 @@ namespace ProjectConfig
 			//ヒエラルキーウィンドウのサイズ
 			static float constexpr kHierarchyWindowRateX	= 0.125f;
 			static float constexpr kHierarchyWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+			//インスペクターウィンドウのサイズ
+			static float constexpr kInspectorWindowRateX	= 
+				(1.0f - (kSceneViewWindowRateX + kHierarchyWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
+			static float constexpr kInspectorWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+			//ワークスペースウィンドウのサイズ
+			static float constexpr kWorkspaceWindowRateX	= 
+				(1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
+			static float constexpr kWorkspaceWindowRateY	= 
+				(1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
 			//ヒエラルキーウィンドウのポジション
 			static float constexpr kHierarchyWindowPosX		= kLittleSpaceX;
 			static float constexpr kHierarchyWindowPosY		= kLittleSpaceY;
 			//シーンビューウィンドウのポジション
-			static float constexpr kSceneViewWindowPosX = kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
-			static float constexpr kSceneViewWindowPosY = kLittleSpaceY;
+			static float constexpr kSceneViewWindowPosX		= kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
+			static float constexpr kSceneViewWindowPosY		= kLittleSpaceY;
+			//インスペクターウィンドウのポジション
+			static float constexpr kInspectorWindowPosX		= 
+				kSceneViewWindowPosX + kSceneViewWindowRateX + kLittleSpaceX;
+			static float constexpr kInspectorWindowPosY		= kLittleSpaceY;
+			//ワークスペースウィンドウのポジション
+			static float constexpr kWorkspaceWindowPosX		= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
+			static float constexpr kWorkspaceWindowPosY		= kSceneViewWindowRateY + kLittleSpaceY * 2.0f;
 		};
 #endif
 	}
@@ -28201,5 +28313,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 608
-Effective Lines  : 20619
+Total Files      : 612
+Effective Lines  : 20687

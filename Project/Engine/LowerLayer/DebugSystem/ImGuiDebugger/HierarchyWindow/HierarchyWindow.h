@@ -4,11 +4,6 @@
 
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
-public:
-
-	//各種証明
-	struct GameObjectContextProof;
-
 	//新しく追加したら、Traitsと呼び出しの追加などなど
 	//といってもそんな種類はないはず
 	enum class Tag
@@ -18,6 +13,11 @@ public:
 
 		kCount
 	};
+
+public:
+
+	//各種証明
+	struct GameObjectContextProof;
 
 	HierarchyWindow(NexusFieldProof proof_);
 
@@ -94,7 +94,7 @@ private:
 	char const* kHierarchyWindowName	= "---Hierarchy---";
 	char const* kActiveListWindowName	= "[ ActiveList ]";
 	char const* kInActiveListWindowName	= "[ InActiveList ]";
-	static float constexpr kChildWIndowHeight = 300.0f;
+	static float constexpr kChildWIndowHeight = 275.0f;
 
 
 	std::array<std::vector<std::string const*> ,UINT(Tag::kCount)>  activeListArr;

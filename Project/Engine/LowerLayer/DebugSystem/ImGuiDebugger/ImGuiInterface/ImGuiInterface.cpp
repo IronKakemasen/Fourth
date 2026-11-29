@@ -356,14 +356,12 @@ void ImGuiInterface::SetNextWindowPos(float stScaleX_, float stScaleY_)
 {
 #ifndef NDEBUG
 
-	static constexpr float adjustPixel = 1.0f;
-
 	ImGui::SetNextWindowPos
 	(
 		ImVec2
 		(
-			(float)ProjectConfig::Window::Width() * stScaleX_ + adjustPixel,
-			(float)ProjectConfig::Window::Height() * stScaleY_ + adjustPixel
+			(float)ProjectConfig::Window::Width() * stScaleX_,
+			(float)ProjectConfig::Window::Height() * stScaleY_
 		)
 	);
 

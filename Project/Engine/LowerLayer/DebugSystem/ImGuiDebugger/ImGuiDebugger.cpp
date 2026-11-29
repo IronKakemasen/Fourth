@@ -4,6 +4,9 @@
 #include "ImGuiInclude.h"
 #include "HierarchyWindow/HierarchyWindow.h"
 #include "SceneViewWindow/SceneViewWindow.h"
+#include "InspectorWindow/InspectorWindow.h"
+#include "WorkspaceWindow/WorkspaceWindow.h"
+
 
 
 //外部
@@ -24,6 +27,8 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	DescriptorHeapContextDiplomat& descriptorHeapContextDip_
 ) 
 {
+#ifndef NDEBUG
+
 	SetUpper::InitializeImGui
 	(
 		proof_,
@@ -37,6 +42,14 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 
 	sceneViewWindow = std::make_unique<SceneViewWindow>(proof_);
 	Logger::Log("Instantiate: SceneViewWindow", fileName);
+
+	workspaceWindow = std::make_unique<WorkspaceWindow>(proof_);
+	Logger::Log("Instantiate: WorkspaceWindow", fileName);
+
+	inspectorWindow = std::make_unique<InspectorWindow>(proof_);
+	Logger::Log("Instantiate: InspectorWindow", fileName);
+
+#endif // !NDEBUG
 
 }
 
@@ -66,12 +79,17 @@ void DebugContext::ImGuiDebugger::Render
 	CommandContextDiplomat& commandContextDiplomat_
 ) 
 {
+	//シーンビューウィンドウの表示
+	sceneViewWindow->Show(finalRefBufferGpuHandle_);
+
+	//ワークスペースウィンドウの表示
+	workspaceWindow->Show();
 
 	//ヒエラルキーウィンドウの表示
 	hierarchyWindow->Show();
 
-	//シーンビューウィンドウの表示
-	sceneViewWindow->Show(finalRefBufferGpuHandle_);
+	//インスペクターウィンドウの表示
+	inspectorWindow->Show("");
 
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
