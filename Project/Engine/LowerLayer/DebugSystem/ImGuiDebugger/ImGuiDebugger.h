@@ -11,6 +11,28 @@ class DebugContext::ImGuiDebugger
 
 public:
 
+	//各ウィンドウが取り扱うクラスのタグ。共有するのでここで定義
+	//新しく追加したら、Traitsと呼び出しの追加などなど。といってもそんな種類はないはず
+
+	//インスペクターウィンドウで取り扱えるクラスのタグ。
+	//基本的に、他ウィンドウのタグはすべて内包しているはず
+	enum class InspectorDealClasses
+	{
+		kGameObject,
+
+
+		kCount
+	};
+
+	enum class HierarchyDealClasses
+	{
+		kGameObject = InspectorDealClasses::kGameObject,
+
+
+		kCount
+	};
+
+
 	class HierarchyWindow;
 
 	ImGuiDebugger
@@ -43,6 +65,16 @@ private:
 	//commandListにImguiの描画コマンドを積む
 	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
 
+	//インスペクターウィンドウに渡す選択しているクラスの情報を決定する
+	void DecideCurrentSelectTagName
+	(
+		std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
+	);
+
+	//現在選択している対象のタグと名前。最終的にインスペクターウィンドウに渡す
+	std::pair<InspectorDealClasses, std::string const*> currentSelectTagName;
+
+	//デバッグウィンドウ群
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
 	std::unique_ptr<WorkspaceWindow> workspaceWindow;

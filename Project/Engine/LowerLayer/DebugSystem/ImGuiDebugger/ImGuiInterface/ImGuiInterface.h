@@ -109,6 +109,8 @@ public:
 	//テクスチャ描画
 	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
 
+	//セレクト可能
+	static bool SelectableBool(char const* label_);
 
 
 private:

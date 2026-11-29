@@ -86,15 +86,31 @@ void DebugContext::ImGuiDebugger::Render
 	workspaceWindow->Show();
 
 	//ヒエラルキーウィンドウの表示
-	hierarchyWindow->Show();
+	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
+
+	//インスペクターウィンドウに渡す選択中クラスを決定する
+	DecideCurrentSelectTagName(hierarchySelect);
 
 	//インスペクターウィンドウの表示
-	inspectorWindow->Show("");
+	inspectorWindow->Show(currentSelectTagName);
 
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
 
 }
+
+void DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
+(
+	std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
+)
+{
+	if (hierarchySelection_.second)
+	{
+		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
+		currentSelectTagName.second = hierarchySelection_.second;
+	}
+}
+
 
 void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& commandContextDiplomat_)
 {

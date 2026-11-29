@@ -4,16 +4,6 @@
 
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
-	//新しく追加したら、Traitsと呼び出しの追加などなど
-	//といってもそんな種類はないはず
-	enum class Tag
-	{
-		kGameObject,
-
-
-		kCount
-	};
-
 public:
 
 	//各種証明
@@ -21,8 +11,8 @@ public:
 
 	HierarchyWindow(NexusFieldProof proof_);
 
-	//ヒエラルキーウィンドウの表示
-	void Show();
+	//ヒエラルキーウィンドウの表示。セレクトした対象のタグとその名前を返す
+	std::pair<HierarchyDealClasses,std::string const*> Show();
 	
 	//アクティブリストへの追加
 	template<typename ProofType>
@@ -40,7 +30,7 @@ public:
 
 private:
 
-	template<Tag tag>
+	template<HierarchyDealClasses tag>
 	struct TagTraits;
 
 	//Proofからタグへ
@@ -49,7 +39,7 @@ private:
 
 
 	//サイズ確保
-	template<Tag tag>
+	template<HierarchyDealClasses tag>
 	void Reserve()
 	{
 		ErrorMessageOutput::Assert::DetectError
@@ -64,13 +54,13 @@ private:
 		activeListArr[UINT(tag)].reserve(reserveSize);
 		inActiveListArr[UINT(tag)].reserve(reserveSize);
 
-		callChecker = Tag((UINT)callChecker + 1);
+		callChecker = HierarchyDealClasses((UINT)callChecker + 1);
 
 		Logger::Log("Reserved " + std::string(TagTraits<tag>::kName) + "Lists: " + std::to_string(reserveSize), "HierarchyWindow.h");
 	}
 
 	//クリア
-	template<Tag tag>
+	template<HierarchyDealClasses tag>
 	void Clear()
 	{
 		ErrorMessageOutput::Assert::DetectError
@@ -83,31 +73,30 @@ private:
 		activeListArr[UINT(tag)].clear();
 		inActiveListArr[UINT(tag)].clear();
 
-		callChecker = Tag((UINT)callChecker + 1);
+		callChecker = HierarchyDealClasses((UINT)callChecker + 1);
 	}
 
 	//子ウィンドウでリストを表示する
-	template<Tag tag>
-	void ShowChildWindow();
+	template<HierarchyDealClasses tag>
+	void ShowChildWindow(std::pair<HierarchyDealClasses, std::string const*>& curSelect_);
 
 
-	char const* kHierarchyWindowName	= "---Hierarchy---";
+	char const* kHierarchyWindowName	= "--- Hierarchy ---";
 	char const* kActiveListWindowName	= "[ ActiveList ]";
 	char const* kInActiveListWindowName	= "[ InActiveList ]";
-	static float constexpr kChildWIndowHeight = 275.0f;
+	static float constexpr kChildWIndowHeight = 285.0f;
 
 
-	std::array<std::vector<std::string const*> ,UINT(Tag::kCount)>  activeListArr;
-	std::array<std::vector<std::string const*>, UINT(Tag::kCount)>  inActiveListArr;
-
+	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
+	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
 
 	//デバッグ用
-	Tag callChecker = Tag(0);
+	HierarchyDealClasses callChecker = HierarchyDealClasses(0);
 };
 
 
 template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyWindow::Tag::kGameObject>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>
 {
 	static constexpr UINT kListSize = 1000;
 	static inline char const* kName = "GameObject";
@@ -118,5 +107,5 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
 {
-	static constexpr Tag kTag = Tag::kGameObject;
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kGameObject;
 };
