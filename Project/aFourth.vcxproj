@@ -323,6 +323,7 @@
     <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\InitImGui\InitImGui.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\InspectorWindow\InspectorWindow.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -474,6 +475,7 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjController\ObjDebugger\ObjDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\AllCameraIncludes.h" />
@@ -862,6 +864,8 @@
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjController\ObjDebugger\ObjDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h" />
+    <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\InspectorWindow\InspectorWindow.h" />
+    <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

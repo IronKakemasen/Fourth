@@ -104,13 +104,35 @@ namespace ProjectConfig
 			static float constexpr kHierarchyWindowRateX	= 0.125f;
 			static float constexpr kHierarchyWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
 
+			//インスペクターウィンドウのサイズ
+			static float constexpr kInspectorWindowRateX	= 
+				(1.0f - (kSceneViewWindowRateX + kHierarchyWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
+			static float constexpr kInspectorWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+
+			//ワークスペースウィンドウのサイズ
+			static float constexpr kWorkspaceWindowRateX	= 
+				(1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
+			static float constexpr kWorkspaceWindowRateY	= 
+				(1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
+
+
+
 			//ヒエラルキーウィンドウのポジション
 			static float constexpr kHierarchyWindowPosX		= kLittleSpaceX;
 			static float constexpr kHierarchyWindowPosY		= kLittleSpaceY;
 
 			//シーンビューウィンドウのポジション
-			static float constexpr kSceneViewWindowPosX = kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
-			static float constexpr kSceneViewWindowPosY = kLittleSpaceY;
+			static float constexpr kSceneViewWindowPosX		= kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
+			static float constexpr kSceneViewWindowPosY		= kLittleSpaceY;
+
+			//インスペクターウィンドウのポジション
+			static float constexpr kInspectorWindowPosX		= 
+				kSceneViewWindowPosX + kSceneViewWindowRateX + kLittleSpaceX;
+			static float constexpr kInspectorWindowPosY		= kLittleSpaceY;
+
+			//ワークスペースウィンドウのポジション
+			static float constexpr kWorkspaceWindowPosX		= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
+			static float constexpr kWorkspaceWindowPosY		= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
 
 		};
 
