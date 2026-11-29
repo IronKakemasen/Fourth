@@ -29,9 +29,11 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 
 	plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
-
-	sceneInitInterface_.AttachMaterial<Material::Type::kGridLine>(plane->RefMaterials(0));
 	
+
+	auto& a = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
+	a.SetModel(plane);
+
 }
 
 //更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので

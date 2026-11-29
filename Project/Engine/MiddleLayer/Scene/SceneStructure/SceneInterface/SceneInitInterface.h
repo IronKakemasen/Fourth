@@ -67,12 +67,6 @@ public:
 		return models;
 	}
 
-	//モデルファイルからMaterial::StandardGPUを入力する
-	//さきにMaterial::Type::kStandardをアタッチしてね
-	void InputModelMaterialStandardFromFile(std::string const& modelFileName_, Model& model_)
-	{
-		modelSystems.InputMaterialStandard(modelFileName_, model_);
-	}
 
 	//ゲームオブジェクトにシステムをアタッチする
 	template<typename SystemType>
@@ -80,14 +74,6 @@ public:
 	{
 		return objSystems.AttachSystem<SystemType>(obj_);
 	}
-
-	//描画対象にマテリアルをアタッチする
-	template<Material::Type type>
-	auto& AttachMaterial(Materials& dst_)
-	{
-		return materialSystems.AttachMaterial<type>(dst_);
-	}
-
 
 private:
 

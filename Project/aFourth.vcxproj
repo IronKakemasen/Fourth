@@ -476,6 +476,7 @@
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjController\ObjDebugger\ObjDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\ModelManuplater\ModelManuplater.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\AllCameraIncludes.h" />
@@ -866,6 +867,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\InspectorWindow\InspectorWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Model\ModelManuplater\ModelManuplater.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

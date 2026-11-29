@@ -95,7 +95,8 @@ private:
 	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
 	friend class ModelContext;
 	friend class RenderContext;
-	
+	friend class ModelManuplater;
+
 	//そのパスで描画するかどうかで利用
 	bool DoesDraw
 	(
