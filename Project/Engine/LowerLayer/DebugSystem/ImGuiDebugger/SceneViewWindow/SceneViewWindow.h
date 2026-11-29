@@ -12,7 +12,7 @@ public:
 
 private:
 
-	static inline char const* kWindowName = "---SceneView---";
+	static inline char const* kWindowName = "--- SceneView ---";
 
 };
 

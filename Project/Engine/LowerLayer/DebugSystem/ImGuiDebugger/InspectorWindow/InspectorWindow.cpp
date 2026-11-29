@@ -11,9 +11,14 @@ DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof pr
 }
 
 
-void DebugContext::ImGuiDebugger::InspectorWindow::Show(std::string const& selectedName_)
+void DebugContext::ImGuiDebugger::InspectorWindow::Show
+(
+	[[maybe_unused]]std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_
+)
 {
 #ifndef NDEBUG
+
+	curSelectTagName = currentSelectTagName_;
 
 	//ウィンドウの位置とサイズを決定
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);

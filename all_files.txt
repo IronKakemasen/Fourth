@@ -9878,16 +9878,29 @@ void DebugContext::ImGuiDebugger::Render
 	CommandContextDiplomat& commandContextDiplomat_
 ) 
 {
-	//ヒエラルキーウィンドウの表示
-	hierarchyWindow->Show();
 	//シーンビューウィンドウの表示
 	sceneViewWindow->Show(finalRefBufferGpuHandle_);
 	//ワークスペースウィンドウの表示
 	workspaceWindow->Show();
+	//ヒエラルキーウィンドウの表示
+	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
+	//インスペクターウィンドウに渡す選択中クラスを決定する
+	DecideCurrentSelectTagName(hierarchySelect);
 	//インスペクターウィンドウの表示
-	inspectorWindow->Show("");
+	inspectorWindow->Show(currentSelectTagName);
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
+}
+void DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
+(
+	std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
+)
+{
+	if (hierarchySelection_.second)
+	{
+		currentSelectTagName.first = (InspectorDealClasses)hierarchySelection_.first;
+		currentSelectTagName.second = hierarchySelection_.second;
+	}
 }
 void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& commandContextDiplomat_)
 {
@@ -9917,6 +9930,20 @@ class DebugContext::ImGuiDebugger
 	class SceneViewWindow;
 	class WorkspaceWindow;
 public:
+	//各ウィンドウが取り扱うクラスのタグ。共有するのでここで定義
+	//新しく追加したら、Traitsと呼び出しの追加などなど。といってもそんな種類はないはず
+	//インスペクターウィンドウで取り扱えるクラスのタグ。
+	//基本的に、他ウィンドウのタグはすべて内包しているはず
+	enum class InspectorDealClasses
+	{
+		kGameObject,
+		kCount
+	};
+	enum class HierarchyDealClasses
+	{
+		kGameObject = InspectorDealClasses::kGameObject,
+		kCount
+	};
 	class HierarchyWindow;
 	ImGuiDebugger
 	(
@@ -9941,6 +9968,14 @@ public:
 private:
 	//commandListにImguiの描画コマンドを積む
 	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
+	//インスペクターウィンドウに渡す選択しているクラスの情報を決定する
+	void DecideCurrentSelectTagName
+	(
+		std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
+	);
+	//現在選択している対象のタグと名前。最終的にインスペクターウィンドウに渡す
+	std::pair<InspectorDealClasses, std::string const*> currentSelectTagName;
+	//デバッグウィンドウ群
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
 	std::unique_ptr<WorkspaceWindow> workspaceWindow;
@@ -9987,19 +10022,21 @@ namespace
 DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof proof_)
 {
 #ifndef NDEBUG
-	Reserve<Tag::kGameObject>();
+	Reserve<HierarchyDealClasses::kGameObject>();
 	ErrorMessageOutput::Assert::DetectError
 	(
-		callChecker == Tag::kCount,
+		callChecker == HierarchyDealClasses::kCount,
 		"なにかがリザーブされてない(エンジン)",
 		fileName
 	);
-	callChecker = Tag(0);
+	callChecker = HierarchyDealClasses(0);
 #endif
 }
-void DebugContext::ImGuiDebugger::HierarchyWindow::Show()
+std::pair<DebugContext::ImGuiDebugger::HierarchyDealClasses, std::string const*> 
+DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 {
 #ifndef NDEBUG
+	std::pair<HierarchyDealClasses, std::string const*> currentSelect;
 	//ウィンドウのサイズと位置を指定
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kHierarchyWindowRateX, ImGuiLayout::kHierarchyWindowRateY);
 	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kHierarchyWindowPosX, ImGuiLayout::kHierarchyWindowPosY);
@@ -10011,47 +10048,65 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 		ImGuiInterface::WindowAttach::kNoResize
 	);
 	//ゲームオブジェクト一覧表示
-	ShowChildWindow<Tag::kGameObject>();
+	ShowChildWindow<HierarchyDealClasses::kGameObject>(currentSelect);
 	//リストのクリア
-	Clear<Tag::kGameObject>();
+	Clear<HierarchyDealClasses::kGameObject>();
 	ErrorMessageOutput::Assert::DetectError
 	(
-		callChecker == Tag::kCount,
+		callChecker == HierarchyDealClasses::kCount,
 		"なにかがリザーブされてない(エンジン)",
 		fileName
 	);
-	callChecker = Tag(0);
+	callChecker = HierarchyDealClasses(0);
 #endif // !NDEBUG
+	return currentSelect;
 }
-template<DebugContext::ImGuiDebugger::HierarchyWindow::Tag tag>
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow()
+template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
+(
+	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+)
 {
 	if (ImGuiInterface::TreeNodeBool(TagTraits<tag>::kName))
 	{
+		//まずはアクティブリストから
 		ImGuiInterface::Text(kActiveListWindowName);
 		ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, kChildWIndowHeight);
 		auto const& dstActiveList = activeListArr.at((UINT)tag);
 		for (auto const* name_ : dstActiveList)
 		{
-			ImGuiInterface::Text(name_->c_str());
+			//セレクトしていたらそのときのHierarchyDealClassesと名前を記録する
+			if (ImGuiInterface::SelectableBool(name_->c_str()))
+			{
+				curSelect_.first = tag;
+				curSelect_.second = name_;
+			}
 		}
 		ImGuiInterface::EndChild();
 		//アクティブ・非アクティブリスト子ウィンドウ間のスペース
 		ImGuiInterface::Separator();
 		ImGuiInterface::Separator();
+		//次に非アクティブリスト
 		ImGuiInterface::Text(kInActiveListWindowName);
 		ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, kChildWIndowHeight);
 		auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
 		for (auto const* name_ : dstInActiveList)
 		{
-			ImGuiInterface::Text(name_->c_str());
+			if (ImGuiInterface::SelectableBool(name_->c_str()))
+			{
+				curSelect_.first = tag;
+				curSelect_.second = name_;
+			}
 		}
 		ImGuiInterface::EndChild();
 		ImGuiInterface::TreePop();
 	}
 }
 template
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContext::ImGuiDebugger::HierarchyWindow::Tag::kGameObject> ();
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject> 
+(
+	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindow.h ===
@@ -10060,19 +10115,12 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContex
 #include "../ImGuiDebugger.h"
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
-	//新しく追加したら、Traitsと呼び出しの追加などなど
-	//といってもそんな種類はないはず
-	enum class Tag
-	{
-		kGameObject,
-		kCount
-	};
 public:
 	//各種証明
 	struct GameObjectContextProof;
 	HierarchyWindow(NexusFieldProof proof_);
-	//ヒエラルキーウィンドウの表示
-	void Show();
+	//ヒエラルキーウィンドウの表示。セレクトした対象のタグとその名前を返す
+	std::pair<HierarchyDealClasses,std::string const*> Show();
 	//アクティブリストへの追加
 	template<typename ProofType>
 	void AddToActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
@@ -10086,13 +10134,13 @@ public:
 		inActiveListArr[UINT(ProofTypeTraits<ProofType>::kTag)].emplace_back(&name_);
 	}
 private:
-	template<Tag tag>
+	template<HierarchyDealClasses tag>
 	struct TagTraits;
 	//Proofからタグへ
 	template<typename ProofType>
 	struct ProofTypeTraits;
 	//サイズ確保
-	template<Tag tag>
+	template<HierarchyDealClasses tag>
 	void Reserve()
 	{
 		ErrorMessageOutput::Assert::DetectError
@@ -10104,11 +10152,11 @@ private:
 		UINT constexpr reserveSize = TagTraits<tag>::kListSize;
 		activeListArr[UINT(tag)].reserve(reserveSize);
 		inActiveListArr[UINT(tag)].reserve(reserveSize);
-		callChecker = Tag((UINT)callChecker + 1);
+		callChecker = HierarchyDealClasses((UINT)callChecker + 1);
 		Logger::Log("Reserved " + std::string(TagTraits<tag>::kName) + "Lists: " + std::to_string(reserveSize), "HierarchyWindow.h");
 	}
 	//クリア
-	template<Tag tag>
+	template<HierarchyDealClasses tag>
 	void Clear()
 	{
 		ErrorMessageOutput::Assert::DetectError
@@ -10119,22 +10167,22 @@ private:
 		);
 		activeListArr[UINT(tag)].clear();
 		inActiveListArr[UINT(tag)].clear();
-		callChecker = Tag((UINT)callChecker + 1);
+		callChecker = HierarchyDealClasses((UINT)callChecker + 1);
 	}
 	//子ウィンドウでリストを表示する
-	template<Tag tag>
-	void ShowChildWindow();
-	char const* kHierarchyWindowName	= "---Hierarchy---";
+	template<HierarchyDealClasses tag>
+	void ShowChildWindow(std::pair<HierarchyDealClasses, std::string const*>& curSelect_);
+	char const* kHierarchyWindowName	= "--- Hierarchy ---";
 	char const* kActiveListWindowName	= "[ ActiveList ]";
 	char const* kInActiveListWindowName	= "[ InActiveList ]";
-	static float constexpr kChildWIndowHeight = 275.0f;
-	std::array<std::vector<std::string const*> ,UINT(Tag::kCount)>  activeListArr;
-	std::array<std::vector<std::string const*>, UINT(Tag::kCount)>  inActiveListArr;
+	static float constexpr kChildWIndowHeight = 285.0f;
+	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
+	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
 	//デバッグ用
-	Tag callChecker = Tag(0);
+	HierarchyDealClasses callChecker = HierarchyDealClasses(0);
 };
 template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyWindow::Tag::kGameObject>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>
 {
 	static constexpr UINT kListSize = 1000;
 	static inline char const* kName = "GameObject";
@@ -10143,7 +10191,7 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
 {
-	static constexpr Tag kTag = Tag::kGameObject;
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kGameObject;
 };
 
 ========================================
@@ -10415,6 +10463,14 @@ void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_,
 	);
 #endif
 }
+bool ImGuiInterface::SelectableBool(char const* label_)
+{
+#ifndef NDEBUG
+	return ImGui::Selectable(label_);
+#else
+	return false;
+#endif
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
@@ -10493,6 +10549,8 @@ public:
 	static bool MenuItemBool(char const* label_);
 	//テクスチャ描画
 	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
+	//セレクト可能
+	static bool SelectableBool(char const* label_);
 private:
 	//アタッチフラグをImGuiように変換
 	static int ConvertAttachFlagsToImGuiStyle(WindowAttach flags_);
@@ -10596,9 +10654,13 @@ using namespace ProjectConfig::Debug;
 DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof proof_)
 {
 }
-void DebugContext::ImGuiDebugger::InspectorWindow::Show(std::string const& slectedName_)
+void DebugContext::ImGuiDebugger::InspectorWindow::Show
+(
+	std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_
+)
 {
 #ifndef NDEBUG
+	curSelectTagName = currentSelectTagName_;
 	//ウィンドウの位置とサイズを決定
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);
 	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
@@ -10621,9 +10683,9 @@ class DebugContext::ImGuiDebugger::InspectorWindow
 {
 public:
 	InspectorWindow(NexusFieldProof proof_);
-	void Show(std::string const& slectedName_);
+	void Show(std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_);
 private:
-	static inline char const* kWindowName = "---Inspector---";
+	static inline char const* kWindowName = "--- Inspector ---";
 };
 
 ========================================
@@ -10668,7 +10730,7 @@ public:
 	SceneViewWindow(NexusFieldProof proof_);
 	void Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_);
 private:
-	static inline char const* kWindowName = "---SceneView---";
+	static inline char const* kWindowName = "--- SceneView ---";
 };
 
 ========================================
@@ -10709,7 +10771,7 @@ public:
 	WorkspaceWindow(NexusFieldProof proof_);
 	void Show();
 private:
-	static inline char const* kWindowName = "---Workspace---";
+	static inline char const* kWindowName = "--- Workspace ---";
 };
 
 ========================================
@@ -27463,7 +27525,7 @@ namespace ProjectConfig
 			static float constexpr kInspectorWindowPosY		= kLittleSpaceY;
 			//ワークスペースウィンドウのポジション
 			static float constexpr kWorkspaceWindowPosX		= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
-			static float constexpr kWorkspaceWindowPosY		= kSceneViewWindowRateY + kLittleSpaceY * 2.0f;
+			static float constexpr kWorkspaceWindowPosY		= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
 		};
 #endif
 	}
@@ -28314,4 +28376,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 612
-Effective Lines  : 20687
+Effective Lines  : 20736

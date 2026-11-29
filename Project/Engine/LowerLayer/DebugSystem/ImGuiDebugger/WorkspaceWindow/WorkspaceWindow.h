@@ -11,7 +11,7 @@ public:
 
 private:
 
-	static inline char const* kWindowName = "---Workspace---";
+	static inline char const* kWindowName = "--- Workspace ---";
 
 
 };

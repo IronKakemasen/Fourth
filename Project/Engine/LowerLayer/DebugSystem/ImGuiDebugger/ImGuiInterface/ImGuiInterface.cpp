@@ -383,3 +383,18 @@ void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_,
 #endif
 
 }
+
+
+bool ImGuiInterface::SelectableBool(char const* label_)
+{
+#ifndef NDEBUG
+
+	return ImGui::Selectable(label_);
+
+#else
+
+	return false;
+
+#endif
+
+}
