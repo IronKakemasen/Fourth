@@ -159,7 +159,7 @@ float4 main(PSInput input) : SV_Target
         fineAlpha * distanceFade
     );
 
-    float3 majorColor = float3(0.52, 0.43, 0.28);
+    float3 majorColor = float3(0.58, 0.52, 0.35);
 
     color = lerp(
         color,
@@ -182,8 +182,8 @@ float4 main(PSInput input) : SV_Target
         abs(p.x)
     );
 
-    float3 xAxisColor = float3(0.65, 0.28, 0.27);
-    float3 zAxisColor = float3(0.28, 0.52, 0.36);
+    float3 xAxisColor = float3(0.50, 0.00, 0.10);
+    float3 zAxisColor = float3(0.0, 0.50, 0.38);
     
     axisX *= distanceFade;
     axisZ *= distanceFade;
@@ -193,3 +193,4 @@ float4 main(PSInput input) : SV_Target
 
     return float4(color, 1.0);
 }
+

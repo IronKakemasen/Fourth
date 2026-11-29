@@ -17,7 +17,7 @@
 #include "../../../Core/DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
 #include "../../../Core/DescriptorHeap/ViewCreator/ViewCreator.h"
 
-
+#include "../../../../../External/AI/ImGui/ImGuiVisual.h"
 
 
 void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
@@ -67,27 +67,9 @@ void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
 
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-	ImGuiStyle& style = ImGui::GetStyle();
+	//AIに書いてもらったビジュアル設定
+	ImGuiVisualAI::ApplyModernStyle();
 
-	//テキスト
-	style.Colors[ImGuiCol_Text] =
-		ImVec4(0xDC / 255.0f, 0xE6 / 255.0f, 0xEF / 255.0f, 1.0f);
-
-	//通常時
-	style.Colors[ImGuiCol_Border] =
-		ImVec4(0x45 / 255.0f, 0x4B / 255.0f, 0x55 / 255.0f, 1.0f);
-
-	//選択時
-	style.Colors[ImGuiCol_Header] =
-		ImVec4(0x35 / 255.0f, 0xA9 / 255.0f, 0xC9 / 255.0f, 1.0f);
-	style.Colors[ImGuiCol_HeaderHovered] =
-		ImVec4(0x35 / 255.0f, 0xA9 / 255.0f, 0xC9 / 255.0f, 0.8f);
-	style.Colors[ImGuiCol_HeaderActive] =
-		ImVec4(0x35 / 255.0f, 0xA9 / 255.0f, 0xC9 / 255.0f, 1.0f);
-
-	//警告時
-	style.Colors[ImGuiCol_PlotHistogram] =
-		ImVec4(0xC7 / 255.0f, 0x8B / 255.0f, 0x45 / 255.0f, 1.0f);
 
 	Logger::Log("Complete ImGui Initializing", "ImGuiSetUpper.cpp");
 

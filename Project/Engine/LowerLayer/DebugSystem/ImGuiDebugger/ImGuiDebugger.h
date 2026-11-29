@@ -9,6 +9,7 @@ class DebugContext::ImGuiDebugger
 public:
 
 	class HierarchyWindow;
+	class SceneViewWindow;
 
 	ImGuiDebugger
 	(
@@ -37,6 +38,10 @@ public:
 
 private:
 
+	//commandListにImguiの描画コマンドを積む
+	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
+
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
+	std::unique_ptr<SceneViewWindow> sceneViewWindow;
 };
 

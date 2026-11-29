@@ -59,18 +59,17 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
-	DebugContextDiplomat& debugContextDiplomat_
+	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_
 )
 {
+	//デバッグUI表示用
+#ifndef NDEBUG
+
 	//デバッグコンテキストの代行者
 	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加したいので
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	//GameObjectContextである証
 	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
-
-
-	//デバッグUI表示用
-#ifndef NDEBUG
 
 	UINT objCnt{};
 	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();

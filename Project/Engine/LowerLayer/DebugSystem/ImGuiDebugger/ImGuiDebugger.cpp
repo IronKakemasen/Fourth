@@ -2,15 +2,14 @@
 #include "ImGuiDebugger.h"
 #include "ImGuiSetUpper/ImGuiSetUpper.h"
 #include "ImGuiInclude.h"
-#include "ImGuiInterface/ImGuiInterface.h"
 #include "HierarchyWindow/HierarchyWindow.h"
+#include "SceneViewWindow/SceneViewWindow.h"
+
 
 //外部
 #include "../../Core/Command/CommandContextDiplomats.h"
 
 
-using namespace ProjectConfig;
-using namespace ProjectConfig::Debug;
 
 namespace
 {
@@ -35,6 +34,10 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 
 	hierarchyWindow = std::make_unique<HierarchyWindow>(proof_);
 	Logger::Log("Instantiate: hierarchyWindow", fileName);
+
+	sceneViewWindow = std::make_unique<SceneViewWindow>(proof_);
+	Logger::Log("Instantiate: SceneViewWindow", fileName);
+
 }
 
 DebugContext::ImGuiDebugger::~ImGuiDebugger() {}
@@ -63,36 +66,22 @@ void DebugContext::ImGuiDebugger::Render
 	CommandContextDiplomat& commandContextDiplomat_
 ) 
 {
-#ifndef NDEBUG
 
 	//ヒエラルキーウィンドウの表示
-	hierarchyWindow->ShowHierarchyWindow();
+	hierarchyWindow->Show();
 
+	//シーンビューウィンドウの表示
+	sceneViewWindow->Show(finalRefBufferGpuHandle_);
 
-	static float const imageWidth  = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
-	static float const imageheight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
+	//commandListにImguiの描画コマンドを積む
+	RenderDrawData(commandContextDiplomat_);
 
-	//ウィンドウの位置とサイズを決定
-	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kSceneViewWindowRateX, ImGuiLayout::kSceneViewWindowRateY);
-	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kHierarchyWindowRateX, 0.0f);
+}
 
-	//最終描画結果をImGUiウィンドウで描画
-	ImGui::Begin
-	(
-		"SceneView",
-		nullptr, 
-		ImGuiWindowFlags_NoMove		|
-		ImGuiWindowFlags_NoCollapse |
-		ImGuiWindowFlags_NoResize
-	);
+void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& commandContextDiplomat_)
+{
 
-
-	ImGui::Image
-	(
-		ImMapTextures(finalRefBufferGpuHandle_.ptr), 
-		ImVec2(imageWidth, imageheight)
-	);
-	ImGui::End();
+#ifndef NDEBUG
 
 	//コマンドリストを借りる
 	auto* cndList = &commandContextDiplomat_.Access<CommandContext::ToolLender>().
