@@ -9629,11 +9629,18 @@ private:
 #pragma once
 #include "DebugExecutionAgent.h"
 class RenderContext;
+class GameObjectContext;
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
 private:
 	friend class RenderContext;
 	explicit RenderContextProof() = default;
+};
+struct DebugContext::ExecutionAgent::InspectorWindowWriterLicence
+{
+private:
+	friend class GameObjectContext;
+	explicit InspectorWindowWriterLicence() = default;
 };
 
 ========================================
@@ -9693,6 +9700,11 @@ void DebugContext::ExecutionAgent::RenderImGui
 {
 	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
 }
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string const*> const& 
+DebugContext::ExecutionAgent::WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_)
+{
+	return imGuiDebugger->WatchCurrentSelectTagName(AgentKey{});
+}
 template<>
 void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
 (DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
@@ -9720,20 +9732,26 @@ void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugExecutionAgent\DebugExecutionAgent.h ===
 ========================================
 #pragma once
-#include "../../DebugContext.h"
+#include "../../ImGuiDebugger/ImGuiDebugger.h"
 class DebugContext::ExecutionAgent
 {
 public:
 	struct RenderContextProof;
+	//インスペクターウィンドウに書き込む者の証
+	struct InspectorWindowWriterLicence;
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
 		DebugContext& debugContext_
 	);
+	//ヒエラルキーウィンドウに名前を登録する
 	template<typename ProofType>
 	void AddToHierarchyWindowAsActive(ProofType proof_ , std::string const& name_);
 	template<typename ProofType>
 	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
+	//インスペクターウィンドウでフォーカスしている名前とタグを返す
+	std::pair<ImGuiDebugger::InspectorDealClasses, std::string const*> const& 
+		WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_);
 	void InstantiateImguiDebugger
 	(
 		NexusFieldProof proof_,
@@ -9869,6 +9887,15 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
+	//ImGuiのレイアウトの都合上、こちらへ移動しました
+	//ワークスペースウィンドウの表示
+	workspaceWindow->Show();
+	//ヒエラルキーウィンドウの表示
+	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
+	//インスペクターウィンドウに渡す選択中クラスを決定する
+	DecideCurrentSelectTagName(hierarchySelect);
+	//インスペクターウィンドウの表示
+	inspectorWindow->Show(currentSelectTagName);
 #endif
 }
 void DebugContext::ImGuiDebugger::Render
@@ -9880,14 +9907,6 @@ void DebugContext::ImGuiDebugger::Render
 {
 	//シーンビューウィンドウの表示
 	sceneViewWindow->Show(finalRefBufferGpuHandle_);
-	//ワークスペースウィンドウの表示
-	workspaceWindow->Show();
-	//ヒエラルキーウィンドウの表示
-	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
-	//インスペクターウィンドウに渡す選択中クラスを決定する
-	DecideCurrentSelectTagName(hierarchySelect);
-	//インスペクターウィンドウの表示
-	inspectorWindow->Show(currentSelectTagName);
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
 }
@@ -9898,7 +9917,7 @@ void DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
 {
 	if (hierarchySelection_.second)
 	{
-		currentSelectTagName.first = (InspectorDealClasses)hierarchySelection_.first;
+		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
 		currentSelectTagName.second = hierarchySelection_.second;
 	}
 }
@@ -9913,6 +9932,10 @@ void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& command
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), cndList);
 #endif
 }
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string const*> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
+{
+	return currentSelectTagName; 
+}
 DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHierarchyWindow(AgentKey key_)
 {
 	return *hierarchyWindow;
@@ -9925,10 +9948,6 @@ DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHi
 #include "../DebugContext.h"
 class DebugContext::ImGuiDebugger
 {
-	class SetUpper;
-	class InspectorWindow;
-	class SceneViewWindow;
-	class WorkspaceWindow;
 public:
 	//各ウィンドウが取り扱うクラスのタグ。共有するのでここで定義
 	//新しく追加したら、Traitsと呼び出しの追加などなど。といってもそんな種類はないはず
@@ -9939,12 +9958,18 @@ public:
 		kGameObject,
 		kCount
 	};
+private:
+	class SetUpper;
+	class SceneViewWindow;
+	class WorkspaceWindow;
 	enum class HierarchyDealClasses
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
 		kCount
 	};
+public:
 	class HierarchyWindow;
+	class InspectorWindow;
 	ImGuiDebugger
 	(
 		NexusFieldProof proof_,
@@ -9965,6 +9990,8 @@ public:
 		CommandContextDiplomat& commandContextDiplomat_
 	);
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
+	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
+	std::pair<InspectorDealClasses, std::string const*> const& WatchCurrentSelectTagName(AgentKey key_) const;
 private:
 	//commandListにImguiの描画コマンドを積む
 	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
@@ -10035,8 +10062,8 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof pr
 std::pair<DebugContext::ImGuiDebugger::HierarchyDealClasses, std::string const*> 
 DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 {
-#ifndef NDEBUG
 	std::pair<HierarchyDealClasses, std::string const*> currentSelect;
+#ifndef NDEBUG
 	//ウィンドウのサイズと位置を指定
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kHierarchyWindowRateX, ImGuiLayout::kHierarchyWindowRateY);
 	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kHierarchyWindowPosX, ImGuiLayout::kHierarchyWindowPosY);
@@ -10173,8 +10200,8 @@ private:
 	template<HierarchyDealClasses tag>
 	void ShowChildWindow(std::pair<HierarchyDealClasses, std::string const*>& curSelect_);
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
-	char const* kActiveListWindowName	= "[ ActiveList ]";
-	char const* kInActiveListWindowName	= "[ InActiveList ]";
+	char const* kActiveListWindowName	= "[ Active ]";
+	char const* kInActiveListWindowName	= "[ InActive ]";
 	static float constexpr kChildWIndowHeight = 285.0f;
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
@@ -10649,14 +10676,13 @@ class DebugContext::ImGuiDebugger::SetUpper
 ========================================
 #include "PreCompileHeader.h"
 #include "InspectorWindow.h"
-#include "ImGuiInterface.h"
 using namespace ProjectConfig::Debug;
 DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof proof_)
 {
 }
 void DebugContext::ImGuiDebugger::InspectorWindow::Show
 (
-	std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_
+	[[maybe_unused]]std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_
 )
 {
 #ifndef NDEBUG
@@ -10665,13 +10691,22 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);
 	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
 	//最終描画結果をImGUiウィンドウで描画
-	ImGuiInterface::Window window
-	(
-		kWindowName,
-		ImGuiInterface::WindowAttach::kNoCollapse |
-		ImGuiInterface::WindowAttach::kNoResize
-	);
+	ImGuiInterface::Window window(kWindowName, kWindowAttach);
+	if (curSelectTagName.second)
+	{
+		ImGuiInterface::Separator();
+		ImGuiInterface::Text(NameTable(curSelectTagName.first));
+		ImGuiInterface::Separator();
+	}
 #endif
+}
+char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDealClasses type_)const
+{
+	static char const* nameTable[(UINT)InspectorDealClasses::kCount] =
+	{
+		"< GameObject >"
+	};
+	return nameTable[UINT(type_)];
 }
 
 ========================================
@@ -10679,13 +10714,18 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 ========================================
 #pragma once
 #include "../ImGuiDebugger.h"
+#include "ImGuiInterface.h"
 class DebugContext::ImGuiDebugger::InspectorWindow
 {
 public:
 	InspectorWindow(NexusFieldProof proof_);
 	void Show(std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_);
-private:
+	//他クラスでインスペクターウィンドウ設定の共有のため
 	static inline char const* kWindowName = "--- Inspector ---";
+	static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
+private:
+	char const* NameTable(InspectorDealClasses type_)const;
+	std::pair<InspectorDealClasses, std::string const*> curSelectTagName;
 };
 
 ========================================
@@ -12170,7 +12210,7 @@ public:
 	{
 		//危険は完全に防げていないが…
 		Material::CheckIsMaterialTypeAttachable<type>();
-		auto& materialUniqueRef = std::get<std::unique_ptr<typename Material::MaterialTypeTraits<type>::dataType>>(dst_.params);
+		auto& materialUniqueRef = GetMaterialRef<type>(dst_);
 #ifdef _DEBUG
 		ErrorMessageOutput::Assert::DetectError
 		(
@@ -12185,6 +12225,19 @@ public:
 		WriteMaterialIndex<type>(dst_.materialID);
 		materialUniqueRef = std::make_unique<typename Material::MaterialTypeTraits<type>::dataType>();
 		return *materialUniqueRef;
+	}
+	//できればテンプレートで済ませたかったが…
+	void Attach(Materials& dst_, Material::Type type_)
+	{
+		switch (type_)
+		{
+		case Material::Type::kStandard:
+			Attach<Material::Type::kStandard>(dst_);
+			break;
+		case Material::Type::kGridLine:
+			Attach<Material::Type::kGridLine>(dst_);
+			break;
+		}
 	}
 private:
 	//マテリアルIDの指す先の実データに該当マテリアルのインデックスを書き込む
@@ -12202,6 +12255,11 @@ private:
 	MaterialIndexDispatcher& materialIndexDispatcher;
 	//マテリアル配列インデックス群のバッファにバッチングするためにデータを記録する
 	MaterialDataBatcher& materialDataBatcher;
+	template<Material::Type type>
+	auto& GetMaterialRef(Materials& dst_)
+	{
+		return std::get<std::unique_ptr<typename Material::MaterialTypeTraits<type>::dataType>>(dst_.params);
+	}
 };
 
 ========================================
@@ -13541,15 +13599,6 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 	{
 		//モデルの要素を組み立てる
 		auto [modelConstants, meshletSize] = AssembleModelDescParts(modelFileName_);
-		//マテリアルの入れ物を作成する
-		//サブメッシュ分用意する
-		std::vector<Materials> materials;
-		materials.reserve(meshletSize.size());
-		for (UINT k = 0;k < meshletSize.size();++k)
-		{
-			//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
-			materials.emplace_back(materialAttacher->CreateMaterials());
-		}
 		///一つのDescに詰める
 		ModelDescription modelDesc
 		(
@@ -13557,6 +13606,16 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 			modelConstants,
 			modelRenderStates_,
 			meshletSize
+		);
+		//マテリアルの入れ物を作成し、該当マテリアルをアタッチする
+		//サブメッシュ分用意する
+		std::vector<Materials> materials;
+		CreateMaterials
+		(
+			modelFileName_,
+			materials,
+			meshletSize.size(),
+			modelRenderStates_
 		);
 		///モデルクラスのインスタンス化
 		modelUniques.emplace_back
@@ -13572,33 +13631,46 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 	renderStatesCache.append_range(modelRenderStates_);
 	return modelUniques;
 }
-void ModelContext::ModelCreator::InputMaterialStandard(std::string const& modelFileName_, Model& model_)
+void ModelContext::ModelCreator::CreateMaterials
+(
+	std::string const& modelFileName_,
+	std::vector<Materials>& dst_,
+	size_t numMesh_,
+	std::vector<RenderState> const& modelRenderStates_
+)
 {
-	auto const numMesh = model_.changeableParams.materialsContainer.size();
-	//モデルのレンダーステートにMaterialStandardタイプがあるかチェック
-#ifdef _DEBUG
-	UINT passCnt{};
-	for (auto const& renderState : model_.modelDesc.WatchRenderStates())
+	dst_.reserve(numMesh_);
+	//アタッチするマテリアルタイプを調べるためのフラグ配列
+	std::array<bool, (UINT)Material::Type::kOffscreen> vaildatedMaterialFlags{};
+	for (auto const& renderState : modelRenderStates_)
 	{
 		for (auto const& materialType : renderState.materialTypes)
 		{
-			if (materialType == Material::Type::kStandard) passCnt++;
+			//該当マテリアルタイプのフラグをオンに
+			vaildatedMaterialFlags[UINT(materialType)] = true;
+			if (materialType == Material::Type::kStandard)
+			{
+				//Material::Standardはデータが存在するので、アタッチするなら
+				//モデルファイル名からマテリアルデータを拾う
+				std::vector<Material::StandardGPU> src = modelDescAssembler->LoadModelMaterialData(modelFileName_);
+			}
 		}
 	}
-	ErrorMessageOutput::Assert::DetectError
-	(
-		passCnt == numMesh,
-		model_.WatchName() + ": MaterialStandardをレンダーステートに登録していないのに入力すな",
-		fileName
-	);
-#endif // _DEBUG
-	//モデルファイル名からマテリアルデータを拾う
-	std::vector<Material::StandardGPU> src = modelDescAssembler->LoadModelMaterialData(modelFileName_);
-	//データ入力
-	for (size_t i = 0;i < numMesh;++i)
+	//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
+	for (UINT k = 0;k < numMesh_;++k)
 	{
-		auto& dst = model_.changeableParams.materialsContainer[i];
-		dst.Ref<Material::Type::kStandard>() = src[i];
+		auto& materials = dst_.emplace_back(materialAttacher->CreateMaterials());
+	}
+	//マテリアル(マテリアルクラス)をアタッチする
+	for (size_t i = 0;i < vaildatedMaterialFlags.size();++i)
+	{
+		if (vaildatedMaterialFlags[i])
+		{
+			for (UINT k = 0;k < numMesh_;++k)
+			{
+				materialAttacher->Attach(dst_[k], Material::Type(i));
+			}
+		}
 	}
 }
 std::vector<RenderState>const& ModelContext::ModelCreator::WatchRenderStateCache(AgentKey key_)const
@@ -13643,6 +13715,7 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create<Model::Me
 //外部
 //パフォーマンスのため
 #include "../../Material/MaterialContext.h"
+//残念ながら、マテリアルタイプの分岐を追記しなくてはいけなくなりました
 class ModelContext::ModelCreator
 {
 	class ModelDescAssembler;
@@ -13668,13 +13741,20 @@ public:
 		UINT const numCreate_,
 		std::string const& modelName_
 	);
-	//モデルのMaterial::StandardGPUをモデルファイルから入力する
-	void InputMaterialStandard(std::string const& modelFileName_, Model& model_);
 	//PSO生成時に必要
 	std::vector<RenderState> const& WatchRenderStateCache(AgentKey key_)const;
 	//↑を呼出し後、renderStatesCacheは削除
 	void DeleteRenderStateCache(NexusFieldProof proof_, AgentKey key_);
 private:
+	//マテリアルを作成しそのIDを付与。modelRenderStates_のマテリアルタイプから
+	//マテリアルをアタッチする
+	void CreateMaterials
+	(
+		std::string const& modelFileName_,
+		std::vector<Materials>& dst_,
+		size_t numMesh_,
+		std::vector<RenderState> const& modelRenderStates_
+	);
 	ModelDescParts AssembleModelDescParts
 	(
 		std::string const& modelFileName_
@@ -13685,7 +13765,7 @@ private:
 	std::unique_ptr<ModelDescAssembler> modelDescAssembler;
 	//PSO生成時に生成された全モデルのレンダーステートパターンが必要
 	std::vector<RenderState> renderStatesCache;
-	//モデルに必須のマテリアルをアタッチする
+	//モデルにrenderStateにあったマテリアルタイプから該当のマテリアルをアタッチする
 	MaterialContext::MaterialAttacher* materialAttacher;
 };
 
@@ -15674,10 +15754,6 @@ ModelContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, ModelCr
 ModelContext::FrontlineSystems::~FrontlineSystems()
 {
 }
-void ModelContext::FrontlineSystems::InputMaterialStandard(std::string const& modelFileName_, Model& model_)
-{
-	modelCreator.InputMaterialStandard(modelFileName_, model_);
-}
 template<Model::MeshUpdateType modelType>
 void ModelContext::FrontlineSystems::UpdateModelTransform()
 {
@@ -15772,8 +15848,6 @@ public:
 			)
 		);
 	}
-	//モデルファイルからMaterialStandardを入力する
-	void InputMaterialStandard(std::string const& modelFileName_, Model& model_);
 	//モデルのトランスフォームのアップデート
 	template<Model::MeshUpdateType modelType>
 	void UpdateModelTransform();
@@ -16107,6 +16181,82 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\ModelManuplater\ModelManuplater.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "ModelManuplater.h"
+#include "../ModelStructure/Model.h"
+ModelManuplater::ModelManuplater()
+{
+}
+void ModelManuplater::SetModel(Model* model_)
+{
+	assert(model_);
+	model = model_;
+}
+void ModelManuplater::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+{
+	assert(model);
+	model->ChangeBlendMode(dst_);
+}
+void ModelManuplater::ChangeMaterialType(Material::Type dst_)
+{
+	assert(model);
+	model->ChangeMaterialType(dst_);
+}
+void ModelManuplater::ChangeVisible(bool dst_)
+{
+	assert(model);
+	model->ChangeVisible(dst_);
+}
+Materials& ModelManuplater::RefMaterials(size_t index_)
+{
+	return model->RefMaterials(index_);
+}
+std::span<Materials> ModelManuplater::RefMaterialsContainer()
+{
+	assert(model);
+	return model->RefMaterialsContainer();
+}
+Transform& ModelManuplater::RefTransform(size_t index_)
+{
+	assert(model);
+	return model->RefTransform(index_);
+}
+std::span<Transform> ModelManuplater::RefTransforms()
+{
+	assert(model);
+	return model->RefTransforms();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\ModelManuplater\ModelManuplater.h ===
+========================================
+#pragma once
+#include "../../../RenderStateComponent.h"
+#include "../../../../../Assets/Shared/Material.h"
+class Model;
+class Transform;
+class Materials;
+//モデルの入れ物的な。ゲームオブジェクトにアタッチできる
+class ModelManuplater
+{
+public:
+	ModelManuplater();
+	void SetModel(Model* model_);
+	//上位レイヤーでモデルのパラメーターを弄るときに
+	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
+	void ChangeMaterialType(Material::Type dst_);
+	void ChangeVisible(bool dst_);
+	Materials& RefMaterials(size_t index_);
+	std::span<Materials> RefMaterialsContainer();
+	Transform& RefTransform(size_t index_);
+	std::span<Transform> RefTransforms();
+private:
+	Model* model = nullptr;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\ModelStructure\Model.cpp ===
 ========================================
 #include "PreCompileHeader.h"
@@ -16266,6 +16416,7 @@ private:
 	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
 	friend class ModelContext;
 	friend class RenderContext;
+	friend class ModelManuplater;
 	//そのパスで描画するかどうかで利用
 	bool DoesDraw
 	(
@@ -16425,17 +16576,6 @@ ModelDescription::ModelDescription
 			errorMsg += "「そのMeshTypeは選択不可(最低限処置)」";
 		}
 		if(renderState.materialTypes.size() == 0) errorMsg += "MaterialTypeが設定されていない";
-		for (auto const& material : renderState.materialTypes)
-		{
-			if
-			(
-				material == Material::Type::kOffscreen ||
-				(UINT)material >= (UINT)Material::Type::kCount
-			)
-			{
-				errorMsg += "「そのMaterialTypeは選択不可(最低限処置)」";
-			}
-		}
 	}
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ + errorMsg, fileName);
 	if (renderStates.size() == 0)		errorMsg += "「renderStatesが空」";
@@ -20498,7 +20638,8 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderStates.emplace_back(std::move(renderState));
 	plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
-	sceneInitInterface_.AttachMaterial<Material::Type::kGridLine>(plane->RefMaterials(0));
+	auto& a = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
+	a.SetModel(plane);
 }
 //更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 //検索などはできる
@@ -20665,7 +20806,10 @@ private:
 //外部
 #include "../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../LowerLayer/DebugSystem/ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
-GameObjectContext::FrontlineSystems::GameObjController::GameObjController(NexusFieldProof proof_)
+GameObjectContext::FrontlineSystems::GameObjController::GameObjController
+(
+	NexusFieldProof proof_
+)
 {
 	objDebugger = std::make_unique<ObjDebugger>(proof_);
 }
@@ -20680,24 +20824,8 @@ void GameObjectContext::FrontlineSystems::GameObjController::Run
 )
 {
 	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
-}
-void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFrameFlag(ObjLibrary& objLibrary_)
-{
-	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
-	//トランスフォームのフレームフラグ関連をリセットする
-	for (auto* obj : sortedObjContainer)
-	{
-		if (!obj->IsActive())
-		{
-			continue;
-		}
-		auto* trans = obj->GetSystemPtr<Transform>();
-		if (!trans) continue;
-		//更新1フレームガードをリセット
-		trans->ResetFrameFlag();
-		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
-		trans->DecrementNeedOverrideBufferCnt();
-	}
+	//インスペクターウィンドウにフォーカスされているゲームオブジェクトの情報を表示
+	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_);
 }
 void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 (
@@ -20706,10 +20834,10 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	//デバッグUI表示用
 #ifndef NDEBUG
-	//デバッグコンテキストの代行者
-	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加したいので
+	//ヒエラルキーウィンドウへ名前登録用
+	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加する
+	//パファーマンスを優先したいのでこのメソッド内で名前を登録します
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	//GameObjectContextである証
 	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
@@ -20766,6 +20894,24 @@ void GameObjectContext::FrontlineSystems::GameObjController::InitAllGameObj
 	for (auto* obj : sortedObjContainer)
 	{
 		obj->Start(sceneRuntimeInterface);
+	}
+}
+void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFrameFlag(ObjLibrary& objLibrary_)
+{
+	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
+	//トランスフォームのフレームフラグ関連をリセットする
+	for (auto* obj : sortedObjContainer)
+	{
+		if (!obj->IsActive())
+		{
+			continue;
+		}
+		auto* trans = obj->GetSystemPtr<Transform>();
+		if (!trans) continue;
+		//更新1フレームガードをリセット
+		trans->ResetFrameFlag();
+		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
+		trans->DecrementNeedOverrideBufferCnt();
 	}
 }
 
@@ -20844,10 +20990,55 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 ========================================
 #include "PreCompileHeader.h"
 #include "ObjDebugger.h"
+#include "../../GameObjLibrary/GameObjLibrary.h"
+//外部
 #include "ImGuiInterface.h"
+#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/ImGuiInterface/ImGuiInterface.h"
 using namespace ProjectConfig;
-GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger(NexusFieldProof proof_)
+GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger
+(
+	NexusFieldProof proof_
+)
 {
+}
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowObjectInfoInInspector
+(
+	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_,
+	[[maybe_unused]]ObjLibrary& objLibrary_
+)
+{
+#ifndef NDEBUG
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& currentFocusedNameTag = 
+		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	//ゲームオブジェクトをフォーカスしているのか
+	if (currentFocusedNameTag.first == DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject)
+	{
+		//名前は入っているか
+		if (currentFocusedNameTag.second)
+		{
+			//該当ゲームオブジェクトを検索用名簿
+			auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
+			//ソートされたオブジェコンテナ
+			auto& sortedObjContaier = objLibrary_.RefSortedObjContainer();
+			//名前があるか探す
+			auto itr = std::find(nameList.begin(), nameList.end(), *currentFocusedNameTag.second);
+			//見つかった場所のインデックスを計算
+			size_t index{};
+			if (itr != nameList.end()) index = std::distance(nameList.begin(), itr);
+			else return;
+			ImGuiInterface::Window inspectorWindow
+			(
+				DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
+				DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
+			);
+			auto const nameCnv = "\"" + (*itr) + "\"";
+			ImGuiInterface::Text(nameCnv.c_str());
+		}
+	}
+#endif // !NDEBUG
 }
 
 ========================================
@@ -20859,6 +21050,12 @@ class GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger
 {
 public:
 	ObjDebugger(NexusFieldProof proof_);
+	//フォーカスされたゲームオブジェクトの情報をインスペクターウィンドウに描画する
+	void ShowObjectInfoInInspector
+	(
+		DebugContextDiplomat& debugContextDiplomat_,
+		ObjLibrary& objLibrary_
+	);
 private:
 };
 
@@ -21123,10 +21320,12 @@ private:
 ========================================
 #pragma once
 #include "../../../Math/Transform/Transform.h"
+#include "../../../LowerLayer/Resource/Model/ModelManuplater/ModelManuplater.h"
 using GameObjSystems = 
 std::tuple
 <
-	std::unique_ptr<Transform>
+	std::unique_ptr<Transform>,
+	std::unique_ptr<ModelManuplater>
 >;
 
 ========================================
@@ -26490,23 +26689,11 @@ public:
 		}
 		return models;
 	}
-	//モデルファイルからMaterial::StandardGPUを入力する
-	//さきにMaterial::Type::kStandardをアタッチしてね
-	void InputModelMaterialStandardFromFile(std::string const& modelFileName_, Model& model_)
-	{
-		modelSystems.InputMaterialStandard(modelFileName_, model_);
-	}
 	//ゲームオブジェクトにシステムをアタッチする
 	template<typename SystemType>
 	SystemType& AttachSystem(GameObjectBehavior& obj_)
 	{
 		return objSystems.AttachSystem<SystemType>(obj_);
-	}
-	//描画対象にマテリアルをアタッチする
-	template<Material::Type type>
-	auto& AttachMaterial(Materials& dst_)
-	{
-		return materialSystems.AttachMaterial<type>(dst_);
 	}
 private:
 	CameraContext::FrontlineSystems& cameraSystems;
@@ -27398,6 +27585,7 @@ void Nexus::Run(aFourthProof proof_)
 #include <variant>
 #include <type_traits> 
 #include <bit>
+#include <set>
 #include "../Math/MathConstants.h"
 //abort()やassert()でエラーを吐いて文字列を出力する
 #include "../LowerLayer/DebugSystem/ErrorMessageOutput/ErrorMessageOutput.h"
@@ -27473,22 +27661,23 @@ namespace ProjectConfig
 			kMaterialIndexGroupArr = 200
 		};
 		constexpr D3D_SHADER_MODEL kRequiredShaderModel = D3D_SHADER_MODEL_6_6;
-		constexpr DXGI_FORMAT kSwapChainBufferFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
+		constexpr DXGI_FORMAT kSwapChainBufferFormat	= DXGI_FORMAT_R16G16B16A16_FLOAT;
 	}
 	namespace Debug
 	{
 #ifdef _DEBUG
 		//DebugLayer
-		constexpr bool kEnableDebugLayer = true;
+		constexpr bool kEnableDebugLayer		= true;
 		//ポインター破壊検知
-		constexpr bool kEnablePointerValidator = true;
+		constexpr bool kEnablePointerValidator	= true;
 		//Comptrのリークチェック
-		constexpr bool kEnableLeakChecker = true;
+		constexpr bool kEnableLeakChecker		= true;
 		//Jsonファイルを読み込むときに型チェックを行うかどうか
-		constexpr bool kEnableJsonDataCheck = true;
+		constexpr bool kEnableJsonDataCheck		= false;
 #endif // DEBUG
 #ifndef NDEBUG
-		constexpr bool kEnableImGuiCallCheck = true;
+		//ImGuiのメソッド呼び出しの整合チェック
+		constexpr bool kEnableImGuiCallCheck = false;
 		struct ImGuiLayout
 		{
 		private:
@@ -27496,43 +27685,39 @@ namespace ProjectConfig
 			static float constexpr kLittleSpaceY = 0.005f;
 		public:
 			//シーンビューのサイズ
-			static float constexpr kSceneViewImageRateX		= 0.675f;
-			static float constexpr kSceneViewImageRateY		= kSceneViewImageRateX;
+			static float constexpr kSceneViewImageRateX	 = 0.675f;
+			static float constexpr kSceneViewImageRateY	 = kSceneViewImageRateX;
 			//シーンビューウィンドウのサイズ
-			static float constexpr kSceneViewWindowRateX	= kSceneViewImageRateX + 0.0125f;
-			static float constexpr kSceneViewWindowRateY	= kSceneViewImageRateY + 0.071f;
+			static float constexpr kSceneViewWindowRateX = kSceneViewImageRateX + 0.0125f;
+			static float constexpr kSceneViewWindowRateY = kSceneViewImageRateY + 0.071f;
 			//ヒエラルキーウィンドウのサイズ
-			static float constexpr kHierarchyWindowRateX	= 0.125f;
-			static float constexpr kHierarchyWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+			static float constexpr kHierarchyWindowRateX = 0.125f;
+			static float constexpr kHierarchyWindowRateY = 1.0f - kLittleSpaceY * 2.0f;
 			//インスペクターウィンドウのサイズ
-			static float constexpr kInspectorWindowRateX	= 
-				(1.0f - (kSceneViewWindowRateX + kHierarchyWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
-			static float constexpr kInspectorWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+			static float constexpr kInspectorWindowRateX = (1.0f - (kSceneViewWindowRateX + kHierarchyWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX;
+			static float constexpr kInspectorWindowRateY = 1.0f - kLittleSpaceY * 2.0f;
 			//ワークスペースウィンドウのサイズ
-			static float constexpr kWorkspaceWindowRateX	= 
-				(1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
-			static float constexpr kWorkspaceWindowRateY	= 
-				(1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
+			static float constexpr kWorkspaceWindowRateX = (1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
+			static float constexpr kWorkspaceWindowRateY = (1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
 			//ヒエラルキーウィンドウのポジション
-			static float constexpr kHierarchyWindowPosX		= kLittleSpaceX;
-			static float constexpr kHierarchyWindowPosY		= kLittleSpaceY;
+			static float constexpr kHierarchyWindowPosX	= kLittleSpaceX;
+			static float constexpr kHierarchyWindowPosY	= kLittleSpaceY;
 			//シーンビューウィンドウのポジション
-			static float constexpr kSceneViewWindowPosX		= kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
-			static float constexpr kSceneViewWindowPosY		= kLittleSpaceY;
+			static float constexpr kSceneViewWindowPosX	= kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
+			static float constexpr kSceneViewWindowPosY	= kLittleSpaceY;
 			//インスペクターウィンドウのポジション
-			static float constexpr kInspectorWindowPosX		= 
-				kSceneViewWindowPosX + kSceneViewWindowRateX + kLittleSpaceX;
-			static float constexpr kInspectorWindowPosY		= kLittleSpaceY;
+			static float constexpr kInspectorWindowPosX	= kSceneViewWindowPosX + kSceneViewWindowRateX + kLittleSpaceX;
+			static float constexpr kInspectorWindowPosY	= kLittleSpaceY;
 			//ワークスペースウィンドウのポジション
-			static float constexpr kWorkspaceWindowPosX		= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
-			static float constexpr kWorkspaceWindowPosY		= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
+			static float constexpr kWorkspaceWindowPosX	= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
+			static float constexpr kWorkspaceWindowPosY	= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
 		};
 #endif
 	}
 	namespace Core
 	{
 		constexpr uint32_t kNumDescriptorsRTVHeap = 16;
-		constexpr uint32_t kNumDescriptorSRVHeap = 1024;
+		constexpr uint32_t kNumDescriptorSRVHeap  = 1024;
 		constexpr uint32_t kNumDescriptorsDSVHeap = 16;
 	}
 	namespace Texture
@@ -28375,5 +28560,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 612
-Effective Lines  : 20736
+Total Files      : 614
+Effective Lines  : 20882

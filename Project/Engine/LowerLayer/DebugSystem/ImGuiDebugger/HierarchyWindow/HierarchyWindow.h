@@ -82,8 +82,8 @@ private:
 
 
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
-	char const* kActiveListWindowName	= "[ ActiveList ]";
-	char const* kInActiveListWindowName	= "[ InActiveList ]";
+	char const* kActiveListWindowName	= "[ Active ]";
+	char const* kInActiveListWindowName	= "[ InActive ]";
 	static float constexpr kChildWIndowHeight = 285.0f;
 
 

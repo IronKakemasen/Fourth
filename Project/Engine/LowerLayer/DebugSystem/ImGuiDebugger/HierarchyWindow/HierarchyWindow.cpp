@@ -30,9 +30,9 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof pr
 std::pair<DebugContext::ImGuiDebugger::HierarchyDealClasses, std::string const*> 
 DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 {
-#ifndef NDEBUG
-
 	std::pair<HierarchyDealClasses, std::string const*> currentSelect;
+
+#ifndef NDEBUG
 
 	//ウィンドウのサイズと位置を指定
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kHierarchyWindowRateX, ImGuiLayout::kHierarchyWindowRateY);

@@ -61,6 +61,13 @@ void DebugContext::ExecutionAgent::RenderImGui
 	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
 }
 
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string const*> const& 
+DebugContext::ExecutionAgent::WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_)
+{
+	return imGuiDebugger->WatchCurrentSelectTagName(AgentKey{});
+}
+
+
 template<>
 void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
 (DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)

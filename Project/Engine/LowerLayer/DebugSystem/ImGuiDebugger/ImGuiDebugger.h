@@ -4,11 +4,6 @@
 
 class DebugContext::ImGuiDebugger
 {
-	class SetUpper;
-	class InspectorWindow;
-	class SceneViewWindow;
-	class WorkspaceWindow;
-
 public:
 
 	//各ウィンドウが取り扱うクラスのタグ。共有するのでここで定義
@@ -24,6 +19,12 @@ public:
 		kCount
 	};
 
+private:
+
+	class SetUpper;
+	class SceneViewWindow;
+	class WorkspaceWindow;
+
 	enum class HierarchyDealClasses
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
@@ -33,7 +34,10 @@ public:
 	};
 
 
+public:
+
 	class HierarchyWindow;
+	class InspectorWindow;
 
 	ImGuiDebugger
 	(
@@ -60,6 +64,9 @@ public:
 
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 
+	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
+	std::pair<InspectorDealClasses, std::string const*> const& WatchCurrentSelectTagName(AgentKey key_) const;
+
 private:
 
 	//commandListにImguiの描画コマンドを積む
@@ -81,4 +88,5 @@ private:
 	std::unique_ptr<InspectorWindow> inspectorWindow;
 
 };
+
 
