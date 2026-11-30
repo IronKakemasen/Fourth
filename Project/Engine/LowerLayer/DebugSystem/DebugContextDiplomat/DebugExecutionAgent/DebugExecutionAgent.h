@@ -1,11 +1,14 @@
 #pragma once
-#include "../../DebugContext.h"
+#include "../../ImGuiDebugger/ImGuiDebugger.h"
 
 class DebugContext::ExecutionAgent
 {
 public:
 
 	struct RenderContextProof;
+	//インスペクターウィンドウに書き込む者の証
+	struct InspectorWindowWriterLicence;
+
 
 	ExecutionAgent
 	(
@@ -13,11 +16,15 @@ public:
 		DebugContext& debugContext_
 	);
 
+	//ヒエラルキーウィンドウに名前を登録する
 	template<typename ProofType>
 	void AddToHierarchyWindowAsActive(ProofType proof_ , std::string const& name_);
-
 	template<typename ProofType>
 	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
+
+	//インスペクターウィンドウでフォーカスしている名前とタグを返す
+	std::pair<ImGuiDebugger::InspectorDealClasses, std::string const*> const& 
+		WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_);
 
 	void InstantiateImguiDebugger
 	(

@@ -46,6 +46,9 @@ void Nexus::Run(aFourthProof proof_)
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});
 
+
+
+
 	//コマンドの記録開始
 	cmd_ExecutionAgent.StartRecordingCommands(CommandContext::NexusFieldProof{}, frameIndex);
 

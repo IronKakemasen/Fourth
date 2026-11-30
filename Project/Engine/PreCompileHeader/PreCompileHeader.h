@@ -32,6 +32,8 @@
 #include <variant>
 #include <type_traits> 
 #include <bit>
+#include <set>
+
 
 #include "../Math/MathConstants.h"
 //abort()やassert()でエラーを吐いて文字列を出力する

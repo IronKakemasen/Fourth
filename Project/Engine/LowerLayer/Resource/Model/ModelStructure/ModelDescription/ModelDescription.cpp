@@ -52,18 +52,6 @@ ModelDescription::ModelDescription
 
 		if(renderState.materialTypes.size() == 0) errorMsg += "MaterialTypeが設定されていない";
 
-
-		for (auto const& material : renderState.materialTypes)
-		{
-			if
-			(
-				material == Material::Type::kOffscreen ||
-				(UINT)material >= (UINT)Material::Type::kCount
-			)
-			{
-				errorMsg += "「そのMaterialTypeは選択不可(最低限処置)」";
-			}
-		}
 	}
 
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ + errorMsg, fileName);

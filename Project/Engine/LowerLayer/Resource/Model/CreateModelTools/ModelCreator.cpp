@@ -62,6 +62,16 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 		//モデルの要素を組み立てる
 		auto [modelConstants, meshletSize] = AssembleModelDescParts(modelFileName_);
 
+
+		///一つのDescに詰める
+		ModelDescription modelDesc
+		(
+			modelName_ + std::to_string(numCreate++),
+			modelConstants,
+			modelRenderStates_,
+			meshletSize
+		);
+
 		//マテリアルの入れ物を作成し、該当マテリアルをアタッチする
 		//サブメッシュ分用意する
 		std::vector<Materials> materials;
@@ -71,15 +81,6 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 			materials,
 			meshletSize.size(),
 			modelRenderStates_
-		);
-
-		///一つのDescに詰める
-		ModelDescription modelDesc
-		(
-			modelName_ + std::to_string(numCreate++),
-			modelConstants,
-			modelRenderStates_,
-			meshletSize
 		);
 
 		///モデルクラスのインスタンス化
@@ -109,46 +110,45 @@ void ModelContext::ModelCreator::CreateMaterials
 {
 	dst_.reserve(numMesh_);
 
-	for (UINT k = 0;k < numMesh_;++k)
+	//アタッチするマテリアルタイプを調べるためのフラグ配列
+	std::array<bool, (UINT)Material::Type::kOffscreen> vaildatedMaterialFlags{};
+
+	for (auto const& renderState : modelRenderStates_)
 	{
-		//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
-		dst_.emplace_back(materialAttacher->CreateMaterials());
-	}
-
-	//モデルファイル名からマテリアルデータを拾う
-	std::vector<Material::StandardGPU> src = modelDescAssembler->LoadModelMaterialData(modelFileName_);
-
-	for (UINT k = 0;k < numMesh_;++k)
-	{
-		auto const& renderState = modelRenderStates_[k];
-
 		for (auto const& materialType : renderState.materialTypes)
 		{
+			//該当マテリアルタイプのフラグをオンに
+			vaildatedMaterialFlags[UINT(materialType)] = true;
+
 			if (materialType == Material::Type::kStandard)
 			{
-				auto& dst = materialAttacher->Attach<Material::Type::kStandard>(dst_[k]);
-
-				//モデルファイルのマテリアルデータを代入
-				dst = src[k];
-
-			}
-			else if (materialType == Material::Type::kGridLine)
-			{
-				materialAttacher->Attach<Material::Type::kGridLine>(dst_[k]);
-			}
-			else
-			{
-
-#ifdef _DEBUG
-				ErrorMessageOutput::Assert::OutputError
-				(
-					"ModelCreator.cppに分岐を記述してない…", fileName
-				);
-#endif // _DEBUG
-
+				//Material::Standardはデータが存在するので、アタッチするなら
+				//モデルファイル名からマテリアルデータを拾う
+				std::vector<Material::StandardGPU> src = modelDescAssembler->LoadModelMaterialData(modelFileName_);
 			}
 		}
 	}
+
+
+	//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
+	for (UINT k = 0;k < numMesh_;++k)
+	{
+		auto& materials = dst_.emplace_back(materialAttacher->CreateMaterials());
+	}
+
+	//マテリアル(マテリアルクラス)をアタッチする
+	for (size_t i = 0;i < vaildatedMaterialFlags.size();++i)
+	{
+		if (vaildatedMaterialFlags[i])
+		{
+			for (UINT k = 0;k < numMesh_;++k)
+			{
+				materialAttacher->Attach(dst_[k], Material::Type(i));
+			}
+
+		}
+	}
+
 
 }
 

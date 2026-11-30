@@ -1,6 +1,5 @@
 #include "PreCompileHeader.h"
 #include "InspectorWindow.h"
-#include "ImGuiInterface.h"
 
 using namespace ProjectConfig::Debug;
 
@@ -25,13 +24,25 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
 
 	//最終描画結果をImGUiウィンドウで描画
-	ImGuiInterface::Window window
-	(
-		kWindowName,
-		ImGuiInterface::WindowAttach::kNoCollapse |
-		ImGuiInterface::WindowAttach::kNoResize
-	);
+	ImGuiInterface::Window window(kWindowName, kWindowAttach);
 
+	if (curSelectTagName.second)
+	{
+		ImGuiInterface::Separator();
+		ImGuiInterface::Text(NameTable(curSelectTagName.first));
+		ImGuiInterface::Separator();
+
+	}
 #endif
 
+}
+
+char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDealClasses type_)const
+{
+	static char const* nameTable[(UINT)InspectorDealClasses::kCount] =
+	{
+		"< GameObject >"
+	};
+
+	return nameTable[UINT(type_)];
 }

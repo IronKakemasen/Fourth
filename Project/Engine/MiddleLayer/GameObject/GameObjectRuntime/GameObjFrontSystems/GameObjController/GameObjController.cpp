@@ -11,7 +11,10 @@
 #include "../../../../../LowerLayer/DebugSystem/ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
 
 
-GameObjectContext::FrontlineSystems::GameObjController::GameObjController(NexusFieldProof proof_)
+GameObjectContext::FrontlineSystems::GameObjController::GameObjController
+(
+	NexusFieldProof proof_
+)
 {
 	objDebugger = std::make_unique<ObjDebugger>(proof_);
 }
@@ -29,31 +32,10 @@ void GameObjectContext::FrontlineSystems::GameObjController::Run
 )
 {
 	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
-}
-
-void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFrameFlag(ObjLibrary& objLibrary_)
-{
-	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
-
-	//トランスフォームのフレームフラグ関連をリセットする
-	for (auto* obj : sortedObjContainer)
-	{
-		if (!obj->IsActive())
-		{
-			continue;
-		}
-
-		auto* trans = obj->GetSystemPtr<Transform>();
-		if (!trans) continue;
-
-		//更新1フレームガードをリセット
-		trans->ResetFrameFlag();
-		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
-		trans->DecrementNeedOverrideBufferCnt();
-	}
+	//インスペクターウィンドウにフォーカスされているゲームオブジェクトの情報を表示
+	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_);
 
 }
-
 
 void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 (
@@ -62,17 +44,18 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	//デバッグUI表示用
 #ifndef NDEBUG
 
-	//デバッグコンテキストの代行者
-	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加したいので
+	//ヒエラルキーウィンドウへ名前登録用
+	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加する
+	//パファーマンスを優先したいのでこのメソッド内で名前を登録します
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	//GameObjectContextである証
 	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
 
 	UINT objCnt{};
 	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
+
 
 #endif // !NDEBUG
 
@@ -144,6 +127,29 @@ void GameObjectContext::FrontlineSystems::GameObjController::InitAllGameObj
 	for (auto* obj : sortedObjContainer)
 	{
 		obj->Start(sceneRuntimeInterface);
+	}
+
+}
+
+void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFrameFlag(ObjLibrary& objLibrary_)
+{
+	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
+
+	//トランスフォームのフレームフラグ関連をリセットする
+	for (auto* obj : sortedObjContainer)
+	{
+		if (!obj->IsActive())
+		{
+			continue;
+		}
+
+		auto* trans = obj->GetSystemPtr<Transform>();
+		if (!trans) continue;
+
+		//更新1フレームガードをリセット
+		trans->ResetFrameFlag();
+		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
+		trans->DecrementNeedOverrideBufferCnt();
 	}
 
 }

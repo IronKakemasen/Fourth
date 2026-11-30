@@ -68,6 +68,20 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 
+
+	//ImGuiのレイアウトの都合上、こちらへ移動しました
+	//ワークスペースウィンドウの表示
+	workspaceWindow->Show();
+
+	//ヒエラルキーウィンドウの表示
+	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
+
+	//インスペクターウィンドウに渡す選択中クラスを決定する
+	DecideCurrentSelectTagName(hierarchySelect);
+
+	//インスペクターウィンドウの表示
+	inspectorWindow->Show(currentSelectTagName);
+
 #endif
 
 }
@@ -81,18 +95,6 @@ void DebugContext::ImGuiDebugger::Render
 {
 	//シーンビューウィンドウの表示
 	sceneViewWindow->Show(finalRefBufferGpuHandle_);
-
-	//ワークスペースウィンドウの表示
-	workspaceWindow->Show();
-
-	//ヒエラルキーウィンドウの表示
-	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
-
-	//インスペクターウィンドウに渡す選択中クラスを決定する
-	DecideCurrentSelectTagName(hierarchySelect);
-
-	//インスペクターウィンドウの表示
-	inspectorWindow->Show(currentSelectTagName);
 
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
@@ -129,8 +131,14 @@ void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& command
 
 }
 
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string const*> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
+{
+	return currentSelectTagName; 
+}
+
 
 DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHierarchyWindow(AgentKey key_)
 {
 	return *hierarchyWindow;
 }
+

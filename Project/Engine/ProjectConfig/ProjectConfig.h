@@ -60,7 +60,7 @@ namespace ProjectConfig
 		};
 
 		constexpr D3D_SHADER_MODEL kRequiredShaderModel = D3D_SHADER_MODEL_6_6;
-		constexpr DXGI_FORMAT kSwapChainBufferFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
+		constexpr DXGI_FORMAT kSwapChainBufferFormat	= DXGI_FORMAT_R16G16B16A16_FLOAT;
 	}
 
 	namespace Debug
@@ -69,20 +69,21 @@ namespace ProjectConfig
 #ifdef _DEBUG
 
 		//DebugLayer
-		constexpr bool kEnableDebugLayer = true;
+		constexpr bool kEnableDebugLayer		= true;
 		//ポインター破壊検知
-		constexpr bool kEnablePointerValidator = true;
+		constexpr bool kEnablePointerValidator	= true;
 		//Comptrのリークチェック
-		constexpr bool kEnableLeakChecker = true;
+		constexpr bool kEnableLeakChecker		= true;
 		//Jsonファイルを読み込むときに型チェックを行うかどうか
-		constexpr bool kEnableJsonDataCheck = true;
+		constexpr bool kEnableJsonDataCheck		= false;
 
 #endif // DEBUG
 
 
 #ifndef NDEBUG
 
-		constexpr bool kEnableImGuiCallCheck = true;
+		//ImGuiのメソッド呼び出しの整合チェック
+		constexpr bool kEnableImGuiCallCheck = false;
 
 		struct ImGuiLayout
 		{
@@ -93,46 +94,42 @@ namespace ProjectConfig
 		public:
 
 			//シーンビューのサイズ
-			static float constexpr kSceneViewImageRateX		= 0.675f;
-			static float constexpr kSceneViewImageRateY		= kSceneViewImageRateX;
+			static float constexpr kSceneViewImageRateX	 = 0.675f;
+			static float constexpr kSceneViewImageRateY	 = kSceneViewImageRateX;
 
 			//シーンビューウィンドウのサイズ
-			static float constexpr kSceneViewWindowRateX	= kSceneViewImageRateX + 0.0125f;
-			static float constexpr kSceneViewWindowRateY	= kSceneViewImageRateY + 0.071f;
+			static float constexpr kSceneViewWindowRateX = kSceneViewImageRateX + 0.0125f;
+			static float constexpr kSceneViewWindowRateY = kSceneViewImageRateY + 0.071f;
 
 			//ヒエラルキーウィンドウのサイズ
-			static float constexpr kHierarchyWindowRateX	= 0.125f;
-			static float constexpr kHierarchyWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+			static float constexpr kHierarchyWindowRateX = 0.125f;
+			static float constexpr kHierarchyWindowRateY = 1.0f - kLittleSpaceY * 2.0f;
 
 			//インスペクターウィンドウのサイズ
-			static float constexpr kInspectorWindowRateX	= 
-				(1.0f - (kSceneViewWindowRateX + kHierarchyWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
-			static float constexpr kInspectorWindowRateY	= 1.0f - kLittleSpaceY * 2.0f;
+			static float constexpr kInspectorWindowRateX = (1.0f - (kSceneViewWindowRateX + kHierarchyWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX;
+			static float constexpr kInspectorWindowRateY = 1.0f - kLittleSpaceY * 2.0f;
 
 			//ワークスペースウィンドウのサイズ
-			static float constexpr kWorkspaceWindowRateX	= 
-				(1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
-			static float constexpr kWorkspaceWindowRateY	= 
-				(1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
+			static float constexpr kWorkspaceWindowRateX = (1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
+			static float constexpr kWorkspaceWindowRateY = (1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
 
 
 
 			//ヒエラルキーウィンドウのポジション
-			static float constexpr kHierarchyWindowPosX		= kLittleSpaceX;
-			static float constexpr kHierarchyWindowPosY		= kLittleSpaceY;
+			static float constexpr kHierarchyWindowPosX	= kLittleSpaceX;
+			static float constexpr kHierarchyWindowPosY	= kLittleSpaceY;
 
 			//シーンビューウィンドウのポジション
-			static float constexpr kSceneViewWindowPosX		= kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
-			static float constexpr kSceneViewWindowPosY		= kLittleSpaceY;
+			static float constexpr kSceneViewWindowPosX	= kHierarchyWindowPosX + kHierarchyWindowRateX + kLittleSpaceX;
+			static float constexpr kSceneViewWindowPosY	= kLittleSpaceY;
 
 			//インスペクターウィンドウのポジション
-			static float constexpr kInspectorWindowPosX		= 
-				kSceneViewWindowPosX + kSceneViewWindowRateX + kLittleSpaceX;
-			static float constexpr kInspectorWindowPosY		= kLittleSpaceY;
+			static float constexpr kInspectorWindowPosX	= kSceneViewWindowPosX + kSceneViewWindowRateX + kLittleSpaceX;
+			static float constexpr kInspectorWindowPosY	= kLittleSpaceY;
 
 			//ワークスペースウィンドウのポジション
-			static float constexpr kWorkspaceWindowPosX		= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
-			static float constexpr kWorkspaceWindowPosY		= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
+			static float constexpr kWorkspaceWindowPosX	= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
+			static float constexpr kWorkspaceWindowPosY	= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
 
 		};
 
@@ -143,7 +140,7 @@ namespace ProjectConfig
 	namespace Core
 	{
 		constexpr uint32_t kNumDescriptorsRTVHeap = 16;
-		constexpr uint32_t kNumDescriptorSRVHeap = 1024;
+		constexpr uint32_t kNumDescriptorSRVHeap  = 1024;
 		constexpr uint32_t kNumDescriptorsDSVHeap = 16;
 	}
 

@@ -24,7 +24,7 @@ public:
 		//危険は完全に防げていないが…
 		Material::CheckIsMaterialTypeAttachable<type>();
 
-		auto& materialUniqueRef = std::get<std::unique_ptr<typename Material::MaterialTypeTraits<type>::dataType>>(dst_.params);
+		auto& materialUniqueRef = GetMaterialRef<type>(dst_);
 
 #ifdef _DEBUG
 
@@ -43,8 +43,28 @@ public:
 		WriteMaterialIndex<type>(dst_.materialID);
 
 		materialUniqueRef = std::make_unique<typename Material::MaterialTypeTraits<type>::dataType>();
-
+		
 		return *materialUniqueRef;
+	}
+
+	//できればテンプレートで済ませたかったが…
+	void Attach(Materials& dst_, Material::Type type_)
+	{
+		switch (type_)
+		{
+		case Material::Type::kStandard:
+
+			Attach<Material::Type::kStandard>(dst_);
+
+			break;
+
+		case Material::Type::kGridLine:
+
+			Attach<Material::Type::kGridLine>(dst_);
+			
+			break;
+
+		}
 	}
 
 
@@ -69,6 +89,11 @@ private:
 	//マテリアル配列インデックス群のバッファにバッチングするためにデータを記録する
 	MaterialDataBatcher& materialDataBatcher;
 
+	template<Material::Type type>
+	auto& GetMaterialRef(Materials& dst_)
+	{
+		return std::get<std::unique_ptr<typename Material::MaterialTypeTraits<type>::dataType>>(dst_.params);
+	}
 
 };
 
