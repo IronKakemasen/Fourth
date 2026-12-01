@@ -65,7 +65,7 @@ public:
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
-	std::pair<InspectorDealClasses, std::string const*> const& WatchCurrentSelectTagName(AgentKey key_) const;
+	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;
 
 private:
 
@@ -79,7 +79,7 @@ private:
 	);
 
 	//現在選択している対象のタグと名前。最終的にインスペクターウィンドウに渡す
-	std::pair<InspectorDealClasses, std::string const*> currentSelectTagName;
+	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
 
 	//デバッグウィンドウ群
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;

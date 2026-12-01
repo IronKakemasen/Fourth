@@ -40,7 +40,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	if (currentFocusedNameTag.first == DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject)
 	{
 		//名前は入っているか
-		if (currentFocusedNameTag.second)
+		if (currentFocusedNameTag.second.size() > 0)
 		{
 			//該当ゲームオブジェクトを検索用名簿
 			auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
@@ -48,7 +48,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 			auto& sortedObjContaier = objLibrary_.RefSortedObjContainer();
 
 			//名前があるか探す
-			auto itr = std::find(nameList.begin(), nameList.end(), *currentFocusedNameTag.second);
+			auto itr = std::find(nameList.begin(), nameList.end(), currentFocusedNameTag.second);
 			//見つかった場所のインデックスを計算
 			size_t index{};
 			if (itr != nameList.end()) index = std::distance(nameList.begin(), itr);

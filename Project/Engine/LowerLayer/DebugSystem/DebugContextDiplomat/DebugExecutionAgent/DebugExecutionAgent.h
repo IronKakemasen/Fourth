@@ -23,7 +23,7 @@ public:
 	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
 
 	//インスペクターウィンドウでフォーカスしている名前とタグを返す
-	std::pair<ImGuiDebugger::InspectorDealClasses, std::string const*> const& 
+	std::pair<ImGuiDebugger::InspectorDealClasses, std::string> const& 
 		WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_);
 
 	void InstantiateImguiDebugger

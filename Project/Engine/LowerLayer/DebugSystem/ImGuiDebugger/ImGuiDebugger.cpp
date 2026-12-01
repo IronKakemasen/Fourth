@@ -109,7 +109,7 @@ void DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
 	if (hierarchySelection_.second)
 	{
 		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
-		currentSelectTagName.second = hierarchySelection_.second;
+		currentSelectTagName.second = *hierarchySelection_.second;
 	}
 }
 
@@ -131,7 +131,7 @@ void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& command
 
 }
 
-std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string const*> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
 {
 	return currentSelectTagName; 
 }

@@ -12,10 +12,11 @@ DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof pr
 
 void DebugContext::ImGuiDebugger::InspectorWindow::Show
 (
-	[[maybe_unused]]std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_
+	[[maybe_unused]]std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_
 )
 {
 #ifndef NDEBUG
+
 
 	curSelectTagName = currentSelectTagName_;
 
@@ -26,13 +27,13 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 	//最終描画結果をImGUiウィンドウで描画
 	ImGuiInterface::Window window(kWindowName, kWindowAttach);
 
-	if (curSelectTagName.second)
+	if (curSelectTagName.second.size() > 0)
 	{
 		ImGuiInterface::Separator();
 		ImGuiInterface::Text(NameTable(curSelectTagName.first));
 		ImGuiInterface::Separator();
-
 	}
+
 #endif
 
 }
