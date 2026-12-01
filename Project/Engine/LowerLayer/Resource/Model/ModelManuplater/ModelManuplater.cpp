@@ -16,6 +16,14 @@ void ModelManuplater::SetModel(Model* model_)
 	model = model_;
 }
 
+void ModelManuplater::BeChild(Transform& parent_)
+{
+	auto refTransforms = RefTransforms();
+	for (auto& transform : refTransforms)
+	{
+		parent_.BeParent(&transform);
+	}
+}
 
 void ModelManuplater::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
@@ -40,6 +48,8 @@ void ModelManuplater::ChangeVisible(bool dst_)
 
 Materials& ModelManuplater::RefMaterials(size_t index_)
 {
+	assert(model);
+
 	return model->RefMaterials(index_);
 }
 

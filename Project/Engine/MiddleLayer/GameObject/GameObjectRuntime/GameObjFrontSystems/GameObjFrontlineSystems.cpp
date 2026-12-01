@@ -52,10 +52,11 @@ void GameObjectContext::FrontlineSystems::ImportObj
 void GameObjectContext::FrontlineSystems::UpdateObjController
 (
 	SceneRuntimeInterface& runtimeInterface_,
+	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	gameObjController->Run(*objLibrary, runtimeInterface_, debugContextDiplomat_);
+	gameObjController->Run(*objLibrary, runtimeInterface_, debugInterface_, debugContextDiplomat_);
 }
 
 

@@ -28,12 +28,13 @@ void GameObjectContext::FrontlineSystems::GameObjController::Run
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
+	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
 	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
 	//インスペクターウィンドウにフォーカスされているゲームオブジェクトの情報を表示
-	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_);
+	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_, debugInterface_);
 
 }
 

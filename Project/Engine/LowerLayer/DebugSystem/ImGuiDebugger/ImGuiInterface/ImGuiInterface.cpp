@@ -139,11 +139,11 @@ bool ImGuiInterface::Button(char const* label_)
 #endif
 }
 
-void ImGuiInterface::Checkbox(char const* label_, bool* valuePtr_)
+void ImGuiInterface::Checkbox(char const* label_, bool& value_)
 {
 #ifndef NDEBUG
 
-	ImGui::Checkbox(label_, valuePtr_);
+	ImGui::Checkbox(label_, &value_);
 
 #endif
 }

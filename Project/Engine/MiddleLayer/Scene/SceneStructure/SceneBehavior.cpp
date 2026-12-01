@@ -29,48 +29,22 @@ SceneBehavior::~SceneBehavior() = default;
 
 void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	//ゲームオブジェクト、モデルのトランスフォームの更新フラグをリセットする
-	objSystems->ResetObjTransformFrameFlag();
+	//まずは全トランスフォームのフレームフラグをリセットする
+	ResetAllTransformFrameFlags();
 
-	modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kDynamic>();
-
-	//オブジェ配置シーンのように静的オブジェクトを常に更新したい場合があるので分岐
-	if (!sceneConfig->alwaysUpdateStatic)
-	{
-		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
-		{
-			modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
-		}
-	}
-	else
-	{
-		modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
-	}
-
-	//ゲームオブジェクトの更新、トランスフォームの更新
+	//ゲームオブジェクトの更新
 	objSystems->UpdateObjController
 	(
 		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces),
+		*std::get<std::unique_ptr<SceneDebugInterface>>(interfaces),
 		debugContextDiplomat_
 	);
 	
-	//このシーンのモデルのトランスフォームのアップデートを呼ぶ
-	modelSystems->UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
-	
-	if (!sceneConfig->alwaysUpdateStatic)
-	{
-		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
-		{
-			modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
-		}
-	}
-	else
-	{
-		modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
-	}
-
 	//このシーンで使うカメラのアップデート
 	output->usingCamera = cameraSystems->UpdateCamera();
+
+	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
+	UpdateTransform();
 
 	//Staticののこりバッチング回数を1減らす
 	output->leftStaticBatchingCnt--;
@@ -101,7 +75,9 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 		std::make_tuple
 		(
 			std::get<std::unique_ptr<SceneInitInterface>>(interfaces).get(),
-			std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces).get()
+			std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces).get(),
+			std::get<std::unique_ptr<SceneDebugInterface>>(interfaces).get()
+
 		)
 	);
 
@@ -165,6 +141,7 @@ void SceneBehavior::SetSystems
 				*objSystems,
 				*materialSystems
 			);
+		Logger::Log("Instantiate: SceneInitInterface", fileName);
 
 		std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
 			std::make_unique<SceneRuntimeInterface>
@@ -172,6 +149,12 @@ void SceneBehavior::SetSystems
 				*cameraSystems,
 				*objSystems
 			);
+		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
+
+		std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
+			std::make_unique<SceneDebugInterface>();
+		Logger::Log("Instantiate: SceneDebugInterface", fileName);
+
 
 		//全描画対象のマテリアルバッチング用データのアドレスを渡す
 		output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
@@ -192,4 +175,46 @@ void SceneBehavior::CreatePresetCamera()
 		CreateCamera<CameraSocket::kDebug, DefaultDebugCamera>(std::nullopt, "DefaultDebugCamera");
 }
 
+void SceneBehavior::ResetAllTransformFrameFlags()
+{
+	//トランスフォームの更新フラグをリセットする
+	
+	//まずはdynamicに分類されている者どもから
+	//ゲームオブジェクトはそもそもDynamic_Static存在しない
+	objSystems->ResetObjTransformFrameFlag();
+	modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kDynamic>();
+
+	//オブジェ配置シーンのように静的オブジェクトを常に更新したい場合があるので分岐
+	if (!sceneConfig->alwaysUpdateStatic)
+	{
+		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
+		{
+			modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
+		}
+	}
+	else
+	{
+		modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
+	}
+}
+
+void SceneBehavior::UpdateTransform()
+{
+	//ダイナミックに分類されているものたちの更新処理を呼ぶ
+	modelSystems->UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
+
+	//スタティックに分類されている者たちの更新処理
+	if (!sceneConfig->alwaysUpdateStatic)
+	{
+		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
+		{
+			modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
+		}
+	}
+	else
+	{
+		modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
+	}
+
+}
 

@@ -4,10 +4,10 @@
 
 
 //外部
+
 //パフォーマンスのため
 #include "../../Material/MaterialContext.h"
 
-//残念ながら、マテリアルタイプの分岐を追記しなくてはいけなくなりました
 
 
 class ModelContext::ModelCreator
