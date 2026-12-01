@@ -27,12 +27,15 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	std::vector<RenderState> renderStates;
 	renderStates.emplace_back(std::move(renderState));
 
-	plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
+	auto* plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	
 
-	auto& a = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
-	a.SetModel(plane);
+	auto& modelManuplater = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
+	modelManuplater.SetModel(plane);
+
+	auto& trans = sceneInitInterface_.AttachSystem<Transform>(*this);
+	modelManuplater.BeChild(trans);
 
 }
 
@@ -43,5 +46,10 @@ void GridFloor::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
 
 }
 
+
+void GridFloor::Debug(SceneDebugInterface& debugInterface_)
+{
+
+}
 
 

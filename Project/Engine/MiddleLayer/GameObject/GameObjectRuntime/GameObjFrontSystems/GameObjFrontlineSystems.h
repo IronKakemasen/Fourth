@@ -55,6 +55,7 @@ public:
 	void UpdateObjController
 	(
 		SceneRuntimeInterface& runtimeInterface_,
+		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 

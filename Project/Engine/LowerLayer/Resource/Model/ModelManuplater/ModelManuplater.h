@@ -13,7 +13,11 @@ public:
 
 	ModelManuplater();
 	
+	//操作するモデルをセットする
 	void SetModel(Model* model_);
+
+	//トランスフォーム(親)とモデルをペアリングする
+	void BeChild(Transform& parent_);
 
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);

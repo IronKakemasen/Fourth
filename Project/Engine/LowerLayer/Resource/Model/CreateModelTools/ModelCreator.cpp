@@ -53,6 +53,18 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 		"Model::MeshUpdateType::KCountを選択してんじゃない ModelCreator.cpp"
 	);
 
+#ifdef _DEBUG
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		modelRenderStates_.size() > 0,
+		"modelRenderStates_が入っていないようじゃ無理か",
+		fileName
+	);
+
+
+#endif // _DEBUG
+
 	//作成するモデルのユニーク
 	std::vector<std::unique_ptr<Model>> modelUniques;
 	modelUniques.reserve(numCreate_);
@@ -61,7 +73,6 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 	{
 		//モデルの要素を組み立てる
 		auto [modelConstants, meshletSize] = AssembleModelDescParts(modelFileName_);
-
 
 		///一つのDescに詰める
 		ModelDescription modelDesc

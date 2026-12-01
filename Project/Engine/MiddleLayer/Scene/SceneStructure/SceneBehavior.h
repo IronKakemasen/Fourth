@@ -77,6 +77,12 @@ private:
 	//ゲームオブジェクトの初期化専用インターフェースを削除する
 	void DeleteInitInterface();
 
+	//全トランスフォームのフレームフラグをリセットする
+	void ResetAllTransformFrameFlags();
+
+	//ゲームオブジェクト以外のトランスフォームの更新をする
+	void UpdateTransform();
+
 	//他コンテキストのシステム
 	CameraContext::FrontlineSystems* cameraSystems = nullptr;
 	ModelContext::FrontlineSystems* modelSystems = nullptr;

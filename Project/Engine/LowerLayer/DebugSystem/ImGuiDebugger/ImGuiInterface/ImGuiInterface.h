@@ -71,7 +71,7 @@ public:
 	
 	
 	//チェックボックス（そのまま）
-	static void Checkbox(char const* label_, bool* valuePtr_);
+	static void Checkbox(char const* label_, bool& value_);
 	
 	
 	//スライダー

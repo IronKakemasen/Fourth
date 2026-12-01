@@ -56,7 +56,6 @@ ModelDescription::ModelDescription
 
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ + errorMsg, fileName);
 
-	if (renderStates.size() == 0)		errorMsg += "「renderStatesが空」";
 	if (modelConstants.size() == 0)		errorMsg += "「modelConstantsが空」";
 
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ +  errorMsg, fileName);

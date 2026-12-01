@@ -143,7 +143,7 @@ struct Material::MaterialTypeTraits<Material::Type::kStandard>
 template<>
 struct Material::MaterialTypeTraits<Material::Type::kGridLine>
 {
-    static constexpr UINT kReserveSize = 10;
+    static constexpr UINT kReserveSize = 1;
     static inline const std::string kName = "GridLine";
     using dataType = Material::GridLineCPUGPU;
 };

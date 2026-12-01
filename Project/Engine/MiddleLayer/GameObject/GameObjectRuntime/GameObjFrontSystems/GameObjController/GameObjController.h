@@ -31,6 +31,7 @@ public:
 	(
 		ObjLibrary& objLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
+		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 

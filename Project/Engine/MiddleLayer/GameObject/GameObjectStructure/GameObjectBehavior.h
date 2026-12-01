@@ -17,8 +17,8 @@ public:
 
 	enum class Status
 	{
-		kActive,	//更新します
 		kInActive,	//しません
+		kActive	//更新します
 	};
 
 	struct Local_CreateLicence;
@@ -55,6 +55,9 @@ private:
 	//更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 	//検索などはできる
 	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
+	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
+	//ImGuiInterface::
+	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
 
 protected:
 

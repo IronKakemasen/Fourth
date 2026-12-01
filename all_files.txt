@@ -10334,10 +10334,10 @@ bool ImGuiInterface::Button(char const* label_)
 	return {};
 #endif
 }
-void ImGuiInterface::Checkbox(char const* label_, bool* valuePtr_)
+void ImGuiInterface::Checkbox(char const* label_, bool& value_)
 {
 #ifndef NDEBUG
-	ImGui::Checkbox(label_, valuePtr_);
+	ImGui::Checkbox(label_, &value_);
 #endif
 }
 template<>
@@ -10554,7 +10554,7 @@ public:
 	//ボタン
 	static bool Button(char const* label_);
 	//チェックボックス（そのまま）
-	static void Checkbox(char const* label_, bool* valuePtr_);
+	static void Checkbox(char const* label_, bool& value_);
 	//スライダー
 	template<typename ValueType>
 	static void Slider(char const* label_, ValueType& value_, ValueType min_, ValueType max_);
@@ -13599,6 +13599,14 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 		type != Model::MeshUpdateType::kCount,
 		"Model::MeshUpdateType::KCountを選択してんじゃない ModelCreator.cpp"
 	);
+#ifdef _DEBUG
+	ErrorMessageOutput::Assert::DetectError
+	(
+		modelRenderStates_.size() > 0,
+		"modelRenderStates_が入っていないようじゃ無理か",
+		fileName
+	);
+#endif // _DEBUG
 	//作成するモデルのユニーク
 	std::vector<std::unique_ptr<Model>> modelUniques;
 	modelUniques.reserve(numCreate_);
@@ -13655,6 +13663,14 @@ void ModelContext::ModelCreator::CreateMaterials
 	{
 		for (auto const& materialType : renderState.materialTypes)
 		{
+#ifdef _DEBUG
+			ErrorMessageOutput::Assert::DetectError
+			(
+				UINT(materialType) < Material::kNumParamExists,
+				"アタッチできないマテリアルが選択されている",
+				fileName
+			);
+#endif // _DEBUG
 			//該当マテリアルタイプのフラグをオンに
 			vaildatedMaterialFlags[UINT(materialType)] = true;
 		}
@@ -13733,7 +13749,6 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create<Model::Me
 //外部
 //パフォーマンスのため
 #include "../../Material/MaterialContext.h"
-//残念ながら、マテリアルタイプの分岐を追記しなくてはいけなくなりました
 class ModelContext::ModelCreator
 {
 	class ModelDescAssembler;
@@ -16212,6 +16227,14 @@ void ModelManuplater::SetModel(Model* model_)
 	assert(model_);
 	model = model_;
 }
+void ModelManuplater::BeChild(Transform& parent_)
+{
+	auto refTransforms = RefTransforms();
+	for (auto& transform : refTransforms)
+	{
+		parent_.BeParent(&transform);
+	}
+}
 void ModelManuplater::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
 	assert(model);
@@ -16229,6 +16252,7 @@ void ModelManuplater::ChangeVisible(bool dst_)
 }
 Materials& ModelManuplater::RefMaterials(size_t index_)
 {
+	assert(model);
 	return model->RefMaterials(index_);
 }
 std::span<Materials> ModelManuplater::RefMaterialsContainer()
@@ -16261,7 +16285,10 @@ class ModelManuplater
 {
 public:
 	ModelManuplater();
+	//操作するモデルをセットする
 	void SetModel(Model* model_);
+	//トランスフォーム(親)とモデルをペアリングする
+	void BeChild(Transform& parent_);
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
 	void ChangeMaterialType(Material::Type dst_);
@@ -16596,7 +16623,6 @@ ModelDescription::ModelDescription
 		if(renderState.materialTypes.size() == 0) errorMsg += "MaterialTypeが設定されていない";
 	}
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ + errorMsg, fileName);
-	if (renderStates.size() == 0)		errorMsg += "「renderStatesが空」";
 	if (modelConstants.size() == 0)		errorMsg += "「modelConstantsが空」";
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ +  errorMsg, fileName);
 	UINT cnt{};
@@ -20654,14 +20680,19 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderState.materialTypes.emplace_back(Material::Type::kGridLine);
 	std::vector<RenderState> renderStates;
 	renderStates.emplace_back(std::move(renderState));
-	plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
+	auto* plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
-	auto& a = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
-	a.SetModel(plane);
+	auto& modelManuplater = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
+	modelManuplater.SetModel(plane);
+	auto& trans = sceneInitInterface_.AttachSystem<Transform>(*this);
+	modelManuplater.BeChild(trans);
 }
 //更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 //検索などはできる
 void GridFloor::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+}
+void GridFloor::Debug(SceneDebugInterface& debugInterface_)
 {
 }
 
@@ -20684,7 +20715,9 @@ private:
 	//更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 	//検索などはできる
 	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_)override;
-	Model* plane;
+	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
+	//ImGuiInterface::
+	virtual void Debug(SceneDebugInterface& debugInterface_)override;
 };
 
 ========================================
@@ -20733,10 +20766,11 @@ void GameObjectContext::FrontlineSystems::ImportObj
 void GameObjectContext::FrontlineSystems::UpdateObjController
 (
 	SceneRuntimeInterface& runtimeInterface_,
+	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	gameObjController->Run(*objLibrary, runtimeInterface_, debugContextDiplomat_);
+	gameObjController->Run(*objLibrary, runtimeInterface_, debugInterface_, debugContextDiplomat_);
 }
 std::vector<GameObjectBehavior*>& GameObjectContext::FrontlineSystems::FindObjects(std::string const& objName_)
 {
@@ -20795,6 +20829,7 @@ public:
 	void UpdateObjController
 	(
 		SceneRuntimeInterface& runtimeInterface_,
+		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 	//オブジェを名前から検索する
@@ -20838,12 +20873,13 @@ void GameObjectContext::FrontlineSystems::GameObjController::Run
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
+	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
 	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
 	//インスペクターウィンドウにフォーカスされているゲームオブジェクトの情報を表示
-	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_);
+	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_, debugInterface_);
 }
 void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 (
@@ -20961,6 +20997,7 @@ public:
 	(
 		ObjLibrary& objLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
+		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 	//ゲームオブジェクトのトランスフォームの更新フラグをリセットする
@@ -21013,7 +21050,6 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 #include "ImGuiInterface.h"
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
-#include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/ImGuiInterface/ImGuiInterface.h"
 using namespace ProjectConfig;
 GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger
 (
@@ -21024,39 +21060,111 @@ GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowObjectInfoInInspector
 (
 	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_,
-	[[maybe_unused]]ObjLibrary& objLibrary_
+	[[maybe_unused]]ObjLibrary& objLibrary_,
+	[[maybe_unused]]SceneDebugInterface& debugInterface_
 )
 {
 #ifndef NDEBUG
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	auto const& currentFocusedNameTag = 
 		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
-	//ゲームオブジェクトをフォーカスしているのか
-	if (currentFocusedNameTag.first == DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject)
+	//そもそもゲームオブジェクトをフォーカスしていないなかったり、
+	//名前入ってなかったらリターン
+	if
+	(
+		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject ||
+		currentFocusedNameTag.second.size() == 0
+	)
 	{
-		//名前は入っているか
-		if (currentFocusedNameTag.second.size() > 0)
+		dstObjIndex_name.first = kInvalid;
+		return;
+	}
+	//検索して名前がヒットしなくてもリターン
+	if (!FindFocusedObjName(currentFocusedNameTag.second, objLibrary_)) return;
+	ImGuiInterface::Window inspectorWindow
+	(
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
+	);
+	//名前表示
+	ImGuiInterface::Text(dstObjIndex_name.second.c_str());
+	//対象のフォーカスされたゲームオブジェクト
+	auto* dstObj = AccessObj(objLibrary_);
+	//まずはゲームオブジェクト共通のパラメータのデバッグ表示
+	CommonDebug(dstObj);
+	//次に固有のパラメータ
+	CallObjDebugFunc(dstObj, debugInterface_);
+	//次にアタッチしたシステム群
+	DebugAttachableSystem<Transform>(dstObj);
+#endif // !NDEBUG
+}
+GameObjectBehavior* GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AccessObj(ObjLibrary& objLibrary_)
+{
+	return objLibrary_.RefSortedObjContainer()[dstObjIndex_name.first];
+}
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ResetThisFramework(GameObjectBehavior* obj_)
+{
+}
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CallObjDebugFunc(GameObjectBehavior* obj_, SceneDebugInterface& debugInterface_)
+{
+	obj_->Debug(debugInterface_);
+}
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CommonDebug(GameObjectBehavior* obj_)
+{
+	ImGuiInterface::Checkbox("IsActive", reinterpret_cast<bool&>(obj_->status));
+}
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_)
+{
+	auto* transform = obj_->GetSystemPtr<Transform>();
+	if (!transform) return;
+	if (ImGuiInterface::TreeNodeBool("Transform"))
+	{
+		ImGuiInterface::DragVector3("Position", transform->pos);
+		ImGuiInterface::DragVector3("LookDirection", transform->lookDir);
+		ImGuiInterface::DragVector3("Rotation", transform->rotation);
+		ImGuiInterface::DragVector3("Scale", transform->scale);
+		ImGuiInterface::Slider("rotation", transform->rotationInterpolationCoe, 0.0f, 1.0f);
+		ImGuiInterface::TreePop();
+		//フォーカスしている間は、トランスフォームのダーティフラグを常にオンにする
+		transform->NotifyChanged();
+		transform->needRotationUpdate = true;
+	}
+}
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_)
+{
+}
+bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFocusedObjName
+(
+	std::string const& dst_,
+	ObjLibrary& objLibrary_
+)
+{
+	bool hasFound = true;
+	//名簿から、該当オブジェクトのインデックスを検索
+	//初回検索かどうかはここでわかる
+	if (dstObjIndex_name.first == kInvalid)
+	{
+		//該当ゲームオブジェクトを検索用名簿
+		auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
+		//ソートされたオブジェコンテナ
+		auto& sortedObjContaier = objLibrary_.RefSortedObjContainer();
+		//名前があるか探す
+		auto itr = std::find(nameList.begin(), nameList.end(), dst_);
+		//見つかった場所のインデックスを計算
+		if (itr != nameList.end())
 		{
-			//該当ゲームオブジェクトを検索用名簿
-			auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
-			//ソートされたオブジェコンテナ
-			auto& sortedObjContaier = objLibrary_.RefSortedObjContainer();
-			//名前があるか探す
-			auto itr = std::find(nameList.begin(), nameList.end(), currentFocusedNameTag.second);
-			//見つかった場所のインデックスを計算
-			size_t index{};
-			if (itr != nameList.end()) index = std::distance(nameList.begin(), itr);
-			else return;
-			ImGuiInterface::Window inspectorWindow
-			(
-				DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
-				DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
-			);
-			auto const nameCnv = "\"" + (*itr) + "\"";
-			ImGuiInterface::Text(nameCnv.c_str());
+			dstObjIndex_name.first = (UINT)std::distance(nameList.begin(), itr);
+			dstObjIndex_name.second = "\"" + (*itr) + "\"";
+			auto* obj = AccessObj(objLibrary_);
+		}
+		else
+		{
+			hasFound = false;
 		}
 	}
-#endif // !NDEBUG
+	return hasFound;
 }
 
 ========================================
@@ -21072,10 +21180,32 @@ public:
 	void ShowObjectInfoInInspector
 	(
 		DebugContextDiplomat& debugContextDiplomat_,
-		ObjLibrary& objLibrary_
+		ObjLibrary& objLibrary_,
+		SceneDebugInterface& debugInterface_
 	);
 private:
+	//フォーカスされたオブジェクト検索
+	bool FindFocusedObjName(std::string const& dst_, ObjLibrary& objLibrary_);
+	//インデックスからオブジェクトのポインタを取得
+	GameObjectBehavior* AccessObj(ObjLibrary& objLibrary_);
+	//初回検索時にこちらのデバッグ用変数の初期化をしたいので
+	void ResetThisFramework(GameObjectBehavior* obj_);
+	//ゲームオブジェクト共通のパラメーターのデバッグ
+	void CommonDebug(GameObjectBehavior* obj_);
+	//ゲームオブジェクトのDebug()を呼ぶ
+	void CallObjDebugFunc(GameObjectBehavior* obj_, SceneDebugInterface& debugInterface_);
+	//ゲームオブジェクトにアタッチできるシステムごとにデバッグする
+	template<typename SystemType>
+	void DebugAttachableSystem(GameObjectBehavior* obj_);
+	//オブジェ検索の効率化を図るため検索したオブジェクトのインデックスと名前は保存
+	std::pair<UINT,std::string> dstObjIndex_name;
+	//以下デバッグ表示用変数
+	//オブジェクトのステータスのチェックボックス用
 };
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_);
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjLibrary\GameObjLibrary.cpp ===
@@ -21260,6 +21390,7 @@ private:
 //ヘッダで読み込まんといて
 #include "../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 #include "../../Scene/SceneStructure/AllSceneInterfaceInclude.h"
+#include "ImGuiInterface.h"
 using namespace RenderStateComponent;
 using namespace ShaderPathComponent;
 using namespace RenderPassComponent;
@@ -21294,8 +21425,8 @@ class GameObjectBehavior
 public:
 	enum class Status
 	{
-		kActive,	//更新します
 		kInActive,	//しません
+		kActive	//更新します
 	};
 	struct Local_CreateLicence;
 	GameObjectBehavior(Local_CreateLicence licence_);
@@ -21322,6 +21453,9 @@ private:
 	//更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 	//検索などはできる
 	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
+	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
+	//ImGuiInterface::
+	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
 protected:
 	//アクティブ切り替え
 	void ChangeStatus(Status dst_);
@@ -26379,11 +26513,13 @@ public:
 #pragma once
 class SceneInitInterface;
 class SceneRuntimeInterface;
-using SceneInterfacesPtr = std::tuple<SceneInitInterface*, SceneRuntimeInterface*>;
+class SceneDebugInterface;
+using SceneInterfacesPtr = std::tuple<SceneInitInterface*, SceneRuntimeInterface*, SceneDebugInterface*>;
 using SceneInterfacesUnique = std::tuple
 <
 	std::unique_ptr<SceneInitInterface>,		//シーン初期化用のインターフェース。初期化フェーズが終わったら破棄
-	std::unique_ptr<SceneRuntimeInterface>		//シーンのランタイム用インターフェース。破棄されない
+	std::unique_ptr<SceneRuntimeInterface>,		//シーンのランタイム用インターフェース。破棄されない
+	std::unique_ptr<SceneDebugInterface>		//シーンのデバッグ用インターフェース。破棄されない
 >;
 
 ========================================
@@ -26392,6 +26528,7 @@ using SceneInterfacesUnique = std::tuple
 #pragma once
 #include "SceneInterface/SceneInitInterface.h"
 #include "SceneInterface/SceneRuntimeInterface.h"
+#include "SceneInterface/SceneDebugInterface/SceneDebugInterface.h"
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneBehavior.cpp ===
@@ -26419,42 +26556,19 @@ SceneBehavior::SceneBehavior(InstancingLicense license_)
 SceneBehavior::~SceneBehavior() = default;
 void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	//ゲームオブジェクト、モデルのトランスフォームの更新フラグをリセットする
-	objSystems->ResetObjTransformFrameFlag();
-	modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kDynamic>();
-	//オブジェ配置シーンのように静的オブジェクトを常に更新したい場合があるので分岐
-	if (!sceneConfig->alwaysUpdateStatic)
-	{
-		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
-		{
-			modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
-		}
-	}
-	else
-	{
-		modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
-	}
-	//ゲームオブジェクトの更新、トランスフォームの更新
+	//まずは全トランスフォームのフレームフラグをリセットする
+	ResetAllTransformFrameFlags();
+	//ゲームオブジェクトの更新
 	objSystems->UpdateObjController
 	(
 		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces),
+		*std::get<std::unique_ptr<SceneDebugInterface>>(interfaces),
 		debugContextDiplomat_
 	);
-	//このシーンのモデルのトランスフォームのアップデートを呼ぶ
-	modelSystems->UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
-	if (!sceneConfig->alwaysUpdateStatic)
-	{
-		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
-		{
-			modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
-		}
-	}
-	else
-	{
-		modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
-	}
 	//このシーンで使うカメラのアップデート
 	output->usingCamera = cameraSystems->UpdateCamera();
+	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
+	UpdateTransform();
 	//Staticののこりバッチング回数を1減らす
 	output->leftStaticBatchingCnt--;
 }
@@ -26479,7 +26593,8 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 		std::make_tuple
 		(
 			std::get<std::unique_ptr<SceneInitInterface>>(interfaces).get(),
-			std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces).get()
+			std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces).get(),
+			std::get<std::unique_ptr<SceneDebugInterface>>(interfaces).get()
 		)
 	);
 	DeleteInitInterface();
@@ -26534,12 +26649,17 @@ void SceneBehavior::SetSystems
 				*objSystems,
 				*materialSystems
 			);
+		Logger::Log("Instantiate: SceneInitInterface", fileName);
 		std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
 			std::make_unique<SceneRuntimeInterface>
 			(
 				*cameraSystems,
 				*objSystems
 			);
+		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
+		std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
+			std::make_unique<SceneDebugInterface>();
+		Logger::Log("Instantiate: SceneDebugInterface", fileName);
 		//全描画対象のマテリアルバッチング用データのアドレスを渡す
 		output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
 	}
@@ -26554,6 +26674,43 @@ void SceneBehavior::CreatePresetCamera()
 	//各シーンに1つは存在するデバッグカメラを作成
 	auto* debugCamera = std::get<std::unique_ptr<SceneInitInterface>>(interfaces)->
 		CreateCamera<CameraSocket::kDebug, DefaultDebugCamera>(std::nullopt, "DefaultDebugCamera");
+}
+void SceneBehavior::ResetAllTransformFrameFlags()
+{
+	//トランスフォームの更新フラグをリセットする
+	//まずはdynamicに分類されている者どもから
+	//ゲームオブジェクトはそもそもDynamic_Static存在しない
+	objSystems->ResetObjTransformFrameFlag();
+	modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kDynamic>();
+	//オブジェ配置シーンのように静的オブジェクトを常に更新したい場合があるので分岐
+	if (!sceneConfig->alwaysUpdateStatic)
+	{
+		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
+		{
+			modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
+		}
+	}
+	else
+	{
+		modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kStatic>();
+	}
+}
+void SceneBehavior::UpdateTransform()
+{
+	//ダイナミックに分類されているものたちの更新処理を呼ぶ
+	modelSystems->UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
+	//スタティックに分類されている者たちの更新処理
+	if (!sceneConfig->alwaysUpdateStatic)
+	{
+		if (output->leftStaticBatchingCnt == (UINT)NumBuffer::kDoubleBuffer)
+		{
+			modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
+		}
+	}
+	else
+	{
+		modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
+	}
 }
 
 ========================================
@@ -26613,6 +26770,10 @@ private:
 	Output const& WatchSceneOutput()const;
 	//ゲームオブジェクトの初期化専用インターフェースを削除する
 	void DeleteInitInterface();
+	//全トランスフォームのフレームフラグをリセットする
+	void ResetAllTransformFrameFlags();
+	//ゲームオブジェクト以外のトランスフォームの更新をする
+	void UpdateTransform();
 	//他コンテキストのシステム
 	CameraContext::FrontlineSystems* cameraSystems = nullptr;
 	ModelContext::FrontlineSystems* modelSystems = nullptr;
@@ -26759,6 +26920,92 @@ private:
 	CameraContext::FrontlineSystems& cameraSystems;
 	GameObjectContext::FrontlineSystems& gameObjSystems;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneDebugInterface\SceneDebugInterface.cpp ===
+========================================
+#include "SceneDebugInterface.h"
+#include "ImGuiInterface.h"
+void SceneDebugInterface::ImGuiWrapper::Text(const char* text_)
+{
+	ImGuiInterface::Text(text_);
+}
+void SceneDebugInterface::ImGuiWrapper::Separator()
+{
+	ImGuiInterface::Separator();
+}
+void SceneDebugInterface::ImGuiWrapper::SameLine()
+{
+	ImGuiInterface::SameLine();
+}
+template<>
+void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, int& value_, int min_, int max_)
+{
+	ImGuiInterface::Slider(label_, value_, min_, max_);
+}
+template<>
+void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, float& value_, float min_, float max_)
+{
+	ImGuiInterface::Slider(label_, value_, min_, max_);
+}
+bool SceneDebugInterface::ImGuiWrapper::Button(const char* label_)
+{
+	return ImGuiInterface::Button(label_);
+}
+void SceneDebugInterface::ImGuiWrapper::Checkbox(const char* label_, bool& value_)
+{
+	ImGuiInterface::Checkbox(label_, value_);
+}
+void SceneDebugInterface::ImGuiWrapper::DragVector3
+(
+	const char* label_, Vector3& vec3_, float speed_
+)
+{
+	ImGuiInterface::DragVector3(label_, vec3_, speed_);
+}
+void SceneDebugInterface::ImGuiWrapper::ColorEdit4
+(
+	const char* label_, Vector4<float>& vec4_
+)
+{
+	ImGuiInterface::ColorEdit4(label_, vec4_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneDebugInterface\SceneDebugInterface.h ===
+========================================
+#pragma once
+struct Vector3;
+template<typename T>
+struct Vector4;
+class SceneDebugInterface
+{
+	struct ImGuiWrapper
+	{
+	public:
+		void Text(const char* text_);
+		void Separator();
+		void SameLine();
+		bool Button(const char* label_);
+		void Checkbox(const char* label_, bool& value_);
+		template<typename ValueType>
+		void Slider(const char* label_, ValueType& value_, ValueType min_, ValueType max_);
+		void DragVector3(const char* label_, Vector3& vec3_, float speed_ = 0.01f);
+		void ColorEdit4(const char* label_, Vector4<float>& vec4_);
+	};
+public:
+	SceneDebugInterface() = default;
+	auto& RefImGuiWrapper()
+	{
+		return imGuiWrapper;
+	}
+private:
+	ImGuiWrapper imGuiWrapper;
+};
+template<>
+void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, int& value_, int min_, int max_);
+template<>
+void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, float& value_, float min_, float max_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneOutput\SceneOutput.h ===
@@ -28578,5 +28825,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 614
-Effective Lines  : 20896
+Total Files      : 616
+Effective Lines  : 21097
