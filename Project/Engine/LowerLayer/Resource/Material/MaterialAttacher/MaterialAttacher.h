@@ -64,6 +64,15 @@ public:
 			
 			break;
 
+		default:
+
+			ErrorMessageOutput::Assert::OutputError
+			(
+				"アタッチできないマテリアルタイプを指定している",
+				"Materials.h"
+			);
+
+			break;
 		}
 	}
 

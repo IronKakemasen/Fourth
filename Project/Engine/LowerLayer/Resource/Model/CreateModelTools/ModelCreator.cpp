@@ -108,48 +108,68 @@ void ModelContext::ModelCreator::CreateMaterials
 	std::vector<RenderState> const& modelRenderStates_
 )
 {
+	//マテリアルをサブメッシュ分も確保
 	dst_.reserve(numMesh_);
 
 	//アタッチするマテリアルタイプを調べるためのフラグ配列
-	std::array<bool, (UINT)Material::Type::kOffscreen> vaildatedMaterialFlags{};
+	std::array<bool, Material::kNumParamExists> vaildatedMaterialFlags{};
 
+	//どのマテリアルをアタッチするのか調べる
 	for (auto const& renderState : modelRenderStates_)
 	{
 		for (auto const& materialType : renderState.materialTypes)
 		{
+#ifdef _DEBUG
+
+			ErrorMessageOutput::Assert::DetectError
+			(
+				UINT(materialType) < Material::kNumParamExists,
+				"アタッチできないマテリアルが選択されている",
+				fileName
+			);
+
+#endif // _DEBUG
+
 			//該当マテリアルタイプのフラグをオンに
 			vaildatedMaterialFlags[UINT(materialType)] = true;
-
-			if (materialType == Material::Type::kStandard)
-			{
-				//Material::Standardはデータが存在するので、アタッチするなら
-				//モデルファイル名からマテリアルデータを拾う
-				std::vector<Material::StandardGPU> src = modelDescAssembler->LoadModelMaterialData(modelFileName_);
-			}
 		}
 	}
-
 
 	//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
 	for (UINT k = 0;k < numMesh_;++k)
 	{
-		auto& materials = dst_.emplace_back(materialAttacher->CreateMaterials());
+		dst_.emplace_back(materialAttacher->CreateMaterials());
 	}
 
+
 	//マテリアル(マテリアルクラス)をアタッチする
-	for (size_t i = 0;i < vaildatedMaterialFlags.size();++i)
+	for (size_t i = 0;i < Material::kNumParamExists;++i)
 	{
-		if (vaildatedMaterialFlags[i])
+		//アタッチしていないマテリアルならスキップ
+		if (!vaildatedMaterialFlags[i]) continue;
+
+		//kStandardは例外的にモデルファイルに情報があるので分岐する
+		if (i == (UINT)Material::Type::kStandard)
+		{
+			//ここに、モデルファイルから読み込んだマテリアルのデータを入れる
+			std::vector<Material::StandardGPU> srcModelStandardGPU =
+				modelDescAssembler->LoadModelMaterialData(modelFileName_);
+
+			for (UINT k = 0;k < numMesh_;++k)
+			{
+				materialAttacher->Attach(dst_[k], Material::Type(i));
+				//先ほど読み込んでおいたマテリアル情報を入力する
+				*dst_[k].GetMaterialPtr<Material::Type::kStandard>() = srcModelStandardGPU[k];
+			}
+		}
+		else
 		{
 			for (UINT k = 0;k < numMesh_;++k)
 			{
 				materialAttacher->Attach(dst_[k], Material::Type(i));
 			}
-
 		}
 	}
-
-
 }
 
 std::vector<RenderState>const& ModelContext::ModelCreator::WatchRenderStateCache(AgentKey key_)const

@@ -9,7 +9,7 @@ public:
 	InspectorWindow(NexusFieldProof proof_);
 
 
-	void Show(std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_);
+	void Show(std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_);
 
 	//他クラスでインスペクターウィンドウ設定の共有のため
 	static inline char const* kWindowName = "--- Inspector ---";
@@ -19,7 +19,7 @@ private:
 
 	char const* NameTable(InspectorDealClasses type_)const;
 
-	std::pair<InspectorDealClasses, std::string const*> curSelectTagName;
+	std::pair<InspectorDealClasses, std::string> curSelectTagName;
 
 };
 

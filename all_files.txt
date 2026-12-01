@@ -9700,7 +9700,7 @@ void DebugContext::ExecutionAgent::RenderImGui
 {
 	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
 }
-std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string const*> const& 
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> const& 
 DebugContext::ExecutionAgent::WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_)
 {
 	return imGuiDebugger->WatchCurrentSelectTagName(AgentKey{});
@@ -9750,7 +9750,7 @@ public:
 	template<typename ProofType>
 	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
 	//インスペクターウィンドウでフォーカスしている名前とタグを返す
-	std::pair<ImGuiDebugger::InspectorDealClasses, std::string const*> const& 
+	std::pair<ImGuiDebugger::InspectorDealClasses, std::string> const& 
 		WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_);
 	void InstantiateImguiDebugger
 	(
@@ -9918,7 +9918,7 @@ void DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
 	if (hierarchySelection_.second)
 	{
 		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
-		currentSelectTagName.second = hierarchySelection_.second;
+		currentSelectTagName.second = *hierarchySelection_.second;
 	}
 }
 void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& commandContextDiplomat_)
@@ -9932,7 +9932,7 @@ void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& command
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), cndList);
 #endif
 }
-std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string const*> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
 {
 	return currentSelectTagName; 
 }
@@ -9991,7 +9991,7 @@ public:
 	);
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
-	std::pair<InspectorDealClasses, std::string const*> const& WatchCurrentSelectTagName(AgentKey key_) const;
+	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;
 private:
 	//commandListにImguiの描画コマンドを積む
 	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
@@ -10001,7 +10001,7 @@ private:
 		std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
 	);
 	//現在選択している対象のタグと名前。最終的にインスペクターウィンドウに渡す
-	std::pair<InspectorDealClasses, std::string const*> currentSelectTagName;
+	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
 	//デバッグウィンドウ群
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
@@ -10682,7 +10682,7 @@ DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof pr
 }
 void DebugContext::ImGuiDebugger::InspectorWindow::Show
 (
-	[[maybe_unused]]std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_
+	[[maybe_unused]]std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_
 )
 {
 #ifndef NDEBUG
@@ -10692,7 +10692,7 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
 	//最終描画結果をImGUiウィンドウで描画
 	ImGuiInterface::Window window(kWindowName, kWindowAttach);
-	if (curSelectTagName.second)
+	if (curSelectTagName.second.size() > 0)
 	{
 		ImGuiInterface::Separator();
 		ImGuiInterface::Text(NameTable(curSelectTagName.first));
@@ -10719,13 +10719,13 @@ class DebugContext::ImGuiDebugger::InspectorWindow
 {
 public:
 	InspectorWindow(NexusFieldProof proof_);
-	void Show(std::pair<InspectorDealClasses, std::string const*> const& currentSelectTagName_);
+	void Show(std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_);
 	//他クラスでインスペクターウィンドウ設定の共有のため
 	static inline char const* kWindowName = "--- Inspector ---";
 	static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
 private:
 	char const* NameTable(InspectorDealClasses type_)const;
-	std::pair<InspectorDealClasses, std::string const*> curSelectTagName;
+	std::pair<InspectorDealClasses, std::string> curSelectTagName;
 };
 
 ========================================
@@ -12237,6 +12237,13 @@ public:
 		case Material::Type::kGridLine:
 			Attach<Material::Type::kGridLine>(dst_);
 			break;
+		default:
+			ErrorMessageOutput::Assert::OutputError
+			(
+				"アタッチできないマテリアルタイプを指定している",
+				"Materials.h"
+			);
+			break;
 		}
 	}
 private:
@@ -13639,32 +13646,43 @@ void ModelContext::ModelCreator::CreateMaterials
 	std::vector<RenderState> const& modelRenderStates_
 )
 {
+	//マテリアルをサブメッシュ分も確保
 	dst_.reserve(numMesh_);
 	//アタッチするマテリアルタイプを調べるためのフラグ配列
-	std::array<bool, (UINT)Material::Type::kOffscreen> vaildatedMaterialFlags{};
+	std::array<bool, Material::kNumParamExists> vaildatedMaterialFlags{};
+	//どのマテリアルをアタッチするのか調べる
 	for (auto const& renderState : modelRenderStates_)
 	{
 		for (auto const& materialType : renderState.materialTypes)
 		{
 			//該当マテリアルタイプのフラグをオンに
 			vaildatedMaterialFlags[UINT(materialType)] = true;
-			if (materialType == Material::Type::kStandard)
-			{
-				//Material::Standardはデータが存在するので、アタッチするなら
-				//モデルファイル名からマテリアルデータを拾う
-				std::vector<Material::StandardGPU> src = modelDescAssembler->LoadModelMaterialData(modelFileName_);
-			}
 		}
 	}
 	//モデルにマテリアルの入れ物を作成し、マテリアルIDを割り当てる
 	for (UINT k = 0;k < numMesh_;++k)
 	{
-		auto& materials = dst_.emplace_back(materialAttacher->CreateMaterials());
+		dst_.emplace_back(materialAttacher->CreateMaterials());
 	}
 	//マテリアル(マテリアルクラス)をアタッチする
-	for (size_t i = 0;i < vaildatedMaterialFlags.size();++i)
+	for (size_t i = 0;i < Material::kNumParamExists;++i)
 	{
-		if (vaildatedMaterialFlags[i])
+		//アタッチしていないマテリアルならスキップ
+		if (!vaildatedMaterialFlags[i]) continue;
+		//kStandardは例外的にモデルファイルに情報があるので分岐する
+		if (i == (UINT)Material::Type::kStandard)
+		{
+			//ここに、モデルファイルから読み込んだマテリアルのデータを入れる
+			std::vector<Material::StandardGPU> srcModelStandardGPU =
+				modelDescAssembler->LoadModelMaterialData(modelFileName_);
+			for (UINT k = 0;k < numMesh_;++k)
+			{
+				materialAttacher->Attach(dst_[k], Material::Type(i));
+				//先ほど読み込んでおいたマテリアル情報を入力する
+				*dst_[k].GetMaterialPtr<Material::Type::kStandard>() = srcModelStandardGPU[k];
+			}
+		}
+		else
 		{
 			for (UINT k = 0;k < numMesh_;++k)
 			{
@@ -21017,14 +21035,14 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	if (currentFocusedNameTag.first == DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject)
 	{
 		//名前は入っているか
-		if (currentFocusedNameTag.second)
+		if (currentFocusedNameTag.second.size() > 0)
 		{
 			//該当ゲームオブジェクトを検索用名簿
 			auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
 			//ソートされたオブジェコンテナ
 			auto& sortedObjContaier = objLibrary_.RefSortedObjContainer();
 			//名前があるか探す
-			auto itr = std::find(nameList.begin(), nameList.end(), *currentFocusedNameTag.second);
+			auto itr = std::find(nameList.begin(), nameList.end(), currentFocusedNameTag.second);
 			//見つかった場所のインデックスを計算
 			size_t index{};
 			if (itr != nameList.end()) index = std::distance(nameList.begin(), itr);
@@ -28561,4 +28579,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 614
-Effective Lines  : 20882
+Effective Lines  : 20896
