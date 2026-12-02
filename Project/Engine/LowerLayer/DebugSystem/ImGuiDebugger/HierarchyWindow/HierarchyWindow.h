@@ -8,6 +8,7 @@ public:
 
 	//各種証明
 	struct GameObjectContextProof;
+	struct CameraContextProof;
 
 	HierarchyWindow(NexusFieldProof proof_);
 
@@ -76,19 +77,30 @@ private:
 		callChecker = HierarchyDealClasses((UINT)callChecker + 1);
 	}
 
+	//ラジオボタンで表示するリスト種を切り替える
+	void ChangeShowList();
+	template<HierarchyDealClasses tag>
+	void ChangeRadioButton();
+
 	//子ウィンドウでリストを表示する
 	template<HierarchyDealClasses tag>
 	void ShowChildWindow(std::pair<HierarchyDealClasses, std::string const*>& curSelect_);
+	void ShowList(std::pair<HierarchyDealClasses, std::string const*>& curSelect_);
 
+	//回収した名簿をクリアする
+	void ClearNameLists();
 
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
 	char const* kActiveListWindowName	= "[ Active ]";
 	char const* kInActiveListWindowName	= "[ InActive ]";
-	static float constexpr kChildWIndowHeight = 285.0f;
+	static float constexpr kChildWIndowHeight = 280.0f;
 
 
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
+
+	//ラジオボタン用
+	HierarchyDealClasses radioButton = HierarchyDealClasses::kGameObject;
 
 	//デバッグ用
 	HierarchyDealClasses callChecker = HierarchyDealClasses(0);
@@ -101,11 +113,21 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 	static constexpr UINT kListSize = 1000;
 	static inline char const* kName = "GameObject";
 };
-
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>
+{
+	static constexpr UINT kListSize = 10;
+	static inline char const* kName = "Camera";
+};
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kGameObject;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::CameraContextProof>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kCamera;
 };

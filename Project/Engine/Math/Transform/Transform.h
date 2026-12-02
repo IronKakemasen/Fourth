@@ -253,5 +253,7 @@ private:
 		if (needOverrideBufferCnt > 0) needOverrideBufferCnt--;
 	}
 
+	//デバッグ用
+	void Debug();
 };
 

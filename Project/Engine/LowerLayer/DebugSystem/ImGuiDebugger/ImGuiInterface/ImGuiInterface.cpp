@@ -201,7 +201,7 @@ void ImGuiInterface::SameLine()
 
 }
 
-bool ImGuiInterface::RadioButton(char const* label_, int value_ , int dst_)
+bool ImGuiInterface::RadioButtonBool(char const* label_, int value_ , int dst_)
 {
 
 #ifndef NDEBUG

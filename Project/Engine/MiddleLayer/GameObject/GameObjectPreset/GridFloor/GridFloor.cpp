@@ -3,6 +3,8 @@
 
 #include "GameObjectSpecification.h"
 
+#include "ImGuiInterface.h"
+
 void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 
@@ -31,11 +33,13 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	
 
+	//CubeGltf
+
 	auto& modelManuplater = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
 	modelManuplater.SetModel(plane);
 
 	auto& trans = sceneInitInterface_.AttachSystem<Transform>(*this);
-	modelManuplater.BeChild(trans);
+	modelManuplater.FindParent(trans);
 
 }
 

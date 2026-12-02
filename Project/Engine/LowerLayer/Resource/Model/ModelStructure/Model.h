@@ -8,6 +8,9 @@
 
 class ModelContext;
 class RenderContext;
+//モデルの操作はこのクラスが担う
+class ModelManuplater;
+class SceneInitInterface;
 
 class Model
 {
@@ -51,12 +54,21 @@ public:
 	Model(Model&&) = delete;
 	Model& operator=(Model&&) = delete;
 
+private:
+
+	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
+	friend class ModelContext;
+	friend class RenderContext;
+	friend class ModelManuplater;
+	friend class SceneInitInterface;
+
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
 	void ChangeMaterialType(Material::Type dst_);
 	void ChangeVisible(bool dst_);
+	auto const& WatchName()const { return modelDesc.WatchRenderStates()[0].modelName; }
 
-	Materials& RefMaterials(size_t index_) 
+	Materials& RefMaterials(size_t index_)
 	{
 #ifdef _DEBUG
 
@@ -68,7 +80,7 @@ public:
 		);
 
 #endif
-		return changeableParams.materialsContainer[index_]; 
+		return changeableParams.materialsContainer[index_];
 	}
 
 	std::span<Materials> RefMaterialsContainer() { return changeableParams.materialsContainer; }
@@ -90,13 +102,6 @@ public:
 	}
 	std::span<Transform> RefTransforms() { return changeableParams.transforms; }
 
-private:
-
-	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
-	friend class ModelContext;
-	friend class RenderContext;
-	friend class ModelManuplater;
-
 	//そのパスで描画するかどうかで利用
 	bool DoesDraw
 	(
@@ -110,7 +115,6 @@ private:
 		changeableParams.materialType == materialType_;
 	}
 
-	auto const& WatchName()const { return modelDesc.WatchRenderStates()[0].modelName; }
 	//たぶんimguiでモデルの情報を表示するときに使うと思う
 	auto const& WatchChangeables()const { return changeableParams; }
 	//PSO生成、モデル分別のときに利用
