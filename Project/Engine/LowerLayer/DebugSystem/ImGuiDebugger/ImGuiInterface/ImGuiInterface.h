@@ -88,7 +88,7 @@ public:
 		
 	
 	//ラジオボタン
-	static bool RadioButton(char const* label_, int value_, int dst_);
+	static bool RadioButtonBool(char const* label_, int value_, int dst_);
 	
 	
 	//折り畳み

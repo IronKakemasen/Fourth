@@ -14,6 +14,7 @@ public:
 	enum class InspectorDealClasses
 	{
 		kGameObject,
+		kCamera,
 
 
 		kCount
@@ -28,7 +29,7 @@ private:
 	enum class HierarchyDealClasses
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
-
+		kCamera = InspectorDealClasses::kCamera,
 
 		kCount
 	};

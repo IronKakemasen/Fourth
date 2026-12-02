@@ -16227,7 +16227,7 @@ void ModelManuplater::SetModel(Model* model_)
 	assert(model_);
 	model = model_;
 }
-void ModelManuplater::BeChild(Transform& parent_)
+void ModelManuplater::FindParent(Transform& parent_)
 {
 	auto refTransforms = RefTransforms();
 	for (auto& transform : refTransforms)
@@ -16288,7 +16288,7 @@ public:
 	//操作するモデルをセットする
 	void SetModel(Model* model_);
 	//トランスフォーム(親)とモデルをペアリングする
-	void BeChild(Transform& parent_);
+	void FindParent(Transform& parent_);
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
 	void ChangeMaterialType(Material::Type dst_);
@@ -20662,6 +20662,7 @@ public:
 #include "PreCompileHeader.h"
 #include "GridFloor.h"
 #include "GameObjectSpecification.h"
+#include "ImGuiInterface.h"
 void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 }
@@ -20685,7 +20686,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	auto& modelManuplater = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
 	modelManuplater.SetModel(plane);
 	auto& trans = sceneInitInterface_.AttachSystem<Transform>(*this);
-	modelManuplater.BeChild(trans);
+	modelManuplater.FindParent(trans);
 }
 //更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 //検索などはできる
@@ -21073,10 +21074,11 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	if
 	(
 		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject ||
-		currentFocusedNameTag.second.size() == 0
+		currentFocusedNameTag.second.size() == 0 
 	)
 	{
 		dstObjIndex_name.first = kInvalid;
+		dstObjIndex_name.second.clear();
 		return;
 	}
 	//検索して名前がヒットしなくてもリターン
@@ -21087,7 +21089,8 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
 	);
 	//名前表示
-	ImGuiInterface::Text(dstObjIndex_name.second.c_str());
+	std::string const nameCnv =  "\"" + dstObjIndex_name.second + "\"";
+	ImGuiInterface::Text(nameCnv.c_str());
 	//対象のフォーカスされたゲームオブジェクト
 	auto* dstObj = AccessObj(objLibrary_);
 	//まずはゲームオブジェクト共通のパラメータのデバッグ表示
@@ -21124,7 +21127,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugA
 		ImGuiInterface::DragVector3("LookDirection", transform->lookDir);
 		ImGuiInterface::DragVector3("Rotation", transform->rotation);
 		ImGuiInterface::DragVector3("Scale", transform->scale);
-		ImGuiInterface::Slider("rotation", transform->rotationInterpolationCoe, 0.0f, 1.0f);
+		ImGuiInterface::Slider("RotationCoe", transform->rotationInterpolationCoe, 0.0f, 1.0f);
 		ImGuiInterface::TreePop();
 		//フォーカスしている間は、トランスフォームのダーティフラグを常にオンにする
 		transform->NotifyChanged();
@@ -21142,22 +21145,19 @@ bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFo
 )
 {
 	bool hasFound = true;
-	//名簿から、該当オブジェクトのインデックスを検索
-	//初回検索かどうかはここでわかる
-	if (dstObjIndex_name.first == kInvalid)
+	//該当ゲームオブジェクトを検索用名簿
+	auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
+	//名簿から、該当オブジェクトのインデックスを検索。送られてきた名前とキャッシュとして保存しておいた
+	//名前が一致していなかったらまたは、インデックスが範囲外だった場合(シーン切り替えなどで)は再検索する
+	if (dstObjIndex_name.second != dst_ || dstObjIndex_name.first > nameList.size())
 	{
-		//該当ゲームオブジェクトを検索用名簿
-		auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
-		//ソートされたオブジェコンテナ
-		auto& sortedObjContaier = objLibrary_.RefSortedObjContainer();
 		//名前があるか探す
 		auto itr = std::find(nameList.begin(), nameList.end(), dst_);
 		//見つかった場所のインデックスを計算
 		if (itr != nameList.end())
 		{
 			dstObjIndex_name.first = (UINT)std::distance(nameList.begin(), itr);
-			dstObjIndex_name.second = "\"" + (*itr) + "\"";
-			auto* obj = AccessObj(objLibrary_);
+			dstObjIndex_name.second = (*itr);
 		}
 		else
 		{
@@ -21390,7 +21390,6 @@ private:
 //ヘッダで読み込まんといて
 #include "../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 #include "../../Scene/SceneStructure/AllSceneInterfaceInclude.h"
-#include "ImGuiInterface.h"
 using namespace RenderStateComponent;
 using namespace ShaderPathComponent;
 using namespace RenderPassComponent;

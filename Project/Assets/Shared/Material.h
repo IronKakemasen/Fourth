@@ -10,6 +10,7 @@
 #include "../../Engine/Math/Vector/Vector4.h"
 
 class ModelContext;
+class ModelManuplater;
 
 namespace Material
 {
@@ -80,6 +81,7 @@ namespace Material
     struct StandardGPU
     {
         friend class ModelContext;
+        friend class ModelManuplater;
 
     private:
         SRVHeapIndex albedoTexture = kInvalid;
@@ -114,6 +116,8 @@ namespace Material
 
     struct GridLineCPUGPU
     {
+        friend class ModelManuplater;
+
     private:
 
         Vector4<float> gridColor = { 0.175f, 0.25f, 0.4f, 1.0f };

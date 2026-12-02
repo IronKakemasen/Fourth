@@ -6,10 +6,14 @@ class Model;
 class Transform;
 class Materials;
 
+class GameObjectContext;
+
 //モデルの入れ物的な。ゲームオブジェクトにアタッチできる
 class ModelManuplater
 {
 public:
+
+	struct GameObjectContextProof;
 
 	ModelManuplater();
 	
@@ -17,7 +21,7 @@ public:
 	void SetModel(Model* model_);
 
 	//トランスフォーム(親)とモデルをペアリングする
-	void BeChild(Transform& parent_);
+	void FindParent(Transform& parent_);
 
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
@@ -31,8 +35,19 @@ public:
 	std::span<Transform> RefTransforms();
 
 
+	//デバッグ用
+	void Debug(GameObjectContextProof proof_);
+
 private:
 
 	Model* model = nullptr;
 };
 
+struct ModelManuplater::GameObjectContextProof
+{
+private:
+
+	friend class GameObjectContext;
+	explicit GameObjectContextProof() = default;
+
+};

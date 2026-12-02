@@ -9,6 +9,7 @@
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 
+#include "../../../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 
 using namespace ProjectConfig;
 
@@ -41,10 +42,11 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	if
 	(
 		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject ||
-		currentFocusedNameTag.second.size() == 0
+		currentFocusedNameTag.second.size() == 0 
 	)
 	{
 		dstObjIndex_name.first = kInvalid;
+		dstObjIndex_name.second.clear();
 		return;
 	}
 
@@ -58,7 +60,9 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	);
 
 	//名前表示
-	ImGuiInterface::Text(dstObjIndex_name.second.c_str());
+	std::string const nameCnv =  "\"" + dstObjIndex_name.second + "\"";
+
+	ImGuiInterface::Text(nameCnv.c_str());
 
 	//対象のフォーカスされたゲームオブジェクト
 	auto* dstObj = AccessObj(objLibrary_);
@@ -71,6 +75,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 
 	//次にアタッチしたシステム群
 	DebugAttachableSystem<Transform>(dstObj);
+	DebugAttachableSystem<ModelManuplater>(dstObj);
 
 #endif // !NDEBUG
 
@@ -89,13 +94,21 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ResetT
 
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CallObjDebugFunc(GameObjectBehavior* obj_, SceneDebugInterface& debugInterface_)
 {
-	obj_->Debug(debugInterface_);
+	if (ImGuiInterface::TreeNodeBool("Unique"))
+	{
+		obj_->Debug(debugInterface_);
+
+		ImGuiInterface::TreePop();
+	}
 }
 
 
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CommonDebug(GameObjectBehavior* obj_)
 {
 	ImGuiInterface::Checkbox("IsActive", reinterpret_cast<bool&>(obj_->status));
+	ImGuiInterface::Separator();
+	ImGuiInterface::Separator();
+
 }
 
 
@@ -105,26 +118,16 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugA
 	auto* transform = obj_->GetSystemPtr<Transform>();
 	if (!transform) return;
 
-	if (ImGuiInterface::TreeNodeBool("Transform"))
-	{
-		ImGuiInterface::DragVector3("Position", transform->pos);
-		ImGuiInterface::DragVector3("LookDirection", transform->lookDir);
-		ImGuiInterface::DragVector3("Rotation", transform->rotation);
-		ImGuiInterface::DragVector3("Scale", transform->scale);
-		ImGuiInterface::Slider("rotation", transform->rotationInterpolationCoe, 0.0f, 1.0f);
-
-		ImGuiInterface::TreePop();
-
-		//フォーカスしている間は、トランスフォームのダーティフラグを常にオンにする
-		transform->NotifyChanged();
-		transform->needRotationUpdate = true;
-
-	}
+	transform->Debug();
 }
 
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_)
 {
+	auto* modelManuplater = obj_->GetSystemPtr<ModelManuplater>();
+	if (!modelManuplater) return;
+	
+	modelManuplater->Debug(ModelManuplater::GameObjectContextProof{});
 
 }
 
@@ -136,14 +139,15 @@ bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFo
 {
 	bool hasFound = true;
 
-	//名簿から、該当オブジェクトのインデックスを検索
-	//初回検索かどうかはここでわかる
-	if (dstObjIndex_name.first == kInvalid)
+	//該当ゲームオブジェクトを検索用名簿
+	auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
+
+	//名簿から、該当オブジェクトのインデックスを検索。送られてきた名前とキャッシュとして保存しておいた
+	//インデックスが範囲外だった場合(シーン切り替えなどで)または
+	//そのインデックスの指す名前が一致していなかった
+	//場合は再建策する
+	if (dstObjIndex_name.first >= nameList.size() || nameList[dstObjIndex_name.first] != dst_ )
 	{
-		//該当ゲームオブジェクトを検索用名簿
-		auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
-		//ソートされたオブジェコンテナ
-		auto& sortedObjContaier = objLibrary_.RefSortedObjContainer();
 
 		//名前があるか探す
 		auto itr = std::find(nameList.begin(), nameList.end(), dst_);
@@ -151,9 +155,7 @@ bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFo
 		if (itr != nameList.end())
 		{
 			dstObjIndex_name.first = (UINT)std::distance(nameList.begin(), itr);
-			dstObjIndex_name.second = "\"" + (*itr) + "\"";
-
-			auto* obj = AccessObj(objLibrary_);
+			dstObjIndex_name.second = (*itr);
 		}
 		else
 		{

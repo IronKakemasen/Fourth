@@ -23,7 +23,7 @@ public:
 
     //これを呼び出したらマテリアルのダーティーをオンにします
     template<Material::Type type>
-    auto& Ref()
+    auto* GetPtr()
     {
         //データ型チェック  
         Material::CheckIsMaterialTypeAttachable<type>();
@@ -33,19 +33,9 @@ public:
 
         auto* paramPtr = GetMaterialPtr<type>();
 
-#ifdef _DEBUG
-
-        ErrorMessageOutput::Assert::DetectError
-        (
-            paramPtr,
-            "アタッチしていないマテリアルの参照を取得すな: " + Material::MaterialTypeTraits<type>::kName,
-            "Materials.h"
-        );
-
-#endif // _DEBUG
-
-        return *paramPtr;
+        return paramPtr;
     }
+
 
 private:
 
