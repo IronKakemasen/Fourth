@@ -56,7 +56,6 @@ private:
 	//検索などはできる
 	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
 	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
-	//ImGuiInterface::
 	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
 
 protected:

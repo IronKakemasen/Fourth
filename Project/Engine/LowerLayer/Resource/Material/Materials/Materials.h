@@ -28,10 +28,11 @@ public:
         //データ型チェック  
         Material::CheckIsMaterialTypeAttachable<type>();
 
-        //ダーティカウントリセット
-        dirtyArr[UINT(type)] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
-
         auto* paramPtr = GetMaterialPtr<type>();
+
+        //ダーティカウントリセット
+        if(paramPtr) dirtyArr[UINT(type)] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
+
 
         return paramPtr;
     }

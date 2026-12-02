@@ -53,6 +53,8 @@ public:
 	static void TextFormatable(char const* fmt_, ...);
 	//ただの文字列形式
 	static void Text(char const* text_);
+	//弾丸テキスト？
+	static void BulletText(char const* text_);
 
 	//ウィンドウサイズの指定
 	//引数は画面に対する比率

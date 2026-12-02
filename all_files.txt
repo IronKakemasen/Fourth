@@ -293,34 +293,38 @@ namespace RenderStateComponent
         kBack
         ,kCount
     };
-    inline BlendMode const BlendModeToEnum(std::string blendModeString_)
+    inline BlendMode const BlendModeToEnum(std::string const& blendModeString_)
     {
         BlendMode blendMode = BlendMode::kCount;
         if      (blendModeString_ == "kOpaque")         blendMode = BlendMode::kOpaque;
         else if (blendModeString_ == "kAlphaBlend")     blendMode = BlendMode::kAlphaBlend;
         else if (blendModeString_ == "kAdditive")       blendMode = BlendMode::kAdditive;
         else if (blendModeString_ == "kDependsModel")   blendMode = BlendMode::kDependsModel;
+#ifdef _DEBUG
         ErrorMessageOutput::Assert::DetectError
         (
             blendMode != BlendMode::kCount, 
             blendModeString_ + "この文字列は対応してない(BlendMode)",
             "RenderStateComponent.h"
         );
+#endif // _DEBUG
         return blendMode;
     }
     inline const std::string BlendModeToString(BlendMode mode_)
     {
         std::string blendModeString = "";
-        if      (mode_ == BlendMode::kOpaque)           blendModeString = "kOpaque";
-        else if (mode_ == BlendMode::kAlphaBlend)       blendModeString = "kAlphaBlend";
-        else if (mode_ == BlendMode::kAdditive)         blendModeString = "kAdditive";
-        else if (mode_ == BlendMode::kDependsModel)     blendModeString = "kDependsModel";
+        if      (mode_ == BlendMode::kOpaque)           blendModeString = "Opaque";
+        else if (mode_ == BlendMode::kAlphaBlend)       blendModeString = "AlphaBlend";
+        else if (mode_ == BlendMode::kAdditive)         blendModeString = "Additive";
+        else if (mode_ == BlendMode::kDependsModel)     blendModeString = "DependsModel";
+#ifdef _DEBUG
         ErrorMessageOutput::Assert::DetectError
         (
             mode_ != BlendMode::kCount,
             "そいつぁ指定できねぇぜ(BlendMode)", 
             "RenderStateComponent.h"
         );
+#endif // _DEBUG
         return blendModeString;
     }
     inline D3D12_FILL_MODE Convert(FillMode fillMode_)
@@ -9956,6 +9960,7 @@ public:
 	enum class InspectorDealClasses
 	{
 		kGameObject,
+		kCamera,
 		kCount
 	};
 private:
@@ -9965,6 +9970,7 @@ private:
 	enum class HierarchyDealClasses
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
+		kCamera = InspectorDealClasses::kCamera,
 		kCount
 	};
 public:
@@ -10050,6 +10056,7 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof pr
 {
 #ifndef NDEBUG
 	Reserve<HierarchyDealClasses::kGameObject>();
+	Reserve<HierarchyDealClasses::kCamera>();
 	ErrorMessageOutput::Assert::DetectError
 	(
 		callChecker == HierarchyDealClasses::kCount,
@@ -10074,10 +10081,12 @@ DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 		ImGuiInterface::WindowAttach::kNoCollapse |
 		ImGuiInterface::WindowAttach::kNoResize
 	);
-	//ゲームオブジェクト一覧表示
-	ShowChildWindow<HierarchyDealClasses::kGameObject>(currentSelect);
+	//ラジオボタンで表示するリスト種を選択する
+	ChangeShowList();
+	//一覧表示
+	ShowList(currentSelect);
 	//リストのクリア
-	Clear<HierarchyDealClasses::kGameObject>();
+	ClearNameLists();
 	ErrorMessageOutput::Assert::DetectError
 	(
 		callChecker == HierarchyDealClasses::kCount,
@@ -10088,52 +10097,86 @@ DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 #endif // !NDEBUG
 	return currentSelect;
 }
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeShowList()
+{
+	if (ImGuiInterface::TreeNodeBool("Select"))
+	{
+		ChangeRadioButton<HierarchyDealClasses::kGameObject>();
+		ChangeRadioButton<HierarchyDealClasses::kCamera>();
+		ImGuiInterface::TreePop();
+	}
+}
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowList(std::pair<HierarchyDealClasses, std::string const*>& curSelect_)
+{
+	ShowChildWindow<HierarchyDealClasses::kGameObject>(curSelect_);
+	ShowChildWindow<HierarchyDealClasses::kCamera>(curSelect_);
+}
+void DebugContext::ImGuiDebugger::HierarchyWindow::ClearNameLists()
+{
+	Clear<HierarchyDealClasses::kGameObject>();
+	Clear<HierarchyDealClasses::kCamera>();
+}
+template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton()
+{
+	if (ImGuiInterface::RadioButtonBool(TagTraits<tag>::kName, (UINT)radioButton, (UINT)tag))
+	{
+		radioButton = tag;
+	}
+}
 template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
 void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
 (
 	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 )
 {
-	if (ImGuiInterface::TreeNodeBool(TagTraits<tag>::kName))
+	//ラジオボタンで選択していなければリターン
+	if (radioButton != tag) return;
+	//まずはアクティブリストから
+	ImGuiInterface::Text(kActiveListWindowName);
+	ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, kChildWIndowHeight);
+	auto const& dstActiveList = activeListArr.at((UINT)tag);
+	for (auto const* name_ : dstActiveList)
 	{
-		//まずはアクティブリストから
-		ImGuiInterface::Text(kActiveListWindowName);
-		ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, kChildWIndowHeight);
-		auto const& dstActiveList = activeListArr.at((UINT)tag);
-		for (auto const* name_ : dstActiveList)
+		//セレクトしていたらそのときのHierarchyDealClassesと名前を記録する
+		if (ImGuiInterface::SelectableBool(name_->c_str()))
 		{
-			//セレクトしていたらそのときのHierarchyDealClassesと名前を記録する
-			if (ImGuiInterface::SelectableBool(name_->c_str()))
-			{
-				curSelect_.first = tag;
-				curSelect_.second = name_;
-			}
+			curSelect_.first = tag;
+			curSelect_.second = name_;
 		}
-		ImGuiInterface::EndChild();
-		//アクティブ・非アクティブリスト子ウィンドウ間のスペース
-		ImGuiInterface::Separator();
-		ImGuiInterface::Separator();
-		//次に非アクティブリスト
-		ImGuiInterface::Text(kInActiveListWindowName);
-		ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, kChildWIndowHeight);
-		auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
-		for (auto const* name_ : dstInActiveList)
-		{
-			if (ImGuiInterface::SelectableBool(name_->c_str()))
-			{
-				curSelect_.first = tag;
-				curSelect_.second = name_;
-			}
-		}
-		ImGuiInterface::EndChild();
-		ImGuiInterface::TreePop();
 	}
+	ImGuiInterface::EndChild();
+	//アクティブ・非アクティブリスト子ウィンドウ間のスペース
+	ImGuiInterface::Separator();
+	ImGuiInterface::Separator();
+	//次に非アクティブリスト
+	ImGuiInterface::Text(kInActiveListWindowName);
+	ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, kChildWIndowHeight);
+	auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
+	for (auto const* name_ : dstInActiveList)
+	{
+		if (ImGuiInterface::SelectableBool(name_->c_str()))
+		{
+			curSelect_.first = tag;
+			curSelect_.second = name_;
+		}
+	}
+	ImGuiInterface::EndChild();
 }
 template
 void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject> 
 (
 	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 );
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>
+(
+	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+);
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton < DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>();
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton < DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindow.h ===
@@ -10145,6 +10188,7 @@ class DebugContext::ImGuiDebugger::HierarchyWindow
 public:
 	//各種証明
 	struct GameObjectContextProof;
+	struct CameraContextProof;
 	HierarchyWindow(NexusFieldProof proof_);
 	//ヒエラルキーウィンドウの表示。セレクトした対象のタグとその名前を返す
 	std::pair<HierarchyDealClasses,std::string const*> Show();
@@ -10196,15 +10240,24 @@ private:
 		inActiveListArr[UINT(tag)].clear();
 		callChecker = HierarchyDealClasses((UINT)callChecker + 1);
 	}
+	//ラジオボタンで表示するリスト種を切り替える
+	void ChangeShowList();
+	template<HierarchyDealClasses tag>
+	void ChangeRadioButton();
 	//子ウィンドウでリストを表示する
 	template<HierarchyDealClasses tag>
 	void ShowChildWindow(std::pair<HierarchyDealClasses, std::string const*>& curSelect_);
+	void ShowList(std::pair<HierarchyDealClasses, std::string const*>& curSelect_);
+	//回収した名簿をクリアする
+	void ClearNameLists();
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
 	char const* kActiveListWindowName	= "[ Active ]";
 	char const* kInActiveListWindowName	= "[ InActive ]";
-	static float constexpr kChildWIndowHeight = 285.0f;
+	static float constexpr kChildWIndowHeight = 280.0f;
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
+	//ラジオボタン用
+	HierarchyDealClasses radioButton = HierarchyDealClasses::kGameObject;
 	//デバッグ用
 	HierarchyDealClasses callChecker = HierarchyDealClasses(0);
 };
@@ -10214,11 +10267,22 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 	static constexpr UINT kListSize = 1000;
 	static inline char const* kName = "GameObject";
 };
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>
+{
+	static constexpr UINT kListSize = 10;
+	static inline char const* kName = "Camera";
+};
 /////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kGameObject;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::CameraContextProof>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kCamera;
 };
 
 ========================================
@@ -10227,11 +10291,18 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContex
 #pragma once
 #include "HierarchyWindow.h"
 class GameObjectContext;
+class CameraContext;
 struct DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof
 {
 private:
 	friend class GameObjectContext;
 	explicit GameObjectContextProof() = default;
+};
+struct DebugContext::ImGuiDebugger::HierarchyWindow::CameraContextProof
+{
+private:
+	friend class CameraContext;
+	explicit CameraContextProof() = default;
 };
 
 ========================================
@@ -10372,7 +10443,7 @@ void ImGuiInterface::SameLine()
 	ImGui::SameLine();
 #endif
 }
-bool ImGuiInterface::RadioButton(char const* label_, int value_ , int dst_)
+bool ImGuiInterface::RadioButtonBool(char const* label_, int value_ , int dst_)
 {
 #ifndef NDEBUG
 	return ImGui::RadioButton(label_, value_ == dst_);
@@ -10563,7 +10634,7 @@ public:
 	//カラー(Vector4<float>)
 	static void ColorEdit4(char const* label_, Vector4<float>& vec4_);
 	//ラジオボタン
-	static bool RadioButton(char const* label_, int value_, int dst_);
+	static bool RadioButtonBool(char const* label_, int value_, int dst_);
 	//折り畳み
 	static bool TreeNodeBool(char const* label_);
 	static void TreePop();
@@ -10704,7 +10775,8 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 {
 	static char const* nameTable[(UINT)InspectorDealClasses::kCount] =
 	{
-		"< GameObject >"
+		"< GameObject >",
+		"< Camera >"
 	};
 	return nameTable[UINT(type_)];
 }
@@ -13279,22 +13351,14 @@ public:
     };
     //これを呼び出したらマテリアルのダーティーをオンにします
     template<Material::Type type>
-    auto& Ref()
+    auto* GetPtr()
     {
         //データ型チェック  
         Material::CheckIsMaterialTypeAttachable<type>();
-        //ダーティカウントリセット
-        dirtyArr[UINT(type)] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
         auto* paramPtr = GetMaterialPtr<type>();
-#ifdef _DEBUG
-        ErrorMessageOutput::Assert::DetectError
-        (
-            paramPtr,
-            "アタッチしていないマテリアルの参照を取得すな: " + Material::MaterialTypeTraits<type>::kName,
-            "Materials.h"
-        );
-#endif // _DEBUG
-        return *paramPtr;
+        //ダーティカウントリセット
+        if(paramPtr) dirtyArr[UINT(type)] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
+        return paramPtr;
     }
 private:
     //インターフェースを絞るため
@@ -16219,6 +16283,9 @@ private:
 #include "PreCompileHeader.h"
 #include "ModelManuplater.h"
 #include "../ModelStructure/Model.h"
+//外部
+#include "ImGuiInterface.h"
+using namespace RenderStateComponent;
 ModelManuplater::ModelManuplater()
 {
 }
@@ -16229,11 +16296,8 @@ void ModelManuplater::SetModel(Model* model_)
 }
 void ModelManuplater::FindParent(Transform& parent_)
 {
-	auto refTransforms = RefTransforms();
-	for (auto& transform : refTransforms)
-	{
-		parent_.BeParent(&transform);
-	}
+	auto& refTransforms = RefTransform(0);
+	parent_.BeParent(&refTransforms);
 }
 void ModelManuplater::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
@@ -16270,6 +16334,101 @@ std::span<Transform> ModelManuplater::RefTransforms()
 	assert(model);
 	return model->RefTransforms();
 }
+void ModelManuplater::Debug(GameObjectContextProof proof_)
+{
+	if (ImGuiInterface::TreeNodeBool("ModelManuplater"))
+	{
+		//操作対象のモデルを所持していなかったらリターン
+		if (!model)
+		{
+			ImGuiInterface::Text("No Model Have been Set");
+			ImGuiInterface::TreePop();
+			return;
+		}
+		//共通パラメーターのデバッグ
+		DebugCommons();
+		//サブメッシュ分含むマテリアルのコンテナ
+		auto materialsContainer = RefMaterialsContainer();
+		UINT cnt{};
+		for (auto& materials : materialsContainer)
+		{
+			std::string treeName = "ModelIndex." + std::to_string(cnt++);
+			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+			{
+				DebugParams<Material::Type::kStandard>(materials);
+				DebugParams<Material::Type::kGridLine>(materials);
+				ImGuiInterface::TreePop();
+			}
+		}
+		ImGuiInterface::TreePop();
+	}
+}
+void ModelManuplater::DebugCommons()
+{
+	ImGuiInterface::Checkbox("IsVisible", model->changeableParams.isVisible);
+	//変更可能なブレンドモードの集合
+	std::array<bool, (UINT)BlendMode::kDependsModel> vaildatedBlendModeFlags{};
+	//変更可能なマテリアルタイプの集合
+	std::array<bool, Material::kNumParamExists> vaildatedMaterialFlags{};
+	auto const& renderStates = model->modelDesc.WatchRenderStates();
+	for (auto const& renderState : renderStates)
+	{
+		for (auto blendMode : renderState.blendModes)
+		{
+			vaildatedBlendModeFlags[(UINT)blendMode] = true;
+		}
+		for (auto materialType : renderState.materialTypes)
+		{
+			vaildatedMaterialFlags[(UINT)materialType] = true;
+		}
+	}
+	//変更可能な範囲でブレンドモードとマテリアルを変えられる
+	std::string blendModeButtonText = "BlendModeButtons(Cur: " + BlendModeToString(model->changeableParams.blendMode) + ")";
+	ImGuiInterface::Text(blendModeButtonText.c_str());
+	ImGuiInterface::Separator();
+	for (UINT i = 0;i < (UINT)BlendMode::kDependsModel;++i)
+	{
+		if (!vaildatedBlendModeFlags[i]) continue;
+		std::string blendModeString = BlendModeToString(BlendMode(i));
+		if (ImGuiInterface::Button(blendModeString.c_str()))
+		{
+			model->ChangeBlendMode(BlendMode(i));
+		}
+	}
+	ImGuiInterface::Separator();
+	std::string materialButtonText = "MaterialButtons(Cur: " + Material::MaterialString(model->changeableParams.materialType) + ")";
+	ImGuiInterface::Text(materialButtonText.c_str());
+	ImGuiInterface::Separator();
+	for (UINT i = 0;i < Material::kNumParamExists;++i)
+	{
+		if (!vaildatedMaterialFlags[i]) continue;
+		std::string materialString = Material::MaterialString(Material::Type(i));
+		if (ImGuiInterface::Button(materialString.c_str()))
+		{
+			model->ChangeMaterialType(Material::Type(i));
+		}
+	}
+	ImGuiInterface::Separator();
+}
+template<>
+void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
+{
+	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
+	if (!standardGPU) return;
+	ImGuiInterface::Text("[StandardGPU]");
+	ImGuiInterface::ColorEdit4("BaseColor", standardGPU->baseColor);
+	ImGuiInterface::Slider("Roughness", standardGPU->roughness, 0.0f, 1.0f);
+	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
+}
+template<>
+void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& materials_)
+{
+	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();
+	if (!gridLine) return;
+	ImGuiInterface::Text("[GridLine]");
+	ImGuiInterface::ColorEdit4("GridColor", gridLine->gridColor);
+	ImGuiInterface::ColorEdit4("BackGroundColor", gridLine->backgroundColor);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\ModelManuplater\ModelManuplater.h ===
@@ -16280,10 +16439,12 @@ std::span<Transform> ModelManuplater::RefTransforms()
 class Model;
 class Transform;
 class Materials;
+class GameObjectContext;
 //モデルの入れ物的な。ゲームオブジェクトにアタッチできる
 class ModelManuplater
 {
 public:
+	struct GameObjectContextProof;
 	ModelManuplater();
 	//操作するモデルをセットする
 	void SetModel(Model* model_);
@@ -16297,9 +16458,25 @@ public:
 	std::span<Materials> RefMaterialsContainer();
 	Transform& RefTransform(size_t index_);
 	std::span<Transform> RefTransforms();
+	//デバッグ用
+	void Debug(GameObjectContextProof proof_);
 private:
 	Model* model = nullptr;
+	//デバッグ用
+	template<Material::Type type>
+	void DebugParams(Materials& materials_);
+	void DebugCommons();
 };
+struct ModelManuplater::GameObjectContextProof
+{
+private:
+	friend class GameObjectContext;
+	explicit GameObjectContextProof() = default;
+};
+template<>
+void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
+template<>
+void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\ModelStructure\Model.cpp ===
@@ -16393,6 +16570,9 @@ void Model::ChangeMaterialType(Material::Type dst_)
 #include "../../Material/Materials/Materials.h"
 class ModelContext;
 class RenderContext;
+//モデルの操作はこのクラスが担う
+class ModelManuplater;
+class SceneInitInterface;
 class Model
 {
 	//動的に変更可能なパラメーター群
@@ -16427,11 +16607,18 @@ public:
 	Model& operator=(const Model&) = delete;
 	Model(Model&&) = delete;
 	Model& operator=(Model&&) = delete;
+private:
+	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
+	friend class ModelContext;
+	friend class RenderContext;
+	friend class ModelManuplater;
+	friend class SceneInitInterface;
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
 	void ChangeMaterialType(Material::Type dst_);
 	void ChangeVisible(bool dst_);
-	Materials& RefMaterials(size_t index_) 
+	auto const& WatchName()const { return modelDesc.WatchRenderStates()[0].modelName; }
+	Materials& RefMaterials(size_t index_)
 	{
 #ifdef _DEBUG
 		ErrorMessageOutput::Assert::DetectError
@@ -16441,7 +16628,7 @@ public:
 			"Model.h"
 		);
 #endif
-		return changeableParams.materialsContainer[index_]; 
+		return changeableParams.materialsContainer[index_];
 	}
 	std::span<Materials> RefMaterialsContainer() { return changeableParams.materialsContainer; }
 	Transform& RefTransform(size_t index_)
@@ -16457,11 +16644,6 @@ public:
 		return changeableParams.transforms[index_];
 	}
 	std::span<Transform> RefTransforms() { return changeableParams.transforms; }
-private:
-	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
-	friend class ModelContext;
-	friend class RenderContext;
-	friend class ModelManuplater;
 	//そのパスで描画するかどうかで利用
 	bool DoesDraw
 	(
@@ -16474,7 +16656,6 @@ private:
 		changeableParams.blendMode == blendMode_ &&
 		changeableParams.materialType == materialType_;
 	}
-	auto const& WatchName()const { return modelDesc.WatchRenderStates()[0].modelName; }
 	//たぶんimguiでモデルの情報を表示するときに使うと思う
 	auto const& WatchChangeables()const { return changeableParams; }
 	//PSO生成、モデル分別のときに利用
@@ -19860,6 +20041,41 @@ struct Matrix4x4
 	};
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Transform\Transform.cpp ===
+========================================
+#include "Transform.h"
+#include "ImGuiInterface.h"
+void Transform::Debug()
+{
+	if (ImGuiInterface::TreeNodeBool("Transform"))
+	{
+		ImGuiInterface::DragVector3("Position", pos);
+		ImGuiInterface::DragVector3("LookDirection", lookDir);
+		ImGuiInterface::DragVector3("Rotation", rotation);
+		ImGuiInterface::DragVector3("Scale", scale);
+		ImGuiInterface::Slider("RotationCoe", rotationInterpolationCoe, 0.0f, 1.0f);
+		ImGuiInterface::Text("===-- WorldMatrix --===");
+		ImGuiInterface::Separator();
+		for (UINT i = 0;i < 4;++i)
+		{
+			ImGuiInterface::TextFormatable
+			(
+				"%.2f,%.2f,%.2f,%.2f",
+				worldMatrix.data.m[i][0],
+				worldMatrix.data.m[i][1],
+				worldMatrix.data.m[i][2],
+				worldMatrix.data.m[i][3]
+			);
+		}
+		ImGuiInterface::Separator();
+		ImGuiInterface::TreePop();
+		//フォーカスしている間は、トランスフォームのダーティフラグを常にオンにする
+		NotifyChanged();
+		needRotationUpdate = true;
+	}
+}
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Transform\Transform.h ===
 ========================================
 #pragma once
@@ -20072,6 +20288,8 @@ private:
 #endif 
 		if (needOverrideBufferCnt > 0) needOverrideBufferCnt--;
 	}
+	//デバッグ用
+	void Debug();
 };
 
 ========================================
@@ -20683,6 +20901,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderStates.emplace_back(std::move(renderState));
 	auto* plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
+	//CubeGltf
 	auto& modelManuplater = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
 	modelManuplater.SetModel(plane);
 	auto& trans = sceneInitInterface_.AttachSystem<Transform>(*this);
@@ -20717,7 +20936,6 @@ private:
 	//検索などはできる
 	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_)override;
 	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
-	//ImGuiInterface::
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
 };
 
@@ -21051,6 +21269,7 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 #include "ImGuiInterface.h"
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 using namespace ProjectConfig;
 GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger
 (
@@ -21099,6 +21318,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	CallObjDebugFunc(dstObj, debugInterface_);
 	//次にアタッチしたシステム群
 	DebugAttachableSystem<Transform>(dstObj);
+	DebugAttachableSystem<ModelManuplater>(dstObj);
 #endif // !NDEBUG
 }
 GameObjectBehavior* GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AccessObj(ObjLibrary& objLibrary_)
@@ -21110,33 +21330,31 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ResetT
 }
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CallObjDebugFunc(GameObjectBehavior* obj_, SceneDebugInterface& debugInterface_)
 {
-	obj_->Debug(debugInterface_);
+	if (ImGuiInterface::TreeNodeBool("Unique"))
+	{
+		obj_->Debug(debugInterface_);
+		ImGuiInterface::TreePop();
+	}
 }
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CommonDebug(GameObjectBehavior* obj_)
 {
 	ImGuiInterface::Checkbox("IsActive", reinterpret_cast<bool&>(obj_->status));
+	ImGuiInterface::Separator();
+	ImGuiInterface::Separator();
 }
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_)
 {
 	auto* transform = obj_->GetSystemPtr<Transform>();
 	if (!transform) return;
-	if (ImGuiInterface::TreeNodeBool("Transform"))
-	{
-		ImGuiInterface::DragVector3("Position", transform->pos);
-		ImGuiInterface::DragVector3("LookDirection", transform->lookDir);
-		ImGuiInterface::DragVector3("Rotation", transform->rotation);
-		ImGuiInterface::DragVector3("Scale", transform->scale);
-		ImGuiInterface::Slider("RotationCoe", transform->rotationInterpolationCoe, 0.0f, 1.0f);
-		ImGuiInterface::TreePop();
-		//フォーカスしている間は、トランスフォームのダーティフラグを常にオンにする
-		transform->NotifyChanged();
-		transform->needRotationUpdate = true;
-	}
+	transform->Debug();
 }
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_)
 {
+	auto* modelManuplater = obj_->GetSystemPtr<ModelManuplater>();
+	if (!modelManuplater) return;
+	modelManuplater->Debug(ModelManuplater::GameObjectContextProof{});
 }
 bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFocusedObjName
 (
@@ -21148,8 +21366,10 @@ bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFo
 	//該当ゲームオブジェクトを検索用名簿
 	auto const& nameList = objLibrary_.WatchSortedObjContainerNameList();
 	//名簿から、該当オブジェクトのインデックスを検索。送られてきた名前とキャッシュとして保存しておいた
-	//名前が一致していなかったらまたは、インデックスが範囲外だった場合(シーン切り替えなどで)は再検索する
-	if (dstObjIndex_name.second != dst_ || dstObjIndex_name.first > nameList.size())
+	//インデックスが範囲外だった場合(シーン切り替えなどで)または
+	//そのインデックスの指す名前が一致していなかった
+	//場合は再建策する
+	if (dstObjIndex_name.first >= nameList.size() || nameList[dstObjIndex_name.first] != dst_ )
 	{
 		//名前があるか探す
 		auto itr = std::find(nameList.begin(), nameList.end(), dst_);
@@ -21453,7 +21673,6 @@ private:
 	//検索などはできる
 	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
 	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
-	//ImGuiInterface::
 	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
 protected:
 	//アクティブ切り替え
@@ -27949,7 +28168,7 @@ namespace ProjectConfig
 			static float constexpr kLittleSpaceY = 0.005f;
 		public:
 			//シーンビューのサイズ
-			static float constexpr kSceneViewImageRateX	 = 0.675f;
+			static float constexpr kSceneViewImageRateX	 = 0.6f;
 			static float constexpr kSceneViewImageRateY	 = kSceneViewImageRateX;
 			//シーンビューウィンドウのサイズ
 			static float constexpr kSceneViewWindowRateX = kSceneViewImageRateX + 0.0125f;
@@ -28824,5 +29043,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 616
-Effective Lines  : 21097
+Total Files      : 617
+Effective Lines  : 21289
