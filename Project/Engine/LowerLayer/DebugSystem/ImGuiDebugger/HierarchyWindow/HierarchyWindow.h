@@ -99,7 +99,7 @@ private:
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
 
-	//ラジオボタン用
+	//表示するリスト種を切り替えるためのラジオボタン
 	HierarchyDealClasses radioButton = HierarchyDealClasses::kGameObject;
 
 	//デバッグ用
@@ -111,7 +111,7 @@ template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>
 {
 	static constexpr UINT kListSize = 1000;
-	static inline char const* kName = "GameObject";
+	static inline char const* kName = "Obj";
 };
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>

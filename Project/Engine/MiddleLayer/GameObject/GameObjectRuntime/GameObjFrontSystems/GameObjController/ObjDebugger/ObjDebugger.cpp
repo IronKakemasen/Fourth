@@ -21,8 +21,6 @@ GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger
 
 }
 
-
-
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowObjectInfoInInspector
 (
 	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_,

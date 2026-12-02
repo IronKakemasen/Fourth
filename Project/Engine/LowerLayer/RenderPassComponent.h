@@ -29,14 +29,57 @@ namespace RenderPassComponent
         ,kCount
     };
 
+    inline std::string const& PassString(Pass pass_)
+    {
+#ifdef _DEBUG
+
+        ErrorMessageOutput::Assert::DetectError
+        (
+            pass_ != Pass::kCount,
+            "DepthTest::kCountは選択できない",
+            "RenderPassComponent.h"
+        );
+
+
+#endif // _DEBUG
+
+        static std::string stringTable[(UINT)Pass::kCount]
+        {
+            "SceneOpaque",
+            "SceneCompositor"
+        };
+
+        return stringTable[(UINT)pass_];
+    }
+
+
     inline const D3D12_COMPARISON_FUNC Convert(DepthTest depthTest_)
     {
         return (depthTest_ == DepthTest::kGreaterEqual) ? D3D12_COMPARISON_FUNC_GREATER_EQUAL : D3D12_COMPARISON_FUNC_LESS_EQUAL;
     }
 
-    inline std::string const DepthTestString(DepthTest depthTest_)
+    inline std::string const& DepthTestString(DepthTest depthTest_)
     {
-        return (depthTest_ == DepthTest::kGreaterEqual) ? "GreaterEqual" : "LessEqual";
+#ifdef _DEBUG
+
+        ErrorMessageOutput::Assert::DetectError
+        (
+            depthTest_ != DepthTest::kCount,
+            "DepthTest::kCountは選択できない",
+            "RenderPassComponent.h"
+        );
+
+
+#endif // _DEBUG
+
+        static std::string stringTable[(UINT)DepthTest::kCount]
+        {
+            "GreaterEqual",
+            "LessEqual"
+        };
+
+        return stringTable[(UINT)depthTest_];
+
     }
 
 }

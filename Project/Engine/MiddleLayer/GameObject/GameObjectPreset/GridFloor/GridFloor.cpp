@@ -25,6 +25,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderState.cullMode = CullMode::kBack;
 	renderState.meshType = MeshType::kStatic;
 	renderState.materialTypes.emplace_back(Material::Type::kGridLine);
+	renderState.materialTypes.emplace_back(Material::Type::kStandard);
 
 	std::vector<RenderState> renderStates;
 	renderStates.emplace_back(std::move(renderState));

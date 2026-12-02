@@ -31,41 +31,50 @@ namespace RenderStateComponent
         ,kCount
     };
 
-    inline BlendMode const BlendModeToEnum(std::string blendModeString_)
+    inline BlendMode const BlendModeToEnum(std::string const& blendModeString_)
     {
         BlendMode blendMode = BlendMode::kCount;
-
-        if      (blendModeString_ == "kOpaque")         blendMode = BlendMode::kOpaque;
-        else if (blendModeString_ == "kAlphaBlend")     blendMode = BlendMode::kAlphaBlend;
-        else if (blendModeString_ == "kAdditive")       blendMode = BlendMode::kAdditive;
-        else if (blendModeString_ == "kDependsModel")   blendMode = BlendMode::kDependsModel;
-
         
+        if      (blendModeString_ == "Opaque")         blendMode = BlendMode::kOpaque;
+        else if (blendModeString_ == "AlphaBlend")     blendMode = BlendMode::kAlphaBlend;
+        else if (blendModeString_ == "Additive")       blendMode = BlendMode::kAdditive;
+        else if (blendModeString_ == "DependsModel")   blendMode = BlendMode::kDependsModel;
+
+#ifdef _DEBUG
+
         ErrorMessageOutput::Assert::DetectError
         (
             blendMode != BlendMode::kCount, 
-            blendModeString_ + "この文字列は対応してない(BlendMode)",
+            blendModeString_ + "この文字列は対応してない(BlendMode::kCount)",
             "RenderStateComponent.h"
         );
-        
+#endif // _DEBUG
+
         return blendMode;
     }
 
     inline const std::string BlendModeToString(BlendMode mode_)
     {
-        std::string blendModeString = "";
 
-        if      (mode_ == BlendMode::kOpaque)           blendModeString = "kOpaque";
-        else if (mode_ == BlendMode::kAlphaBlend)       blendModeString = "kAlphaBlend";
-        else if (mode_ == BlendMode::kAdditive)         blendModeString = "kAdditive";
-        else if (mode_ == BlendMode::kDependsModel)     blendModeString = "kDependsModel";
+#ifdef _DEBUG
 
         ErrorMessageOutput::Assert::DetectError
         (
             mode_ != BlendMode::kCount,
-            "そいつぁ指定できねぇぜ(BlendMode)", 
+            "そいつぁ指定できねぇぜ(BlendMode::kCount)",
             "RenderStateComponent.h"
         );
+
+#endif // _DEBUG
+
+        std::string blendModeString = "";
+
+
+        if      (mode_ == BlendMode::kOpaque)           blendModeString = "Opaque";
+        else if (mode_ == BlendMode::kAlphaBlend)       blendModeString = "AlphaBlend";
+        else if (mode_ == BlendMode::kAdditive)         blendModeString = "Additive";
+        else if (mode_ == BlendMode::kDependsModel)     blendModeString = "DependsModel";
+
 
         return blendModeString;
     }
@@ -75,21 +84,26 @@ namespace RenderStateComponent
         return (fillMode_ == FillMode::kSolid) ? D3D12_FILL_MODE_SOLID : D3D12_FILL_MODE_WIREFRAME;
     }
 
-    inline const std::string FillModeToString(FillMode mode_)
+    inline std::string const& FillModeToString(FillMode mode_)
     {
-        std::string fillModeString = "";
-
-        if (mode_ == FillMode::kSolid)              fillModeString = "kSolid";
-        else if (mode_ == FillMode::kWireFrame)     fillModeString = "kWireFrame";
+#ifdef _DEBUG
 
         ErrorMessageOutput::Assert::DetectError
         (
             mode_ != FillMode::kCount,
-            "そいつぁ指定できねぇぜ(FillMode)",
+            "そいつぁ指定できねぇぜ(FillMode::kCount)",
             "RenderStateComponent.h"
         );
 
-        return fillModeString;
+#endif // _DEBUG
+
+        static std::string fillModeStringTable[(UINT)FillMode::kCount]
+        {
+            "Solid",
+            "WireFrame"
+        };
+
+        return fillModeStringTable[(UINT)mode_];
     }
 
 
@@ -103,6 +117,28 @@ namespace RenderStateComponent
         return cullMode;
     }
 
+    inline std::string const& CullModeToString(CullMode mode_)
+    {
+#ifdef _DEBUG
+
+        ErrorMessageOutput::Assert::DetectError
+        (
+            mode_ != CullMode::kCount,
+            "そいつぁ指定できねぇぜ(CullMode::kCount)",
+            "RenderStateComponent.h"
+        );
+
+#endif // _DEBUG
+
+        static std::string cullModeStringTable[(UINT)CullMode::kCount]
+        {
+            "None",
+            "Front",
+            "Back"
+        };
+
+        return cullModeStringTable[(UINT)mode_];
+    }
 
 
 }

@@ -1,3 +1,4 @@
+
 #include "PreCompileHeader.h"
 #include "HierarchyWindow.h"
 
@@ -7,169 +8,214 @@ using namespace ProjectConfig::Debug;
 
 namespace
 {
-	auto const fileName = "HierarchyWindow.cpp";
+    auto const fileName = "HierarchyWindow.cpp";
 }
+
 
 DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof proof_)
 {
 #ifndef NDEBUG
 
-	Reserve<HierarchyDealClasses::kGameObject>();
-	Reserve<HierarchyDealClasses::kCamera>();
+    Reserve<HierarchyDealClasses::kGameObject>();
+    Reserve<HierarchyDealClasses::kCamera>();
 
+    ErrorMessageOutput::Assert::DetectError
+    (
+        callChecker == HierarchyDealClasses::kCount,
+        "なにかがリザーブされてない(エンジン)",
+        fileName
+    );
 
-	ErrorMessageOutput::Assert::DetectError
-	(
-		callChecker == HierarchyDealClasses::kCount,
-		"なにかがリザーブされてない(エンジン)",
-		fileName
-	);
+    callChecker = HierarchyDealClasses(0);
 
-	callChecker = HierarchyDealClasses(0);
 #endif
 }
 
-std::pair<DebugContext::ImGuiDebugger::HierarchyDealClasses, std::string const*> 
+std::pair<DebugContext::ImGuiDebugger::HierarchyDealClasses,std::string const*>
 DebugContext::ImGuiDebugger::HierarchyWindow::Show()
 {
-	std::pair<HierarchyDealClasses, std::string const*> currentSelect;
+    std::pair<HierarchyDealClasses, std::string const*> currentSelect;
 
 #ifndef NDEBUG
 
-	//ウィンドウのサイズと位置を指定
-	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kHierarchyWindowRateX, ImGuiLayout::kHierarchyWindowRateY);
-	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kHierarchyWindowPosX, ImGuiLayout::kHierarchyWindowPosY);
+    ImGuiInterface::SetNextWindowSize
+    (
+        ImGuiLayout::kHierarchyWindowRateX,
+        ImGuiLayout::kHierarchyWindowRateY
+    );
 
-	ImGuiInterface::Window window
-	(
-		kHierarchyWindowName,
-		ImGuiInterface::WindowAttach::kNoMove	  |
-		ImGuiInterface::WindowAttach::kNoCollapse |
-		ImGuiInterface::WindowAttach::kNoResize
-	);
+    ImGuiInterface::SetNextWindowPos
+    (
+        ImGuiLayout::kHierarchyWindowPosX,
+        ImGuiLayout::kHierarchyWindowPosY
+    );
 
-	//ラジオボタンで表示するリスト種を選択する
-	ChangeShowList();
-
-	//一覧表示
-	ShowList(currentSelect);
-
-	//リストのクリア
-	ClearNameLists();
+    ImGuiInterface::Window window
+    (
+        kHierarchyWindowName,
+        ImGuiInterface::WindowAttach::kNoMove     |
+        ImGuiInterface::WindowAttach::kNoCollapse |
+        ImGuiInterface::WindowAttach::kNoResize
+    );
 
 
-	ErrorMessageOutput::Assert::DetectError
-	(
-		callChecker == HierarchyDealClasses::kCount,
-		"なにかがリザーブされてない(エンジン)",
-		fileName
-	);
+    //出力するリスト種を変更する
+    ChangeShowList();
 
-	callChecker = HierarchyDealClasses(0);
+    ImGuiInterface::Separator();
 
-#endif // !NDEBUG
+    //リストを表示する
+    ShowList(currentSelect);
 
-	return currentSelect;
+    //リストをクリアする
+    ClearNameLists();
 
+    ErrorMessageOutput::Assert::DetectError
+    (
+        callChecker == HierarchyDealClasses::kCount,
+        "なにかがクリアされてない(エンジン)",
+        fileName
+    );
+
+    callChecker = HierarchyDealClasses(0);
+
+#endif
+
+    return currentSelect;
 }
 
 void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeShowList()
 {
-	if (ImGuiInterface::TreeNodeBool("Select"))
-	{
-		ChangeRadioButton<HierarchyDealClasses::kGameObject>();
-		ChangeRadioButton<HierarchyDealClasses::kCamera>();
 
-		ImGuiInterface::TreePop();
-	}
+    ChangeRadioButton<HierarchyDealClasses::kGameObject>();
 
+    ImGuiInterface::SameLine();
+
+    ChangeRadioButton<HierarchyDealClasses::kCamera>();
 }
 
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowList(std::pair<HierarchyDealClasses, std::string const*>& curSelect_)
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowList
+(
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+)
 {
-	ShowChildWindow<HierarchyDealClasses::kGameObject>(curSelect_);
-	ShowChildWindow<HierarchyDealClasses::kCamera>(curSelect_);
+    ShowChildWindow<HierarchyDealClasses::kGameObject>(curSelect_);
+    ShowChildWindow<HierarchyDealClasses::kCamera>(curSelect_);
 }
 
 void DebugContext::ImGuiDebugger::HierarchyWindow::ClearNameLists()
 {
-	Clear<HierarchyDealClasses::kGameObject>();
-	Clear<HierarchyDealClasses::kCamera>();
+    Clear<HierarchyDealClasses::kGameObject>();
+    Clear<HierarchyDealClasses::kCamera>();
 }
 
 template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
 void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton()
 {
-	if (ImGuiInterface::RadioButtonBool(TagTraits<tag>::kName, (UINT)radioButton, (UINT)tag))
-	{
-		radioButton = tag;
-	}
+    if (ImGuiInterface::RadioButtonBool(TagTraits<tag>::kName,(UINT)radioButton,(UINT)tag))
+    {
+        radioButton = tag;
+    }
 }
 
 template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
-(
-	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow(
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 )
 {
-	//ラジオボタンで選択していなければリターン
-	if (radioButton != tag) return;
+    //ラジオボタンで選択されていなければリターン
+    if (radioButton != tag)
+    {
+        return;
+    }
 
-	//まずはアクティブリストから
-	ImGuiInterface::Text(kActiveListWindowName);
-	ImGuiInterface::BeginChild(kActiveListWindowName, 0.0f, kChildWIndowHeight);
+    //アクティブリストの表示
+    auto const& dstActiveList = activeListArr.at((UINT)tag);
 
-	auto const& dstActiveList = activeListArr.at((UINT)tag);
+    ImGuiInterface::TextFormatable
+    (
+        "%s (%zu)",
+        kActiveListWindowName,
+        dstActiveList.size()
+    );
 
-	for (auto const* name_ : dstActiveList)
-	{
-		//セレクトしていたらそのときのHierarchyDealClassesと名前を記録する
-		if (ImGuiInterface::SelectableBool(name_->c_str()))
-		{
-			curSelect_.first = tag;
-			curSelect_.second = name_;
-		}
-	}
+    ImGuiInterface::BeginChild
+    (
+        "##ActiveList",
+        0.0f,
+        kChildWIndowHeight
+    );
 
-	ImGuiInterface::EndChild();
+    if (dstActiveList.empty())
+    {
+        ImGuiInterface::Text("None....");
+    }
+    else
+    {
+        for (auto const* name_ : dstActiveList)
+        {
+            if (ImGuiInterface::SelectableBool(name_->c_str()))
+            {
+                curSelect_.first = tag;
+                curSelect_.second = name_;
+            }
+        }
+    }
 
-	//アクティブ・非アクティブリスト子ウィンドウ間のスペース
-	ImGuiInterface::Separator();
-	ImGuiInterface::Separator();
+    ImGuiInterface::EndChild();
 
-	//次に非アクティブリスト
-	ImGuiInterface::Text(kInActiveListWindowName);
-	ImGuiInterface::BeginChild(kInActiveListWindowName, 0.0f, kChildWIndowHeight);
+    ImGuiInterface::Separator();
 
-	auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
+    //非アクティブリストの表示
+    auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
 
-	for (auto const* name_ : dstInActiveList)
-	{
-		if (ImGuiInterface::SelectableBool(name_->c_str()))
-		{
-			curSelect_.first = tag;
-			curSelect_.second = name_;
-		}
-	}
+    ImGuiInterface::TextFormatable
+    (
+        "%s (%zu)",
+        kInActiveListWindowName,
+        dstInActiveList.size()
+    );
 
-	ImGuiInterface::EndChild();
+    ImGuiInterface::BeginChild
+    (
+        "##InactiveList",
+        0.0f,
+        kChildWIndowHeight
+    );
 
+    if (dstInActiveList.empty())
+    {
+        ImGuiInterface::Text("None....");
+    }
+    else
+    {
+        for (auto const* name_ : dstInActiveList)
+        {
+            if (ImGuiInterface::SelectableBool(name_->c_str()))
+            {
+                curSelect_.first = tag;
+                curSelect_.second = name_;
+            }
+        }
+    }
+
+    ImGuiInterface::EndChild();
 }
 
 
 template
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject> 
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>
 (
-	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 );
 template
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow < DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>
 (
-	std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 );
 
 
 template
-void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton < DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>();
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>();
 template
-void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton < DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>();
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>();

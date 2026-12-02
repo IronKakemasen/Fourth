@@ -41,6 +41,12 @@ public:
 private:
 
 	Model* model = nullptr;
+
+	//デバッグ用
+	template<Material::Type type>
+	void DebugParams(Materials& materials_);
+
+	void DebugCommons();
 };
 
 struct ModelManuplater::GameObjectContextProof
@@ -51,3 +57,9 @@ private:
 	explicit GameObjectContextProof() = default;
 
 };
+
+
+template<>
+void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
+template<>
+void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);

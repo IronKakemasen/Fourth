@@ -398,3 +398,10 @@ bool ImGuiInterface::SelectableBool(char const* label_)
 #endif
 
 }
+
+void ImGuiInterface::BulletText(char const* text_)
+{
+#ifndef NDEBUG
+	ImGui::BulletText("%s", text_);
+#endif
+}

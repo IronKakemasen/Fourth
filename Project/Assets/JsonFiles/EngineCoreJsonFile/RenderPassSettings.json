@@ -8,7 +8,7 @@
 
     "doesOwnColorBuffers": true,
     "ownedColorBufferNames": [ "sceneColor" ],
-    "blendModes": [ "kOpaque" ],
+    "blendModes": [ "Opaque" ],
     "colorFormats": [ 29 ],
     "clearColors": [
       [
@@ -42,7 +42,7 @@
 
     "doesOwnColorBuffers": true,
     "ownedColorBufferNames": [ "opaqueColor" ],
-    "blendModes": [ "kDependsModel" ],
+    "blendModes": [ "DependsModel" ],
     "colorFormats": [ 29 ],
     "clearColors": [
       [

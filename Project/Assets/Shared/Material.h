@@ -31,6 +31,29 @@ namespace Material
 
     static constexpr UINT kNumParamExists = 2;
 
+    inline std::string const& MaterialString(Type type_)
+    {
+        static std::string typeStringTable[kNumParamExists] =
+        {
+            "Standard",
+            "GridLine"
+        };
+
+#ifdef _DEBUG
+
+        ErrorMessageOutput::Assert::DetectError
+        (
+            (UINT)type_ < kNumParamExists,
+            "detected unselectable Type",
+            "Material.h"
+        );
+
+#endif // _DEBUG
+
+        return typeStringTable[UINT(type_)];
+    }
+
+
     template<Material::Type>
     struct MaterialTypeTraits;
 
