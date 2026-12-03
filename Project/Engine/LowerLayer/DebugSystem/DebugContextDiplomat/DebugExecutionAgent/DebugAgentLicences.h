@@ -5,6 +5,7 @@ class RenderContext;
 class GameObjectContext;
 
 
+
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
 private:

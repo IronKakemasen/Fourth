@@ -2,13 +2,16 @@
 #include "../ImGuiDebugger.h"
 
 
+//ヒエラルキーウィンドウに表示できるクラスたち
+class GameObjectBehavior;
+class CameraBehavior;
+
+class AllowedClass {};
+
+
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
 public:
-
-	//各種証明
-	struct GameObjectContextProof;
-	struct CameraContextProof;
 
 	HierarchyWindow(NexusFieldProof proof_);
 
@@ -16,17 +19,20 @@ public:
 	std::pair<HierarchyDealClasses,std::string const*> Show();
 	
 	//アクティブリストへの追加
-	template<typename ProofType>
-	void AddToActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
+	template<typename DisplayClass>
+	void AddToActiveList(AgentKey key_, std::string const& name_)
 	{
-		activeListArr[UINT(ProofTypeTraits<ProofType>::kTag)].emplace_back(&name_);
+		//このライセンスが作れないのなら、許可が無いということ
+		DisplayLicence<DisplayClass>{};
+		activeListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
 	}
 
 	//非アクティブリストへの追加
-	template<typename ProofType>
-	void AddToInActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
+	template<typename DisplayClass>
+	void AddToInActiveList(AgentKey key_, std::string const& name_)
 	{
-		inActiveListArr[UINT(ProofTypeTraits<ProofType>::kTag)].emplace_back(&name_);
+		DisplayLicence<DisplayClass>{};
+		inActiveListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
 	}
 
 private:
@@ -34,10 +40,18 @@ private:
 	template<HierarchyDealClasses tag>
 	struct TagTraits;
 
-	//Proofからタグへ
-	template<typename ProofType>
-	struct ProofTypeTraits;
+	//ヒエラルキーウィンドウに表示したいクラスからタグへ
+	template<typename DisplayClass>
+	struct DisplayClassTraits;
 
+	//指定できるクラスを制限する。
+	template<typename T>
+	requires 
+	(
+		std::same_as<T, GameObjectBehavior> ||
+		std::same_as<T, CameraBehavior> 
+	)
+	struct DisplayLicence{};
 
 	//サイズ確保
 	template<HierarchyDealClasses tag>
@@ -91,9 +105,9 @@ private:
 	void ClearNameLists();
 
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
-	char const* kActiveListWindowName	= "[ Active ]";
-	char const* kInActiveListWindowName	= "[ InActive ]";
-	static float constexpr kChildWIndowHeight = 280.0f;
+	char const* kActiveListWindowName	= "[Active]";
+	char const* kInActiveListWindowName	= "[InActive]";
+	static float constexpr kChildWIndowHeight = 278.5f;
 
 
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
@@ -122,12 +136,12 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<GameObjectBehavior>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kGameObject;
 };
 template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::CameraContextProof>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<CameraBehavior>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kCamera;
 };

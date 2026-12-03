@@ -497,7 +497,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugContextDiplomat.h" />
     <ClInclude Include="Engine\EngineInstanceLimiter.h" />
     <ClInclude Include="Engine\EngineInterface.h" />
-    <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindowProof.h" />
+    <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindowLicences.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInclude.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiWndProcHandler.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraCreator\CameraCreator.h" />

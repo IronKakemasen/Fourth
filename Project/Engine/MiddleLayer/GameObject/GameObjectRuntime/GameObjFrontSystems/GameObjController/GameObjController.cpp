@@ -8,7 +8,6 @@
 
 //外部
 #include "../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
-#include "../../../../../LowerLayer/DebugSystem/ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
 
 
 GameObjectContext::FrontlineSystems::GameObjController::GameObjController
@@ -52,7 +51,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 	//パファーマンスを優先したいのでこのメソッド内で名前を登録します
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	//GameObjectContextである証
-	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
 
 	UINT objCnt{};
 	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
@@ -70,7 +68,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 #ifndef NDEBUG
 
 			//ヒエラルキーウィンドウの非アクティブリストに追加
-			debugAgent.AddToHierarchyWindowAsInActive(proof, objNameList[objCnt++]);
+			debugAgent.AddToHierarchyWindowAsInActive<GameObjectBehavior>(objNameList[objCnt++]);
 
 #endif // !NDEBUG
 
@@ -81,7 +79,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 #ifndef NDEBUG
 
 		//ヒエラルキーウィンドウのアクティブリストに追加
-		debugAgent.AddToHierarchyWindowAsActive(proof, objNameList[objCnt++]);
+		debugAgent.AddToHierarchyWindowAsActive<GameObjectBehavior>(objNameList[objCnt++]);
 
 #endif // !NDEBUG
 

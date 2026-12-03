@@ -1,5 +1,5 @@
 #pragma once
-#include "../../ImGuiDebugger/ImGuiDebugger.h"
+#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
 
 class DebugContext::ExecutionAgent
 {
@@ -17,10 +17,21 @@ public:
 	);
 
 	//ヒエラルキーウィンドウに名前を登録する
-	template<typename ProofType>
-	void AddToHierarchyWindowAsActive(ProofType proof_ , std::string const& name_);
-	template<typename ProofType>
-	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
+	template<typename DisplayClass>
+	void AddToHierarchyWindowAsActive(std::string const& name_)
+	{
+		AgentKey key;
+
+		imGuiDebugger->RefHierarchyWindow(key).AddToActiveList<DisplayClass>(key,name_);
+	}
+
+	template<typename DisplayClass>
+	void AddToHierarchyWindowAsInActive(std::string const& name_)
+	{
+		AgentKey key;
+
+		imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DisplayClass>(key, name_);
+	}
 
 	//インスペクターウィンドウでフォーカスしている名前とタグを返す
 	std::pair<ImGuiDebugger::InspectorDealClasses, std::string> const& 
