@@ -36,7 +36,7 @@ namespace RenderPassComponent
         ErrorMessageOutput::Assert::DetectError
         (
             pass_ != Pass::kCount,
-            "DepthTest::kCountは選択できない",
+            "Pass::kCountは選択できない",
             "RenderPassComponent.h"
         );
 

@@ -119,7 +119,8 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton()
 }
 
 template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow(
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
+(
     std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 )
 {

@@ -68,7 +68,6 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 
-
 	//ImGuiのレイアウトの都合上、こちらへ移動しました
 	//ワークスペースウィンドウの表示
 	workspaceWindow->Show();

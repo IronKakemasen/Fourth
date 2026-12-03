@@ -3,7 +3,7 @@
 #include "DebugAgentLicences.h"
 #include "../../ImGuiDebugger/ImGuiDebugger.h"
 #include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
-#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
+#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindowLicences.h"
 
 
 
@@ -68,33 +68,6 @@ DebugContext::ExecutionAgent::WatchCurrentFocusedNameTag(InspectorWindowWriterLi
 }
 
 
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
-{
-	AgentKey key;
-
-	imGuiDebugger->RefHierarchyWindow(key).AddToActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
-		(key, proof_, name_);
-}
-
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
-{
-	AgentKey key;
-
-	imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
-		(key, proof_,name_);
-}
 
 
 
-
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);
-
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);

@@ -141,8 +141,7 @@ void ModelManuplater::DebugCommons()
 
         for (auto const& renderState : renderStates)
         {
-            std::string const& passName =
-                RenderPassComponent::PassString(renderState.pass);
+            std::string const& passName = RenderPassComponent::PassString(renderState.pass);
 
             ImGuiInterface::BulletText(passName.c_str());
         }
