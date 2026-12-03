@@ -27,7 +27,7 @@ public:
 		SceneInterfacesPtr sceneInterfacesPtr_
 	);
 
-	void Run
+	void Update
 	(
 		ObjLibrary& objLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
@@ -42,7 +42,7 @@ public:
 private:
 
 	//ゲームオブジェクトの更新処理を呼ぶ
-	void UpdateAllGameObj
+	void RunAllGameObj
 	(
 		ObjLibrary& objLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,

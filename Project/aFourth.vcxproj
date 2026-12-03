@@ -104,6 +104,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugExecutionAgent\DebugExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugContextDiplomat.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\CameraCreator\CameraCreator.cpp" />
@@ -490,6 +491,7 @@
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllGameObjectIncludes.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\Core\Device\DeviceContextDiplomat\DeviceContextCommandExecutor\DeviceCmdExecutorLicences.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\DebugContextDiplomats.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugExecutionAgent\DebugAgentLicences.h" />

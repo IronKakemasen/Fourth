@@ -43,7 +43,8 @@ private:
 	};
 
 public:
-	CameraTransform(std::optional<CameraDesc> const& desc_);
+
+	CameraTransform(InstantiateLicence licence_);
 
 	void Clear();
 	//ペアレント化
@@ -73,7 +74,7 @@ private:
 	void UpdateProjectionMatrixReverseZ();
 
 	//描画用の行列更新
-	void UpdateMatrices(CameraBehavior::Local_UpdateLicence licence_);
+	void UpdateMatrices();
 
 	//バッチング処理で使用
 	auto const& WatchMatrices()const { return matrices; }
@@ -87,6 +88,10 @@ private:
 			matrices.world.data.m[3][2]
 		};
 	}
+
+	//コンストラクタの代わり
+	void SetDesc(std::optional<CameraDesc> const& desc_);
+
 
 };
 

@@ -29,7 +29,7 @@ private:
 	std::array<std::vector<MaterialBatchFormat>, (UINT)Materials::UpdateType::kCount>*
 		materialBatchFormatsPtr = nullptr;
 	//使用しているカメラ。更新必要
-	std::unordered_map<CameraSocket, CameraBehavior*>* usingCamera;
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* usingCamera;
 	//このシーンのモデルコンテナ
 	ModelContext::FrontlineSystems::ModelContainer const* modelContainer = nullptr;
 	//static対象を毎回バッチング処理しないようにするため

@@ -3,28 +3,28 @@
 //外部
 #include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
 
-class CameraContext;
 struct CameraDesc;
 class Transform;
 
+//インターフェースを汚したくないのでフレンド登録する
+class CameraContext;
+
+
 class CameraBehavior
 {
+	friend class CameraContext;
+	
 	//カメラ専用のトランスフォーム
 	struct CameraTransform;
 
+
 public:
 
-	//アップデート許可証
-	struct Local_UpdateLicence;
+	//生成できる者を制限する
+	struct InstantiateLicence;
 
-	CameraBehavior(std::optional<CameraDesc> const& desc_);
+	CameraBehavior(InstantiateLicence licence_);
 	virtual ~CameraBehavior() = default;
-
-	//お好きにどうぞな更新処理。一括で誰かが呼びます
-	virtual void Update(Local_UpdateLicence licence_) = 0;
-
-	//一括で誰かが呼びます
-	void UpdateMatrices(Local_UpdateLicence licence_);
 	
 	//クリア
 	void Clear();
@@ -33,19 +33,35 @@ public:
 	//フォロー
 	void Follow(Transform* followTarget_);
 
-	//バッチング処理のため
-	StructuredBufferCameraData::CameraDataCPUGPU OutCameraData()const;
 
 protected:
 
+	CameraTransform& RefTransform();
+
+private:
+
+
+	//カメラ専用のトランスフォーム
 	std::unique_ptr<CameraTransform> trans;
+
+	//お好きにどうぞな更新処理。一括で誰かが呼びます
+	virtual void Update() = 0;
+
+	//一括で誰かが呼びます
+	void UpdateMatrices();
+
+	//カメラクラスを作成できる者を制限するための初期化関数
+	void Init(std::optional<CameraDesc> const& desc_);
+
+	//バッチング処理のため
+	StructuredBufferCameraData::CameraDataCPUGPU OutCameraData()const;
+
 };
 
 
-struct CameraBehavior::Local_UpdateLicence
+struct CameraBehavior::InstantiateLicence
 {
 private:
 	friend class CameraContext;
-	explicit Local_UpdateLicence() = default;
-
+	explicit InstantiateLicence() = default;
 };

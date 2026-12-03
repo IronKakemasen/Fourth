@@ -56,7 +56,7 @@ void GameObjectContext::FrontlineSystems::UpdateObjController
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	gameObjController->Run(*objLibrary, runtimeInterface_, debugInterface_, debugContextDiplomat_);
+	gameObjController->Update(*objLibrary, runtimeInterface_, debugInterface_, debugContextDiplomat_);
 }
 
 

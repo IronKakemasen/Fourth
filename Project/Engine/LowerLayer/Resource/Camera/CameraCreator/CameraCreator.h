@@ -1,5 +1,7 @@
 #pragma once
 #include "../CameraContext.h"
+#include "../CameraStructure/CameraBehavior.h"
+#include "../CameraStructure/CameraTransform/CameraTransform.h"
 #include "../CameraContextRuntime/CameraSocket.h"
 
 
@@ -12,15 +14,10 @@ public:
 
 	CameraCreator(NexusFieldProof proof_);
 
-	template<CameraSocket dstSocket, typename CameraType>
-	std::unique_ptr<CameraType> Create
-	(
-		std::optional<CameraDesc> const& cameraDesc_
-	)
+	template<CameraSocket::SocketTag dstSocket, typename CameraType>
+	std::unique_ptr<CameraType> Create()
 	{
-		return std::make_unique<CameraType>(cameraDesc_);
+		return std::make_unique<CameraType>(CameraBehavior::InstantiateLicence{});
 	}
-
-
 };
 

@@ -41,7 +41,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	);
 	
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = cameraSystems->UpdateCamera();
+	output->usingCamera = cameraSystems->RunCameraController();
 
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();
@@ -170,9 +170,14 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 
 void SceneBehavior::CreatePresetCamera()
 {
+	CameraDesc desc;
+	desc.pos = { 0,5,-3 };
+	desc.lookDir = { 0.0f,-0.75f,1.0f };
+
+
 	//各シーンに1つは存在するデバッグカメラを作成
 	auto* debugCamera = std::get<std::unique_ptr<SceneInitInterface>>(interfaces)->
-		CreateCamera<CameraSocket::kDebug, DefaultDebugCamera>(std::nullopt, "DefaultDebugCamera");
+		CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebugCamera");
 }
 
 void SceneBehavior::ResetAllTransformFrameFlags()

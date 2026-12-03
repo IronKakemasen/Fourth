@@ -17,6 +17,7 @@ public:
 	);
 
 	CameraBehavior* Export(std::string const& name_);
+	std::unordered_map<std::string, std::unique_ptr<CameraBehavior>>& RefCameraLibrary();
 
 private:
 

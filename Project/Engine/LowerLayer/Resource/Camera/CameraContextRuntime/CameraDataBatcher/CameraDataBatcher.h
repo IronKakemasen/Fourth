@@ -16,7 +16,7 @@ public:
 	void Batch
 	(
 		AgentKey key_,
-		std::unordered_map<CameraSocket, CameraBehavior*> const& usingCamera_,
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);

@@ -9,7 +9,12 @@ namespace
 	auto const fileName = "CameraTransform.cpp";
 }
 
-CameraBehavior::CameraTransform::CameraTransform(std::optional<CameraDesc> const& desc_)
+CameraBehavior::CameraTransform::CameraTransform(InstantiateLicence licence_)
+{
+
+}
+
+void CameraBehavior::CameraTransform::SetDesc(std::optional<CameraDesc> const& desc_)
 {
 	if (desc_.has_value())
 	{
@@ -18,7 +23,6 @@ CameraBehavior::CameraTransform::CameraTransform(std::optional<CameraDesc> const
 
 	Clear();
 }
-
 
 void CameraBehavior::CameraTransform::Clear()
 {
@@ -55,7 +59,7 @@ void CameraBehavior::CameraTransform::Clear()
 }
 
 
-void CameraBehavior::CameraTransform::UpdateMatrices(CameraBehavior::Local_UpdateLicence licence_)
+void CameraBehavior::CameraTransform::UpdateMatrices()
 {
 	//回転クォータニオンの更新
 	RotationUpdate();

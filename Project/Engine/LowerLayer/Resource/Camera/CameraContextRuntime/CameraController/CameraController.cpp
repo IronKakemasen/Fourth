@@ -9,20 +9,32 @@ CameraContext::FrontlineSystems::CameraController::CameraController(NexusFieldPr
 
 }
 
-std::unordered_map<CameraSocket, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update()
+std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
+(
+	CameraLibrary& cameraLibrary_
+)
 {
-	return RunCamera();
+	return RunAllCamera();
 }
 
-std::unordered_map<CameraSocket, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunCamera()
+void CameraContext::FrontlineSystems::CameraController::DebugCamera
+(
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& curCameras_,
+	CameraLibrary& cameraLibrary_
+)
 {
-	CameraBehavior::Local_UpdateLicence licenceUpdate;
+
+}
+
+
+std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera()
+{
 
 	//更新する必要があるカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
 	for (auto& [key, camera] : socketMap)
 	{
-		camera->Update(licenceUpdate);
-		camera->UpdateMatrices(licenceUpdate);
+		camera->Update();
+		camera->UpdateMatrices();
 	}
 
 	return &socketMap;

@@ -5,9 +5,9 @@ class DefaultDebugCamera :public CameraBehavior
 {
 public:
 
-	DefaultDebugCamera(std::optional<CameraDesc> const& desc_);
+	DefaultDebugCamera(InstantiateLicence licence_) :CameraBehavior(licence_) {}
 
-	virtual void Update(Local_UpdateLicence licence_)override;
+	virtual void Update()override;
 
 };
 

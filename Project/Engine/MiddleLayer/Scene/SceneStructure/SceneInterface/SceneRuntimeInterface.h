@@ -21,7 +21,7 @@ public:
 
 	//カメラ切り替えコマンドを返す
 	//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
-	template<CameraSocket dstSocket>
+	template<CameraSocket::SocketTag dstSocket>
 	[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
 	{
 		return cameraSystems.GetCmdConnectCamera<dstSocket>();

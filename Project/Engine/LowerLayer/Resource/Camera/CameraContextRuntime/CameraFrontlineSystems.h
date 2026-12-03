@@ -1,7 +1,7 @@
 #pragma once
 #include "../CameraCreator/CameraCreator.h"
 
-class CameraBehavior;
+class DebugContextDiplomat;
 
 class CameraContext::FrontlineSystems
 {
@@ -10,34 +10,39 @@ class CameraContext::FrontlineSystems
 	//カメラのアップデートを読んだり、デバッグ操作などを行う
 	class CameraController;
 
-
 public:
 
-	template<CameraSocket dstSocket_>
+	template<CameraSocket::SocketTag dstSocket_>
 	using CmdConnectCamera = std::function<void(std::string const&)>;
 
 	FrontlineSystems(NexusFieldProof proof_, CameraCreator& cameraCreator_);
 	~FrontlineSystems();
 
 	//カメラの作成
-	template<CameraSocket dstSocket,typename CameraType>
+	template<CameraSocket::SocketTag dstSocket,typename CameraType>
 	CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,
 		std::string const& name_
 	)
 	{
-		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<dstSocket, CameraType>(cameraDesc_);
+		//カメラの実体作成
+		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<dstSocket, CameraType>();
 		CameraType* cameraPtr = cameraUnique.get();
 
+		//実質カメラのコンストラクタ的初期化関数を呼ぶ
+		static_cast<CameraBehavior*>(cameraPtr)->Init(cameraDesc_);
+
+		//カメラライブラリーにぶっこんで、
 		ImportCamera(std::move(cameraUnique), name_);
+		//カメラソケットに接続する
 		Connect<dstSocket>(name_);
 
 		return cameraPtr;
 	}
 
 	//カメラ接続の変更するコマンドを返す
-	template<CameraSocket dstSocket_>
+	template<CameraSocket::SocketTag dstSocket_>
 	CmdConnectCamera<dstSocket_> GetCmdConnectCamera()
 	{
 		return [this](std::string const& dstCamera_)
@@ -48,14 +53,14 @@ public:
 
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<CameraSocket, CameraBehavior*>* UpdateCamera();
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController();
 
 private:
 
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
 	
 	//明示的実体化必要
-	template<CameraSocket to>
+	template<CameraSocket::SocketTag to>
 	void Connect(std::string const& name_);
 
 
