@@ -23,7 +23,7 @@ GameObjectContext::FrontlineSystems::GameObjController::~GameObjController()
 
 }
 
-void GameObjectContext::FrontlineSystems::GameObjController::Run
+void GameObjectContext::FrontlineSystems::GameObjController::Update
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
@@ -31,13 +31,13 @@ void GameObjectContext::FrontlineSystems::GameObjController::Run
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
+	RunAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
 	//インスペクターウィンドウにフォーカスされているゲームオブジェクトの情報を表示
 	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_, debugInterface_);
 
 }
 
-void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
+void GameObjectContext::FrontlineSystems::GameObjController::RunAllGameObj
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,

@@ -26,7 +26,7 @@ public:
 	}
 
 	//カメラの作成＆登録
-	template<CameraSocket dstSocket, typename CameraType>
+	template<CameraSocket::SocketTag dstSocket, typename CameraType>
 	[[nodiscard]] CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,

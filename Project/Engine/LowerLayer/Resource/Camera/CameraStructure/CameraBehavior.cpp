@@ -4,15 +4,25 @@
 #include "CameraDesc/CameraDesc.h"
 
 
-CameraBehavior::CameraBehavior(std::optional<CameraDesc> const& desc_)
+CameraBehavior::CameraBehavior(InstantiateLicence licence_)
 {
-	trans = std::make_unique<CameraTransform>(desc_);
+	trans = std::make_unique<CameraTransform>(licence_);
+}
+
+void CameraBehavior::Init(std::optional<CameraDesc> const& desc_)
+{
+	trans->SetDesc(desc_);
 }
 
 
-void CameraBehavior::UpdateMatrices(Local_UpdateLicence licence_)
+CameraBehavior::CameraTransform& CameraBehavior::RefTransform()
 {
-	trans->UpdateMatrices(licence_);
+	return *trans;
+}
+
+void CameraBehavior::UpdateMatrices()
+{
+	trans->UpdateMatrices();
 }
 
 void CameraBehavior::Clear()
@@ -22,11 +32,25 @@ void CameraBehavior::Clear()
 
 void CameraBehavior::BeChild(Transform* parent_)
 {
+	ErrorMessageOutput::Assert::DetectError
+	(
+		parent_,
+		"親がヌルポインターだぜ",
+		"CameraBehavior.cpp"
+	);
+
 	trans->BeChild(parent_);
 }
 
 void CameraBehavior::Follow(Transform* followTarget_)
 {
+	ErrorMessageOutput::Assert::DetectError
+	(
+		followTarget_,
+		"追跡先がヌルポインターだぜ",
+		"CameraBehavior.cpp"
+	);
+
 	trans->Follow(followTarget_);
 }
 

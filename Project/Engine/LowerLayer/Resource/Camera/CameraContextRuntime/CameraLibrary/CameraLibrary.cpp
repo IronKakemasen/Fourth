@@ -47,7 +47,12 @@ CameraBehavior* CameraContext::FrontlineSystems::CameraLibrary::Export(std::stri
 	);
 
 	return cameraLib[name_].get();
-
 }
+
+std::unordered_map<std::string, std::unique_ptr<CameraBehavior>>& CameraContext::FrontlineSystems::CameraLibrary::RefCameraLibrary()
+{
+	return cameraLib;
+}
+
 
 

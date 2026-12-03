@@ -16,7 +16,7 @@ public:
 		DebugContext& debugContext_
 	);
 
-	//ヒエラルキーウィンドウに名前を登録する
+	//ヒエラルキーウィンドウのアクティブリストバージョンに名前を登録する
 	template<typename DisplayClass>
 	void AddToHierarchyWindowAsActive(std::string const& name_)
 	{
@@ -24,7 +24,7 @@ public:
 
 		imGuiDebugger->RefHierarchyWindow(key).AddToActiveList<DisplayClass>(key,name_);
 	}
-
+	//その非アクティブリストバージョン
 	template<typename DisplayClass>
 	void AddToHierarchyWindowAsInActive(std::string const& name_)
 	{
