@@ -29,9 +29,14 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 
 	if (curSelectTagName.second.size() > 0)
 	{
+		//リストの種類を表示
 		ImGuiInterface::Separator();
 		ImGuiInterface::Text(NameTable(curSelectTagName.first));
 		ImGuiInterface::Separator();
+
+		//フォーカスしているものの名前を表示
+		std::string const nameCnv = "\"" + curSelectTagName.second + "\"";
+		ImGuiInterface::Text(nameCnv.c_str());
 	}
 
 #endif

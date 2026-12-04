@@ -3,7 +3,7 @@
 
 class RenderContext;
 class GameObjectContext;
-
+class CameraContext;
 
 
 struct DebugContext::ExecutionAgent::RenderContextProof
@@ -19,6 +19,8 @@ struct DebugContext::ExecutionAgent::InspectorWindowWriterLicence
 private:
 
 	friend class GameObjectContext;
+	friend class CameraContext;
+
 	explicit InspectorWindowWriterLicence() = default;
 };
 

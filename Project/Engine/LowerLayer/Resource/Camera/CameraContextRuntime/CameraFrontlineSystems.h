@@ -53,7 +53,10 @@ public:
 
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController();
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController
+	(
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 
 private:
 

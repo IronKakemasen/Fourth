@@ -258,7 +258,7 @@ namespace RenderPassComponent
         ErrorMessageOutput::Assert::DetectError
         (
             pass_ != Pass::kCount,
-            "DepthTest::kCountは選択できない",
+            "Pass::kCountは選択できない",
             "RenderPassComponent.h"
         );
 #endif // _DEBUG
@@ -9707,7 +9707,7 @@ private:
 #include "DebugAgentLicences.h"
 #include "../../ImGuiDebugger/ImGuiDebugger.h"
 #include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
-#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
+#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindowLicences.h"
 DebugContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_, 
@@ -9761,34 +9761,12 @@ DebugContext::ExecutionAgent::WatchCurrentFocusedNameTag(InspectorWindowWriterLi
 {
 	return imGuiDebugger->WatchCurrentSelectTagName(AgentKey{});
 }
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
-{
-	AgentKey key;
-	imGuiDebugger->RefHierarchyWindow(key).AddToActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
-		(key, proof_, name_);
-}
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_)
-{
-	AgentKey key;
-	imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
-		(key, proof_,name_);
-}
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);
-template<>
-void DebugContext::ExecutionAgent::AddToHierarchyWindowAsInActive
-(DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof_, std::string const& name_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugExecutionAgent\DebugExecutionAgent.h ===
 ========================================
 #pragma once
-#include "../../ImGuiDebugger/ImGuiDebugger.h"
+#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
 class DebugContext::ExecutionAgent
 {
 public:
@@ -9800,11 +9778,20 @@ public:
 		NexusFieldProof proof_,
 		DebugContext& debugContext_
 	);
-	//ヒエラルキーウィンドウに名前を登録する
-	template<typename ProofType>
-	void AddToHierarchyWindowAsActive(ProofType proof_ , std::string const& name_);
-	template<typename ProofType>
-	void AddToHierarchyWindowAsInActive(ProofType proof_, std::string const& name_);
+	//ヒエラルキーウィンドウのアクティブリストバージョンに名前を登録する
+	template<typename DisplayClass>
+	void AddToHierarchyWindowAsActive(std::string const& name_)
+	{
+		AgentKey key;
+		imGuiDebugger->RefHierarchyWindow(key).AddToActiveList<DisplayClass>(key,name_);
+	}
+	//その非アクティブリストバージョン
+	template<typename DisplayClass>
+	void AddToHierarchyWindowAsInActive(std::string const& name_)
+	{
+		AgentKey key;
+		imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DisplayClass>(key, name_);
+	}
 	//インスペクターウィンドウでフォーカスしている名前とタグを返す
 	std::pair<ImGuiDebugger::InspectorDealClasses, std::string> const& 
 		WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_);
@@ -10185,7 +10172,8 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton()
     }
 }
 template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
-void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow(
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
+(
     std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 )
 {
@@ -10276,33 +10264,45 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContex
 ========================================
 #pragma once
 #include "../ImGuiDebugger.h"
+//ヒエラルキーウィンドウに表示できるクラスたち
+class GameObjectBehavior;
+class CameraBehavior;
+class AllowedClass {};
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
 public:
-	//各種証明
-	struct GameObjectContextProof;
-	struct CameraContextProof;
 	HierarchyWindow(NexusFieldProof proof_);
 	//ヒエラルキーウィンドウの表示。セレクトした対象のタグとその名前を返す
 	std::pair<HierarchyDealClasses,std::string const*> Show();
 	//アクティブリストへの追加
-	template<typename ProofType>
-	void AddToActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
+	template<typename DisplayClass>
+	void AddToActiveList(AgentKey key_, std::string const& name_)
 	{
-		activeListArr[UINT(ProofTypeTraits<ProofType>::kTag)].emplace_back(&name_);
+		//このライセンスが作れないのなら、許可が無いということ
+		DisplayLicence<DisplayClass>{};
+		activeListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
 	}
 	//非アクティブリストへの追加
-	template<typename ProofType>
-	void AddToInActiveList(AgentKey key_, ProofType proof_, std::string const& name_)
+	template<typename DisplayClass>
+	void AddToInActiveList(AgentKey key_, std::string const& name_)
 	{
-		inActiveListArr[UINT(ProofTypeTraits<ProofType>::kTag)].emplace_back(&name_);
+		DisplayLicence<DisplayClass>{};
+		inActiveListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
 	}
 private:
 	template<HierarchyDealClasses tag>
 	struct TagTraits;
-	//Proofからタグへ
-	template<typename ProofType>
-	struct ProofTypeTraits;
+	//ヒエラルキーウィンドウに表示したいクラスからタグへ
+	template<typename DisplayClass>
+	struct DisplayClassTraits;
+	//指定できるクラスを制限する。
+	template<typename T>
+	requires 
+	(
+		std::same_as<T, GameObjectBehavior> ||
+		std::same_as<T, CameraBehavior> 
+	)
+	struct DisplayLicence{};
 	//サイズ確保
 	template<HierarchyDealClasses tag>
 	void Reserve()
@@ -10344,9 +10344,9 @@ private:
 	//回収した名簿をクリアする
 	void ClearNameLists();
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
-	char const* kActiveListWindowName	= "[ Active ]";
-	char const* kInActiveListWindowName	= "[ InActive ]";
-	static float constexpr kChildWIndowHeight = 280.0f;
+	char const* kActiveListWindowName	= "[Active]";
+	char const* kInActiveListWindowName	= "[InActive]";
+	static float constexpr kChildWIndowHeight = 278.5f;
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
 	//表示するリスト種を切り替えるためのラジオボタン
@@ -10368,35 +10368,30 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 };
 /////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<GameObjectBehavior>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kGameObject;
 };
 template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::ProofTypeTraits<DebugContext::ImGuiDebugger::HierarchyWindow::CameraContextProof>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<CameraBehavior>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kCamera;
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindowProof.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindowLicences.h ===
 ========================================
 #pragma once
 #include "HierarchyWindow.h"
-class GameObjectContext;
-class CameraContext;
-struct DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof
-{
-private:
-	friend class GameObjectContext;
-	explicit GameObjectContextProof() = default;
-};
-struct DebugContext::ImGuiDebugger::HierarchyWindow::CameraContextProof
-{
-private:
-	friend class CameraContext;
-	explicit CameraContextProof() = default;
-};
+//struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayLicence
+//{
+//private:
+//
+//	friend struct DisplayClassTraits<GameObjectBehavior>;
+//	friend struct DisplayClassTraits<CameraBehavior>;
+//
+//	explicit DisplayLicence() = default;
+//};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.cpp ===
@@ -11346,7 +11341,7 @@ void CameraContext::CameraBufferCreator::Create
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence2{};
 	auto globalCBufferCreateCmd = cmdProvider.Provide<BufferContextCmds::CreateCBufferCmd>(licence2);
 	//bufferCreatorでカメラデータ配列のデータを作成する
-	UploadStructuredBufferDescription desc((UINT)sizeof(CameraDataCPUGPU), (UINT)CameraSocket::kCount, 0);
+	UploadStructuredBufferDescription desc((UINT)sizeof(CameraDataCPUGPU), (UINT)CameraSocket::SocketTag::kCount, 0);
 	auto structuredID_buffer = bufferCreator.CreateWithBuffer(desc, "CameraDataArr");
 	//ランタイムのため、IDは頂戴する
 	cameraDataBatcher_.ImportCameraDataArrBufferID(proof_, structuredID_buffer.first);
@@ -11453,7 +11448,7 @@ CameraContext::FrontlineSystems* CameraContext::ExecutionAgent::DispatchFrontlin
 void CameraContext::ExecutionAgent::BatchCameraData
 (
 	SceneContextProof proof_,
-	std::unordered_map<CameraSocket, CameraBehavior*> const& usingCamera_,
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 )
@@ -11484,7 +11479,7 @@ public:
 	void BatchCameraData
 	(
 		SceneContextProof proof_,
-		std::unordered_map<CameraSocket, CameraBehavior*> const& usingCamera_,
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
@@ -11520,27 +11515,27 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::unordered_map<CameraSocket, CameraBehavior*>* CameraContext::FrontlineSystems::UpdateCamera()
+std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController()
 {
-	return cameraController->Update();
+	return cameraController->Update(*cameraLibrary);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-template<>
-void CameraContext::FrontlineSystems::Connect<CameraSocket::kDebug>(std::string const& name_)
+template<CameraSocket::SocketTag socket>
+void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 {
-	cameraController->Connect<CameraSocket::kDebug>(cameraLibrary->Export(name_));
+	cameraController->Connect<socket>(cameraLibrary->Export(name_));
 }
 template
-void CameraContext::FrontlineSystems::Connect<CameraSocket::kDebug>(std::string const& name_);
+void CameraContext::FrontlineSystems::Connect<CameraSocket::SocketTag::kDebug>(std::string const& name_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../CameraCreator/CameraCreator.h"
-class CameraBehavior;
+class DebugContextDiplomat;
 class CameraContext::FrontlineSystems
 {
 	//そのシーンに存在するカメラのライブラリ
@@ -11548,26 +11543,31 @@ class CameraContext::FrontlineSystems
 	//カメラのアップデートを読んだり、デバッグ操作などを行う
 	class CameraController;
 public:
-	template<CameraSocket dstSocket_>
+	template<CameraSocket::SocketTag dstSocket_>
 	using CmdConnectCamera = std::function<void(std::string const&)>;
 	FrontlineSystems(NexusFieldProof proof_, CameraCreator& cameraCreator_);
 	~FrontlineSystems();
 	//カメラの作成
-	template<CameraSocket dstSocket,typename CameraType>
+	template<CameraSocket::SocketTag dstSocket,typename CameraType>
 	CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,
 		std::string const& name_
 	)
 	{
-		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<dstSocket, CameraType>(cameraDesc_);
+		//カメラの実体作成
+		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<dstSocket, CameraType>();
 		CameraType* cameraPtr = cameraUnique.get();
+		//実質カメラのコンストラクタ的初期化関数を呼ぶ
+		static_cast<CameraBehavior*>(cameraPtr)->Init(cameraDesc_);
+		//カメラライブラリーにぶっこんで、
 		ImportCamera(std::move(cameraUnique), name_);
+		//カメラソケットに接続する
 		Connect<dstSocket>(name_);
 		return cameraPtr;
 	}
 	//カメラ接続の変更するコマンドを返す
-	template<CameraSocket dstSocket_>
+	template<CameraSocket::SocketTag dstSocket_>
 	CmdConnectCamera<dstSocket_> GetCmdConnectCamera()
 	{
 		return [this](std::string const& dstCamera_)
@@ -11577,11 +11577,11 @@ public:
 	}
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<CameraSocket, CameraBehavior*>* UpdateCamera();
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController();
 private:
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
 	//明示的実体化必要
-	template<CameraSocket to>
+	template<CameraSocket::SocketTag to>
 	void Connect(std::string const& name_);
 	std::unique_ptr<CameraLibrary> cameraLibrary;
 	std::unique_ptr<CameraController> cameraController;
@@ -11595,13 +11595,33 @@ private:
 //厳密にいうと、バッファに書き込むカメラの接続口
 //実際に更新・バッチングする必要のあるカメラはこのソケットに接続しているカメラのみということになる
 //追加したら、CameraContext::FrontlineSystems::Connectの明示的実体化も
-enum class CameraSocket
+namespace CameraSocket
 {
-	//デバッグカメラ
-	kDebug,
-	//この数分のカメラのバッファを作成する必要がある
-	kCount
-};
+	//ソケットのタグ
+	enum class SocketTag
+	{
+		//デバッグカメラ
+		kDebug,
+		//この数分のカメラのバッファを作成する必要がある
+		kCount
+	};
+	inline std::string const& SocketName(SocketTag tag_)
+	{
+#ifdef _DEBUG
+		ErrorMessageOutput::Assert::DetectError
+		(
+			tag_ == SocketTag::kCount,
+			"SocketName()でkCountを指定しないでくれ",
+			"CameraSocket.h"
+		);
+#endif // _DEBUG
+		static std::string nameTable[(UINT)SocketTag::kCount]
+		{
+			"Debug"
+		};
+		return nameTable[UINT(tag_)];
+	}
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraController.cpp ===
@@ -11612,18 +11632,27 @@ enum class CameraSocket
 CameraContext::FrontlineSystems::CameraController::CameraController(NexusFieldProof proof_)
 {
 }
-std::unordered_map<CameraSocket, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update()
+std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
+(
+	CameraLibrary& cameraLibrary_
+)
 {
-	return RunCamera();
+	return RunAllCamera();
 }
-std::unordered_map<CameraSocket, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunCamera()
+void CameraContext::FrontlineSystems::CameraController::DebugCamera
+(
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& curCameras_,
+	CameraLibrary& cameraLibrary_
+)
 {
-	CameraBehavior::Local_UpdateLicence licenceUpdate;
+}
+std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera()
+{
 	//更新する必要があるカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
 	for (auto& [key, camera] : socketMap)
 	{
-		camera->Update(licenceUpdate);
-		camera->UpdateMatrices(licenceUpdate);
+		camera->Update();
+		camera->UpdateMatrices();
 	}
 	return &socketMap;
 }
@@ -11633,23 +11662,69 @@ std::unordered_map<CameraSocket, CameraBehavior*>* CameraContext::FrontlineSyste
 ========================================
 #pragma once
 #include "../CameraFrontlineSystems.h"
-class CameraBehavior;
 class CameraContext::FrontlineSystems::CameraController
 {
+	class CameraDebugger;
 public:
 	CameraController(NexusFieldProof proof_);
-	std::unordered_map<CameraSocket, CameraBehavior*>* Update();
+	//主に、カメラソケットに接続されているカメラの更新処理を呼ぶ。
+	//カメラソケットに接続されているカメラ群を返す
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* Update(CameraLibrary& cameraLibrary_);
 	//ソケットに接続するカメラを接続する
-	template<CameraSocket dstSocket_>
+	template<CameraSocket::SocketTag dstSocket_>
 	void Connect(CameraBehavior* dstCamera_)
 	{
 		socketMap[dstSocket_] = dstCamera_;
 	}
 private:
 	//ソケットに接続されているカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
-	std::unordered_map<CameraSocket, CameraBehavior*>* RunCamera();
-	//現在の接続しているカメラ
-	std::unordered_map<CameraSocket, CameraBehavior*> socketMap;
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunAllCamera();
+	//カメラのデバッグを行う
+	void DebugCamera
+	(
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& curCameras_,
+		CameraLibrary& cameraLibrary_
+	);
+	//現在のカメラソケットに接続しているカメラ
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> socketMap;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "CameraDebugger.h"
+//外部
+#include "ImGuiInterface.h"
+#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+CameraContext::FrontlineSystems::CameraController::CameraDebugger::CameraDebugger(NexusFieldProof proof_)
+{
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCameraInfoInInspector
+(
+	[[maybe_unused]] DebugContextDiplomat& debugContextDiplomat_,
+	[[maybe_unused]] std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& cameraMap_
+)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraDebugger.h ===
+========================================
+#pragma once
+#include "../CameraController.h"
+class CameraContext::FrontlineSystems::CameraController::CameraDebugger
+{
+public:
+	CameraDebugger(NexusFieldProof proof_);
+	//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
+	void ShowCameraInfoInInspector
+	(
+		DebugContextDiplomat& debugContextDiplomat_,
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& cameraMap_
+	);
+private:
 };
 
 ========================================
@@ -11673,7 +11748,7 @@ void CameraContext::CameraDataBatcher::ImportCameraDataArrBufferID(NexusFieldPro
 void CameraContext::CameraDataBatcher::Batch
 (
 	AgentKey key_,
-	std::unordered_map<CameraSocket, CameraBehavior*> const& usingCamera_,
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 )
@@ -11705,7 +11780,7 @@ public:
 	void Batch
 	(
 		AgentKey key_,
-		std::unordered_map<CameraSocket, CameraBehavior*> const& usingCamera_,
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
@@ -11756,6 +11831,10 @@ CameraBehavior* CameraContext::FrontlineSystems::CameraLibrary::Export(std::stri
 	);
 	return cameraLib[name_].get();
 }
+std::unordered_map<std::string, std::unique_ptr<CameraBehavior>>& CameraContext::FrontlineSystems::CameraLibrary::RefCameraLibrary()
+{
+	return cameraLib;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraLibrary\CameraLibrary.h ===
@@ -11773,6 +11852,7 @@ public:
 		std::string const& name_
 	);
 	CameraBehavior* Export(std::string const& name_);
+	std::unordered_map<std::string, std::unique_ptr<CameraBehavior>>& RefCameraLibrary();
 private:
 	//同じ型で複数制作することになるので、しぶしぶ文字列をキーにします
 	std::unordered_map<std::string, std::unique_ptr<CameraBehavior>> cameraLib;
@@ -11792,6 +11872,8 @@ CameraContext::CameraCreator::CameraCreator(NexusFieldProof proof_)
 ========================================
 #pragma once
 #include "../CameraContext.h"
+#include "../CameraStructure/CameraBehavior.h"
+#include "../CameraStructure/CameraTransform/CameraTransform.h"
 #include "../CameraContextRuntime/CameraSocket.h"
 struct CameraDesc;
 class CameraBehavior;
@@ -11799,13 +11881,10 @@ class CameraContext::CameraCreator
 {
 public:
 	CameraCreator(NexusFieldProof proof_);
-	template<CameraSocket dstSocket, typename CameraType>
-	std::unique_ptr<CameraType> Create
-	(
-		std::optional<CameraDesc> const& cameraDesc_
-	)
+	template<CameraSocket::SocketTag dstSocket, typename CameraType>
+	std::unique_ptr<CameraType> Create()
 	{
-		return std::make_unique<CameraType>(cameraDesc_);
+		return std::make_unique<CameraType>(CameraBehavior::InstantiateLicence{});
 	}
 };
 
@@ -11868,13 +11947,21 @@ private:
 #include "CameraBehavior.h"
 #include "CameraTransform/CameraTransform.h"
 #include "CameraDesc/CameraDesc.h"
-CameraBehavior::CameraBehavior(std::optional<CameraDesc> const& desc_)
+CameraBehavior::CameraBehavior(InstantiateLicence licence_)
 {
-	trans = std::make_unique<CameraTransform>(desc_);
+	trans = std::make_unique<CameraTransform>(licence_);
 }
-void CameraBehavior::UpdateMatrices(Local_UpdateLicence licence_)
+void CameraBehavior::Init(std::optional<CameraDesc> const& desc_)
 {
-	trans->UpdateMatrices(licence_);
+	trans->SetDesc(desc_);
+}
+CameraBehavior::CameraTransform& CameraBehavior::RefTransform()
+{
+	return *trans;
+}
+void CameraBehavior::UpdateMatrices()
+{
+	trans->UpdateMatrices();
 }
 void CameraBehavior::Clear()
 {
@@ -11882,10 +11969,22 @@ void CameraBehavior::Clear()
 }
 void CameraBehavior::BeChild(Transform* parent_)
 {
+	ErrorMessageOutput::Assert::DetectError
+	(
+		parent_,
+		"親がヌルポインターだぜ",
+		"CameraBehavior.cpp"
+	);
 	trans->BeChild(parent_);
 }
 void CameraBehavior::Follow(Transform* followTarget_)
 {
+	ErrorMessageOutput::Assert::DetectError
+	(
+		followTarget_,
+		"追跡先がヌルポインターだぜ",
+		"CameraBehavior.cpp"
+	);
 	trans->Follow(followTarget_);
 }
 StructuredBufferCameraData::CameraDataCPUGPU CameraBehavior::OutCameraData()const
@@ -11909,38 +12008,45 @@ StructuredBufferCameraData::CameraDataCPUGPU CameraBehavior::OutCameraData()cons
 #pragma once
 //外部
 #include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
-class CameraContext;
 struct CameraDesc;
 class Transform;
+//インターフェースを汚したくないのでフレンド登録する
+class CameraContext;
 class CameraBehavior
 {
+	friend class CameraContext;
 	//カメラ専用のトランスフォーム
 	struct CameraTransform;
 public:
-	//アップデート許可証
-	struct Local_UpdateLicence;
-	CameraBehavior(std::optional<CameraDesc> const& desc_);
+	//生成できる者を制限する
+	struct InstantiateLicence;
+	CameraBehavior(InstantiateLicence licence_);
 	virtual ~CameraBehavior() = default;
-	//お好きにどうぞな更新処理。一括で誰かが呼びます
-	virtual void Update(Local_UpdateLicence licence_) = 0;
-	//一括で誰かが呼びます
-	void UpdateMatrices(Local_UpdateLicence licence_);
 	//クリア
 	void Clear();
 	//ペアレント化
 	void BeChild(Transform* parent_);
 	//フォロー
 	void Follow(Transform* followTarget_);
+protected:
+	CameraTransform& RefTransform();
+private:
+	//カメラ専用のトランスフォーム
+	std::unique_ptr<CameraTransform> trans;
+	//お好きにどうぞな更新処理。一括で誰かが呼びます
+	virtual void Update() = 0;
+	//一括で誰かが呼びます
+	void UpdateMatrices();
+	//カメラクラスを作成できる者を制限するための初期化関数
+	void Init(std::optional<CameraDesc> const& desc_);
 	//バッチング処理のため
 	StructuredBufferCameraData::CameraDataCPUGPU OutCameraData()const;
-protected:
-	std::unique_ptr<CameraTransform> trans;
 };
-struct CameraBehavior::Local_UpdateLicence
+struct CameraBehavior::InstantiateLicence
 {
 private:
 	friend class CameraContext;
-	explicit Local_UpdateLicence() = default;
+	explicit InstantiateLicence() = default;
 };
 
 ========================================
@@ -11977,7 +12083,10 @@ namespace
 {
 	auto const fileName = "CameraTransform.cpp";
 }
-CameraBehavior::CameraTransform::CameraTransform(std::optional<CameraDesc> const& desc_)
+CameraBehavior::CameraTransform::CameraTransform(InstantiateLicence licence_)
+{
+}
+void CameraBehavior::CameraTransform::SetDesc(std::optional<CameraDesc> const& desc_)
 {
 	if (desc_.has_value())
 	{
@@ -12014,7 +12123,7 @@ void CameraBehavior::CameraTransform::Clear()
 	matrices.proj = Matrix4x4{};
 	matrices.viewProj = Matrix4x4{};
 }
-void CameraBehavior::CameraTransform::UpdateMatrices(CameraBehavior::Local_UpdateLicence licence_)
+void CameraBehavior::CameraTransform::UpdateMatrices()
 {
 	//回転クォータニオンの更新
 	RotationUpdate();
@@ -12149,7 +12258,7 @@ private:
 		Matrix4x4 viewProj;
 	};
 public:
-	CameraTransform(std::optional<CameraDesc> const& desc_);
+	CameraTransform(InstantiateLicence licence_);
 	void Clear();
 	//ペアレント化
 	void BeChild(Transform* parent_);
@@ -12172,7 +12281,7 @@ private:
 	//透視投影作成(リバースZ対応)
 	void UpdateProjectionMatrixReverseZ();
 	//描画用の行列更新
-	void UpdateMatrices(CameraBehavior::Local_UpdateLicence licence_);
+	void UpdateMatrices();
 	//バッチング処理で使用
 	auto const& WatchMatrices()const { return matrices; }
 	auto const& WatchBase()const { return base; }
@@ -12185,6 +12294,8 @@ private:
 			matrices.world.data.m[3][2]
 		};
 	}
+	//コンストラクタの代わり
+	void SetDesc(std::optional<CameraDesc> const& desc_);
 };
 
 ========================================
@@ -12200,13 +12311,7 @@ private:
 #include "DefaultDebugCamera.h"
 #include "../../CameraStructure/CameraTransform/CameraTransform.h"
 #include "../../CameraStructure/CameraDesc/CameraDesc.h"
-DefaultDebugCamera::DefaultDebugCamera(std::optional<CameraDesc> const& desc_)
-	: CameraBehavior(desc_)
-{
-	trans->TranslatePosition({ 0,5,-3 });
-	trans->LookAt({ 0.0f,-0.75f,1.0f });
-}
-void DefaultDebugCamera::Update(Local_UpdateLicence licence_)
+void DefaultDebugCamera::Update()
 {
 }
 
@@ -12218,8 +12323,8 @@ void DefaultDebugCamera::Update(Local_UpdateLicence licence_)
 class DefaultDebugCamera :public CameraBehavior
 {
 public:
-	DefaultDebugCamera(std::optional<CameraDesc> const& desc_);
-	virtual void Update(Local_UpdateLicence licence_)override;
+	DefaultDebugCamera(InstantiateLicence licence_) :CameraBehavior(licence_) {}
+	virtual void Update()override;
 };
 
 ========================================
@@ -16482,8 +16587,7 @@ void ModelManuplater::DebugCommons()
             model->modelDesc.WatchRenderStates();
         for (auto const& renderState : renderStates)
         {
-            std::string const& passName =
-                RenderPassComponent::PassString(renderState.pass);
+            std::string const& passName = RenderPassComponent::PassString(renderState.pass);
             ImGuiInterface::BulletText(passName.c_str());
         }
         ImGuiInterface::TreePop();
@@ -21162,7 +21266,7 @@ void GameObjectContext::FrontlineSystems::UpdateObjController
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	gameObjController->Run(*objLibrary, runtimeInterface_, debugInterface_, debugContextDiplomat_);
+	gameObjController->Update(*objLibrary, runtimeInterface_, debugInterface_, debugContextDiplomat_);
 }
 std::vector<GameObjectBehavior*>& GameObjectContext::FrontlineSystems::FindObjects(std::string const& objName_)
 {
@@ -21250,7 +21354,6 @@ private:
 #include "ObjDebugger/ObjDebugger.h"
 //外部
 #include "../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
-#include "../../../../../LowerLayer/DebugSystem/ImGuiDebugger/HierarchyWindow/HierarchyWindowProof.h"
 GameObjectContext::FrontlineSystems::GameObjController::GameObjController
 (
 	NexusFieldProof proof_
@@ -21261,7 +21364,7 @@ GameObjectContext::FrontlineSystems::GameObjController::GameObjController
 GameObjectContext::FrontlineSystems::GameObjController::~GameObjController()
 {
 }
-void GameObjectContext::FrontlineSystems::GameObjController::Run
+void GameObjectContext::FrontlineSystems::GameObjController::Update
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
@@ -21269,11 +21372,11 @@ void GameObjectContext::FrontlineSystems::GameObjController::Run
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	UpdateAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
+	RunAllGameObj(objLibrary_, runtimeInterface_, debugContextDiplomat_);
 	//インスペクターウィンドウにフォーカスされているゲームオブジェクトの情報を表示
 	objDebugger->ShowObjectInfoInInspector(debugContextDiplomat_, objLibrary_, debugInterface_);
 }
-void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
+void GameObjectContext::FrontlineSystems::GameObjController::RunAllGameObj
 (
 	ObjLibrary& objLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
@@ -21286,7 +21389,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 	//パファーマンスを優先したいのでこのメソッド内で名前を登録します
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	//GameObjectContextである証
-	DebugContext::ImGuiDebugger::HierarchyWindow::GameObjectContextProof proof;
 	UINT objCnt{};
 	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
 #endif // !NDEBUG
@@ -21298,13 +21400,13 @@ void GameObjectContext::FrontlineSystems::GameObjController::UpdateAllGameObj
 		{
 #ifndef NDEBUG
 			//ヒエラルキーウィンドウの非アクティブリストに追加
-			debugAgent.AddToHierarchyWindowAsInActive(proof, objNameList[objCnt++]);
+			debugAgent.AddToHierarchyWindowAsInActive<GameObjectBehavior>(objNameList[objCnt++]);
 #endif // !NDEBUG
 			continue;
 		}
 #ifndef NDEBUG
 		//ヒエラルキーウィンドウのアクティブリストに追加
-		debugAgent.AddToHierarchyWindowAsActive(proof, objNameList[objCnt++]);
+		debugAgent.AddToHierarchyWindowAsActive<GameObjectBehavior>(objNameList[objCnt++]);
 #endif // !NDEBUG
 		//ゲームオブジェクトの更新処理
 		obj->Update(runtimeInterface_);
@@ -21385,7 +21487,7 @@ public:
 		ObjLibrary& objLibrary_,
 		SceneInterfacesPtr sceneInterfacesPtr_
 	);
-	void Run
+	void Update
 	(
 		ObjLibrary& objLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
@@ -21397,7 +21499,7 @@ public:
 	void ResetObjTransformFrameFlag(ObjLibrary& objLibrary_);
 private:
 	//ゲームオブジェクトの更新処理を呼ぶ
-	void UpdateAllGameObj
+	void RunAllGameObj
 	(
 		ObjLibrary& objLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
@@ -21442,7 +21544,6 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 #include "ImGuiInterface.h"
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
-#include "../../../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 using namespace ProjectConfig;
 GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ObjDebugger
 (
@@ -21592,8 +21693,6 @@ private:
 	void DebugAttachableSystem(GameObjectBehavior* obj_);
 	//オブジェ検索の効率化を図るため検索したオブジェクトのインデックスと名前は保存
 	std::pair<UINT,std::string> dstObjIndex_name;
-	//以下デバッグ表示用変数
-	//オブジェクトのステータスのチェックボックス用
 };
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_);
@@ -26957,7 +27056,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 		debugContextDiplomat_
 	);
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = cameraSystems->UpdateCamera();
+	output->usingCamera = cameraSystems->RunCameraController();
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();
 	//Staticののこりバッチング回数を1減らす
@@ -27062,9 +27161,12 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 }
 void SceneBehavior::CreatePresetCamera()
 {
+	CameraDesc desc;
+	desc.pos = { 0,5,-3 };
+	desc.lookDir = { 0.0f,-0.75f,1.0f };
 	//各シーンに1つは存在するデバッグカメラを作成
 	auto* debugCamera = std::get<std::unique_ptr<SceneInitInterface>>(interfaces)->
-		CreateCamera<CameraSocket::kDebug, DefaultDebugCamera>(std::nullopt, "DefaultDebugCamera");
+		CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebugCamera");
 }
 void SceneBehavior::ResetAllTransformFrameFlags()
 {
@@ -27222,7 +27324,7 @@ public:
 	{
 	}
 	//カメラの作成＆登録
-	template<CameraSocket dstSocket, typename CameraType>
+	template<CameraSocket::SocketTag dstSocket, typename CameraType>
 	[[nodiscard]] CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,
@@ -27291,7 +27393,7 @@ public:
 	}
 	//カメラ切り替えコマンドを返す
 	//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
-	template<CameraSocket dstSocket>
+	template<CameraSocket::SocketTag dstSocket>
 	[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
 	{
 		return cameraSystems.GetCmdConnectCamera<dstSocket>();
@@ -27425,7 +27527,7 @@ private:
 	std::array<std::vector<MaterialBatchFormat>, (UINT)Materials::UpdateType::kCount>*
 		materialBatchFormatsPtr = nullptr;
 	//使用しているカメラ。更新必要
-	std::unordered_map<CameraSocket, CameraBehavior*>* usingCamera;
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* usingCamera;
 	//このシーンのモデルコンテナ
 	ModelContext::FrontlineSystems::ModelContainer const* modelContainer = nullptr;
 	//static対象を毎回バッチング処理しないようにするため
@@ -29216,5 +29318,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 617
-Effective Lines  : 21455
+Total Files      : 619
+Effective Lines  : 21516

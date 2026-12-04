@@ -41,7 +41,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	);
 	
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = cameraSystems->RunCameraController();
+	output->usingCamera = cameraSystems->RunCameraController(debugContextDiplomat_);
 
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();

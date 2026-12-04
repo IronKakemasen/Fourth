@@ -50,7 +50,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::RunAllGameObj
 	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加する
 	//パファーマンスを優先したいのでこのメソッド内で名前を登録します
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-	//GameObjectContextである証
 
 	UINT objCnt{};
 	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
