@@ -11,6 +11,28 @@ class GameObjectBehavior;
 
 class SceneRuntimeInterface
 {
+public:
+
+	enum class SystemTag
+	{
+		kGameObject,
+		kCamera
+	};
+
+	SceneRuntimeInterface
+	(
+		CameraContext::FrontlineSystems& cameraSystems_,
+		GameObjectContext::FrontlineSystems& gameObjSystems_
+	);
+
+	template<SystemTag tag>
+	auto& RefSystem()
+	{
+		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
+	}
+
+private:
+
 	struct GameObject
 	{
 		GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_);
@@ -25,31 +47,42 @@ class SceneRuntimeInterface
 		GameObjectContext::FrontlineSystems& gameObjSystems;
 	};
 
-public:
-
-	SceneRuntimeInterface
-	(
-		CameraContext::FrontlineSystems& cameraSystems_,
-		GameObjectContext::FrontlineSystems& gameObjSystems_
-	);
-
-	GameObject& RefSystemAboutGameObject();
-
-	//カメラ切り替えコマンドを返す
-	//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
-	template<CameraSocket::SocketTag dstSocket>
-	[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+	struct Camera
 	{
-		return cameraSystems.GetCmdConnectCamera<dstSocket>();
-	}
+		Camera(CameraContext::FrontlineSystems& cameraSystems_);
 
+	private:
+		CameraContext::FrontlineSystems& cameraSystems;
 
+		//カメラ切り替えコマンドを返す
+		//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
+		template<CameraSocket::SocketTag dstSocket>
+		[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+		{
+			return cameraSystems.GetCmdConnectCamera<dstSocket>();
+		}
 
+	};
 
-private:
+	template<SystemTag tag>
+	struct TagTraits;
 
-	CameraContext::FrontlineSystems& cameraSystems;
+	std::tuple
+	<
+		std::unique_ptr<Camera>,
+		std::unique_ptr<GameObject>
+	> systems;
 
-	std::unique_ptr<GameObject> gameObject;
 };
 
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kGameObject>
+{
+	using ClassType = GameObject;
+};
+
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kCamera>
+{
+	using ClassType = Camera;
+};

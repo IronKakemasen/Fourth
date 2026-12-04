@@ -10,6 +10,6 @@ void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
-	auto& imguiInterface = debugInterface_.RefImGuiWrapper();
+	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 
 }

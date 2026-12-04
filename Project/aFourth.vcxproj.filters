@@ -894,6 +894,9 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\LowerLayer\Core\Window\WindowContext.h">
@@ -1886,7 +1889,7 @@
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneOutput\SceneOutput.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface.h">
+    <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.h">

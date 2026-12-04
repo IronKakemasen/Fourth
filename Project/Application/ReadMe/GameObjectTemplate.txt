@@ -34,7 +34,7 @@ private:
 
 #include "GameObjectSpecification.h"(.cppでインクルード)
 
-void Template::Update()
+void Template::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 
 }
@@ -46,6 +46,7 @@ void Template::Reset()
 
 void Template::Awake(SceneInitInterface& sceneInitInterface_)
 {
+	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
 
 }
 
@@ -56,6 +57,7 @@ void Template::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
 
 void Template::Debug(SceneDebugInterface& debugInterface_)
 {
+	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 
 }
 

@@ -185,17 +185,23 @@ void CameraBehavior::CameraTransform::ChangeFovY(float dst_)
 
 void CameraBehavior::CameraTransform::Debug()
 {
-	ImGuiInterface::Text("-Relations");
+	ImGuiInterface::Text("Relations");
 
+	ImGuiInterface::BulletText("Follow Target: ");
+
+	ImGuiInterface::SameLine();
 	ImGuiInterface::TextFormatable
 	(
-		"Follow Target : %s",
+		"%s",
 		base.followTarget ? "Exists" : "None..."
 	);
 
+	ImGuiInterface::BulletText("Parent: ");
+
+	ImGuiInterface::SameLine();
 	ImGuiInterface::TextFormatable
 	(
-		"Parent : %s",
+		"%s",
 		base.parent ? "Exists" : "None..."
 	);
 

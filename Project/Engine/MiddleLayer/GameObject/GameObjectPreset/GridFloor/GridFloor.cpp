@@ -19,6 +19,8 @@ void GridFloor::Reset()
 //実質、コンストラクタの代わり
 void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 {
+	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
+
 	RenderState renderState;
 	renderState.blendModes.emplace_back(BlendMode::kOpaque);
 	renderState.pass = Pass::kSceneOpaque;	
@@ -30,16 +32,16 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	std::vector<RenderState> renderStates;
 	renderStates.emplace_back(std::move(renderState));
 
-	auto* plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
+	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	
 
 	//CubeGltf
 
-	auto& modelManuplater = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
+	auto& modelManuplater = gameObjInterface.AttachSystem<ModelManuplater>(*this);
 	modelManuplater.SetModel(plane);
 
-	auto& trans = sceneInitInterface_.AttachSystem<Transform>(*this);
+	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
 	modelManuplater.FindParent(trans);
 
 }
@@ -54,6 +56,7 @@ void GridFloor::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
 
 void GridFloor::Debug(SceneDebugInterface& debugInterface_)
 {
+	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 
 }
 

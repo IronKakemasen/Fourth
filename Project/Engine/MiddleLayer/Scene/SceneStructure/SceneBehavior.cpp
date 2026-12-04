@@ -12,6 +12,7 @@
 
 #include "../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
 
+#include "../../../LowerLayer/Resource/Material/MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
 
 using namespace ProjectConfig::Render;
 
@@ -185,8 +186,7 @@ void SceneBehavior::CreatePresetCamera()
 
 
 	//各シーンに1つは存在するデバッグカメラを作成
-	auto* debugCamera = std::get<std::unique_ptr<SceneInitInterface>>(interfaces)->
-		CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebugCamera");
+	CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebug");
 }
 
 void SceneBehavior::ResetAllTransformFrameFlags()

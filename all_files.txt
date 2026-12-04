@@ -9686,6 +9686,7 @@ private:
 #include "DebugExecutionAgent.h"
 class RenderContext;
 class GameObjectContext;
+class CameraContext;
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
 private:
@@ -9696,6 +9697,7 @@ struct DebugContext::ExecutionAgent::InspectorWindowWriterLicence
 {
 private:
 	friend class GameObjectContext;
+	friend class CameraContext;
 	explicit InspectorWindowWriterLicence() = default;
 };
 
@@ -9707,7 +9709,6 @@ private:
 #include "DebugAgentLicences.h"
 #include "../../ImGuiDebugger/ImGuiDebugger.h"
 #include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
-#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindowLicences.h"
 DebugContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_, 
@@ -10267,7 +10268,6 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContex
 //ヒエラルキーウィンドウに表示できるクラスたち
 class GameObjectBehavior;
 class CameraBehavior;
-class AllowedClass {};
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
 public:
@@ -10379,28 +10379,15 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<CameraBe
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindowLicences.h ===
-========================================
-#pragma once
-#include "HierarchyWindow.h"
-//struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayLicence
-//{
-//private:
-//
-//	friend struct DisplayClassTraits<GameObjectBehavior>;
-//	friend struct DisplayClassTraits<CameraBehavior>;
-//
-//	explicit DisplayLicence() = default;
-//};
-
-========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "ImGuiInterface.h"
 #include "../ImGuiInclude.h"
+//外部
 #include "../../../../Math/Vector/Vector3.h"
 #include "../../../../Math/Vector/Vector4.h"
+#include "../../../../Math/Matrix/Matrix4x4.h"
 namespace
 {
 	auto const fileName = "ImGuiInterface.cpp";
@@ -10517,6 +10504,28 @@ void ImGuiInterface::DragVector3(char const* label_, Vector3& vec3_, float speed
 {
 #ifndef NDEBUG
 	ImGui::DragFloat3(label_, &vec3_.data.x, speed_);
+#endif
+}
+void ImGuiInterface::OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix4x4_)
+{
+#ifndef NDEBUG
+	if (ImGuiInterface::TreeNodeBool(label_))
+	{
+		ImGuiInterface::Separator();
+		for (int i = 0; i < 4; ++i)
+		{
+			ImGuiInterface::TextFormatable
+			(
+				"%.2f, %.2f, %.2f, %.2f",
+				matrix4x4_.data.m[i][0],
+				matrix4x4_.data.m[i][1],
+				matrix4x4_.data.m[i][2],
+				matrix4x4_.data.m[i][3]
+			);
+		}
+		ImGuiInterface::Separator();
+		ImGuiInterface::TreePop();
+	}
 #endif
 }
 void ImGuiInterface::ColorEdit4(char const* label_, Vector4<float>& vec4_)
@@ -10671,6 +10680,7 @@ void ImGuiInterface::BulletText(char const* text_)
 struct Vector3;
 template<typename T>
 struct Vector4;
+struct Matrix4x4;
 class ImGuiInterface 
 {
 public:
@@ -10727,6 +10737,8 @@ public:
 	static void Slider(char const* label_, ValueType& value_, ValueType min_, ValueType max_);
 	//ベクタ3専用
 	static void DragVector3(char const* label_, Vector3& vec3_, float speed_ = 0.01f);
+	//4x4行列の出力
+	static void OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix4x4_);
 	//カラー(Vector4<float>)
 	static void ColorEdit4(char const* label_, Vector4<float>& vec4_);
 	//ラジオボタン
@@ -10861,9 +10873,13 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 	ImGuiInterface::Window window(kWindowName, kWindowAttach);
 	if (curSelectTagName.second.size() > 0)
 	{
+		//リストの種類を表示
 		ImGuiInterface::Separator();
 		ImGuiInterface::Text(NameTable(curSelectTagName.first));
 		ImGuiInterface::Separator();
+		//フォーカスしているものの名前を表示
+		std::string const nameCnv = "\"" + curSelectTagName.second + "\"";
+		ImGuiInterface::Text(nameCnv.c_str());
 	}
 #endif
 }
@@ -11515,13 +11531,18 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController()
+std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
+(
+	SceneRuntimeInterface& runtimeInterface_,
+	SceneDebugInterface& debugInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
-	return cameraController->Update(*cameraLibrary);
+	return cameraController->Update(*cameraLibrary, runtimeInterface_, debugInterface_,debugContextDiplomat_);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////1////////////////////////////////////////////////////
 template<CameraSocket::SocketTag socket>
 void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 {
@@ -11577,7 +11598,12 @@ public:
 	}
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController();
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController
+	(
+		SceneRuntimeInterface& runtimeInterface_,
+		SceneDebugInterface& debugInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 private:
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
 	//明示的実体化必要
@@ -11610,7 +11636,7 @@ namespace CameraSocket
 #ifdef _DEBUG
 		ErrorMessageOutput::Assert::DetectError
 		(
-			tag_ == SocketTag::kCount,
+			tag_ != SocketTag::kCount,
 			"SocketName()でkCountを指定しないでくれ",
 			"CameraSocket.h"
 		);
@@ -11628,33 +11654,40 @@ namespace CameraSocket
 ========================================
 #include "PreCompileHeader.h"
 #include "CameraController.h"
-#include "../../CameraStructure/CameraBehavior.h"
+#include "CameraDebugger/CameraDebugger.h"
 CameraContext::FrontlineSystems::CameraController::CameraController(NexusFieldProof proof_)
+{
+	cameraDebugger = std::make_unique<CameraDebugger>(proof_);
+	Logger::Log("Instantiate: CameraDebugger", "CameraController.cpp");
+}
+CameraContext::FrontlineSystems::CameraController::~CameraController()
 {
 }
 std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
 (
-	CameraLibrary& cameraLibrary_
+	CameraLibrary& cameraLibrary_,
+	SceneRuntimeInterface& runtimeInterface_,
+	SceneDebugInterface& debugInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	return RunAllCamera();
+	//ヒエラルキーウィンドウでフォーカスされたカメラの情報をインスペクターウィンドウで操作する
+	cameraDebugger->Update(socketedCameraMap, cameraLibrary_, debugInterface_,debugContextDiplomat_);
+	//カメラの更新処理を呼び、接続中のカメラのポインタ群を返す
+	return RunAllCamera(runtimeInterface_);
 }
-void CameraContext::FrontlineSystems::CameraController::DebugCamera
+std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera
 (
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& curCameras_,
-	CameraLibrary& cameraLibrary_
+	SceneRuntimeInterface& runtimeInterface_
 )
-{
-}
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera()
 {
 	//更新する必要があるカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
-	for (auto& [key, camera] : socketMap)
+	for (auto& [key, camera] : socketedCameraMap)
 	{
-		camera->Update();
+		camera->Update(runtimeInterface_);
 		camera->UpdateMatrices();
 	}
-	return &socketMap;
+	return &socketedCameraMap;
 }
 
 ========================================
@@ -11667,26 +11700,32 @@ class CameraContext::FrontlineSystems::CameraController
 	class CameraDebugger;
 public:
 	CameraController(NexusFieldProof proof_);
+	~CameraController();
 	//主に、カメラソケットに接続されているカメラの更新処理を呼ぶ。
 	//カメラソケットに接続されているカメラ群を返す
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* Update(CameraLibrary& cameraLibrary_);
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* Update
+	(
+		CameraLibrary& cameraLibrary_,
+		SceneRuntimeInterface& runtimeInterface_,
+		SceneDebugInterface& debugInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 	//ソケットに接続するカメラを接続する
-	template<CameraSocket::SocketTag dstSocket_>
+	template<CameraSocket::SocketTag dstSocket>
 	void Connect(CameraBehavior* dstCamera_)
 	{
-		socketMap[dstSocket_] = dstCamera_;
+		socketedCameraMap[dstSocket] = dstCamera_;
 	}
 private:
 	//ソケットに接続されているカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunAllCamera();
-	//カメラのデバッグを行う
-	void DebugCamera
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunAllCamera
 	(
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& curCameras_,
-		CameraLibrary& cameraLibrary_
+		SceneRuntimeInterface& runtimeInterface_
 	);
-	//現在のカメラソケットに接続しているカメラ
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> socketMap;
+	//現在のカメラソケットに接続しているカメラ群
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> socketedCameraMap;
+	//カメラのデバッガー
+	std::unique_ptr<CameraDebugger> cameraDebugger;
 };
 
 ========================================
@@ -11694,6 +11733,7 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "CameraDebugger.h"
+#include "../../CameraLibrary/CameraLibrary.h"
 //外部
 #include "ImGuiInterface.h"
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
@@ -11701,12 +11741,139 @@ private:
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::CameraDebugger(NexusFieldProof proof_)
 {
 }
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCameraInfoInInspector
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 (
-	[[maybe_unused]] DebugContextDiplomat& debugContextDiplomat_,
-	[[maybe_unused]] std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& cameraMap_
+	[[maybe_unused]]std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	[[maybe_unused]]CameraLibrary& cameraLibrary_,
+	[[maybe_unused]]SceneDebugInterface& debugInterface_,
+	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_
 )
 {
+#ifndef NDEBUG
+	//ヒエラルキーウィンドウにカメラの名前を登録する
+	AddCameraNameToHierarchyWindow
+	(
+		socketedCameraMap_,
+		cameraLibrary_,
+		debugContextDiplomat_
+	);
+	//インスペクターウィンドウでフォーカスされたカメラのデバッグ表示
+	ShowCameraInfoInInspector
+	(
+		socketedCameraMap_,
+		cameraLibrary_,
+		debugInterface_,
+		debugContextDiplomat_
+	);
+#endif
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCameraInfoInInspector
+(
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	CameraLibrary& cameraLibrary_,
+	SceneDebugInterface& debugInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& currentFocusedNameTag =
+		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	//そもそもゲームオブジェクトをフォーカスしていないなかったり、
+	//名前入ってなかったらリターン
+	if
+	(
+		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kCamera ||
+		currentFocusedNameTag.second.size() == 0
+	)
+	{
+		focusedCameraName.clear();
+		focusedSockedName.clear();
+		focusedCamera = nullptr;
+		return;
+	}
+	//検索して名前がヒットしなくてもリターン
+	FindFocusedCamera(cameraLibrary_, socketedCameraMap_,currentFocusedNameTag.second);
+	if (!focusedCamera) return;
+	ImGuiInterface::Window inspectorWindow
+	(
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
+	);
+	//共通のカメラのデバッグ表示
+	CommonDebug();
+	//継承先カメラ固有のデバッグ表示
+	UniqueDebug(debugInterface_);
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::UniqueDebug
+(
+	SceneDebugInterface& debugInterface_
+)
+{
+	if (ImGuiInterface::TreeNodeBool("Unique"))
+	{
+		focusedCamera->Debug(debugInterface_);
+		ImGuiInterface::TreePop();
+	}
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDebug()
+{
+	//接続されているソケット名を表示
+	ImGuiInterface::Text(focusedSockedName.c_str());
+	//カメラ専用のトランスフォームのデバッグ表示
+	focusedCamera->DebugCameraTransform();
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::FindFocusedCamera
+(
+	CameraLibrary& cameraLibrary_, 
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	std::string const& dstName_
+)
+{
+	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
+	if (focusedCameraName.size() == 0 || focusedCameraName != dstName_)
+	{
+		focusedCamera = cameraLibrary_.Export(dstName_);
+		if (!focusedCamera) return;
+		//対象のカメラがどこのソケットに接続されているか検索する
+		auto const& cameraLib = cameraLibrary_.RefCameraLibrary();
+		for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+		{
+			if (cameraConnected == focusedCamera)
+			{
+				focusedSockedName = "Socket Type: " + CameraSocket::SocketName(socketType);
+				break;
+			}
+		}
+	}
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCameraNameToHierarchyWindow
+(
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	CameraLibrary& cameraLibrary_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	//デバッグエージェントでヒエラルキーウィンドウにカメラの名前を登録する
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	//更新する必要があるカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
+	//ソケットに接続されているカメラはアクティブ、そうでないのが非アクティブ
+	auto const& cameraLib = cameraLibrary_.RefCameraLibrary();
+	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	{
+		for (auto const& [name, cameraFormLib] : cameraLib)
+		{
+			//ポインタの比較で分別する
+			if (cameraConnected == cameraFormLib.get())
+			{
+				debugAgent.AddToHierarchyWindowAsActive<CameraBehavior>(name);
+			}
+			else
+			{
+				debugAgent.AddToHierarchyWindowAsInActive<CameraBehavior>(name);
+			}
+		}
+	}
 }
 
 ========================================
@@ -11718,13 +11885,46 @@ class CameraContext::FrontlineSystems::CameraController::CameraDebugger
 {
 public:
 	CameraDebugger(NexusFieldProof proof_);
+	void Update
+	(
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& cameraMap_,
+		CameraLibrary& cameraLibrary_,
+		SceneDebugInterface& debugInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
+private:
 	//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
 	void ShowCameraInfoInInspector
 	(
-		DebugContextDiplomat& debugContextDiplomat_,
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& cameraMap_
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		CameraLibrary& cameraLibrary_,
+		SceneDebugInterface& debugInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
-private:
+	//ヒエラルキーウィンドウにカメラの名前を登録する
+	//ゲームオブジェクトのときと違って、母数が少ないのでカメラの更新処理とは別にここで１ループします
+	void AddCameraNameToHierarchyWindow
+	(
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		CameraLibrary& cameraLibrary_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
+	//カメラ共通のデバッグ表示
+	void CommonDebug();
+	//継承先カメラ固有のデバッグ表示
+	void UniqueDebug(SceneDebugInterface& debugInterface_);
+	//カメラを検索する。無かったら止まるかヌルがfocusedCameraに入ります
+	void FindFocusedCamera
+	(
+		CameraLibrary& cameraLibrary_,
+		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		std::string const& dstName_
+	);
+	//フォーカスされているカメラとカメラ名、その接続されているソケット名のキャッシュ
+	//検索するコストを省くため
+	std::string focusedCameraName{};
+	std::string focusedSockedName{};
+	CameraBehavior* focusedCamera = nullptr;
 };
 
 ========================================
@@ -11823,12 +12023,14 @@ void CameraContext::FrontlineSystems::CameraLibrary::Import
 }
 CameraBehavior* CameraContext::FrontlineSystems::CameraLibrary::Export(std::string const& name_)
 {
+#ifdef _DEBUG
 	ErrorMessageOutput::Assert::DetectError
 	(
 		cameraLib.find(name_) != cameraLib.end(),
 		name_ + "こんな名前のカメラは登録されていません",
 		fileName
 	);
+#endif // _DEBUG
 	return cameraLib[name_].get();
 }
 std::unordered_map<std::string, std::unique_ptr<CameraBehavior>>& CameraContext::FrontlineSystems::CameraLibrary::RefCameraLibrary()
@@ -11941,6 +12143,15 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraSpecification\CameraSpecification.h ===
+========================================
+#pragma once
+//cppでインクルードしてくだいさいな
+#include "../CameraStructure/CameraTransform/CameraTransform.h"
+#include "../CameraStructure/CameraDesc/CameraDesc.h"
+#include "../../../../MiddleLayer/Scene/SceneStructure/AllSceneInterfaceInclude.h"
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraStructure\CameraBehavior.cpp ===
 ========================================
 #include "PreCompileHeader.h"
@@ -12001,6 +12212,10 @@ StructuredBufferCameraData::CameraDataCPUGPU CameraBehavior::OutCameraData()cons
 		Vector4<float>{base.lookDir.data.x,base.lookDir.data.y,base.lookDir.data.z,0.0f}
 	};
 }
+void CameraBehavior::DebugCameraTransform()
+{
+	trans->Debug();
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraStructure\CameraBehavior.h ===
@@ -12010,6 +12225,8 @@ StructuredBufferCameraData::CameraDataCPUGPU CameraBehavior::OutCameraData()cons
 #include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
 struct CameraDesc;
 class Transform;
+class SceneDebugInterface;
+class SceneRuntimeInterface;
 //インターフェースを汚したくないのでフレンド登録する
 class CameraContext;
 class CameraBehavior
@@ -12034,13 +12251,17 @@ private:
 	//カメラ専用のトランスフォーム
 	std::unique_ptr<CameraTransform> trans;
 	//お好きにどうぞな更新処理。一括で誰かが呼びます
-	virtual void Update() = 0;
+	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
 	//一括で誰かが呼びます
 	void UpdateMatrices();
 	//カメラクラスを作成できる者を制限するための初期化関数
 	void Init(std::optional<CameraDesc> const& desc_);
 	//バッチング処理のため
 	StructuredBufferCameraData::CameraDataCPUGPU OutCameraData()const;
+	//継承先カメラの固有のデバッグ表記
+	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
+	//カメラ専用のトランスフォームのデバッグ表示
+	void DebugCameraTransform();
 };
 struct CameraBehavior::InstantiateLicence
 {
@@ -12078,7 +12299,9 @@ struct CameraDesc
 #include "PreCompileHeader.h"
 #include "CameraTransform.h"
 #include "../CameraDesc/CameraDesc.h"
+//外部
 #include "../../../../../Math/Transform/Transform.h"
+#include "ImGuiInterface.h"
 namespace
 {
 	auto const fileName = "CameraTransform.cpp";
@@ -12216,6 +12439,94 @@ void CameraBehavior::CameraTransform::ChangeFovY(float dst_)
 {
 	projection.fovY = dst_;
 }
+void CameraBehavior::CameraTransform::Debug()
+{
+	ImGuiInterface::Text("-Relations");
+	ImGuiInterface::TextFormatable
+	(
+		"Follow Target : %s",
+		base.followTarget ? "Exists" : "None..."
+	);
+	ImGuiInterface::TextFormatable
+	(
+		"Parent : %s",
+		base.parent ? "Exists" : "None..."
+	);
+	ImGuiInterface::Separator();
+	ImGuiInterface::Separator();
+	if (ImGuiInterface::TreeNodeBool("Transform"))
+	{
+		ImGuiInterface::Text("Transform Parameters");
+		ImGuiInterface::DragVector3("Position", base.pos, 0.01f);
+		ImGuiInterface::DragVector3("LookDirection", base.lookDir, 0.01f);
+		float rotationZ = base.rotationZ * MathConstants::kRadian;
+		ImGuiInterface::Slider("Rotation Z", rotationZ, -180.0f, 180.0f);
+		base.rotationZ = rotationZ * MathConstants::kInv_Radian;
+		ImGuiInterface::Separator();
+		ImGuiInterface::Text("Rotation Settings");
+		ImGuiInterface::Slider
+		(
+			"Rotation Interpolation",
+			base.rotationInterpolationCoe,
+			0.0f,
+			1.0f
+		);
+		ImGuiInterface::Separator();
+		ImGuiInterface::TextFormatable
+		(
+			"World Position : %.2f, %.2f, %.2f",
+			WatchWorldPosition().data.x,
+			WatchWorldPosition().data.y,
+			WatchWorldPosition().data.z
+		);
+		ImGuiInterface::TreePop();
+	}
+	if (ImGuiInterface::TreeNodeBool("Projection Settings"))
+	{
+		ImGuiInterface::Text("Clip Settings");
+		ImGuiInterface::Slider
+		(
+			"Near Clip",
+			projection.nearClip,
+			0.01f,
+			100.0f
+		);
+		ImGuiInterface::Slider
+		(
+			"Far Clip",
+			projection.farClip,
+			projection.nearClip + 0.01f,
+			10000.0f
+		);
+		ImGuiInterface::Separator();
+		ImGuiInterface::Text("Lens Settings");
+		float fovY = projection.fovY * MathConstants::kRadian;
+		ImGuiInterface::Slider
+		(
+			"FOV",
+			fovY,
+			1.0f,
+			179.0f
+		);
+		projection.fovY = fovY * MathConstants::kInv_Radian;
+		ImGuiInterface::Slider
+		(
+			"Aspect Ratio",
+			projection.aspectRatio,
+			0.1f,
+			5.0f
+		);
+		ImGuiInterface::TreePop();
+	}
+	if (ImGuiInterface::TreeNodeBool("Matrices"))
+	{
+		ImGuiInterface::OutputMatrix4x4("World Matrix", matrices.world);
+		ImGuiInterface::OutputMatrix4x4("View Matrix", matrices.view);
+		ImGuiInterface::OutputMatrix4x4("Projection Matrix", matrices.proj);
+		ImGuiInterface::OutputMatrix4x4("ViewProjection Matrix", matrices.viewProj);
+		ImGuiInterface::TreePop();
+	}
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraStructure\CameraTransform\CameraTransform.h ===
@@ -12296,6 +12607,8 @@ private:
 	}
 	//コンストラクタの代わり
 	void SetDesc(std::optional<CameraDesc> const& desc_);
+	//パラメーターのデバッグ表示
+	void Debug();
 };
 
 ========================================
@@ -12309,10 +12622,13 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "DefaultDebugCamera.h"
-#include "../../CameraStructure/CameraTransform/CameraTransform.h"
-#include "../../CameraStructure/CameraDesc/CameraDesc.h"
-void DefaultDebugCamera::Update()
+#include "CameraSpecification.h"
+void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 {
+}
+void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
+{
+	auto& imguiInterface = debugInterface_.RefImGuiWrapper();
 }
 
 ========================================
@@ -12324,7 +12640,10 @@ class DefaultDebugCamera :public CameraBehavior
 {
 public:
 	DefaultDebugCamera(InstantiateLicence licence_) :CameraBehavior(licence_) {}
-	virtual void Update()override;
+	//お好きなように更新処理をどうぞ
+	virtual void Update(SceneRuntimeInterface& runtimeInterface_)override;
+	//ここで書いたデバッグUIはインスペクターウィンドウで表示される
+	virtual void Debug(SceneDebugInterface& debugInterface_)override;
 };
 
 ========================================
@@ -20123,6 +20442,9 @@ private:
 namespace MathConstants
 {
 	constexpr float kPi = 3.141592653589f;
+	constexpr float kInv_Pi = 1.0f / kPi;
+	constexpr float kRadian = 180.0f * kInv_Pi;
+	constexpr float kInv_Radian = 1.0f / kRadian;
 	constexpr float kHalf = 0.5f;
 	constexpr float kQuarter = 0.25f;
 	constexpr float kQuarterQuarter = 0.125f;
@@ -20330,20 +20652,7 @@ void Transform::Debug()
             1.0f
         );
         ImGuiInterface::Separator();
-        if (ImGuiInterface::TreeNodeBool("World Matrix"))
-        {
-            for (UINT i = 0; i < 4; ++i)
-            {
-                ImGuiInterface::TextFormatable(
-                    "%.2f,  %.2f,  %.2f,  %.2f",
-                    worldMatrix.data.m[i][0],
-                    worldMatrix.data.m[i][1],
-                    worldMatrix.data.m[i][2],
-                    worldMatrix.data.m[i][3]
-                );
-            }
-            ImGuiInterface::TreePop();
-        }
+        ImGuiInterface::OutputMatrix4x4("World Matrix", worldMatrix);
         ImGuiInterface::TreePop();
         //フォーカスしている間は、トランスフォームのダーティフラグを常にオンにする
         NotifyChanged();
@@ -20564,7 +20873,7 @@ private:
 #endif 
 		if (needOverrideBufferCnt > 0) needOverrideBufferCnt--;
 	}
-	//デバッグ用
+	//パラメーターデバッグ用
 	void Debug();
 };
 
@@ -21388,7 +21697,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::RunAllGameObj
 	//ヒエラルキーウィンドウにアクティブ・非アクティブのゲームオブジェクトを追加する
 	//パファーマンスを優先したいのでこのメソッド内で名前を登録します
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-	//GameObjectContextである証
 	UINT objCnt{};
 	auto const& objNameList = objLibrary_.WatchSortedObjContainerNameList();
 #endif // !NDEBUG
@@ -21559,6 +21867,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 )
 {
 #ifndef NDEBUG
+	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	auto const& currentFocusedNameTag = 
 		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
@@ -21581,9 +21890,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
 	);
-	//名前表示
-	std::string const nameCnv =  "\"" + dstObjIndex_name.second + "\"";
-	ImGuiInterface::Text(nameCnv.c_str());
 	//対象のフォーカスされたゲームオブジェクト
 	auto* dstObj = AccessObj(objLibrary_);
 	//まずはゲームオブジェクト共通のパラメータのデバッグ表示
@@ -27017,7 +27323,7 @@ using SceneInterfacesUnique = std::tuple
 ========================================
 #pragma once
 #include "SceneInterface/SceneInitInterface.h"
-#include "SceneInterface/SceneRuntimeInterface.h"
+#include "SceneInterface/SceneRuntimeInterface/SceneRuntimeInterface.h"
 #include "SceneInterface/SceneDebugInterface/SceneDebugInterface.h"
 
 ========================================
@@ -27046,17 +27352,25 @@ SceneBehavior::SceneBehavior(InstancingLicense license_)
 SceneBehavior::~SceneBehavior() = default;
 void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
+	//シーンのインターフェースたち
+	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
+	auto& debugInterface = *std::get<std::unique_ptr<SceneDebugInterface>>(interfaces);
 	//まずは全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 	//ゲームオブジェクトの更新
 	objSystems->UpdateObjController
 	(
-		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces),
-		*std::get<std::unique_ptr<SceneDebugInterface>>(interfaces),
+		runtimeInterface,
+		debugInterface,
 		debugContextDiplomat_
 	);
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = cameraSystems->RunCameraController();
+	output->usingCamera = cameraSystems->RunCameraController
+	(
+		runtimeInterface, 
+		debugInterface,
+		debugContextDiplomat_
+	);
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();
 	//Staticののこりバッチング回数を1減らす
@@ -27375,46 +27689,6 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface.h ===
-========================================
-#pragma once
-//外部
-#include "../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
-#include "../../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
-class SceneRuntimeInterface
-{
-public:
-	SceneRuntimeInterface
-	(
-		CameraContext::FrontlineSystems& cameraSystems_,
-		GameObjectContext::FrontlineSystems& gameObjSystems_
-	): cameraSystems(cameraSystems_), gameObjSystems(gameObjSystems_)
-	{
-	}
-	//カメラ切り替えコマンドを返す
-	//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
-	template<CameraSocket::SocketTag dstSocket>
-	[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
-	{
-		return cameraSystems.GetCmdConnectCamera<dstSocket>();
-	}
-	//オブジェを名前から検索する
-	//単一バージョン
-	[[nodiscard]] GameObjectBehavior* FindAnObject(std::string const& objName_)
-	{
-		return gameObjSystems.FindObjects(objName_)[0];
-	}
-	//複数バージョン
-	[[nodiscard]] std::vector<GameObjectBehavior*>& FindObjects(std::string const& objName_)
-	{
-		return gameObjSystems.FindObjects(objName_);
-	}
-private:
-	CameraContext::FrontlineSystems& cameraSystems;
-	GameObjectContext::FrontlineSystems& gameObjSystems;
-};
-
-========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneDebugInterface\SceneDebugInterface.cpp ===
 ========================================
 #include "SceneDebugInterface.h"
@@ -27499,6 +27773,78 @@ template<>
 void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, int& value_, int min_, int max_);
 template<>
 void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, float& value_, float min_, float max_);
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.cpp ===
+========================================
+#include "SceneRuntimeInterface.h"
+#include "../../../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
+SceneRuntimeInterface::SceneRuntimeInterface
+(
+	CameraContext::FrontlineSystems& cameraSystems_,
+	GameObjectContext::FrontlineSystems& gameObjSystems_
+) : cameraSystems(cameraSystems_)
+{
+	gameObject = std::make_unique<GameObject>(gameObjSystems_);
+	Logger::Log("Instantiate: GameObjectRuntimeInterface", "SceneRuntimeInterface.cpp");
+}
+SceneRuntimeInterface::GameObject::GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_)
+	:gameObjSystems(gameObjSystems_)
+{
+}
+SceneRuntimeInterface::GameObject& SceneRuntimeInterface::RefSystemAboutGameObject()
+{
+	return *gameObject;
+}
+[[nodiscard]] GameObjectBehavior* SceneRuntimeInterface::GameObject::FindAnObject(std::string const& objName_)
+{
+	return gameObjSystems.FindObjects(objName_)[0];
+}
+//複数バージョン
+[[nodiscard]] std::vector<GameObjectBehavior*>& SceneRuntimeInterface::GameObject::FindObjects(std::string const& objName_)
+{
+	return gameObjSystems.FindObjects(objName_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.h ===
+========================================
+#pragma once
+//外部
+#include "../../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+#include "../../../../GameObject/GameObjectContext.h"
+class GameObjectBehavior;
+class SceneRuntimeInterface
+{
+	struct GameObject
+	{
+		GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_);
+		//オブジェを名前から検索する
+		//単一バージョン
+		GameObjectBehavior* FindAnObject(std::string const& objName_);
+		//複数バージョン
+		std::vector<GameObjectBehavior*>& FindObjects(std::string const& objName_);
+	private:
+		GameObjectContext::FrontlineSystems& gameObjSystems;
+	};
+public:
+	SceneRuntimeInterface
+	(
+		CameraContext::FrontlineSystems& cameraSystems_,
+		GameObjectContext::FrontlineSystems& gameObjSystems_
+	);
+	GameObject& RefSystemAboutGameObject();
+	//カメラ切り替えコマンドを返す
+	//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
+	template<CameraSocket::SocketTag dstSocket>
+	[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+	{
+		return cameraSystems.GetCmdConnectCamera<dstSocket>();
+	}
+private:
+	CameraContext::FrontlineSystems& cameraSystems;
+	std::unique_ptr<GameObject> gameObject;
+};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneOutput\SceneOutput.h ===
@@ -29318,5 +29664,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 619
-Effective Lines  : 21516
+Total Files      : 620
+Effective Lines  : 21819
