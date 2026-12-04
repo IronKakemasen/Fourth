@@ -5,6 +5,8 @@
 
 struct CameraDesc;
 class Transform;
+class SceneDebugInterface;
+
 
 //インターフェースを汚したくないのでフレンド登録する
 class CameraContext;
@@ -55,6 +57,10 @@ private:
 
 	//バッチング処理のため
 	StructuredBufferCameraData::CameraDataCPUGPU OutCameraData()const;
+
+	//継承先カメラの固有のデバッグ表記
+	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
+
 
 };
 

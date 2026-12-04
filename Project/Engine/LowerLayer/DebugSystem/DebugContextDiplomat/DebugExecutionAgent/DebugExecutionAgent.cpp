@@ -3,7 +3,6 @@
 #include "DebugAgentLicences.h"
 #include "../../ImGuiDebugger/ImGuiDebugger.h"
 #include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
-#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindowLicences.h"
 
 
 

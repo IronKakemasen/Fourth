@@ -1,11 +1,14 @@
 #include "PreCompileHeader.h"
 #include "DefaultDebugCamera.h"
-#include "../../CameraStructure/CameraTransform/CameraTransform.h"
-#include "../../CameraStructure/CameraDesc/CameraDesc.h"
-
+#include "CameraSpecification.h"
 
 
 void DefaultDebugCamera::Update()
+{
+
+}
+
+void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
 
 }

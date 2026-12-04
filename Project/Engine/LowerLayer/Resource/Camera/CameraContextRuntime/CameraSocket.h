@@ -24,7 +24,7 @@ namespace CameraSocket
 
 		ErrorMessageOutput::Assert::DetectError
 		(
-			tag_ == SocketTag::kCount,
+			tag_ != SocketTag::kCount,
 			"SocketName()でkCountを指定しないでくれ",
 			"CameraSocket.h"
 		);

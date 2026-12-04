@@ -39,12 +39,18 @@ void CameraContext::FrontlineSystems::CameraLibrary::Import
 
 CameraBehavior* CameraContext::FrontlineSystems::CameraLibrary::Export(std::string const& name_)
 {
+
+#ifdef _DEBUG
+
 	ErrorMessageOutput::Assert::DetectError
 	(
 		cameraLib.find(name_) != cameraLib.end(),
 		name_ + "こんな名前のカメラは登録されていません",
 		fileName
 	);
+
+#endif // _DEBUG
+
 
 	return cameraLib[name_].get();
 }

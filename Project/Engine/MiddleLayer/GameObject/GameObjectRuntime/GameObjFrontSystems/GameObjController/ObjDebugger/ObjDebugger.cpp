@@ -30,6 +30,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 
 #ifndef NDEBUG
 
+	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	auto const& currentFocusedNameTag = 
 		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
@@ -56,10 +57,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
 	);
 
-	//名前表示
-	std::string const nameCnv =  "\"" + dstObjIndex_name.second + "\"";
-
-	ImGuiInterface::Text(nameCnv.c_str());
 
 	//対象のフォーカスされたゲームオブジェクト
 	auto* dstObj = AccessObj(objLibrary_);
