@@ -92,6 +92,8 @@ private:
 	//コンストラクタの代わり
 	void SetDesc(std::optional<CameraDesc> const& desc_);
 
+	//パラメーターのデバッグ表示
+	void Debug();
 
 };
 

@@ -6,6 +6,7 @@
 struct CameraDesc;
 class Transform;
 class SceneDebugInterface;
+class SceneRuntimeInterface;
 
 
 //インターフェースを汚したくないのでフレンド登録する
@@ -42,12 +43,11 @@ protected:
 
 private:
 
-
 	//カメラ専用のトランスフォーム
 	std::unique_ptr<CameraTransform> trans;
 
 	//お好きにどうぞな更新処理。一括で誰かが呼びます
-	virtual void Update() = 0;
+	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
 
 	//一括で誰かが呼びます
 	void UpdateMatrices();
@@ -60,6 +60,9 @@ private:
 
 	//継承先カメラの固有のデバッグ表記
 	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
+
+	//カメラ専用のトランスフォームのデバッグ表示
+	void DebugCameraTransform();
 
 
 };

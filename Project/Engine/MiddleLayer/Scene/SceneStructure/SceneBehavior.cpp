@@ -29,19 +29,28 @@ SceneBehavior::~SceneBehavior() = default;
 
 void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
+	//シーンのインターフェースたち
+	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
+	auto& debugInterface = *std::get<std::unique_ptr<SceneDebugInterface>>(interfaces);
+
 	//まずは全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 
 	//ゲームオブジェクトの更新
 	objSystems->UpdateObjController
 	(
-		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces),
-		*std::get<std::unique_ptr<SceneDebugInterface>>(interfaces),
+		runtimeInterface,
+		debugInterface,
 		debugContextDiplomat_
 	);
 	
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = cameraSystems->RunCameraController(debugContextDiplomat_);
+	output->usingCamera = cameraSystems->RunCameraController
+	(
+		runtimeInterface, 
+		debugInterface,
+		debugContextDiplomat_
+	);
 
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();

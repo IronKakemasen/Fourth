@@ -72,3 +72,8 @@ StructuredBufferCameraData::CameraDataCPUGPU CameraBehavior::OutCameraData()cons
 
 }
 
+void CameraBehavior::DebugCameraTransform()
+{
+	trans->Debug();
+}
+

@@ -29,10 +29,12 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
 (
+	SceneRuntimeInterface& runtimeInterface_,
+	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	return cameraController->Update(*cameraLibrary, debugContextDiplomat_);
+	return cameraController->Update(*cameraLibrary, runtimeInterface_, debugInterface_,debugContextDiplomat_);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
