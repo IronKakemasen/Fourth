@@ -15,7 +15,7 @@ CameraContext::FrontlineSystems::CameraController::~CameraController()
 
 }
 
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
 (
 	CameraLibrary& cameraLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
@@ -31,7 +31,7 @@ std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::Fro
 }
 
 
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera
 (
 	SceneRuntimeInterface& runtimeInterface_
 )

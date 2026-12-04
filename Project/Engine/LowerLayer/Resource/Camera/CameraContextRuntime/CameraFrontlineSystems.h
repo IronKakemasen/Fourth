@@ -1,5 +1,7 @@
 #pragma once
 #include "../CameraCreator/CameraCreator.h"
+#include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
+
 
 class DebugContextDiplomat;
 
@@ -12,22 +14,29 @@ class CameraContext::FrontlineSystems
 
 public:
 
-	template<CameraSocket::SocketTag dstSocket_>
+	template<StructuredBufferCameraData::SocketTag dstSocket_>
 	using CmdConnectCamera = std::function<void(std::string const&)>;
 
 	FrontlineSystems(NexusFieldProof proof_, CameraCreator& cameraCreator_);
 	~FrontlineSystems();
 
 	//カメラの作成
-	template<CameraSocket::SocketTag dstSocket,typename CameraType>
+	template<StructuredBufferCameraData::SocketTag dstSocket,typename CameraType>
 	CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,
 		std::string const& name_
 	)
 	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
+			"カメラの作成でkCountを使わんでくれ",
+			"CameraCreator.h"
+		);
+
 		//カメラの実体作成
-		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<dstSocket, CameraType>();
+		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<CameraType>();
 		CameraType* cameraPtr = cameraUnique.get();
 
 		//実質カメラのコンストラクタ的初期化関数を呼ぶ
@@ -35,14 +44,16 @@ public:
 
 		//カメラライブラリーにぶっこんで、
 		ImportCamera(std::move(cameraUnique), name_);
-		//カメラソケットに接続する
-		Connect<dstSocket>(name_);
+
+		//カメラソケットに接続する(kNoneなら接続しない)
+		if constexpr (dstSocket != StructuredBufferCameraData::SocketTag::kNone) Connect<dstSocket>(name_);
+		
 
 		return cameraPtr;
 	}
 
 	//カメラ接続の変更するコマンドを返す
-	template<CameraSocket::SocketTag dstSocket_>
+	template<StructuredBufferCameraData::SocketTag dstSocket_>
 	CmdConnectCamera<dstSocket_> GetCmdConnectCamera()
 	{
 		return [this](std::string const& dstCamera_)
@@ -53,7 +64,7 @@ public:
 
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* RunCameraController
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
@@ -65,7 +76,7 @@ private:
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
 	
 	//明示的実体化必要
-	template<CameraSocket::SocketTag to>
+	template<StructuredBufferCameraData::SocketTag to>
 	void Connect(std::string const& name_);
 
 

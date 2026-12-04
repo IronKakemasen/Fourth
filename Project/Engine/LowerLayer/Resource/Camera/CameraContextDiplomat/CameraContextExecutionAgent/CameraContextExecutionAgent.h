@@ -1,6 +1,6 @@
 #pragma once
 #include "../../CameraContext.h"
-#include "../../CameraContextRuntime/CameraSocket.h"
+#include "../../../../../../Assets/Shared/StructuredBufferCameraData.h"
 
 class CameraBehavior;
 
@@ -26,7 +26,7 @@ public:
 	void BatchCameraData
 	(
 		SceneContextProof proof_,
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> const& usingCamera_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);

@@ -44,7 +44,7 @@ protected:
 	}
 
 	//カメラの作成＆登録。同じくアドレスを返す
-	template<CameraSocket::SocketTag dstSocket, typename CameraType>
+	template<StructuredBufferCameraData::SocketTag dstSocket, typename CameraType>
 	CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,

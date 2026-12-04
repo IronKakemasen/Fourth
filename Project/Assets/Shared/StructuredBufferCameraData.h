@@ -9,6 +9,43 @@
 
 namespace StructuredBufferCameraData
 {
+	enum class SocketTag
+	{
+		kDebug,		 
+		kMain,		 
+
+
+
+
+		kCount,
+
+		kNone		 
+	};
+
+	inline std::string const& SocketName(SocketTag tag_)
+	{
+#ifdef _DEBUG
+
+		ErrorMessageOutput::Assert::DetectError
+		(
+			tag_ != SocketTag::kCount,
+			"do not select kCount at SocketName()",
+			"StructuredBufferCameraData.h"
+		);
+
+#endif // _DEBUG
+
+		static std::string nameTable[(UINT)SocketTag::kCount]
+		{
+			"Debug",
+			"Main"
+		};
+
+
+		return nameTable[UINT(tag_)];
+	}
+
+
 	struct CameraDataCPUGPU
 	{		
 		Matrix4x4 view;

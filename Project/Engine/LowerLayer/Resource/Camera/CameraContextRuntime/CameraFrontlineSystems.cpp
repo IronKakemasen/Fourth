@@ -27,7 +27,7 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
 (
 	SceneRuntimeInterface& runtimeInterface_,
 	SceneDebugInterface& debugInterface_,
@@ -39,7 +39,7 @@ std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::Fro
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////1////////////////////////////////////////////////////
-template<CameraSocket::SocketTag socket>
+template<StructuredBufferCameraData::SocketTag socket>
 void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 {
 	cameraController->Connect<socket>(cameraLibrary->Export(name_));
@@ -47,4 +47,8 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 
 
 template
-void CameraContext::FrontlineSystems::Connect<CameraSocket::SocketTag::kDebug>(std::string const& name_);
+void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kDebug>(std::string const& name_);
+
+template
+void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>(std::string const& name_);
+

@@ -7,6 +7,8 @@
 
 #include "../../../../../LowerLayer/Resource/Material/MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
 
+#include "../../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+
 SceneInitInterface::SceneInitInterface
 (
 	CameraContext::FrontlineSystems& cameraSystems_,
