@@ -1763,9 +1763,6 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraController.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraSocket.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraFrontlineSystems.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>

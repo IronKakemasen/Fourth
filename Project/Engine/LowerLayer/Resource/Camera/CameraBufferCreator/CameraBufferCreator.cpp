@@ -1,7 +1,6 @@
 #include "PreCompileHeader.h"
 #include "CameraBufferCreator.h"
 #include "../CameraContextRuntime/CameraDataBatcher/CameraDataBatcher.h"
-#include "../CameraContextRuntime/CameraSocket.h"
 
 
 //外部
@@ -40,7 +39,7 @@ void CameraContext::CameraBufferCreator::Create
 
 
 	//bufferCreatorでカメラデータ配列のデータを作成する
-	UploadStructuredBufferDescription desc((UINT)sizeof(CameraDataCPUGPU), (UINT)CameraSocket::SocketTag::kCount, 0);
+	UploadStructuredBufferDescription desc((UINT)sizeof(CameraDataCPUGPU), (UINT)StructuredBufferCameraData::SocketTag::kCount, 0);
 	auto structuredID_buffer = bufferCreator.CreateWithBuffer(desc, "CameraDataArr");
 	//ランタイムのため、IDは頂戴する
 	cameraDataBatcher_.ImportCameraDataArrBufferID(proof_, structuredID_buffer.first);

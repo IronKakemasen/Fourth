@@ -8,7 +8,8 @@
 #include "../../../../../LowerLayer/Resource/Material/MaterialContext.h"
 #include "../../../../../LowerLayer/Resource/Material/Materials/Materials.h"
 
-#include "../../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Camera/CameraContext.h"
+
 
 #include "../../../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
 

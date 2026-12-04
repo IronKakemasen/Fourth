@@ -14,7 +14,7 @@ public:
 
 	//主に、カメラソケットに接続されているカメラの更新処理を呼ぶ。
 	//カメラソケットに接続されているカメラ群を返す
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* Update
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Update
 	(
 		CameraLibrary& cameraLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
@@ -23,7 +23,7 @@ public:
 	);
 
 	//ソケットに接続するカメラを接続する
-	template<CameraSocket::SocketTag dstSocket>
+	template<StructuredBufferCameraData::SocketTag dstSocket>
 	void Connect(CameraBehavior* dstCamera_)
 	{
 		socketedCameraMap[dstSocket] = dstCamera_;
@@ -33,15 +33,14 @@ public:
 private:
 
 	//ソケットに接続されているカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunAllCamera
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* RunAllCamera
 	(
 		SceneRuntimeInterface& runtimeInterface_
 	);
 
 
-
 	//現在のカメラソケットに接続しているカメラ群
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> socketedCameraMap;
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> socketedCameraMap;
 	//カメラのデバッガー
 	std::unique_ptr<CameraDebugger> cameraDebugger;
 

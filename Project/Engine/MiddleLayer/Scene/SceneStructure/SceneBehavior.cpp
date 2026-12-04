@@ -186,7 +186,7 @@ void SceneBehavior::CreatePresetCamera()
 
 
 	//各シーンに1つは存在するデバッグカメラを作成
-	CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebug");
+	CreateCamera<StructuredBufferCameraData::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebug");
 }
 
 void SceneBehavior::ResetAllTransformFrameFlags()

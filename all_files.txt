@@ -12441,15 +12441,19 @@ void CameraBehavior::CameraTransform::ChangeFovY(float dst_)
 }
 void CameraBehavior::CameraTransform::Debug()
 {
-	ImGuiInterface::Text("-Relations");
+	ImGuiInterface::Text("Relations");
+	ImGuiInterface::BulletText("Follow Target: ");
+	ImGuiInterface::SameLine();
 	ImGuiInterface::TextFormatable
 	(
-		"Follow Target : %s",
+		"%s",
 		base.followTarget ? "Exists" : "None..."
 	);
+	ImGuiInterface::BulletText("Parent: ");
+	ImGuiInterface::SameLine();
 	ImGuiInterface::TextFormatable
 	(
-		"Parent : %s",
+		"%s",
 		base.parent ? "Exists" : "None..."
 	);
 	ImGuiInterface::Separator();
@@ -12628,7 +12632,7 @@ void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 }
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
-	auto& imguiInterface = debugInterface_.RefImGuiWrapper();
+	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 }
 
 ========================================
@@ -16890,31 +16894,22 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
 }
 void ModelManuplater::DebugCommons()
 {
-    if (ImGuiInterface::TreeNodeBool("Basic Settings"))
+    auto const& renderStates = model->modelDesc.WatchRenderStates();
+    ImGuiInterface::Checkbox
+    (
+        "IsVisible",
+        model->changeableParams.isVisible
+    );
+    ImGuiInterface::Text("Related Render Passes");
+    for (auto const& renderState : renderStates)
     {
-        ImGuiInterface::Checkbox
-        (
-            "IsVisible",
-            model->changeableParams.isVisible
-        );
-        ImGuiInterface::TreePop();
+        std::string const& passName = RenderPassComponent::PassString(renderState.pass);
+        ImGuiInterface::BulletText(passName.c_str());
     }
     ImGuiInterface::Separator();
-    if (ImGuiInterface::TreeNodeBool("Related Render Passes"))
-    {
-        auto const& renderStates =
-            model->modelDesc.WatchRenderStates();
-        for (auto const& renderState : renderStates)
-        {
-            std::string const& passName = RenderPassComponent::PassString(renderState.pass);
-            ImGuiInterface::BulletText(passName.c_str());
-        }
-        ImGuiInterface::TreePop();
-    }
     ImGuiInterface::Separator();
     std::array<bool, (UINT)BlendMode::kDependsModel> availableBlendModes{};
     std::array<bool, Material::kNumParamExists> availableMaterials{};
-    auto const& renderStates = model->modelDesc.WatchRenderStates();
     for (auto const& renderState : renderStates)
     {
         //利用可能なブレンドモードのフラグを立てる
@@ -16928,14 +16923,8 @@ void ModelManuplater::DebugCommons()
             availableMaterials[(UINT)materialType] = true;
         }
     }
-    if (ImGuiInterface::TreeNodeBool("Blend Mode"))
+    if (ImGuiInterface::TreeNodeBool("Scene Rendering Blend Mode"))
     {
-        ImGuiInterface::TextFormatable
-        (
-            "Current : %s",
-            BlendModeToString(model->changeableParams.blendMode).c_str()
-        );
-        ImGuiInterface::Separator();
         for (UINT i = 0; i < (UINT)BlendMode::kDependsModel; ++i)
         {
             if (!availableBlendModes[i])
@@ -16959,15 +16948,8 @@ void ModelManuplater::DebugCommons()
         }
         ImGuiInterface::TreePop();
     }
-    ImGuiInterface::Separator();
-    if (ImGuiInterface::TreeNodeBool("Material"))
+    if (ImGuiInterface::TreeNodeBool("Scene Rendering Material"))
     {
-        ImGuiInterface::TextFormatable
-        (
-            "Current : %s",
-            Material::MaterialString(model->changeableParams.materialType).c_str()
-        );
-        ImGuiInterface::Separator();
         for (UINT i = 0; i < Material::kNumParamExists; ++i)
         {
             if (!availableMaterials[i])
@@ -16992,14 +16974,13 @@ void ModelManuplater::DebugCommons()
         }
         ImGuiInterface::TreePop();
     }
-    ImGuiInterface::Separator();
 }
 template<>
 void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
 {
 	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
-	ImGuiInterface::Text("[StandardGPU]");
+	ImGuiInterface::BulletText("[StandardGPU]");
 	ImGuiInterface::ColorEdit4("BaseColor", standardGPU->baseColor);
 	ImGuiInterface::Slider("Roughness", standardGPU->roughness, 0.0f, 1.0f);
 	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
@@ -17009,7 +16990,7 @@ void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& material
 {
 	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();
 	if (!gridLine) return;
-	ImGuiInterface::Text("[GridLine]");
+	ImGuiInterface::BulletText("[GridLine]");
 	ImGuiInterface::ColorEdit4("GridColor", gridLine->gridColor);
 	ImGuiInterface::ColorEdit4("BackGroundColor", gridLine->backgroundColor);
 }
@@ -21476,6 +21457,7 @@ void GridFloor::Reset()
 //実質、コンストラクタの代わり
 void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 {
+	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
 	RenderState renderState;
 	renderState.blendModes.emplace_back(BlendMode::kOpaque);
 	renderState.pass = Pass::kSceneOpaque;	
@@ -21485,12 +21467,12 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderState.materialTypes.emplace_back(Material::Type::kStandard);
 	std::vector<RenderState> renderStates;
 	renderStates.emplace_back(std::move(renderState));
-	auto* plane = sceneInitInterface_.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
+	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	//CubeGltf
-	auto& modelManuplater = sceneInitInterface_.AttachSystem<ModelManuplater>(*this);
+	auto& modelManuplater = gameObjInterface.AttachSystem<ModelManuplater>(*this);
 	modelManuplater.SetModel(plane);
-	auto& trans = sceneInitInterface_.AttachSystem<Transform>(*this);
+	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
 	modelManuplater.FindParent(trans);
 }
 //更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
@@ -21500,6 +21482,7 @@ void GridFloor::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
 }
 void GridFloor::Debug(SceneDebugInterface& debugInterface_)
 {
+	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 }
 
 ========================================
@@ -27322,7 +27305,7 @@ using SceneInterfacesUnique = std::tuple
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\AllSceneInterfaceInclude.h ===
 ========================================
 #pragma once
-#include "SceneInterface/SceneInitInterface.h"
+#include "SceneInterface/SceneInitInterface/SceneInitInterface.h"
 #include "SceneInterface/SceneRuntimeInterface/SceneRuntimeInterface.h"
 #include "SceneInterface/SceneDebugInterface/SceneDebugInterface.h"
 
@@ -27340,6 +27323,7 @@ using SceneInterfacesUnique = std::tuple
 //エンジン備え付けのカメラ
 #include "../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
 #include "../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
+#include "../../../LowerLayer/Resource/Material/MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
 using namespace ProjectConfig::Render;
 namespace
 {
@@ -27479,8 +27463,7 @@ void SceneBehavior::CreatePresetCamera()
 	desc.pos = { 0,5,-3 };
 	desc.lookDir = { 0.0f,-0.75f,1.0f };
 	//各シーンに1つは存在するデバッグカメラを作成
-	auto* debugCamera = std::get<std::unique_ptr<SceneInitInterface>>(interfaces)->
-		CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebugCamera");
+	CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebug");
 }
 void SceneBehavior::ResetAllTransformFrameFlags()
 {
@@ -27527,7 +27510,7 @@ void SceneBehavior::UpdateTransform()
 #include "AllSceneInterfaceFwd.h"
 //外部
 #include "../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
-#include "../../../LowerLayer/Resource/Camera/CameraContext.h"
+#include "../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
 class SceneContext;
@@ -27547,10 +27530,21 @@ public:
 	SceneBehavior(InstancingLicense license_);
 	virtual ~SceneBehavior();
 protected:
+	//ゲームオブジェクトを作成し、そのアドレスを返す
 	template<typename ObjType>
 	ObjType* CreateObj(std::string const& name_)
 	{
 		return objSystems->CreateObj<ObjType>(name_);
+	}
+	//カメラの作成＆登録。同じくアドレスを返す
+	template<CameraSocket::SocketTag dstSocket, typename CameraType>
+	CameraType* CreateCamera
+	(
+		std::optional<CameraDesc> const& cameraDesc_,
+		std::string const& name_
+	)
+	{
+		return cameraSystems->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
 	}
 private:
 	//ここの中でゲームオブジェクトの生成などの処理を書く。シーンが切り替わっても一発しか呼びません。
@@ -27616,83 +27610,16 @@ struct SceneBehavior::SceneConfig
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface.h ===
-========================================
-#pragma once
-//外部
-#include "../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
-#include "../../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
-#include "../../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
-#include "../../../../LowerLayer/Resource/Material/MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
-class SceneInitInterface
-{
-public:
-	SceneInitInterface
-	(
-		CameraContext::FrontlineSystems& cameraSystems_,
-		ModelContext::FrontlineSystems& modelSystems_,
-		GameObjectContext::FrontlineSystems& objSystems_,
-		MaterialContext::FrontlineSystems& materialSystems_
-	):cameraSystems(cameraSystems_), modelSystems(modelSystems_),
-		objSystems(objSystems_),materialSystems(materialSystems_)
-	{
-	}
-	//カメラの作成＆登録
-	template<CameraSocket::SocketTag dstSocket, typename CameraType>
-	[[nodiscard]] CameraType* CreateCamera
-	(
-		std::optional<CameraDesc> const& cameraDesc_,
-		std::string const& name_
-	)
-	{
-		return cameraSystems.CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
-	}
-	//モデル作成し、そのポインタを返す
-	template<Model::MeshUpdateType meshUpdateType,Materials::UpdateType materialUpdateType>
-	[[nodiscard]] std::vector<Model*> CreateModel
-	(
-		std::string const& modelFileName_,
-		std::vector<RenderState> const& modelRenderStates_,
-		UINT const numCreate_,
-		std::string const& modelName_ = "nameLess"
-	)
-	{
-		//モデルを作成すると同時に、そのモデルのマテリアルのアドレスを更新タイプ別に回収する
-		std::vector<Model*> models = modelSystems.CreateModel<meshUpdateType>
-		(
-			modelFileName_,
-			modelRenderStates_,
-			numCreate_,
-			modelName_
-		);
-		for (auto* model : models)
-		{
-			auto materialsContainer = model->RefMaterialsContainer();
-			for (auto& materials : materialsContainer)
-			{
-				materialSystems.CollectMaterialBatchFormat<materialUpdateType>(&materials);
-			}
-		}
-		return models;
-	}
-	//ゲームオブジェクトにシステムをアタッチする
-	template<typename SystemType>
-	SystemType& AttachSystem(GameObjectBehavior& obj_)
-	{
-		return objSystems.AttachSystem<SystemType>(obj_);
-	}
-private:
-	CameraContext::FrontlineSystems& cameraSystems;
-	ModelContext::FrontlineSystems& modelSystems;
-	GameObjectContext::FrontlineSystems& objSystems;
-	MaterialContext::FrontlineSystems& materialSystems;
-};
-
-========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneDebugInterface\SceneDebugInterface.cpp ===
 ========================================
 #include "SceneDebugInterface.h"
 #include "ImGuiInterface.h"
+SceneDebugInterface::SceneDebugInterface()
+{
+	std::get<std::unique_ptr<SceneDebugInterface::ImGuiWrapper>>(systems) =
+		std::make_unique<SceneDebugInterface::ImGuiWrapper>();
+	Logger::Log("Instantiate: DebugInterface::ImGuiWrapper", "SceneDebugInterface.cpp");
+}
 void SceneDebugInterface::ImGuiWrapper::Text(const char* text_)
 {
 	ImGuiInterface::Text(text_);
@@ -27747,9 +27674,20 @@ template<typename T>
 struct Vector4;
 class SceneDebugInterface
 {
+public:
+	enum class SystemTag
+	{
+		kImgui
+	};
+	SceneDebugInterface();
+	template<SystemTag tag>
+	auto& RefSystem()
+	{
+		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
+	}
+private:
 	struct ImGuiWrapper
 	{
-	public:
 		void Text(const char* text_);
 		void Separator();
 		void SameLine();
@@ -27760,19 +27698,192 @@ class SceneDebugInterface
 		void DragVector3(const char* label_, Vector3& vec3_, float speed_ = 0.01f);
 		void ColorEdit4(const char* label_, Vector4<float>& vec4_);
 	};
-public:
-	SceneDebugInterface() = default;
-	auto& RefImGuiWrapper()
-	{
-		return imGuiWrapper;
-	}
-private:
-	ImGuiWrapper imGuiWrapper;
+	std::tuple
+	<
+		std::unique_ptr<ImGuiWrapper>
+	> systems;
+	template<SystemTag tag>
+	struct TagTraits;
+};
+template<>
+struct SceneDebugInterface::TagTraits<SceneDebugInterface::SystemTag::kImgui>
+{
+	using ClassType = ImGuiWrapper;
 };
 template<>
 void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, int& value_, int min_, int max_);
 template<>
 void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, float& value_, float min_, float max_);
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.cpp ===
+========================================
+#include "SceneInitInterface.h"
+//外部
+#include "../../../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Material/MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+SceneInitInterface::SceneInitInterface
+(
+	CameraContext::FrontlineSystems& cameraSystems_,
+	ModelContext::FrontlineSystems& modelSystems_,
+	GameObjectContext::FrontlineSystems& objSystems_,
+	MaterialContext::FrontlineSystems& materialSystems_
+) 
+{
+	std::get<std::unique_ptr<SceneInitInterface::GameObject>>(systems) =
+	std::make_unique<SceneInitInterface::GameObject>
+	(
+		cameraSystems_,
+		modelSystems_,
+		objSystems_,
+		materialSystems_
+	);
+	Logger::Log("Instantiate: SceneInitInterface::GameObject", "SceneInitInterface.cpp");
+}
+SceneInitInterface::GameObject::GameObject
+(
+	CameraContext::FrontlineSystems& cameraSystems_,
+	ModelContext::FrontlineSystems& modelSystems_,
+	GameObjectContext::FrontlineSystems& objSystems_,
+	MaterialContext::FrontlineSystems& materialSystems_
+) :cameraSystems(cameraSystems_), modelSystems(modelSystems_),
+objSystems(objSystems_), materialSystems(materialSystems_)
+{
+}
+template<Model::MeshUpdateType meshUpdateType, Materials::UpdateType materialUpdateType>
+std::vector<Model*> SceneInitInterface::GameObject::CreateModel
+(
+	std::string const& modelFileName_,
+	std::vector<RenderState> const& modelRenderStates_,
+	UINT const numCreate_,
+	std::string const& modelName_
+)
+{
+	//モデルを作成すると同時に、そのモデルのマテリアルのアドレスを更新タイプ別に回収する
+	std::vector<Model*> models = modelSystems.CreateModel<meshUpdateType>
+	(
+		modelFileName_,
+		modelRenderStates_,
+		numCreate_,
+		modelName_
+	);
+	for (auto* model : models)
+	{
+		auto materialsContainer = model->RefMaterialsContainer();
+		for (auto& materials : materialsContainer)
+		{
+			materialSystems.CollectMaterialBatchFormat<materialUpdateType>(&materials);
+		}
+	}
+	return models;
+}
+template
+std::vector<Model*> SceneInitInterface::GameObject::CreateModel<Model::MeshUpdateType::kDynamic, Materials::UpdateType::kDynamic>
+(
+	std::string const& modelFileName_,
+	std::vector<RenderState> const& modelRenderStates_,
+	UINT const numCreate_,
+	std::string const& modelName_
+);
+template
+std::vector<Model*> SceneInitInterface::GameObject::CreateModel<Model::MeshUpdateType::kDynamic, Materials::UpdateType::kStatic>
+(
+	std::string const& modelFileName_,
+	std::vector<RenderState> const& modelRenderStates_,
+	UINT const numCreate_,
+	std::string const& modelName_
+);
+template
+std::vector<Model*> SceneInitInterface::GameObject::CreateModel<Model::MeshUpdateType::kStatic, Materials::UpdateType::kStatic>
+(
+	std::string const& modelFileName_,
+	std::vector<RenderState> const& modelRenderStates_,
+	UINT const numCreate_,
+	std::string const& modelName_
+);
+template
+std::vector<Model*> SceneInitInterface::GameObject::CreateModel<Model::MeshUpdateType::kStatic, Materials::UpdateType::kDynamic>
+(
+	std::string const& modelFileName_,
+	std::vector<RenderState> const& modelRenderStates_,
+	UINT const numCreate_,
+	std::string const& modelName_
+);
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.h ===
+========================================
+#pragma once
+//外部
+#include "../../../../../LowerLayer/Resource/Model/ModelContext.h"
+#include "../../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
+#include "../../../../../LowerLayer/Resource/Material/MaterialContext.h"
+#include "../../../../../LowerLayer/Resource/Material/Materials/Materials.h"
+#include "../../../../../LowerLayer/Resource/Camera/CameraContext.h"
+#include "../../../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
+class SceneInitInterface
+{
+public:
+	SceneInitInterface
+	(
+		CameraContext::FrontlineSystems& cameraSystems_,
+		ModelContext::FrontlineSystems& modelSystems_,
+		GameObjectContext::FrontlineSystems& objSystems_,
+		MaterialContext::FrontlineSystems& materialSystems_
+	);
+	enum class SystemTag
+	{
+		kGameObject
+	};
+	template<SystemTag tag>
+	auto& RefSystem()
+	{
+		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
+	}
+private:
+	struct GameObject
+	{
+		GameObject
+		(
+			CameraContext::FrontlineSystems& cameraSystems_,
+			ModelContext::FrontlineSystems& modelSystems_,
+			GameObjectContext::FrontlineSystems& objSystems_,
+			MaterialContext::FrontlineSystems& materialSystems_
+		);
+		//モデル作成し、そのポインタを返す。
+		template<Model::MeshUpdateType meshUpdateType, Materials::UpdateType materialUpdateType>
+		std::vector<Model*> CreateModel
+		(
+			std::string const& modelFileName_,
+			std::vector<RenderState> const& modelRenderStates_,
+			UINT const numCreate_,
+			std::string const& modelName_ = "nameLess"
+		);
+		//ゲームオブジェクトにシステムをアタッチする
+		template<typename SystemType>
+		SystemType& AttachSystem(GameObjectBehavior& obj_)
+		{
+			return objSystems.AttachSystem<SystemType>(obj_);
+		}
+	private:
+		CameraContext::FrontlineSystems& cameraSystems;
+		ModelContext::FrontlineSystems& modelSystems;
+		GameObjectContext::FrontlineSystems& objSystems;
+		MaterialContext::FrontlineSystems& materialSystems;
+	};
+	template<SystemTag tag>
+	struct TagTraits;
+	std::tuple
+	<
+		std::unique_ptr<GameObject>
+	> systems;
+};
+template<>
+struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
+{
+	using ClassType = GameObject;
+};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.cpp ===
@@ -27783,18 +27894,22 @@ SceneRuntimeInterface::SceneRuntimeInterface
 (
 	CameraContext::FrontlineSystems& cameraSystems_,
 	GameObjectContext::FrontlineSystems& gameObjSystems_
-) : cameraSystems(cameraSystems_)
+)
 {
-	gameObject = std::make_unique<GameObject>(gameObjSystems_);
+	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
+		std::make_unique<GameObject>(gameObjSystems_);
 	Logger::Log("Instantiate: GameObjectRuntimeInterface", "SceneRuntimeInterface.cpp");
+	std::get<std::unique_ptr<SceneRuntimeInterface::Camera>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Camera>(cameraSystems_);
+	Logger::Log("Instantiate: CameraRuntimeInterface", "SceneRuntimeInterface.cpp");
 }
 SceneRuntimeInterface::GameObject::GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_)
 	:gameObjSystems(gameObjSystems_)
 {
 }
-SceneRuntimeInterface::GameObject& SceneRuntimeInterface::RefSystemAboutGameObject()
+SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSystems_)
+	:cameraSystems(cameraSystems_)
 {
-	return *gameObject;
 }
 [[nodiscard]] GameObjectBehavior* SceneRuntimeInterface::GameObject::FindAnObject(std::string const& objName_)
 {
@@ -27816,6 +27931,23 @@ SceneRuntimeInterface::GameObject& SceneRuntimeInterface::RefSystemAboutGameObje
 class GameObjectBehavior;
 class SceneRuntimeInterface
 {
+public:
+	enum class SystemTag
+	{
+		kGameObject,
+		kCamera
+	};
+	SceneRuntimeInterface
+	(
+		CameraContext::FrontlineSystems& cameraSystems_,
+		GameObjectContext::FrontlineSystems& gameObjSystems_
+	);
+	template<SystemTag tag>
+	auto& RefSystem()
+	{
+		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
+	}
+private:
 	struct GameObject
 	{
 		GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_);
@@ -27827,23 +27959,36 @@ class SceneRuntimeInterface
 	private:
 		GameObjectContext::FrontlineSystems& gameObjSystems;
 	};
-public:
-	SceneRuntimeInterface
-	(
-		CameraContext::FrontlineSystems& cameraSystems_,
-		GameObjectContext::FrontlineSystems& gameObjSystems_
-	);
-	GameObject& RefSystemAboutGameObject();
-	//カメラ切り替えコマンドを返す
-	//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
-	template<CameraSocket::SocketTag dstSocket>
-	[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+	struct Camera
 	{
-		return cameraSystems.GetCmdConnectCamera<dstSocket>();
-	}
-private:
-	CameraContext::FrontlineSystems& cameraSystems;
-	std::unique_ptr<GameObject> gameObject;
+		Camera(CameraContext::FrontlineSystems& cameraSystems_);
+	private:
+		CameraContext::FrontlineSystems& cameraSystems;
+		//カメラ切り替えコマンドを返す
+		//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
+		template<CameraSocket::SocketTag dstSocket>
+		[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+		{
+			return cameraSystems.GetCmdConnectCamera<dstSocket>();
+		}
+	};
+	template<SystemTag tag>
+	struct TagTraits;
+	std::tuple
+	<
+		std::unique_ptr<Camera>,
+		std::unique_ptr<GameObject>
+	> systems;
+};
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kGameObject>
+{
+	using ClassType = GameObject;
+};
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kCamera>
+{
+	using ClassType = Camera;
 };
 
 ========================================
@@ -29664,5 +29809,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 620
-Effective Lines  : 21819
+Total Files      : 621
+Effective Lines  : 21951

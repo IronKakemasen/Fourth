@@ -9,7 +9,7 @@ public:
 
 	void Update
 	(
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& cameraMap_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& cameraMap_,
 		CameraLibrary& cameraLibrary_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
@@ -20,7 +20,7 @@ private:
 	//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
 	void ShowCameraInfoInInspector
 	(
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 		CameraLibrary& cameraLibrary_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
@@ -30,7 +30,7 @@ private:
 	//ゲームオブジェクトのときと違って、母数が少ないのでカメラの更新処理とは別にここで１ループします
 	void AddCameraNameToHierarchyWindow
 	(
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 		CameraLibrary& cameraLibrary_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
@@ -47,7 +47,7 @@ private:
 	void FindFocusedCamera
 	(
 		CameraLibrary& cameraLibrary_,
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 		std::string const& dstName_
 	);
 

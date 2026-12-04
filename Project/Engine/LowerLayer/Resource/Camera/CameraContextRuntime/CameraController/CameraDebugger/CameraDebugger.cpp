@@ -16,7 +16,7 @@ CameraContext::FrontlineSystems::CameraController::CameraDebugger::CameraDebugge
 
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 (
-	[[maybe_unused]]std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	[[maybe_unused]]std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	[[maybe_unused]]CameraLibrary& cameraLibrary_,
 	[[maybe_unused]]SceneDebugInterface& debugInterface_,
 	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_
@@ -48,7 +48,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCameraInfoInInspector
 (
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,
 	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
@@ -122,7 +122,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDe
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::FindFocusedCamera
 (
 	CameraLibrary& cameraLibrary_, 
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	std::string const& dstName_
 )
 {
@@ -138,7 +138,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::FindFocu
 		{
 			if (cameraConnected == focusedCamera)
 			{
-				focusedSockedName = "Socket Type: " + CameraSocket::SocketName(socketType);
+				focusedSockedName = "Socket Type: " + StructuredBufferCameraData::SocketName(socketType);
 				break;
 			}
 		}
@@ -148,7 +148,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::FindFocu
 
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCameraNameToHierarchyWindow
 (
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
@@ -159,20 +159,24 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCamer
 	//更新する必要があるカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
 	//ソケットに接続されているカメラはアクティブ、そうでないのが非アクティブ
 	auto const& cameraLib = cameraLibrary_.RefCameraLibrary();
-	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	for (auto const& [name, cameraFormLib] : cameraLib)
 	{
-		for (auto const& [name, cameraFormLib] : cameraLib)
+		bool isActive{};
+
+		for (auto& [socketType, cameraConnected] : socketedCameraMap_)
 		{
 			//ポインタの比較で分別する
 			if (cameraConnected == cameraFormLib.get())
 			{
-				debugAgent.AddToHierarchyWindowAsActive<CameraBehavior>(name);
-			}
-			else
-			{
-				debugAgent.AddToHierarchyWindowAsInActive<CameraBehavior>(name);
+				isActive = true;
+				break;
 			}
 		}
+
+		if (isActive) debugAgent.AddToHierarchyWindowAsActive<CameraBehavior>(name);
+		else debugAgent.AddToHierarchyWindowAsInActive<CameraBehavior>(name);
+		
 	}
+
 }
 
