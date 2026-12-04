@@ -1,6 +1,17 @@
 #include "SceneDebugInterface.h"
 #include "ImGuiInterface.h"
 
+
+SceneDebugInterface::SceneDebugInterface()
+{
+	std::get<std::unique_ptr<SceneDebugInterface::ImGuiWrapper>>(systems) =
+		std::make_unique<SceneDebugInterface::ImGuiWrapper>();
+	Logger::Log("Instantiate: DebugInterface::ImGuiWrapper", "SceneDebugInterface.cpp");
+
+
+}
+
+
 void SceneDebugInterface::ImGuiWrapper::Text(const char* text_)
 {
 	ImGuiInterface::Text(text_);

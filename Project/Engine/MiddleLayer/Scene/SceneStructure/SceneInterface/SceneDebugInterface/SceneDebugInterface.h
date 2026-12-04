@@ -6,9 +6,24 @@ struct Vector4;
 
 class SceneDebugInterface
 {
+public:
+	enum class SystemTag
+	{
+		kImgui
+	};
+
+	SceneDebugInterface();
+
+	template<SystemTag tag>
+	auto& RefSystem()
+	{
+		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
+	}
+
+private:
+
 	struct ImGuiWrapper
 	{
-	public:
 		void Text(const char* text_);
 		void Separator();
 		void SameLine();
@@ -22,20 +37,21 @@ class SceneDebugInterface
 		void ColorEdit4(const char* label_, Vector4<float>& vec4_);
 	};
 
-public:
+	std::tuple
+	<
+		std::unique_ptr<ImGuiWrapper>
+	> systems;
 
-	SceneDebugInterface() = default;
-
-	auto& RefImGuiWrapper()
-	{
-		return imGuiWrapper;
-	}
-
-private:
-
-	ImGuiWrapper imGuiWrapper;
+	template<SystemTag tag>
+	struct TagTraits;
 };
 
+
+template<>
+struct SceneDebugInterface::TagTraits<SceneDebugInterface::SystemTag::kImgui>
+{
+	using ClassType = ImGuiWrapper;
+};
 
 template<>
 void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, int& value_, int min_, int max_);

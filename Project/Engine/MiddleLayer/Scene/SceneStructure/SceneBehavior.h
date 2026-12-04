@@ -4,7 +4,7 @@
 //外部
 #include "../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
 
-#include "../../../LowerLayer/Resource/Camera/CameraContext.h"
+#include "../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
 
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 
@@ -36,10 +36,22 @@ public:
 		
 protected:
 
+	//ゲームオブジェクトを作成し、そのアドレスを返す
 	template<typename ObjType>
 	ObjType* CreateObj(std::string const& name_)
 	{
 		return objSystems->CreateObj<ObjType>(name_);
+	}
+
+	//カメラの作成＆登録。同じくアドレスを返す
+	template<CameraSocket::SocketTag dstSocket, typename CameraType>
+	CameraType* CreateCamera
+	(
+		std::optional<CameraDesc> const& cameraDesc_,
+		std::string const& name_
+	)
+	{
+		return cameraSystems->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
 	}
 
 private:

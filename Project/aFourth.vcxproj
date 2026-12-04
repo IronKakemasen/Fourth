@@ -170,6 +170,7 @@
     <ClCompile Include="Engine\LowerLayer\Core\Command\CommandContext.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\StructureSwapChain\CommandStructureSwapChain.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneDebugInterface\SceneDebugInterface.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.cpp" />
     <ClCompile Include="Engine\Nexus\NexusFinalization.cpp" />
     <ClCompile Include="Engine\Nexus\NexusInitialization.cpp" />
@@ -843,7 +844,7 @@
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjFrontlineSystems.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjLibrary\GameObjLibrary.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjController\ObjDataLoader\ObjDataLoader.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectRuntime\GameObjFrontSystems\GameObjController\GameObjController.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjSetupper\GameObjSetupper.h" />

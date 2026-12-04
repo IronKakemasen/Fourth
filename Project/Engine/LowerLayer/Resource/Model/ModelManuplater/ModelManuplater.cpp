@@ -121,41 +121,30 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
 
 void ModelManuplater::DebugCommons()
 {
-    if (ImGuiInterface::TreeNodeBool("Basic Settings"))
-    {
-        ImGuiInterface::Checkbox
-        (
-            "IsVisible",
-            model->changeableParams.isVisible
-        );
+    auto const& renderStates = model->modelDesc.WatchRenderStates();
 
-        ImGuiInterface::TreePop();
+    ImGuiInterface::Checkbox
+    (
+        "IsVisible",
+        model->changeableParams.isVisible
+    );
+
+    ImGuiInterface::Text("Related Render Passes");
+
+    for (auto const& renderState : renderStates)
+    {
+        std::string const& passName = RenderPassComponent::PassString(renderState.pass);
+
+        ImGuiInterface::BulletText(passName.c_str());
     }
 
     ImGuiInterface::Separator();
-
-    if (ImGuiInterface::TreeNodeBool("Related Render Passes"))
-    {
-        auto const& renderStates =
-            model->modelDesc.WatchRenderStates();
-
-        for (auto const& renderState : renderStates)
-        {
-            std::string const& passName = RenderPassComponent::PassString(renderState.pass);
-
-            ImGuiInterface::BulletText(passName.c_str());
-        }
-
-        ImGuiInterface::TreePop();
-    }
-
     ImGuiInterface::Separator();
 
     std::array<bool, (UINT)BlendMode::kDependsModel> availableBlendModes{};
 
     std::array<bool, Material::kNumParamExists> availableMaterials{};
 
-    auto const& renderStates = model->modelDesc.WatchRenderStates();
 
     for (auto const& renderState : renderStates)
     {
@@ -172,15 +161,8 @@ void ModelManuplater::DebugCommons()
         }
     }
 
-    if (ImGuiInterface::TreeNodeBool("Blend Mode"))
+    if (ImGuiInterface::TreeNodeBool("Scene Rendering Blend Mode"))
     {
-        ImGuiInterface::TextFormatable
-        (
-            "Current : %s",
-            BlendModeToString(model->changeableParams.blendMode).c_str()
-        );
-
-        ImGuiInterface::Separator();
 
         for (UINT i = 0; i < (UINT)BlendMode::kDependsModel; ++i)
         {
@@ -210,17 +192,10 @@ void ModelManuplater::DebugCommons()
         ImGuiInterface::TreePop();
     }
 
-    ImGuiInterface::Separator();
 
-    if (ImGuiInterface::TreeNodeBool("Material"))
+    if (ImGuiInterface::TreeNodeBool("Scene Rendering Material"))
     {
-        ImGuiInterface::TextFormatable
-        (
-            "Current : %s",
-            Material::MaterialString(model->changeableParams.materialType).c_str()
-        );
 
-        ImGuiInterface::Separator();
 
         for (UINT i = 0; i < Material::kNumParamExists; ++i)
         {
@@ -251,7 +226,6 @@ void ModelManuplater::DebugCommons()
         ImGuiInterface::TreePop();
     }
 
-    ImGuiInterface::Separator();
 }
 
 
@@ -261,7 +235,7 @@ void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& material
 	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
 
-	ImGuiInterface::Text("[StandardGPU]");
+	ImGuiInterface::BulletText("[StandardGPU]");
 
 	ImGuiInterface::ColorEdit4("BaseColor", standardGPU->baseColor);
 	ImGuiInterface::Slider("Roughness", standardGPU->roughness, 0.0f, 1.0f);
@@ -275,7 +249,7 @@ void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& material
 	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();
 	if (!gridLine) return;
 
-	ImGuiInterface::Text("[GridLine]");
+	ImGuiInterface::BulletText("[GridLine]");
 
 	ImGuiInterface::ColorEdit4("GridColor", gridLine->gridColor);
 	ImGuiInterface::ColorEdit4("BackGroundColor", gridLine->backgroundColor);
