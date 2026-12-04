@@ -5,6 +5,8 @@ struct Vector3;
 template<typename T>
 struct Vector4;
 
+struct Matrix4x4;
+
 class ImGuiInterface 
 {
 public:
@@ -84,6 +86,8 @@ public:
 	//ベクタ3専用
 	static void DragVector3(char const* label_, Vector3& vec3_, float speed_ = 0.01f);
 	
+	//4x4行列の出力
+	static void OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix4x4_);
 	
 	//カラー(Vector4<float>)
 	static void ColorEdit4(char const* label_, Vector4<float>& vec4_);

@@ -2,7 +2,13 @@
 #include "CameraTransform.h"
 #include "../CameraDesc/CameraDesc.h"
 
+
+
+//外部
 #include "../../../../../Math/Transform/Transform.h"
+
+#include "ImGuiInterface.h"
+
 
 namespace
 {
@@ -173,4 +179,122 @@ void CameraBehavior::CameraTransform::ChangeRotationInterpolationCoe(float dst_)
 void CameraBehavior::CameraTransform::ChangeFovY(float dst_)
 {
 	projection.fovY = dst_;
+}
+
+
+
+void CameraBehavior::CameraTransform::Debug()
+{
+	ImGuiInterface::Text("-Relations");
+
+	ImGuiInterface::TextFormatable
+	(
+		"Follow Target : %s",
+		base.followTarget ? "Exists" : "None..."
+	);
+
+	ImGuiInterface::TextFormatable
+	(
+		"Parent : %s",
+		base.parent ? "Exists" : "None..."
+	);
+
+	ImGuiInterface::Separator();
+	ImGuiInterface::Separator();
+
+	if (ImGuiInterface::TreeNodeBool("Transform"))
+	{
+		ImGuiInterface::Text("Transform Parameters");
+
+		ImGuiInterface::DragVector3("Position", base.pos, 0.01f);
+		ImGuiInterface::DragVector3("LookDirection", base.lookDir, 0.01f);
+
+		float rotationZ = base.rotationZ * MathConstants::kRadian;
+
+		ImGuiInterface::Slider("Rotation Z", rotationZ, -180.0f, 180.0f);
+
+		base.rotationZ = rotationZ * MathConstants::kInv_Radian;
+
+		ImGuiInterface::Separator();
+
+		ImGuiInterface::Text("Rotation Settings");
+
+		ImGuiInterface::Slider
+		(
+			"Rotation Interpolation",
+			base.rotationInterpolationCoe,
+			0.0f,
+			1.0f
+		);
+
+		ImGuiInterface::Separator();
+
+		ImGuiInterface::TextFormatable
+		(
+			"World Position : %.2f, %.2f, %.2f",
+			WatchWorldPosition().data.x,
+			WatchWorldPosition().data.y,
+			WatchWorldPosition().data.z
+		);
+
+		ImGuiInterface::TreePop();
+	}
+
+	if (ImGuiInterface::TreeNodeBool("Projection Settings"))
+	{
+		ImGuiInterface::Text("Clip Settings");
+
+		ImGuiInterface::Slider
+		(
+			"Near Clip",
+			projection.nearClip,
+			0.01f,
+			100.0f
+		);
+
+		ImGuiInterface::Slider
+		(
+			"Far Clip",
+			projection.farClip,
+			projection.nearClip + 0.01f,
+			10000.0f
+		);
+
+		ImGuiInterface::Separator();
+
+		ImGuiInterface::Text("Lens Settings");
+
+		float fovY = projection.fovY * MathConstants::kRadian;
+
+		ImGuiInterface::Slider
+		(
+			"FOV",
+			fovY,
+			1.0f,
+			179.0f
+		);
+
+		projection.fovY = fovY * MathConstants::kInv_Radian;
+
+		ImGuiInterface::Slider
+		(
+			"Aspect Ratio",
+			projection.aspectRatio,
+			0.1f,
+			5.0f
+		);
+
+		ImGuiInterface::TreePop();
+	}
+
+
+	if (ImGuiInterface::TreeNodeBool("Matrices"))
+	{
+		ImGuiInterface::OutputMatrix4x4("World Matrix", matrices.world);
+		ImGuiInterface::OutputMatrix4x4("View Matrix", matrices.view);
+		ImGuiInterface::OutputMatrix4x4("Projection Matrix", matrices.proj);
+		ImGuiInterface::OutputMatrix4x4("ViewProjection Matrix", matrices.viewProj);
+
+		ImGuiInterface::TreePop();
+	}
 }

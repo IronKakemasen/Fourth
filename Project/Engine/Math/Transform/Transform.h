@@ -253,7 +253,7 @@ private:
 		if (needOverrideBufferCnt > 0) needOverrideBufferCnt--;
 	}
 
-	//デバッグ用
+	//パラメーターデバッグ用
 	void Debug();
 };
 

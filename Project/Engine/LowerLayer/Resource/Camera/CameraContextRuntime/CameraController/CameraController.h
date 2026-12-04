@@ -17,6 +17,8 @@ public:
 	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* Update
 	(
 		CameraLibrary& cameraLibrary_,
+		SceneRuntimeInterface& runtimeInterface_,
+		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 
@@ -31,7 +33,10 @@ public:
 private:
 
 	//ソケットに接続されているカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunAllCamera();
+	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunAllCamera
+	(
+		SceneRuntimeInterface& runtimeInterface_
+	);
 
 
 

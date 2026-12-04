@@ -3,12 +3,13 @@
 #include "CameraSpecification.h"
 
 
-void DefaultDebugCamera::Update()
+void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 {
 
 }
 
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
+	auto& imguiInterface = debugInterface_.RefImGuiWrapper();
 
 }

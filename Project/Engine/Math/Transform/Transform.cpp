@@ -28,21 +28,7 @@ void Transform::Debug()
 
         ImGuiInterface::Separator();
 
-        if (ImGuiInterface::TreeNodeBool("World Matrix"))
-        {
-            for (UINT i = 0; i < 4; ++i)
-            {
-                ImGuiInterface::TextFormatable(
-                    "%.2f,  %.2f,  %.2f,  %.2f",
-                    worldMatrix.data.m[i][0],
-                    worldMatrix.data.m[i][1],
-                    worldMatrix.data.m[i][2],
-                    worldMatrix.data.m[i][3]
-                );
-            }
-
-            ImGuiInterface::TreePop();
-        }
+        ImGuiInterface::OutputMatrix4x4("World Matrix", worldMatrix);
 
         ImGuiInterface::TreePop();
 

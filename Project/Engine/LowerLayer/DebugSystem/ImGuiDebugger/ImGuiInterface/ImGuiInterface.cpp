@@ -1,8 +1,13 @@
 #include "PreCompileHeader.h"
 #include "ImGuiInterface.h"
 #include "../ImGuiInclude.h"
+
+
+//外部
 #include "../../../../Math/Vector/Vector3.h"
 #include "../../../../Math/Vector/Vector4.h"
+#include "../../../../Math/Matrix/Matrix4x4.h"
+
 
 
 namespace
@@ -179,6 +184,35 @@ void ImGuiInterface::DragVector3(char const* label_, Vector3& vec3_, float speed
 #endif
 
 }
+
+void ImGuiInterface::OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix4x4_)
+{
+#ifndef NDEBUG
+
+	if (ImGuiInterface::TreeNodeBool(label_))
+	{
+		ImGuiInterface::Separator();
+
+		for (int i = 0; i < 4; ++i)
+		{
+			ImGuiInterface::TextFormatable
+			(
+				"%.2f, %.2f, %.2f, %.2f",
+				matrix4x4_.data.m[i][0],
+				matrix4x4_.data.m[i][1],
+				matrix4x4_.data.m[i][2],
+				matrix4x4_.data.m[i][3]
+			);
+		}
+
+		ImGuiInterface::Separator();
+
+		ImGuiInterface::TreePop();
+	}
+#endif
+
+}
+
 
 void ImGuiInterface::ColorEdit4(char const* label_, Vector4<float>& vec4_)
 {
