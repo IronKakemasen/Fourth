@@ -95,6 +95,19 @@ void ImGuiInterface::Debug()
 		curWindowName + "でImGuiInterface::EndMenu()呼び足りない",
 		fileName
 	);
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		tabBarCnt == 0,
+		curWindowName + "でImGuiInterface::EndTabBar()呼び足りない",
+		fileName
+	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		tabItemCnt == 0,
+		curWindowName + "でImGuiInterface::EndTabItem()呼び足りない",
+		fileName
+	);
 }
 
 
@@ -273,12 +286,15 @@ void ImGuiInterface::TreePop()
 {
 #ifndef NDEBUG
 
-	ErrorMessageOutput::Assert::DetectError
-	(
-		treeNodeCnt > 0,
-		curWindowName + "TreePop()過剰呼び出し",
-		fileName
-	);
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			treeNodeCnt > 0,
+			curWindowName + "TreePop()過剰呼び出し",
+			fileName
+		);
+	}
 
 	treeNodeCnt--;	
 
@@ -304,18 +320,43 @@ void ImGuiInterface::EndChild()
 {
 #ifndef NDEBUG
 
-	ErrorMessageOutput::Assert::DetectError
-	(
-		childCnt > 0,
-		curWindowName + "EndChild()過剰呼び出し",
-		fileName
-	);
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			childCnt > 0,
+			curWindowName + "EndChild()過剰呼び出し",
+			fileName
+		);
+	}
 
 	childCnt--;
 	ImGui::EndChild();
 
 #endif
 
+}
+
+bool ImGuiInterface::IsScrollAtBottom()
+{
+#ifndef NDEBUG
+
+	return ImGui::GetScrollY() >= ImGui::GetScrollMaxY();
+
+#else
+
+	return false;
+
+#endif
+}
+
+void ImGuiInterface::ScrollToBottom()
+{
+#ifndef NDEBUG
+
+	ImGui::SetScrollHereY(1.0f);
+
+#endif
 }
 
 bool ImGuiInterface::BeginMenuBool(char const* label_)
@@ -339,12 +380,15 @@ void ImGuiInterface::EndMenu()
 {
 #ifndef NDEBUG
 
-	ErrorMessageOutput::Assert::DetectError
-	(
-		menuCnt > 0,
-		curWindowName + "EndMenu()過剰呼び出し",
-		fileName
-	);
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			menuCnt > 0,
+			curWindowName + "EndMenu()過剰呼び出し",
+			fileName
+		);
+	}
 
 	menuCnt--;
 
@@ -436,6 +480,109 @@ bool ImGuiInterface::SelectableBool(char const* label_)
 void ImGuiInterface::BulletText(char const* text_)
 {
 #ifndef NDEBUG
+
 	ImGui::BulletText("%s", text_);
+
+#endif
+}
+
+void ImGuiInterface::TextColored(char const* text_, Vector4<float> const& vec4_)
+{
+#ifndef NDEBUG
+
+	ImGui::TextColored
+	(
+		ImVec4(vec4_.x, vec4_.y, vec4_.z, vec4_.w),
+		"%s",
+		text_
+	);
+#endif
+}
+
+
+bool ImGuiInterface::BeginTabBarBool(char const* label_)
+{
+#ifndef NDEBUG
+
+	bool isOpened = ImGui::BeginTabBar(label_);
+	tabBarCnt += isOpened;
+
+	return isOpened;
+
+#else
+
+	return false;
+
+#endif
+}
+
+void ImGuiInterface::EndTabBar()
+{
+#ifndef NDEBUG
+
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			tabBarCnt > 0,
+			curWindowName + "EndTabBar()過剰呼び出し",
+			fileName
+		);
+	}
+
+	tabBarCnt--;
+
+	ImGui::EndTabBar();
+
+#endif
+}
+bool ImGuiInterface::BeginTabItemBool(char const* label_)
+{
+#ifndef NDEBUG
+
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+		{
+			ErrorMessageOutput::Assert::DetectError
+			(
+				tabBarCnt > 0,
+				curWindowName + "BeginTabItemBool()はタブバーの中で呼んでくれ",
+				fileName
+			);
+		}
+	}
+
+	bool isOpened = ImGui::BeginTabItem(label_);
+
+	tabItemCnt += isOpened;
+
+	return isOpened;
+
+#else
+
+	return false;
+
+#endif
+}
+
+void ImGuiInterface::EndTabItem()
+{
+#ifndef NDEBUG
+
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			tabItemCnt > 0,
+			curWindowName + "EndTabItem()過剰呼び出し",
+			fileName
+		);
+	}
+
+	tabItemCnt--;
+
+	ImGui::EndTabItem();
+
 #endif
 }

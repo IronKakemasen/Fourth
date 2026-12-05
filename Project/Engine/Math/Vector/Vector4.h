@@ -145,3 +145,5 @@ constexpr auto operator*(U scalar, const Vector4<T>& vector)
 {
     return vector * scalar;
 }
+
+
