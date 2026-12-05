@@ -32,16 +32,11 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 
 	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-	auto const& currentFocusedNameTag = 
-		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<GameObjectBehavior>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
 
-	//そもそもゲームオブジェクトをフォーカスしていないなかったり、
 	//名前入ってなかったらリターン
-	if
-	(
-		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject ||
-		currentFocusedNameTag.second.size() == 0 
-	)
+	if (currentFocusedName.size() == 0)
 	{
 		dstObjIndex_name.first = kInvalid;
 		dstObjIndex_name.second.clear();
@@ -49,7 +44,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	}
 
 	//検索して名前がヒットしなくてもリターン
-	if (!FindFocusedObjName(currentFocusedNameTag.second, objLibrary_)) return;
+	if (!FindFocusedObjName(currentFocusedName, objLibrary_)) return;
 	
 	ImGuiInterface::Window inspectorWindow
 	(

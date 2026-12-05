@@ -60,13 +60,6 @@ void DebugContext::ExecutionAgent::RenderImGui
 	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
 }
 
-std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> const& 
-DebugContext::ExecutionAgent::WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_)
-{
-	return imGuiDebugger->WatchCurrentSelectTagName(AgentKey{});
-}
-
-
 
 
 

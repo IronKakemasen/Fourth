@@ -64,6 +64,7 @@ public:
 	);
 
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
+	InspectorWindow& RefInspectorWindow(AgentKey key_);
 
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
 	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;
@@ -73,14 +74,11 @@ private:
 	//commandListにImguiの描画コマンドを積む
 	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
 
-	//インスペクターウィンドウに渡す選択しているクラスの情報を決定する
-	void DecideCurrentSelectTagName
+	//インスペクターウィンドウでフォーカスする対象を定める
+	std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> DecideCurrentSelectTagName
 	(
 		std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
 	);
-
-	//現在選択している対象のタグと名前。最終的にインスペクターウィンドウに渡す
-	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
 
 	//デバッグウィンドウ群
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;

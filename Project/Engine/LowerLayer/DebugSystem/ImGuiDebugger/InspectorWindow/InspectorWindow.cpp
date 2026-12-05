@@ -17,8 +17,7 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 {
 #ifndef NDEBUG
 
-
-	curSelectTagName = currentSelectTagName_;
+	if(currentSelectTagName_.second.size() > 0) curSelectTagName = currentSelectTagName_;
 
 	//ウィンドウの位置とサイズを決定
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);
