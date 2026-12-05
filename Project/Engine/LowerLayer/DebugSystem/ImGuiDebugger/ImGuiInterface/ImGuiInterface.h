@@ -55,14 +55,17 @@ public:
 	static void TextFormatable(char const* fmt_, ...);
 	//ただの文字列形式
 	static void Text(char const* text_);
-	//弾丸テキスト？
+	//弾丸テキスト？先頭に・がつく
 	static void BulletText(char const* text_);
+	//カラーテキスト
+	static void TextColored(char const* text_, Vector4<float> const& vec4_);
 
 	//ウィンドウサイズの指定
 	//引数は画面に対する比率
 	static void SetNextWindowSize(float windowScalex_, float windowScaleY_);
 	//ウィンドウの位置指定
 	static void SetNextWindowPos(float stScaleX_, float stScaleY_);
+
 
 	//区切り線
 	static void Separator();
@@ -81,14 +84,10 @@ public:
 	//スライダー
 	template<typename ValueType>
 	static void Slider(char const* label_, ValueType& value_, ValueType min_, ValueType max_);
-	
-	
 	//ベクタ3専用
 	static void DragVector3(char const* label_, Vector3& vec3_, float speed_ = 0.01f);
-	
 	//4x4行列の出力
 	static void OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix4x4_);
-	
 	//カラー(Vector4<float>)
 	static void ColorEdit4(char const* label_, Vector4<float>& vec4_);
 		
@@ -105,19 +104,30 @@ public:
 	//子ウィンドウ開始
 	static void BeginChild(char const* label_, float width_ = 0.0f, float height_ = 0.0f);
 	static void EndChild();
-	
+	//子ウィンドウのスクロールが下端にいるか
+	static bool IsScrollAtBottom();
+	//子ウィンドウを下端までスクロールさせる
+	static void ScrollToBottom();
 	
 	//メニュー
 	static bool BeginMenuBool(char const* label_);
 	static void EndMenu();
 	static bool MenuItemBool(char const* label_);
 	
+
 	//テクスチャ描画
 	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
+
 
 	//セレクト可能
 	static bool SelectableBool(char const* label_);
 
+	//タブバー
+	static bool BeginTabBarBool(char const* label_);
+	static void EndTabBar();
+	//タブ項目。必ずタブバーの中で呼ぶ
+	static bool BeginTabItemBool(char const* label_);
+	static void EndTabItem();
 
 private:
 
@@ -129,7 +139,8 @@ private:
 	static inline int treeNodeCnt{};
 	static inline int childCnt{};
 	static inline int menuCnt{};
-
+	static inline int tabBarCnt{};
+	static inline int tabItemCnt{};
 
 	static void Debug();
 

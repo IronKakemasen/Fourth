@@ -10452,6 +10452,18 @@ void ImGuiInterface::Debug()
 		curWindowName + "でImGuiInterface::EndMenu()呼び足りない",
 		fileName
 	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		tabBarCnt == 0,
+		curWindowName + "でImGuiInterface::EndTabBar()呼び足りない",
+		fileName
+	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		tabItemCnt == 0,
+		curWindowName + "でImGuiInterface::EndTabItem()呼び足りない",
+		fileName
+	);
 }
 void ImGuiInterface::TextFormatable(char const* fmt_, ...)
 {
@@ -10563,12 +10575,15 @@ bool ImGuiInterface::TreeNodeBool(char const* label_)
 void ImGuiInterface::TreePop()
 {
 #ifndef NDEBUG
-	ErrorMessageOutput::Assert::DetectError
-	(
-		treeNodeCnt > 0,
-		curWindowName + "TreePop()過剰呼び出し",
-		fileName
-	);
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			treeNodeCnt > 0,
+			curWindowName + "TreePop()過剰呼び出し",
+			fileName
+		);
+	}
 	treeNodeCnt--;	
 	ImGui::TreePop();
 #endif
@@ -10583,14 +10598,31 @@ void ImGuiInterface::BeginChild(char const* label_, float width_, float height_)
 void ImGuiInterface::EndChild()
 {
 #ifndef NDEBUG
-	ErrorMessageOutput::Assert::DetectError
-	(
-		childCnt > 0,
-		curWindowName + "EndChild()過剰呼び出し",
-		fileName
-	);
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			childCnt > 0,
+			curWindowName + "EndChild()過剰呼び出し",
+			fileName
+		);
+	}
 	childCnt--;
 	ImGui::EndChild();
+#endif
+}
+bool ImGuiInterface::IsScrollAtBottom()
+{
+#ifndef NDEBUG
+	return ImGui::GetScrollY() >= ImGui::GetScrollMaxY();
+#else
+	return false;
+#endif
+}
+void ImGuiInterface::ScrollToBottom()
+{
+#ifndef NDEBUG
+	ImGui::SetScrollHereY(1.0f);
 #endif
 }
 bool ImGuiInterface::BeginMenuBool(char const* label_)
@@ -10606,12 +10638,15 @@ bool ImGuiInterface::BeginMenuBool(char const* label_)
 void ImGuiInterface::EndMenu()
 {
 #ifndef NDEBUG
-	ErrorMessageOutput::Assert::DetectError
-	(
-		menuCnt > 0,
-		curWindowName + "EndMenu()過剰呼び出し",
-		fileName
-	);
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			menuCnt > 0,
+			curWindowName + "EndMenu()過剰呼び出し",
+			fileName
+		);
+	}
 	menuCnt--;
 	ImGui::EndMenu();
 #endif
@@ -10674,6 +10709,78 @@ void ImGuiInterface::BulletText(char const* text_)
 	ImGui::BulletText("%s", text_);
 #endif
 }
+void ImGuiInterface::TextColored(char const* text_, Vector4<float> const& vec4_)
+{
+#ifndef NDEBUG
+	ImGui::TextColored
+	(
+		ImVec4(vec4_.x, vec4_.y, vec4_.z, vec4_.w),
+		"%s",
+		text_
+	);
+#endif
+}
+bool ImGuiInterface::BeginTabBarBool(char const* label_)
+{
+#ifndef NDEBUG
+	bool isOpened = ImGui::BeginTabBar(label_);
+	tabBarCnt += isOpened;
+	return isOpened;
+#else
+	return false;
+#endif
+}
+void ImGuiInterface::EndTabBar()
+{
+#ifndef NDEBUG
+	ErrorMessageOutput::Assert::DetectError
+	(
+		tabBarCnt > 0,
+		curWindowName + "EndTabBar()過剰呼び出し",
+		fileName
+	);
+	tabBarCnt--;
+	ImGui::EndTabBar();
+#endif
+}
+bool ImGuiInterface::BeginTabItemBool(char const* label_)
+{
+#ifndef NDEBUG
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+		{
+			ErrorMessageOutput::Assert::DetectError
+			(
+				tabBarCnt > 0,
+				curWindowName + "BeginTabItemBool()はタブバーの中で呼んでくれ",
+				fileName
+			);
+		}
+	}
+	bool isOpened = ImGui::BeginTabItem(label_);
+	tabItemCnt += isOpened;
+	return isOpened;
+#else
+	return false;
+#endif
+}
+void ImGuiInterface::EndTabItem()
+{
+#ifndef NDEBUG
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			tabItemCnt > 0,
+			curWindowName + "EndTabItem()過剰呼び出し",
+			fileName
+		);
+	}
+	tabItemCnt--;
+	ImGui::EndTabItem();
+#endif
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
@@ -10719,8 +10826,10 @@ public:
 	static void TextFormatable(char const* fmt_, ...);
 	//ただの文字列形式
 	static void Text(char const* text_);
-	//弾丸テキスト？
+	//弾丸テキスト？先頭に・がつく
 	static void BulletText(char const* text_);
+	//カラーテキスト
+	static void TextColored(char const* text_, Vector4<float> const& vec4_);
 	//ウィンドウサイズの指定
 	//引数は画面に対する比率
 	static void SetNextWindowSize(float windowScalex_, float windowScaleY_);
@@ -10751,6 +10860,10 @@ public:
 	//子ウィンドウ開始
 	static void BeginChild(char const* label_, float width_ = 0.0f, float height_ = 0.0f);
 	static void EndChild();
+	//子ウィンドウのスクロールが下端にいるか
+	static bool IsScrollAtBottom();
+	//子ウィンドウを下端までスクロールさせる
+	static void ScrollToBottom();
 	//メニュー
 	static bool BeginMenuBool(char const* label_);
 	static void EndMenu();
@@ -10759,6 +10872,12 @@ public:
 	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
 	//セレクト可能
 	static bool SelectableBool(char const* label_);
+	//タブバー
+	static bool BeginTabBarBool(char const* label_);
+	static void EndTabBar();
+	//タブ項目。必ずタブバーの中で呼ぶ
+	static bool BeginTabItemBool(char const* label_);
+	static void EndTabItem();
 private:
 	//アタッチフラグをImGuiように変換
 	static int ConvertAttachFlagsToImGuiStyle(WindowAttach flags_);
@@ -10767,6 +10886,8 @@ private:
 	static inline int treeNodeCnt{};
 	static inline int childCnt{};
 	static inline int menuCnt{};
+	static inline int tabBarCnt{};
+	static inline int tabItemCnt{};
 	static void Debug();
 };
 template<>
@@ -10991,6 +11112,8 @@ private:
 #include "PreCompileHeader.h"
 #include "WorkspaceWindow.h"
 #include "ImGuiInterface.h"
+//外部
+#include "../../../../Math/Vector/Vector4.h"
 using namespace ProjectConfig::Debug;
 DebugContext::ImGuiDebugger::WorkspaceWindow::WorkspaceWindow(NexusFieldProof proof_)
 {
@@ -11005,11 +11128,59 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 	ImGuiInterface::Window window
 	(
 		kWindowName,
-		ImGuiInterface::WindowAttach::kNoMove |
+		ImGuiInterface::WindowAttach::kNoMove     |
 		ImGuiInterface::WindowAttach::kNoCollapse |
 		ImGuiInterface::WindowAttach::kNoResize
 	);
+	static UINT a{};
+	a++;
+	Logger::ConsoleLog<Logger::Priority::kWarning>(std::to_string(a));
+	//こちら側で制御するタブの表示
+	DefaultTabs();
 #endif // !NDEBUG
+}
+void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
+{
+	if (ImGuiInterface::BeginTabBarBool(kTabBarName))
+	{
+		ShowConsoleLog();
+		if (ImGuiInterface::BeginTabItemBool("Frame"))
+		{
+			//フレーム時間の描画
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+}
+void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
+{
+	if (ImGuiInterface::BeginTabItemBool("ConsoleLog"))
+	{
+		auto const& consoleLogs = Logger::WatchConsoleLogTexts();
+		//ログコンソールの描画
+		ImGuiInterface::BeginChild("Log");
+		for(auto const& log: consoleLogs)
+		{
+			ImGuiInterface::TextColored(log.second.c_str(), LogColorTable(log.first));
+		}
+		//スクロールの下端を見るように
+		if (ImGuiInterface::IsScrollAtBottom())
+		{
+			ImGuiInterface::ScrollToBottom();
+		}
+		ImGuiInterface::EndChild();
+		ImGuiInterface::EndTabItem();
+	}
+}
+Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
+{
+	static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
+	{
+		MathConstants::kInv_255 * Vector4<float>{ 200,200,200,255 },
+		MathConstants::kInv_255 * Vector4<float>{ 150,150,75,255 },
+		MathConstants::kInv_255 * Vector4<float>{ 200,100,100,255 }
+	};
+	return colTable[(UINT)priority_];
 }
 
 ========================================
@@ -11017,6 +11188,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 ========================================
 #pragma once
 #include "../ImGuiDebugger.h"
+template<typename T> struct Vector4;
 class DebugContext::ImGuiDebugger::WorkspaceWindow
 {
 public:
@@ -11024,7 +11196,13 @@ public:
 	void Show();
 	//書き込む先のウィンドウを共有するためにパブリック
 	static inline char const* kWindowName = "--- Workspace ---";
+	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
 private:
+	//このクラスで制御する
+	//ログコンソールの描画、フレーム時間の描画などを行う
+	void DefaultTabs();
+	void ShowConsoleLog();
+	Vector4<float> const& LogColorTable(Logger::Priority priority_);
 };
 
 ========================================
@@ -11114,19 +11292,61 @@ void Logger::End(const std::string& message_)
 	OutputDebugStringA(output.c_str());
 #endif
 }
+template<Logger::Priority priority>
+void Logger::ConsoleLog(std::string const& message_, const std::string& fileName_)
+{
+#ifndef NDEBUG
+	static_assert(priority != Priority::kCount, "do not select kCount at ConsoleLog()");
+	std::pair<Priority, std::string> priority_Message;
+	priority_Message.first = priority;
+	priority_Message.second = message_;
+	if (fileName_.size() > 0) priority_Message.second = message_ + "(" + fileName_ + ")";
+	consoleLogTexts.push_back(std::move(priority_Message));
+	if (consoleLogTexts.size() > kMaxSizeOfConsoleLogTexts)
+	{
+		consoleLogTexts.pop_front();
+	}
+#endif // !NDEBUG
+}
+std::deque<std::pair<Logger::Priority, std::string>> const& Logger::WatchConsoleLogTexts()
+{
+	return consoleLogTexts;
+}
+template
+void Logger::ConsoleLog<Logger::Priority::kInfo>(std::string const& message_, const std::string& fileName_);
+template
+void Logger::ConsoleLog<Logger::Priority::kWarning>(std::string const& message_, const std::string& fileName_);
+template
+void Logger::ConsoleLog<Logger::Priority::kError>(std::string const& message_, const std::string& fileName_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Logger\Logger.h ===
 ========================================
 #pragma once
+class DebugContext;
 class Logger
 {
-	static inline std::ofstream logFIle;
-	static void Init();
+	friend class DebugContext;
 public:
+	enum class Priority
+	{
+		kInfo,
+		kWarning,
+		kError,
+		kCount
+	};
 	static void Log(std::string const& message_, const std::string& fileName_ = "");
 	static void Entry(const std::string& message_);
 	static void End(const std::string& message_);
+	template<Priority priority>
+	static void ConsoleLog(std::string const& message_, const std::string& fileName_ = "");
+private:
+	static void Init();
+	static std::deque<std::pair<Priority, std::string>> const& WatchConsoleLogTexts();
+	static inline std::ofstream logFIle;
+	//コンソール画面でのログ出力用
+	static inline constexpr size_t kMaxSizeOfConsoleLogTexts = 300;
+	static inline std::deque<std::pair<Priority, std::string>> consoleLogTexts;
 };
 
 ========================================
@@ -28847,6 +29067,7 @@ void Nexus::Run(aFourthProof proof_)
 #include <type_traits> 
 #include <bit>
 #include <set>
+#include <deque>
 #include "../Math/MathConstants.h"
 //abort()やassert()でエラーを吐いて文字列を出力する
 #include "../LowerLayer/DebugSystem/ErrorMessageOutput/ErrorMessageOutput.h"
@@ -29822,4 +30043,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 620
-Effective Lines  : 21971
+Effective Lines  : 22158

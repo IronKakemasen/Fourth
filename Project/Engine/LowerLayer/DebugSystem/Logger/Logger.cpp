@@ -111,3 +111,41 @@ void Logger::End(const std::string& message_)
 
 #endif
 }
+
+template<Logger::Priority priority>
+void Logger::ConsoleLog(std::string const& message_, const std::string& fileName_)
+{
+#ifndef NDEBUG
+
+	static_assert(priority != Priority::kCount, "do not select kCount at ConsoleLog()");
+
+	std::pair<Priority, std::string> priority_Message;
+	priority_Message.first = priority;
+
+	priority_Message.second = message_;
+	if (fileName_.size() > 0) priority_Message.second = message_ + "(" + fileName_ + ")";
+
+
+	consoleLogTexts.push_back(std::move(priority_Message));
+
+	if (consoleLogTexts.size() > kMaxSizeOfConsoleLogTexts)
+	{
+		consoleLogTexts.pop_front();
+	}
+
+#endif // !NDEBUG
+
+}
+
+std::deque<std::pair<Logger::Priority, std::string>> const& Logger::WatchConsoleLogTexts()
+{
+	return consoleLogTexts;
+}
+
+
+template
+void Logger::ConsoleLog<Logger::Priority::kInfo>(std::string const& message_, const std::string& fileName_);
+template
+void Logger::ConsoleLog<Logger::Priority::kWarning>(std::string const& message_, const std::string& fileName_);
+template
+void Logger::ConsoleLog<Logger::Priority::kError>(std::string const& message_, const std::string& fileName_);
