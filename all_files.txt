@@ -10187,8 +10187,9 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
     }
     //アクティブリストの表示
     auto const& dstActiveList = activeListArr.at((UINT)tag);
-    ImGuiInterface::TextFormatable
+    ImGuiInterface::TextColoredFormatable
     (
+        ImGuiInterface::Color<ImGuiInterface::kGreen>(),
         "%s (%zu)",
         kActiveListWindowName,
         dstActiveList.size()
@@ -10218,8 +10219,9 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
     ImGuiInterface::Separator();
     //非アクティブリストの表示
     auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
-    ImGuiInterface::TextFormatable
+    ImGuiInterface::TextColoredFormatable
     (
+        ImGuiInterface::Color<ImGuiInterface::kRed>(),
         "%s (%zu)",
         kInActiveListWindowName,
         dstInActiveList.size()
@@ -10232,7 +10234,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
     );
     if (dstInActiveList.empty())
     {
-        ImGuiInterface::Text("None....");
+        ImGuiInterface::TextDisabled("None....");
     }
     else
     {
@@ -10464,6 +10466,12 @@ void ImGuiInterface::Debug()
 		curWindowName + "でImGuiInterface::EndTabItem()呼び足りない",
 		fileName
 	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		columnsCnt == 0,
+		curWindowName + "でImGuiInterface::EndColumns()呼び足りない",
+		fileName
+	);
 }
 void ImGuiInterface::TextFormatable(char const* fmt_, ...)
 {
@@ -10478,6 +10486,12 @@ void ImGuiInterface::Text(char const* text_)
 {
 #ifndef NDEBUG
 	ImGui::TextUnformatted(text_);
+#endif
+}
+void ImGuiInterface::TextDisabled(char const* text_)
+{
+#ifndef NDEBUG
+	ImGui::TextDisabled("%s", text_);
 #endif
 }
 void ImGuiInterface::Separator()
@@ -10542,6 +10556,101 @@ void ImGuiInterface::OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix
 	}
 #endif
 }
+void ImGuiInterface::BeginColumns(char const* label_, int numColumns_, bool border_)
+{
+#ifndef NDEBUG
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			numColumns_ >= 2,
+			curWindowName + "BeginColumns()の列数は2以上にしてくれ",
+			fileName
+		);
+		ErrorMessageOutput::Assert::DetectError
+		(
+			columnsCnt == 0,
+			curWindowName + "BeginColumns()は入れ子にできない",
+			fileName
+		);
+	}
+	columnsCnt++;
+	ImGui::Columns(numColumns_, label_, border_);
+#endif
+}
+void ImGuiInterface::NextColumn()
+{
+#ifndef NDEBUG
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			columnsCnt > 0,
+			curWindowName + "NextColumn()はBeginColumns()の中で呼んでくれ",
+			fileName
+		);
+	}
+	ImGui::NextColumn();
+#endif
+}
+void ImGuiInterface::PlotLines
+(
+	char const* label_,
+	float const* values_,
+	int numValues_,
+	int offset_,
+	char const* overlayText_,
+	float scaleMin_,
+	float scaleMax_,
+	float width_,
+	float height_
+)
+{
+#ifndef NDEBUG
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			numValues_ <= 0 || values_ != nullptr,
+			curWindowName + "PlotLines()に値の配列が渡されていない",
+			fileName
+		);
+		ErrorMessageOutput::Assert::DetectError
+		(
+			numValues_ <= 0 || (offset_ >= 0 && offset_ < numValues_),
+			curWindowName + "PlotLines()のオフセットが範囲外",
+			fileName
+		);
+	}
+	ImGui::PlotLines
+	(
+		label_,
+		values_,
+		numValues_,
+		offset_,
+		overlayText_,
+		scaleMin_,
+		scaleMax_,
+		ImVec2(width_, height_)
+	);
+#endif
+}
+void ImGuiInterface::EndColumns()
+{
+#ifndef NDEBUG
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			columnsCnt > 0,
+			curWindowName + "EndColumns()過剰呼び出し",
+			fileName
+		);
+	}
+	columnsCnt--;
+	ImGui::Columns(1);
+#endif
+}
 void ImGuiInterface::ColorEdit4(char const* label_, Vector4<float>& vec4_)
 {
 #ifndef NDEBUG
@@ -10552,6 +10661,12 @@ void ImGuiInterface::SameLine()
 {
 #ifndef NDEBUG
 	ImGui::SameLine();
+#endif
+}
+void ImGuiInterface::Spacing()
+{
+#ifndef NDEBUG
+	ImGui::Spacing();
 #endif
 }
 bool ImGuiInterface::RadioButtonBool(char const* label_, int value_ , int dst_)
@@ -10709,7 +10824,7 @@ void ImGuiInterface::BulletText(char const* text_)
 	ImGui::BulletText("%s", text_);
 #endif
 }
-void ImGuiInterface::TextColored(char const* text_, Vector4<float> const& vec4_)
+void ImGuiInterface::TextColored(Vector4<float> const& vec4_, char const* text_)
 {
 #ifndef NDEBUG
 	ImGui::TextColored
@@ -10718,6 +10833,20 @@ void ImGuiInterface::TextColored(char const* text_, Vector4<float> const& vec4_)
 		"%s",
 		text_
 	);
+#endif
+}
+void ImGuiInterface::TextColoredFormatable(Vector4<float> const& vec4_, char const* fmt_, ...)
+{
+#ifndef NDEBUG
+	va_list args;
+	va_start(args, fmt_);
+	ImGui::TextColoredV
+	(
+		ImVec4(vec4_.x, vec4_.y, vec4_.z, vec4_.w),
+		fmt_,
+		args
+	);
+	va_end(args);
 #endif
 }
 bool ImGuiInterface::BeginTabBarBool(char const* label_)
@@ -10733,12 +10862,15 @@ bool ImGuiInterface::BeginTabBarBool(char const* label_)
 void ImGuiInterface::EndTabBar()
 {
 #ifndef NDEBUG
-	ErrorMessageOutput::Assert::DetectError
-	(
-		tabBarCnt > 0,
-		curWindowName + "EndTabBar()過剰呼び出し",
-		fileName
-	);
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			tabBarCnt > 0,
+			curWindowName + "EndTabBar()過剰呼び出し",
+			fileName
+		);
+	}
 	tabBarCnt--;
 	ImGui::EndTabBar();
 #endif
@@ -10781,11 +10913,29 @@ void ImGuiInterface::EndTabItem()
 	ImGui::EndTabItem();
 #endif
 }
+float ImGuiInterface::GetFPS()
+{
+#ifndef NDEBUG
+	return ImGui::GetIO().Framerate;
+#else
+	return 1.0f;
+#endif
+}
+float ImGuiInterface::GetDeltaTime()
+{
+#ifndef NDEBUG
+	return ImGui::GetIO().DeltaTime;
+#else
+	return 1.0f;
+#endif
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
 ========================================
 #pragma once
+//外部
+#include "../../../../Math/Vector/Vector4.h"
 struct Vector3;
 template<typename T>
 struct Vector4;
@@ -10793,6 +10943,13 @@ struct Matrix4x4;
 class ImGuiInterface 
 {
 public:
+	enum FavoriteColor
+	{
+		kRed,
+		kWhite,
+		kGreen,
+		kYellow
+	};
 	ImGuiInterface() = delete;
 	enum class WindowAttach:UINT
 	{
@@ -10826,10 +10983,14 @@ public:
 	static void TextFormatable(char const* fmt_, ...);
 	//ただの文字列形式
 	static void Text(char const* text_);
+	//無効っぽい表示になる
+	static void TextDisabled(char const* text_);
 	//弾丸テキスト？先頭に・がつく
 	static void BulletText(char const* text_);
 	//カラーテキスト
-	static void TextColored(char const* text_, Vector4<float> const& vec4_);
+	static void TextColored(Vector4<float> const& vec4_, char const* text_);
+	//そのフォーマット形式
+	static void TextColoredFormatable(Vector4<float> const& vec4_, char const* fmt_, ...);
 	//ウィンドウサイズの指定
 	//引数は画面に対する比率
 	static void SetNextWindowSize(float windowScalex_, float windowScaleY_);
@@ -10839,6 +11000,14 @@ public:
 	static void Separator();
 	//横並び
 	static void SameLine();
+	//スペース
+	static void Spacing();
+	//列の分割を開始する。列数は2以上で
+	static void BeginColumns(char const* label_, int numColumns_,bool border_ = true);
+	//次の列へ移る
+	static void NextColumn();
+	//列の分割を終える
+	static void EndColumns();
 	//ボタン
 	static bool Button(char const* label_);
 	//チェックボックス（そのまま）
@@ -10878,8 +11047,29 @@ public:
 	//タブ項目。必ずタブバーの中で呼ぶ
 	static bool BeginTabItemBool(char const* label_);
 	static void EndTabItem();
+	//ImGuiIOから取得できるデータ
+	static float GetFPS();
+	static float GetDeltaTime();
+	//折れ線グラフを描画する
+	static void PlotLines
+	(
+		char const* label_,
+		float const* values_,
+		int numValues_,
+		int offset_ = 0,
+		char const* overlayText_ = nullptr,
+		float scaleMin_ = FLT_MAX,
+		float scaleMax_ = FLT_MAX,
+		float width_ = 0.0f,
+		float height_ = 0.0f
+	);
+	template<FavoriteColor colorType>
+	static auto const& Color() { return ColorTable<colorType>::kCol; }
 private:
-	//アタッチフラグをImGuiように変換
+	//おれのお気に入りのカラーテーブル
+	template<FavoriteColor colorType>
+	struct ColorTable;
+	//アタッチフラグをImGui用に変換
 	static int ConvertAttachFlagsToImGuiStyle(WindowAttach flags_);
 	//以下デバッグ用
 	static inline std::string curWindowName;
@@ -10888,12 +11078,33 @@ private:
 	static inline int menuCnt{};
 	static inline int tabBarCnt{};
 	static inline int tabItemCnt{};
+	static inline int columnsCnt{};
 	static void Debug();
 };
 template<>
 void ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_);
 template<>
 void ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_);
+template<>
+struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kRed>
+{
+	static constexpr Vector4<float> kCol = { 1.0f, 0.25f, 0.15f, 1.0f };
+};
+template<>
+struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kWhite>
+{
+	static constexpr Vector4<float> kCol = { 0.75f, 0.75f, 0.75f, 1.0f };
+};
+template<>
+struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kGreen>
+{
+	static constexpr Vector4<float> kCol = { 0.15f, 1.0f, 0.45f, 1.0f };
+};
+template<>
+struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kYellow>
+{
+	static constexpr Vector4<float> kCol = { 0.75f, 0.75f, 0.2f, 1.0f };
+};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.cpp ===
@@ -11002,7 +11213,7 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 		ImGuiInterface::Separator();
 		//フォーカスしているものの名前を表示
 		std::string const nameCnv = "\"" + curSelectTagName.second + "\"";
-		ImGuiInterface::Text(nameCnv.c_str());
+		ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kYellow>(), nameCnv.c_str());
 	}
 #endif
 }
@@ -11132,9 +11343,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 		ImGuiInterface::WindowAttach::kNoCollapse |
 		ImGuiInterface::WindowAttach::kNoResize
 	);
-	static UINT a{};
-	a++;
-	Logger::ConsoleLog<Logger::Priority::kWarning>(std::to_string(a));
 	//こちら側で制御するタブの表示
 	DefaultTabs();
 #endif // !NDEBUG
@@ -11144,9 +11352,10 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 	if (ImGuiInterface::BeginTabBarBool(kTabBarName))
 	{
 		ShowConsoleLog();
-		if (ImGuiInterface::BeginTabItemBool("Frame"))
+		if (ImGuiInterface::BeginTabItemBool("Performance"))
 		{
 			//フレーム時間の描画
+            fpsMonitor.Show();
 			ImGuiInterface::EndTabItem();
 		}
 		ImGuiInterface::EndTabBar();
@@ -11154,14 +11363,14 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
-	if (ImGuiInterface::BeginTabItemBool("ConsoleLog"))
+	if (ImGuiInterface::BeginTabItemBool("Log"))
 	{
 		auto const& consoleLogs = Logger::WatchConsoleLogTexts();
 		//ログコンソールの描画
 		ImGuiInterface::BeginChild("Log");
 		for(auto const& log: consoleLogs)
 		{
-			ImGuiInterface::TextColored(log.second.c_str(), LogColorTable(log.first));
+			ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
 		}
 		//スクロールの下端を見るように
 		if (ImGuiInterface::IsScrollAtBottom())
@@ -11172,14 +11381,86 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 		ImGuiInterface::EndTabItem();
 	}
 }
+void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
+{
+    float dt = ImGuiInterface::GetDeltaTime();
+    float fps = 1.0f / dt;
+    frameTime = dt * 1000.0f;
+    // FPS History
+    history[historyOffset] = fps;
+    historyOffset = (historyOffset + 1) % kHistorySize;
+    // Statistics
+    updateTimer += dt;
+    samples.push_back(fps);
+    if (updateTimer >= 1.0f)
+    {
+        if (!samples.empty())
+        {
+            averageFPS =
+            std::accumulate
+            (
+                samples.begin(),
+                samples.end(),
+                0.0f
+            ) / samples.size();
+            minFPS = *std::min_element
+            (
+                samples.begin(),
+                samples.end()
+            );
+        }
+        samples.clear();
+        updateTimer = 0.0f;
+    }
+    ImGuiInterface::BeginColumns(nullptr, 3, false);
+    //現在FPS 
+    ImGuiInterface::TextDisabled("Current");
+    ImGuiInterface::TextColoredFormatable
+    (
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
+        "%.1f FPS",
+        fps
+    );
+    ImGuiInterface::NextColumn();
+    ImGuiInterface::TextDisabled("Average");
+    ImGuiInterface::TextColoredFormatable
+    (
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
+        "%.1f",
+        averageFPS
+    );
+    ImGuiInterface::NextColumn();
+    ImGuiInterface::TextDisabled("Min");
+    ImGuiInterface::TextColoredFormatable
+    (
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
+        "%.1f",
+        minFPS
+    );
+    ImGuiInterface::EndColumns();
+    //ImGuiInterface::Spacing();
+    // Graph
+    ImGuiInterface::PlotLines
+    (
+        "##fpsGraph",
+        history,
+        kHistorySize,
+        historyOffset,
+        nullptr,
+        0.0f,
+        240.0f,
+        -1.0f,
+        85.0f
+    );
+}
 Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
 {
 	static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
 	{
-		MathConstants::kInv_255 * Vector4<float>{ 200,200,200,255 },
-		MathConstants::kInv_255 * Vector4<float>{ 150,150,75,255 },
-		MathConstants::kInv_255 * Vector4<float>{ 200,100,100,255 }
-	};
+		ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>()
+    };
 	return colTable[(UINT)priority_];
 }
 
@@ -11198,6 +11479,19 @@ public:
 	static inline char const* kWindowName = "--- Workspace ---";
 	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
 private:
+    struct FPSMonitor
+    {
+        void Show();
+        static constexpr UINT kHistorySize= 120;
+        float history[kHistorySize] = {};
+        int historyOffset = 0;
+        float updateTimer = 0.0f;
+        float averageFPS = 0.0f;
+        float minFPS = 0.0f;
+        float frameTime = 0.0f;
+        std::vector<float> samples;
+    };
+    FPSMonitor fpsMonitor;
 	//このクラスで制御する
 	//ログコンソールの描画、フレーム時間の描画などを行う
 	void DefaultTabs();
@@ -12047,7 +12341,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDe
 (std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
 {
 	//接続されているソケット名を表示
-	ImGuiInterface::Text(GetSocketName(socketedCameraMap_).c_str());
+	ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kGreen>(), GetSocketName(socketedCameraMap_).c_str());
 	//カメラ専用のトランスフォームのデバッグ表示
 	focusedCamera->DebugCameraTransform();
 }
@@ -12069,7 +12363,7 @@ std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::G
 (std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
 {
 	//対象のカメラがどこのソケットに接続されているか検索する
-	std::string socketName{};
+	std::string socketName = "";
 	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
 	{
 		if (cameraConnected == focusedCamera)
@@ -12080,7 +12374,7 @@ std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::G
 	}
 	if (socketName.size() == 0)
 	{
-		socketName = "Socket Type: None...";
+		socketName += "Socket Type: kNone" ;
 	}
 	return socketName;
 }
@@ -30043,4 +30337,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 620
-Effective Lines  : 22158
+Effective Lines  : 22416

@@ -133,8 +133,9 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
     //アクティブリストの表示
     auto const& dstActiveList = activeListArr.at((UINT)tag);
 
-    ImGuiInterface::TextFormatable
+    ImGuiInterface::TextColoredFormatable
     (
+        ImGuiInterface::Color<ImGuiInterface::kGreen>(),
         "%s (%zu)",
         kActiveListWindowName,
         dstActiveList.size()
@@ -170,8 +171,9 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
     //非アクティブリストの表示
     auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
 
-    ImGuiInterface::TextFormatable
+    ImGuiInterface::TextColoredFormatable
     (
+        ImGuiInterface::Color<ImGuiInterface::kRed>(),
         "%s (%zu)",
         kInActiveListWindowName,
         dstInActiveList.size()
@@ -186,7 +188,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
 
     if (dstInActiveList.empty())
     {
-        ImGuiInterface::Text("None....");
+        ImGuiInterface::TextDisabled("None....");
     }
     else
     {

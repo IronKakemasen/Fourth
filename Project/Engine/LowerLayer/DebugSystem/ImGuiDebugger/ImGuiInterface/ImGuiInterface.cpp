@@ -102,10 +102,18 @@ void ImGuiInterface::Debug()
 		curWindowName + "でImGuiInterface::EndTabBar()呼び足りない",
 		fileName
 	);
+
 	ErrorMessageOutput::Assert::DetectError
 	(
 		tabItemCnt == 0,
 		curWindowName + "でImGuiInterface::EndTabItem()呼び足りない",
+		fileName
+	);
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		columnsCnt == 0,
+		curWindowName + "でImGuiInterface::EndColumns()呼び足りない",
 		fileName
 	);
 }
@@ -132,6 +140,17 @@ void ImGuiInterface::Text(char const* text_)
 #endif
 
 }
+
+void ImGuiInterface::TextDisabled(char const* text_)
+{
+#ifndef NDEBUG
+
+	ImGui::TextDisabled("%s", text_);
+
+#endif
+
+}
+
 
 
 void ImGuiInterface::Separator()
@@ -226,6 +245,116 @@ void ImGuiInterface::OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix
 
 }
 
+void ImGuiInterface::BeginColumns(char const* label_, int numColumns_, bool border_)
+{
+#ifndef NDEBUG
+
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			numColumns_ >= 2,
+			curWindowName + "BeginColumns()の列数は2以上にしてくれ",
+			fileName
+		);
+		ErrorMessageOutput::Assert::DetectError
+		(
+			columnsCnt == 0,
+			curWindowName + "BeginColumns()は入れ子にできない",
+			fileName
+		);
+	}
+
+	columnsCnt++;
+	ImGui::Columns(numColumns_, label_, border_);
+
+#endif
+}
+
+void ImGuiInterface::NextColumn()
+{
+
+#ifndef NDEBUG
+
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			columnsCnt > 0,
+			curWindowName + "NextColumn()はBeginColumns()の中で呼んでくれ",
+			fileName
+		);
+	}
+
+	ImGui::NextColumn();
+
+#endif
+}
+
+void ImGuiInterface::PlotLines
+(
+	char const* label_,
+	float const* values_,
+	int numValues_,
+	int offset_,
+	char const* overlayText_,
+	float scaleMin_,
+	float scaleMax_,
+	float width_,
+	float height_
+)
+{
+#ifndef NDEBUG
+
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			numValues_ <= 0 || values_ != nullptr,
+			curWindowName + "PlotLines()に値の配列が渡されていない",
+			fileName
+		);
+		ErrorMessageOutput::Assert::DetectError
+		(
+			numValues_ <= 0 || (offset_ >= 0 && offset_ < numValues_),
+			curWindowName + "PlotLines()のオフセットが範囲外",
+			fileName
+		);
+	}
+
+	ImGui::PlotLines
+	(
+		label_,
+		values_,
+		numValues_,
+		offset_,
+		overlayText_,
+		scaleMin_,
+		scaleMax_,
+		ImVec2(width_, height_)
+	);
+
+#endif
+}
+void ImGuiInterface::EndColumns()
+{
+#ifndef NDEBUG
+
+	if (ProjectConfig::Debug::kEnableImGuiCallCheck)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			columnsCnt > 0,
+			curWindowName + "EndColumns()過剰呼び出し",
+			fileName
+		);
+	}
+
+	columnsCnt--;
+	ImGui::Columns(1);
+
+#endif
+}
 
 void ImGuiInterface::ColorEdit4(char const* label_, Vector4<float>& vec4_)
 {
@@ -243,6 +372,16 @@ void ImGuiInterface::SameLine()
 #ifndef NDEBUG
 
 	ImGui::SameLine();
+
+#endif
+
+}
+
+void ImGuiInterface::Spacing()
+{
+#ifndef NDEBUG
+
+	ImGui::Spacing();
 
 #endif
 
@@ -486,7 +625,7 @@ void ImGuiInterface::BulletText(char const* text_)
 #endif
 }
 
-void ImGuiInterface::TextColored(char const* text_, Vector4<float> const& vec4_)
+void ImGuiInterface::TextColored(Vector4<float> const& vec4_, char const* text_)
 {
 #ifndef NDEBUG
 
@@ -496,6 +635,25 @@ void ImGuiInterface::TextColored(char const* text_, Vector4<float> const& vec4_)
 		"%s",
 		text_
 	);
+#endif
+}
+
+void ImGuiInterface::TextColoredFormatable(Vector4<float> const& vec4_, char const* fmt_, ...)
+{
+#ifndef NDEBUG
+
+	va_list args;
+
+	va_start(args, fmt_);
+	ImGui::TextColoredV
+	(
+		ImVec4(vec4_.x, vec4_.y, vec4_.z, vec4_.w),
+		fmt_,
+		args
+	);
+
+	va_end(args);
+
 #endif
 }
 
@@ -586,3 +744,32 @@ void ImGuiInterface::EndTabItem()
 
 #endif
 }
+
+float ImGuiInterface::GetFPS()
+{
+#ifndef NDEBUG
+
+	return ImGui::GetIO().Framerate;
+
+#else
+
+	return 1.0f;
+
+#endif
+}
+
+float ImGuiInterface::GetDeltaTime()
+{
+#ifndef NDEBUG
+
+	return ImGui::GetIO().DeltaTime;
+
+#else
+
+	return 1.0f;
+
+#endif
+}
+
+
+
