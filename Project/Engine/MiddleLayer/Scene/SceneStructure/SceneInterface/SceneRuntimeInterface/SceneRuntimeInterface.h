@@ -51,9 +51,6 @@ private:
 	{
 		Camera(CameraContext::FrontlineSystems& cameraSystems_);
 
-	private:
-		CameraContext::FrontlineSystems& cameraSystems;
-
 		//カメラ切り替えコマンドを返す
 		//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
 		template<StructuredBufferCameraData::SocketTag dstSocket>
@@ -62,6 +59,9 @@ private:
 			return cameraSystems.GetCmdConnectCamera<dstSocket>();
 		}
 
+	private:
+
+		CameraContext::FrontlineSystems& cameraSystems;
 	};
 
 	template<SystemTag tag>

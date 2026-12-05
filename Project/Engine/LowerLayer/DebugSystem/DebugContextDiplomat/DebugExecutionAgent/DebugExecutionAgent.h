@@ -1,5 +1,8 @@
 #pragma once
+
 #include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
+#include "../../ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+
 
 class DebugContext::ExecutionAgent
 {
@@ -33,9 +36,14 @@ public:
 		imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DisplayClass>(key, name_);
 	}
 
-	//インスペクターウィンドウでフォーカスしている名前とタグを返す
-	std::pair<ImGuiDebugger::InspectorDealClasses, std::string> const& 
-		WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_);
+	//インスペクターウィンドウでフォーカスしている名前を返す
+	template<typename ClassType>
+	std::string WatchCurrentFocusedName(InspectorWindowWriterLicence licence_)
+	{
+		AgentKey key;
+
+		return imGuiDebugger->RefInspectorWindow(key).WatchCurSelectName<ClassType>(key);
+	}
 
 	void InstantiateImguiDebugger
 	(

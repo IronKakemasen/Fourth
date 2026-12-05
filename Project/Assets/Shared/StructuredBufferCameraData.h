@@ -10,8 +10,7 @@
 namespace StructuredBufferCameraData
 {
 	enum class SocketTag
-	{
-		kDebug,		 
+	{		 
 		kMain,		 
 
 
@@ -37,7 +36,6 @@ namespace StructuredBufferCameraData
 
 		static std::string nameTable[(UINT)SocketTag::kCount]
 		{
-			"Debug",
 			"Main"
 		};
 

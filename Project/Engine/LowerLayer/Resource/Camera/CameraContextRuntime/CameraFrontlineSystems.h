@@ -28,11 +28,10 @@ public:
 		std::string const& name_
 	)
 	{
-		ErrorMessageOutput::Assert::DetectError
+		static_assert
 		(
 			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
-			"カメラの作成でkCountを使わんでくれ",
-			"CameraCreator.h"
+			"do not select kCount at CreateCamera()"
 		);
 
 		//カメラの実体作成
@@ -53,12 +52,18 @@ public:
 	}
 
 	//カメラ接続の変更するコマンドを返す
-	template<StructuredBufferCameraData::SocketTag dstSocket_>
-	CmdConnectCamera<dstSocket_> GetCmdConnectCamera()
+	template<StructuredBufferCameraData::SocketTag dstSocket>
+	CmdConnectCamera<dstSocket> GetCmdConnectCamera()
 	{
+		static_assert
+		(
+			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
+			"do not select kCount at GetCmdConnectCamera()"
+		);
+
 		return [this](std::string const& dstCamera_)
 		{
-			Connect<dstSocket_>(dstCamera_);
+			Connect<dstSocket>(dstCamera_);
 		};
 	}
 

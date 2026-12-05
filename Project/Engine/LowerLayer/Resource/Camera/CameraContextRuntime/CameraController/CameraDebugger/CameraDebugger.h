@@ -36,7 +36,7 @@ private:
 	);
 
 	//カメラ共通のデバッグ表示
-	void CommonDebug();
+	void CommonDebug(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
 
 	//継承先カメラ固有のデバッグ表示
 	void UniqueDebug(SceneDebugInterface& debugInterface_);
@@ -47,14 +47,15 @@ private:
 	void FindFocusedCamera
 	(
 		CameraLibrary& cameraLibrary_,
-		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 		std::string const& dstName_
 	);
+
+	//フォーカス中のカメラのソケット名を返す
+	std::string GetSocketName(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
 
 	//フォーカスされているカメラとカメラ名、その接続されているソケット名のキャッシュ
 	//検索するコストを省くため
 	std::string focusedCameraName{};
-	std::string focusedSockedName{};
 	CameraBehavior* focusedCamera = nullptr;
 
 };

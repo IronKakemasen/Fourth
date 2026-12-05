@@ -57,25 +57,19 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCame
 
 	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-	auto const& currentFocusedNameTag =
-		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<CameraBehavior>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
 
-	//そもそもゲームオブジェクトをフォーカスしていないなかったり、
 	//名前入ってなかったらリターン
-	if
-	(
-		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kCamera ||
-		currentFocusedNameTag.second.size() == 0
-	)
+	if(currentFocusedName.size() == 0)
 	{
 		focusedCameraName.clear();
-		focusedSockedName.clear();
 		focusedCamera = nullptr;
 		return;
 	}
 
 	//検索して名前がヒットしなくてもリターン
-	FindFocusedCamera(cameraLibrary_, socketedCameraMap_,currentFocusedNameTag.second);
+	FindFocusedCamera(cameraLibrary_, currentFocusedName);
 	if (!focusedCamera) return;
 
 	ImGuiInterface::Window inspectorWindow
@@ -86,7 +80,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCame
 
 
 	//共通のカメラのデバッグ表示
-	CommonDebug();
+	CommonDebug(socketedCameraMap_);
 
 	//継承先カメラ固有のデバッグ表示
 	UniqueDebug(debugInterface_);
@@ -107,11 +101,12 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::UniqueDe
 }
 
 
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDebug()
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDebug
+(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
 {
 
 	//接続されているソケット名を表示
-	ImGuiInterface::Text(focusedSockedName.c_str());
+	ImGuiInterface::Text(GetSocketName(socketedCameraMap_).c_str());
 	
 	//カメラ専用のトランスフォームのデバッグ表示
 	focusedCamera->DebugCameraTransform();
@@ -122,29 +117,41 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDe
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::FindFocusedCamera
 (
 	CameraLibrary& cameraLibrary_, 
-	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	std::string const& dstName_
 )
 {
 	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
 	if (focusedCameraName.size() == 0 || focusedCameraName != dstName_)
 	{
+		focusedCameraName = dstName_;
+
 		focusedCamera = cameraLibrary_.Export(dstName_);
 		if (!focusedCamera) return;
-
-		//対象のカメラがどこのソケットに接続されているか検索する
-		auto const& cameraLib = cameraLibrary_.RefCameraLibrary();
-		for (auto& [socketType, cameraConnected] : socketedCameraMap_)
-		{
-			if (cameraConnected == focusedCamera)
-			{
-				focusedSockedName = "Socket Type: " + StructuredBufferCameraData::SocketName(socketType);
-				break;
-			}
-		}
-
 	}
 }
+
+std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::GetSocketName
+(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
+{
+	//対象のカメラがどこのソケットに接続されているか検索する
+	std::string socketName{};
+	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	{
+		if (cameraConnected == focusedCamera)
+		{
+			socketName = "Socket Type: " + StructuredBufferCameraData::SocketName(socketType);
+			break;
+		}
+	}
+
+	if (socketName.size() == 0)
+	{
+		socketName = "Socket Type: None...";
+	}
+
+	return socketName;
+}
+
 
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCameraNameToHierarchyWindow
 (

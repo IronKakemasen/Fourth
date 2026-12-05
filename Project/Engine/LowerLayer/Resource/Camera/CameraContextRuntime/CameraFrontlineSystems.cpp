@@ -42,12 +42,24 @@ std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Came
 template<StructuredBufferCameraData::SocketTag socket>
 void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 {
-	cameraController->Connect<socket>(cameraLibrary->Export(name_));
+
+	auto* dstCamera = cameraLibrary->Export(name_);
+#ifdef _DEBUG
+
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		dstCamera,
+		name_ + "こんな名前のカメラは登録されていません",
+		"CameraFrontlineSystems.cpp"
+	);
+
+#endif // _DEBUG
+
+	cameraController->Connect<socket>(dstCamera);
 }
 
 
-template
-void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kDebug>(std::string const& name_);
 
 template
 void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>(std::string const& name_);

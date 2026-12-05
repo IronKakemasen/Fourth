@@ -9,9 +9,12 @@ public:
 
 	void Show();
 
+
+	//書き込む先のウィンドウを共有するためにパブリック
+	static inline char const* kWindowName = "--- Workspace ---";
+
 private:
 
-	static inline char const* kWindowName = "--- Workspace ---";
 
 
 };

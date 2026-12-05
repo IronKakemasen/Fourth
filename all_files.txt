@@ -9757,17 +9757,13 @@ void DebugContext::ExecutionAgent::RenderImGui
 {
 	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
 }
-std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> const& 
-DebugContext::ExecutionAgent::WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_)
-{
-	return imGuiDebugger->WatchCurrentSelectTagName(AgentKey{});
-}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\DebugContextDiplomat\DebugExecutionAgent\DebugExecutionAgent.h ===
 ========================================
 #pragma once
 #include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
+#include "../../ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 class DebugContext::ExecutionAgent
 {
 public:
@@ -9793,9 +9789,13 @@ public:
 		AgentKey key;
 		imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DisplayClass>(key, name_);
 	}
-	//インスペクターウィンドウでフォーカスしている名前とタグを返す
-	std::pair<ImGuiDebugger::InspectorDealClasses, std::string> const& 
-		WatchCurrentFocusedNameTag(InspectorWindowWriterLicence licence_);
+	//インスペクターウィンドウでフォーカスしている名前を返す
+	template<typename ClassType>
+	std::string WatchCurrentFocusedName(InspectorWindowWriterLicence licence_)
+	{
+		AgentKey key;
+		return imGuiDebugger->RefInspectorWindow(key).WatchCurSelectName<ClassType>(key);
+	}
 	void InstantiateImguiDebugger
 	(
 		NexusFieldProof proof_,
@@ -9937,9 +9937,9 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	//ヒエラルキーウィンドウの表示
 	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
 	//インスペクターウィンドウに渡す選択中クラスを決定する
-	DecideCurrentSelectTagName(hierarchySelect);
+	std::pair<InspectorDealClasses, std::string>  curSelectTagName = DecideCurrentSelectTagName(hierarchySelect);
 	//インスペクターウィンドウの表示
-	inspectorWindow->Show(currentSelectTagName);
+	inspectorWindow->Show(curSelectTagName);
 #endif
 }
 void DebugContext::ImGuiDebugger::Render
@@ -9954,16 +9954,19 @@ void DebugContext::ImGuiDebugger::Render
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
 }
-void DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string>
+DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
 (
 	std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
 )
 {
+	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
 	if (hierarchySelection_.second)
 	{
 		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
 		currentSelectTagName.second = *hierarchySelection_.second;
 	}
+	return currentSelectTagName;
 }
 void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& commandContextDiplomat_)
 {
@@ -9976,9 +9979,9 @@ void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& command
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), cndList);
 #endif
 }
-std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
+DebugContext::ImGuiDebugger::InspectorWindow& DebugContext::ImGuiDebugger::RefInspectorWindow(AgentKey key_)
 {
-	return currentSelectTagName; 
+	return *inspectorWindow;
 }
 DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHierarchyWindow(AgentKey key_)
 {
@@ -10036,18 +10039,17 @@ public:
 		CommandContextDiplomat& commandContextDiplomat_
 	);
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
+	InspectorWindow& RefInspectorWindow(AgentKey key_);
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
 	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;
 private:
 	//commandListにImguiの描画コマンドを積む
 	void RenderDrawData(CommandContextDiplomat& commandContextDiplomat_);
-	//インスペクターウィンドウに渡す選択しているクラスの情報を決定する
-	void DecideCurrentSelectTagName
+	//インスペクターウィンドウでフォーカスする対象を定める
+	std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> DecideCurrentSelectTagName
 	(
 		std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
 	);
-	//現在選択している対象のタグと名前。最終的にインスペクターウィンドウに渡す
-	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
 	//デバッグウィンドウ群
 	std::unique_ptr<HierarchyWindow> hierarchyWindow;
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
@@ -10865,7 +10867,7 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 )
 {
 #ifndef NDEBUG
-	curSelectTagName = currentSelectTagName_;
+	if(currentSelectTagName_.second.size() > 0) curSelectTagName = currentSelectTagName_;
 	//ウィンドウの位置とサイズを決定
 	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);
 	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
@@ -10899,6 +10901,8 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 #pragma once
 #include "../ImGuiDebugger.h"
 #include "ImGuiInterface.h"
+class GameObjectBehavior;
+class CameraBehavior;
 class DebugContext::ImGuiDebugger::InspectorWindow
 {
 public:
@@ -10907,9 +10911,33 @@ public:
 	//他クラスでインスペクターウィンドウ設定の共有のため
 	static inline char const* kWindowName = "--- Inspector ---";
 	static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
+	//指定したクラスが選択されているのなら名前が帰ってくる
+	template<typename ClassType>
+	std::string WatchCurSelectName(AgentKey key_)
+	{
+		//現在選択しているクラスのタグと一致している場合は名前が帰ってくる
+		if (curSelectTagName.first == DisplayClassTraits<ClassType>::kTag)
+		{
+			return curSelectTagName.second;
+		}
+		return "";
+	}
 private:
+	//ヒエラルキーウィンドウに表示したいクラスからタグへ
+	template<typename DisplayClass>
+	struct DisplayClassTraits;
 	char const* NameTable(InspectorDealClasses type_)const;
 	std::pair<InspectorDealClasses, std::string> curSelectTagName;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<GameObjectBehavior>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kGameObject;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBehavior>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kCamera;
 };
 
 ========================================
@@ -10994,8 +11022,9 @@ class DebugContext::ImGuiDebugger::WorkspaceWindow
 public:
 	WorkspaceWindow(NexusFieldProof proof_);
 	void Show();
-private:
+	//書き込む先のウィンドウを共有するためにパブリック
 	static inline char const* kWindowName = "--- Workspace ---";
+private:
 };
 
 ========================================
@@ -11327,7 +11356,6 @@ private:
 #include "PreCompileHeader.h"
 #include "CameraBufferCreator.h"
 #include "../CameraContextRuntime/CameraDataBatcher/CameraDataBatcher.h"
-#include "../CameraContextRuntime/CameraSocket.h"
 //外部
 #include "../../../Buffer/BufferDefinition/BufferDescriptions/UploadStructuredBufferDescription/UploadStructuredBufferDescription.h"
 #include "../../../Buffer/BufferDefinition/GPUBuffer/UploadStructuredBuffer/UploadStructuredBuffer.h"
@@ -11357,7 +11385,7 @@ void CameraContext::CameraBufferCreator::Create
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence2{};
 	auto globalCBufferCreateCmd = cmdProvider.Provide<BufferContextCmds::CreateCBufferCmd>(licence2);
 	//bufferCreatorでカメラデータ配列のデータを作成する
-	UploadStructuredBufferDescription desc((UINT)sizeof(CameraDataCPUGPU), (UINT)CameraSocket::SocketTag::kCount, 0);
+	UploadStructuredBufferDescription desc((UINT)sizeof(CameraDataCPUGPU), (UINT)StructuredBufferCameraData::SocketTag::kCount, 0);
 	auto structuredID_buffer = bufferCreator.CreateWithBuffer(desc, "CameraDataArr");
 	//ランタイムのため、IDは頂戴する
 	cameraDataBatcher_.ImportCameraDataArrBufferID(proof_, structuredID_buffer.first);
@@ -11464,7 +11492,7 @@ CameraContext::FrontlineSystems* CameraContext::ExecutionAgent::DispatchFrontlin
 void CameraContext::ExecutionAgent::BatchCameraData
 (
 	SceneContextProof proof_,
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> const& usingCamera_,
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 )
@@ -11477,7 +11505,7 @@ void CameraContext::ExecutionAgent::BatchCameraData
 ========================================
 #pragma once
 #include "../../CameraContext.h"
-#include "../../CameraContextRuntime/CameraSocket.h"
+#include "../../../../../../Assets/Shared/StructuredBufferCameraData.h"
 class CameraBehavior;
 class CameraContext::ExecutionAgent
 {
@@ -11495,7 +11523,7 @@ public:
 	void BatchCameraData
 	(
 		SceneContextProof proof_,
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> const& usingCamera_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
@@ -11531,7 +11559,7 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
 (
 	SceneRuntimeInterface& runtimeInterface_,
 	SceneDebugInterface& debugInterface_,
@@ -11543,19 +11571,29 @@ std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::Fro
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////1////////////////////////////////////////////////////
-template<CameraSocket::SocketTag socket>
+template<StructuredBufferCameraData::SocketTag socket>
 void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 {
-	cameraController->Connect<socket>(cameraLibrary->Export(name_));
+	auto* dstCamera = cameraLibrary->Export(name_);
+#ifdef _DEBUG
+	ErrorMessageOutput::Assert::DetectError
+	(
+		dstCamera,
+		name_ + "こんな名前のカメラは登録されていません",
+		"CameraFrontlineSystems.cpp"
+	);
+#endif // _DEBUG
+	cameraController->Connect<socket>(dstCamera);
 }
 template
-void CameraContext::FrontlineSystems::Connect<CameraSocket::SocketTag::kDebug>(std::string const& name_);
+void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>(std::string const& name_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../CameraCreator/CameraCreator.h"
+#include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
 class DebugContextDiplomat;
 class CameraContext::FrontlineSystems
 {
@@ -11564,41 +11602,51 @@ class CameraContext::FrontlineSystems
 	//カメラのアップデートを読んだり、デバッグ操作などを行う
 	class CameraController;
 public:
-	template<CameraSocket::SocketTag dstSocket_>
+	template<StructuredBufferCameraData::SocketTag dstSocket_>
 	using CmdConnectCamera = std::function<void(std::string const&)>;
 	FrontlineSystems(NexusFieldProof proof_, CameraCreator& cameraCreator_);
 	~FrontlineSystems();
 	//カメラの作成
-	template<CameraSocket::SocketTag dstSocket,typename CameraType>
+	template<StructuredBufferCameraData::SocketTag dstSocket,typename CameraType>
 	CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,
 		std::string const& name_
 	)
 	{
+		static_assert
+		(
+			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
+			"do not select kCount at CreateCamera()"
+		);
 		//カメラの実体作成
-		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<dstSocket, CameraType>();
+		std::unique_ptr<CameraType> cameraUnique = cameraCreator.Create<CameraType>();
 		CameraType* cameraPtr = cameraUnique.get();
 		//実質カメラのコンストラクタ的初期化関数を呼ぶ
 		static_cast<CameraBehavior*>(cameraPtr)->Init(cameraDesc_);
 		//カメラライブラリーにぶっこんで、
 		ImportCamera(std::move(cameraUnique), name_);
-		//カメラソケットに接続する
-		Connect<dstSocket>(name_);
+		//カメラソケットに接続する(kNoneなら接続しない)
+		if constexpr (dstSocket != StructuredBufferCameraData::SocketTag::kNone) Connect<dstSocket>(name_);
 		return cameraPtr;
 	}
 	//カメラ接続の変更するコマンドを返す
-	template<CameraSocket::SocketTag dstSocket_>
-	CmdConnectCamera<dstSocket_> GetCmdConnectCamera()
+	template<StructuredBufferCameraData::SocketTag dstSocket>
+	CmdConnectCamera<dstSocket> GetCmdConnectCamera()
 	{
+		static_assert
+		(
+			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
+			"do not select kCount at GetCmdConnectCamera()"
+		);
 		return [this](std::string const& dstCamera_)
 		{
-			Connect<dstSocket_>(dstCamera_);
+			Connect<dstSocket>(dstCamera_);
 		};
 	}
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunCameraController
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* RunCameraController
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
@@ -11607,47 +11655,12 @@ public:
 private:
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
 	//明示的実体化必要
-	template<CameraSocket::SocketTag to>
+	template<StructuredBufferCameraData::SocketTag to>
 	void Connect(std::string const& name_);
 	std::unique_ptr<CameraLibrary> cameraLibrary;
 	std::unique_ptr<CameraController> cameraController;
 	CameraCreator& cameraCreator;
 };
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraSocket.h ===
-========================================
-#pragma once
-//厳密にいうと、バッファに書き込むカメラの接続口
-//実際に更新・バッチングする必要のあるカメラはこのソケットに接続しているカメラのみということになる
-//追加したら、CameraContext::FrontlineSystems::Connectの明示的実体化も
-namespace CameraSocket
-{
-	//ソケットのタグ
-	enum class SocketTag
-	{
-		//デバッグカメラ
-		kDebug,
-		//この数分のカメラのバッファを作成する必要がある
-		kCount
-	};
-	inline std::string const& SocketName(SocketTag tag_)
-	{
-#ifdef _DEBUG
-		ErrorMessageOutput::Assert::DetectError
-		(
-			tag_ != SocketTag::kCount,
-			"SocketName()でkCountを指定しないでくれ",
-			"CameraSocket.h"
-		);
-#endif // _DEBUG
-		static std::string nameTable[(UINT)SocketTag::kCount]
-		{
-			"Debug"
-		};
-		return nameTable[UINT(tag_)];
-	}
-}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraController.cpp ===
@@ -11663,7 +11676,7 @@ CameraContext::FrontlineSystems::CameraController::CameraController(NexusFieldPr
 CameraContext::FrontlineSystems::CameraController::~CameraController()
 {
 }
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
 (
 	CameraLibrary& cameraLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
@@ -11676,7 +11689,7 @@ std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::Fro
 	//カメラの更新処理を呼び、接続中のカメラのポインタ群を返す
 	return RunAllCamera(runtimeInterface_);
 }
-std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera
 (
 	SceneRuntimeInterface& runtimeInterface_
 )
@@ -11703,7 +11716,7 @@ public:
 	~CameraController();
 	//主に、カメラソケットに接続されているカメラの更新処理を呼ぶ。
 	//カメラソケットに接続されているカメラ群を返す
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* Update
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Update
 	(
 		CameraLibrary& cameraLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
@@ -11711,19 +11724,19 @@ public:
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 	//ソケットに接続するカメラを接続する
-	template<CameraSocket::SocketTag dstSocket>
+	template<StructuredBufferCameraData::SocketTag dstSocket>
 	void Connect(CameraBehavior* dstCamera_)
 	{
 		socketedCameraMap[dstSocket] = dstCamera_;
 	}
 private:
 	//ソケットに接続されているカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* RunAllCamera
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* RunAllCamera
 	(
 		SceneRuntimeInterface& runtimeInterface_
 	);
 	//現在のカメラソケットに接続しているカメラ群
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> socketedCameraMap;
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> socketedCameraMap;
 	//カメラのデバッガー
 	std::unique_ptr<CameraDebugger> cameraDebugger;
 };
@@ -11743,7 +11756,7 @@ CameraContext::FrontlineSystems::CameraController::CameraDebugger::CameraDebugge
 }
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 (
-	[[maybe_unused]]std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	[[maybe_unused]]std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	[[maybe_unused]]CameraLibrary& cameraLibrary_,
 	[[maybe_unused]]SceneDebugInterface& debugInterface_,
 	[[maybe_unused]]DebugContextDiplomat& debugContextDiplomat_
@@ -11769,7 +11782,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 }
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCameraInfoInInspector
 (
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,
 	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
@@ -11777,23 +11790,17 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCame
 {
 	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-	auto const& currentFocusedNameTag =
-		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
-	//そもそもゲームオブジェクトをフォーカスしていないなかったり、
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<CameraBehavior>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
 	//名前入ってなかったらリターン
-	if
-	(
-		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kCamera ||
-		currentFocusedNameTag.second.size() == 0
-	)
+	if(currentFocusedName.size() == 0)
 	{
 		focusedCameraName.clear();
-		focusedSockedName.clear();
 		focusedCamera = nullptr;
 		return;
 	}
 	//検索して名前がヒットしなくてもリターン
-	FindFocusedCamera(cameraLibrary_, socketedCameraMap_,currentFocusedNameTag.second);
+	FindFocusedCamera(cameraLibrary_, currentFocusedName);
 	if (!focusedCamera) return;
 	ImGuiInterface::Window inspectorWindow
 	(
@@ -11801,7 +11808,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCame
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
 	);
 	//共通のカメラのデバッグ表示
-	CommonDebug();
+	CommonDebug(socketedCameraMap_);
 	//継承先カメラ固有のデバッグ表示
 	UniqueDebug(debugInterface_);
 }
@@ -11816,40 +11823,50 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::UniqueDe
 		ImGuiInterface::TreePop();
 	}
 }
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDebug()
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDebug
+(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
 {
 	//接続されているソケット名を表示
-	ImGuiInterface::Text(focusedSockedName.c_str());
+	ImGuiInterface::Text(GetSocketName(socketedCameraMap_).c_str());
 	//カメラ専用のトランスフォームのデバッグ表示
 	focusedCamera->DebugCameraTransform();
 }
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::FindFocusedCamera
 (
 	CameraLibrary& cameraLibrary_, 
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	std::string const& dstName_
 )
 {
 	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
 	if (focusedCameraName.size() == 0 || focusedCameraName != dstName_)
 	{
+		focusedCameraName = dstName_;
 		focusedCamera = cameraLibrary_.Export(dstName_);
 		if (!focusedCamera) return;
-		//対象のカメラがどこのソケットに接続されているか検索する
-		auto const& cameraLib = cameraLibrary_.RefCameraLibrary();
-		for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	}
+}
+std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::GetSocketName
+(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
+{
+	//対象のカメラがどこのソケットに接続されているか検索する
+	std::string socketName{};
+	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	{
+		if (cameraConnected == focusedCamera)
 		{
-			if (cameraConnected == focusedCamera)
-			{
-				focusedSockedName = "Socket Type: " + CameraSocket::SocketName(socketType);
-				break;
-			}
+			socketName = "Socket Type: " + StructuredBufferCameraData::SocketName(socketType);
+			break;
 		}
 	}
+	if (socketName.size() == 0)
+	{
+		socketName = "Socket Type: None...";
+	}
+	return socketName;
 }
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCameraNameToHierarchyWindow
 (
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
@@ -11859,20 +11876,20 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCamer
 	//更新する必要があるカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
 	//ソケットに接続されているカメラはアクティブ、そうでないのが非アクティブ
 	auto const& cameraLib = cameraLibrary_.RefCameraLibrary();
-	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	for (auto const& [name, cameraFormLib] : cameraLib)
 	{
-		for (auto const& [name, cameraFormLib] : cameraLib)
+		bool isActive{};
+		for (auto& [socketType, cameraConnected] : socketedCameraMap_)
 		{
 			//ポインタの比較で分別する
 			if (cameraConnected == cameraFormLib.get())
 			{
-				debugAgent.AddToHierarchyWindowAsActive<CameraBehavior>(name);
-			}
-			else
-			{
-				debugAgent.AddToHierarchyWindowAsInActive<CameraBehavior>(name);
+				isActive = true;
+				break;
 			}
 		}
+		if (isActive) debugAgent.AddToHierarchyWindowAsActive<CameraBehavior>(name);
+		else debugAgent.AddToHierarchyWindowAsInActive<CameraBehavior>(name);
 	}
 }
 
@@ -11887,7 +11904,7 @@ public:
 	CameraDebugger(NexusFieldProof proof_);
 	void Update
 	(
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& cameraMap_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& cameraMap_,
 		CameraLibrary& cameraLibrary_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
@@ -11896,7 +11913,7 @@ private:
 	//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
 	void ShowCameraInfoInInspector
 	(
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 		CameraLibrary& cameraLibrary_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
@@ -11905,25 +11922,25 @@ private:
 	//ゲームオブジェクトのときと違って、母数が少ないのでカメラの更新処理とは別にここで１ループします
 	void AddCameraNameToHierarchyWindow
 	(
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 		CameraLibrary& cameraLibrary_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 	//カメラ共通のデバッグ表示
-	void CommonDebug();
+	void CommonDebug(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
 	//継承先カメラ固有のデバッグ表示
 	void UniqueDebug(SceneDebugInterface& debugInterface_);
 	//カメラを検索する。無かったら止まるかヌルがfocusedCameraに入ります
 	void FindFocusedCamera
 	(
 		CameraLibrary& cameraLibrary_,
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>& socketedCameraMap_,
 		std::string const& dstName_
 	);
+	//フォーカス中のカメラのソケット名を返す
+	std::string GetSocketName(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
 	//フォーカスされているカメラとカメラ名、その接続されているソケット名のキャッシュ
 	//検索するコストを省くため
 	std::string focusedCameraName{};
-	std::string focusedSockedName{};
 	CameraBehavior* focusedCamera = nullptr;
 };
 
@@ -11948,7 +11965,7 @@ void CameraContext::CameraDataBatcher::ImportCameraDataArrBufferID(NexusFieldPro
 void CameraContext::CameraDataBatcher::Batch
 (
 	AgentKey key_,
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> const& usingCamera_,
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 )
@@ -11969,7 +11986,7 @@ void CameraContext::CameraDataBatcher::Batch
 ========================================
 #pragma once
 #include "../../CameraContext.h"
-#include "../CameraSocket.h"
+#include "../../../../../../Assets/Shared/StructuredBufferCameraData.h"
 class CameraBehavior;
 class CameraContext::CameraDataBatcher
 {
@@ -11980,7 +11997,7 @@ public:
 	void Batch
 	(
 		AgentKey key_,
-		std::unordered_map<CameraSocket::SocketTag, CameraBehavior*> const& usingCamera_,
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> const& usingCamera_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
@@ -12023,14 +12040,7 @@ void CameraContext::FrontlineSystems::CameraLibrary::Import
 }
 CameraBehavior* CameraContext::FrontlineSystems::CameraLibrary::Export(std::string const& name_)
 {
-#ifdef _DEBUG
-	ErrorMessageOutput::Assert::DetectError
-	(
-		cameraLib.find(name_) != cameraLib.end(),
-		name_ + "こんな名前のカメラは登録されていません",
-		fileName
-	);
-#endif // _DEBUG
+	if (cameraLib.find(name_) == cameraLib.end()) return nullptr;
 	return cameraLib[name_].get();
 }
 std::unordered_map<std::string, std::unique_ptr<CameraBehavior>>& CameraContext::FrontlineSystems::CameraLibrary::RefCameraLibrary()
@@ -12076,14 +12086,13 @@ CameraContext::CameraCreator::CameraCreator(NexusFieldProof proof_)
 #include "../CameraContext.h"
 #include "../CameraStructure/CameraBehavior.h"
 #include "../CameraStructure/CameraTransform/CameraTransform.h"
-#include "../CameraContextRuntime/CameraSocket.h"
 struct CameraDesc;
 class CameraBehavior;
 class CameraContext::CameraCreator
 {
 public:
 	CameraCreator(NexusFieldProof proof_);
-	template<CameraSocket::SocketTag dstSocket, typename CameraType>
+	template<typename CameraType>
 	std::unique_ptr<CameraType> Create()
 	{
 		return std::make_unique<CameraType>(CameraBehavior::InstantiateLicence{});
@@ -12619,6 +12628,7 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\PresetCameras\PresetCameraIncludes.h ===
 ========================================
 #pragma once
+#include "CameraSpecification.h"
 #include "DefaultDebugCamera/DefaultDebugCamera.h"
 
 ========================================
@@ -21852,22 +21862,17 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 #ifndef NDEBUG
 	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-	auto const& currentFocusedNameTag = 
-		debugAgent.WatchCurrentFocusedNameTag(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
-	//そもそもゲームオブジェクトをフォーカスしていないなかったり、
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<GameObjectBehavior>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
 	//名前入ってなかったらリターン
-	if
-	(
-		currentFocusedNameTag.first != DebugContext::ImGuiDebugger::InspectorDealClasses::kGameObject ||
-		currentFocusedNameTag.second.size() == 0 
-	)
+	if (currentFocusedName.size() == 0)
 	{
 		dstObjIndex_name.first = kInvalid;
 		dstObjIndex_name.second.clear();
 		return;
 	}
 	//検索して名前がヒットしなくてもリターン
-	if (!FindFocusedObjName(currentFocusedNameTag.second, objLibrary_)) return;
+	if (!FindFocusedObjName(currentFocusedName, objLibrary_)) return;
 	ImGuiInterface::Window inspectorWindow
 	(
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
@@ -27266,9 +27271,15 @@ private:
 #include "PreCompileHeader.h"
 #include "RenderingTestScene.h"
 #include "../../../GameObject/GameObjectPreset/GridFloor/GridFloor.h"
+#include "../../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
+using namespace StructuredBufferCameraData;
 void RenderingTestScene::Init()
 {
 	CreateObj<GridFloor>("GridFloor");
+	CameraDesc desc;
+	desc.pos = { 0,5,-3 };
+	desc.lookDir = { 0.0f,-0.75f,1.0f };
+	CreateCamera<SocketTag::kMain,DefaultDebugCamera>(desc, "testCam");
 }
 
 ========================================
@@ -27463,7 +27474,8 @@ void SceneBehavior::CreatePresetCamera()
 	desc.pos = { 0,5,-3 };
 	desc.lookDir = { 0.0f,-0.75f,1.0f };
 	//各シーンに1つは存在するデバッグカメラを作成
-	CreateCamera<CameraSocket::SocketTag::kDebug, DefaultDebugCamera>(desc, "DefaultDebug");
+	//Mainソケットに接続しておく
+	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
 }
 void SceneBehavior::ResetAllTransformFrameFlags()
 {
@@ -27537,7 +27549,7 @@ protected:
 		return objSystems->CreateObj<ObjType>(name_);
 	}
 	//カメラの作成＆登録。同じくアドレスを返す
-	template<CameraSocket::SocketTag dstSocket, typename CameraType>
+	template<StructuredBufferCameraData::SocketTag dstSocket, typename CameraType>
 	CameraType* CreateCamera
 	(
 		std::optional<CameraDesc> const& cameraDesc_,
@@ -27962,15 +27974,15 @@ private:
 	struct Camera
 	{
 		Camera(CameraContext::FrontlineSystems& cameraSystems_);
-	private:
-		CameraContext::FrontlineSystems& cameraSystems;
 		//カメラ切り替えコマンドを返す
 		//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
-		template<CameraSocket::SocketTag dstSocket>
+		template<StructuredBufferCameraData::SocketTag dstSocket>
 		[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
 		{
 			return cameraSystems.GetCmdConnectCamera<dstSocket>();
 		}
+	private:
+		CameraContext::FrontlineSystems& cameraSystems;
 	};
 	template<SystemTag tag>
 	struct TagTraits;
@@ -27998,7 +28010,7 @@ struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kCamer
 #include "../SceneBehavior.h"
 //外部
 #include "../../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
-#include "../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraSocket.h"
+#include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
 class CameraBehavior;
 struct MaterialBatchFormat;
 struct SceneBehavior::Output
@@ -28018,7 +28030,7 @@ private:
 	std::array<std::vector<MaterialBatchFormat>, (UINT)Materials::UpdateType::kCount>*
 		materialBatchFormatsPtr = nullptr;
 	//使用しているカメラ。更新必要
-	std::unordered_map<CameraSocket::SocketTag, CameraBehavior*>* usingCamera;
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* usingCamera;
 	//このシーンのモデルコンテナ
 	ModelContext::FrontlineSystems::ModelContainer const* modelContainer = nullptr;
 	//static対象を毎回バッチング処理しないようにするため
@@ -29809,5 +29821,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 621
-Effective Lines  : 21951
+Total Files      : 620
+Effective Lines  : 21971

@@ -61,7 +61,6 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	AgentKey key_
 )
 {
-
 #ifndef NDEBUG
 
 	ImGui_ImplDX12_NewFrame();
@@ -76,10 +75,10 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
 
 	//インスペクターウィンドウに渡す選択中クラスを決定する
-	DecideCurrentSelectTagName(hierarchySelect);
+	std::pair<InspectorDealClasses, std::string>  curSelectTagName = DecideCurrentSelectTagName(hierarchySelect);
 
 	//インスペクターウィンドウの表示
-	inspectorWindow->Show(currentSelectTagName);
+	inspectorWindow->Show(curSelectTagName);
 
 #endif
 
@@ -100,16 +99,21 @@ void DebugContext::ImGuiDebugger::Render
 
 }
 
-void DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
+std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string>
+DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
 (
 	std::pair<HierarchyDealClasses, std::string const*> const& hierarchySelection_
 )
 {
+	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
+
 	if (hierarchySelection_.second)
 	{
 		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
 		currentSelectTagName.second = *hierarchySelection_.second;
 	}
+
+	return currentSelectTagName;
 }
 
 
@@ -130,9 +134,10 @@ void DebugContext::ImGuiDebugger::RenderDrawData(CommandContextDiplomat& command
 
 }
 
-std::pair<DebugContext::ImGuiDebugger::InspectorDealClasses, std::string> const& DebugContext::ImGuiDebugger::WatchCurrentSelectTagName(AgentKey key_) const
+
+DebugContext::ImGuiDebugger::InspectorWindow& DebugContext::ImGuiDebugger::RefInspectorWindow(AgentKey key_)
 {
-	return currentSelectTagName; 
+	return *inspectorWindow;
 }
 
 
