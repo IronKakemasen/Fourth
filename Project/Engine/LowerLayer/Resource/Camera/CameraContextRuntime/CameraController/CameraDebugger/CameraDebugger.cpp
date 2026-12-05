@@ -106,7 +106,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDe
 {
 
 	//接続されているソケット名を表示
-	ImGuiInterface::Text(GetSocketName(socketedCameraMap_).c_str());
+	ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kGreen>(), GetSocketName(socketedCameraMap_).c_str());
 	
 	//カメラ専用のトランスフォームのデバッグ表示
 	focusedCamera->DebugCameraTransform();
@@ -134,7 +134,7 @@ std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::G
 (std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
 {
 	//対象のカメラがどこのソケットに接続されているか検索する
-	std::string socketName{};
+	std::string socketName = "";
 	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
 	{
 		if (cameraConnected == focusedCamera)
@@ -146,7 +146,7 @@ std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::G
 
 	if (socketName.size() == 0)
 	{
-		socketName = "Socket Type: None...";
+		socketName += "Socket Type: kNone" ;
 	}
 
 	return socketName;

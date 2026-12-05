@@ -32,6 +32,9 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 		ImGuiInterface::WindowAttach::kNoResize
 	);
 
+    //フレームの計測を行う
+    fpsMonitor.MeasureFPS();
+
 	//こちら側で制御するタブの表示
 	DefaultTabs();
 
@@ -47,9 +50,11 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 	{
 		ShowConsoleLog();
 
-		if (ImGuiInterface::BeginTabItemBool("Frame"))
+		if (ImGuiInterface::BeginTabItemBool("Performance"))
 		{
 			//フレーム時間の描画
+            fpsMonitor.Show();
+
 			ImGuiInterface::EndTabItem();
 		}
 		ImGuiInterface::EndTabBar();
@@ -58,7 +63,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
-	if (ImGuiInterface::BeginTabItemBool("ConsoleLog"))
+	if (ImGuiInterface::BeginTabItemBool("Log"))
 	{
 		auto const& consoleLogs = Logger::WatchConsoleLogTexts();
 
@@ -67,7 +72,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 
 		for(auto const& log: consoleLogs)
 		{
-			ImGuiInterface::TextColored(log.second.c_str(), LogColorTable(log.first));
+			ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
 		}
 
 		//スクロールの下端を見るように
@@ -83,14 +88,110 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 
 }
 
+void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::MeasureFPS()
+{
+    float dt = ImGuiInterface::GetDeltaTime();
+    if (dt == 0.0f) return;
+
+    fps = 1.0f / dt;
+
+    // FPS History
+    history[historyOffset] = fps;
+    historyOffset = (historyOffset + 1) % kHistorySize;
+
+    // Statistics
+    updateTimer += dt;
+
+    samples.push_back(fps);
+
+    if (updateTimer >= 1.0f)
+    {
+        if (!samples.empty())
+        {
+            averageFPS =
+                std::accumulate
+                (
+                    samples.begin(),
+                    samples.end(),
+                    0.0f
+                ) / samples.size();
+
+            minFPS = *std::min_element
+            (
+                samples.begin(),
+                samples.end()
+            );
+        }
+
+        samples.clear();
+        updateTimer = 0.0f;
+    }
+
+}
+
+void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
+{
+    ImGuiInterface::BeginColumns(nullptr, 3, false);
+
+    
+    //現在FPS 
+    ImGuiInterface::TextDisabled("Current");
+    ImGuiInterface::TextColoredFormatable
+    (
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
+        "%.1f FPS",
+        fps
+    );
+
+    ImGuiInterface::NextColumn();
+
+    ImGuiInterface::TextDisabled("Average");
+
+    ImGuiInterface::TextColoredFormatable
+    (
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
+        "%.1f",
+        averageFPS
+    );
+
+    ImGuiInterface::NextColumn();
+
+    ImGuiInterface::TextDisabled("Min");
+
+    ImGuiInterface::TextColoredFormatable
+    (
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
+        "%.1f",
+        minFPS
+    );
+
+
+    ImGuiInterface::EndColumns();
+
+    //グラフ
+    ImGuiInterface::PlotLines
+    (
+        "##fpsGraph",
+        history,
+        kHistorySize,
+        historyOffset,
+        nullptr,
+        0.0f,
+        240.0f,
+        -1.0f,
+        85.0f
+    );
+
+}
+
 Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
 {
 	static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
 	{
-		MathConstants::kInv_255 * Vector4<float>{ 200,200,200,255 },
-		MathConstants::kInv_255 * Vector4<float>{ 150,150,75,255 },
-		MathConstants::kInv_255 * Vector4<float>{ 200,100,100,255 }
-	};
+		ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>()
+    };
 
 	return colTable[(UINT)priority_];
 }

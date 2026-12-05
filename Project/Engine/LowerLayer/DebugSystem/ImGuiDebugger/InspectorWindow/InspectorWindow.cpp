@@ -35,7 +35,7 @@ void DebugContext::ImGuiDebugger::InspectorWindow::Show
 
 		//フォーカスしているものの名前を表示
 		std::string const nameCnv = "\"" + curSelectTagName.second + "\"";
-		ImGuiInterface::Text(nameCnv.c_str());
+		ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kYellow>(), nameCnv.c_str());
 	}
 
 #endif
