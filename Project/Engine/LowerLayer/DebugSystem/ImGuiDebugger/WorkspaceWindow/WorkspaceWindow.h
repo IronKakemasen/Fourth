@@ -1,5 +1,7 @@
 #pragma once
+
 #include "../ImGuiDebugger.h"
+#include "ImGuiInterface.h"
 
 template<typename T> struct Vector4;
 
@@ -16,6 +18,7 @@ public:
 	//書き込む先のウィンドウを共有するためにパブリック
 	static inline char const* kWindowName = "--- Workspace ---";
 	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
+    static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
 
 private:
 
@@ -24,16 +27,16 @@ private:
         void Show();
         void MeasureFPS();
 
-        static constexpr UINT kHistorySize= 120;
+        static constexpr UINT kHistorySize = 120;
 
         float history[kHistorySize] = {};
-        int historyOffset = 0;
+        int historyOffset{};
 
         float fps{};
-        float updateTimer = 0.0f;
-        float averageFPS = 0.0f;
-        float minFPS = 0.0f;
-        float frameTime = 0.0f;
+        float updateTimer{};
+        float averageFPS{};
+        float minFPS{};
+        float frameTime{};
 
         std::vector<float> samples;
     };

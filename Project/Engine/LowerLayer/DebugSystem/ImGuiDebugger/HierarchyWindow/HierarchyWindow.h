@@ -103,8 +103,8 @@ private:
 	void ClearNameLists();
 
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
-	char const* kActiveListWindowName	= "[Active]";
-	char const* kInActiveListWindowName	= "[InActive]";
+	char const* kActiveListWindowName	= "     [Active]";
+	char const* kInActiveListWindowName	= "   [InActive]";
 	static float constexpr kChildWIndowHeight = 278.5f;
 
 

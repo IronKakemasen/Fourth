@@ -75,11 +75,6 @@ GameObjectBehavior* GameObjectContext::FrontlineSystems::GameObjController::ObjD
 	return objLibrary_.RefSortedObjContainer()[dstObjIndex_name.first];
 }
 
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ResetThisFramework(GameObjectBehavior* obj_)
-{
-
-
-}
 
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CallObjDebugFunc(GameObjectBehavior* obj_, SceneDebugInterface& debugInterface_)
 {

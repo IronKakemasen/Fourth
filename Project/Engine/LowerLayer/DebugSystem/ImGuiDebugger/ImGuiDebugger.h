@@ -24,7 +24,6 @@ private:
 
 	class SetUpper;
 	class SceneViewWindow;
-	class WorkspaceWindow;
 
 	enum class HierarchyDealClasses
 	{
@@ -39,6 +38,7 @@ public:
 
 	class HierarchyWindow;
 	class InspectorWindow;
+	class WorkspaceWindow;
 
 	ImGuiDebugger
 	(

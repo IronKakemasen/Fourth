@@ -1,6 +1,5 @@
 #include "PreCompileHeader.h"
 #include "WorkspaceWindow.h"
-#include "ImGuiInterface.h"
 
 
 
@@ -48,7 +47,13 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 
 	if (ImGuiInterface::BeginTabBarBool(kTabBarName))
 	{
-		ShowConsoleLog();
+        if (ImGuiInterface::BeginTabItemBool("Log"))
+        {
+            ShowConsoleLog();
+
+            ImGuiInterface::EndTabItem();
+
+        }
 
 		if (ImGuiInterface::BeginTabItemBool("Performance"))
 		{
@@ -63,28 +68,23 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
-	if (ImGuiInterface::BeginTabItemBool("Log"))
+    auto const& consoleLogs = Logger::WatchConsoleLogTexts();
+
+	//ログコンソールの描画
+	ImGuiInterface::BeginChild("Log");
+
+	for(auto const& log: consoleLogs)
 	{
-		auto const& consoleLogs = Logger::WatchConsoleLogTexts();
-
-		//ログコンソールの描画
-		ImGuiInterface::BeginChild("Log");
-
-		for(auto const& log: consoleLogs)
-		{
-			ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
-		}
-
-		//スクロールの下端を見るように
-		if (ImGuiInterface::IsScrollAtBottom())
-		{
-			ImGuiInterface::ScrollToBottom();
-		}
-
-		ImGuiInterface::EndChild();
-
-		ImGuiInterface::EndTabItem();
+		ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
 	}
+
+	//スクロールの下端を見るように
+	if (ImGuiInterface::IsScrollAtBottom())
+	{
+		ImGuiInterface::ScrollToBottom();
+	}
+
+	ImGuiInterface::EndChild();
 
 }
 
