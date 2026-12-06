@@ -19,7 +19,7 @@ void SceneContext::ExecutionAgent::RunScenePipeline
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	scenePipeline.Run(proof_, AgentKey{}, debugContextDiplomat_);
+	scenePipeline.Update(proof_, AgentKey{}, debugContextDiplomat_);
 }
 
 void SceneContext::ExecutionAgent::BatchSceneData

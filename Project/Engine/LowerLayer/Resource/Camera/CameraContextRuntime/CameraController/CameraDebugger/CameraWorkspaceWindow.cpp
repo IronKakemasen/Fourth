@@ -19,7 +19,7 @@ CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWind
 }
 
 
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::ExpandDebugToolsInWorkspaceWindow
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::ExpandDebugToolsInWindow
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_
@@ -33,7 +33,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Workspac
 
 	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
 	{
-		if (ImGuiInterface::BeginTabItemBool("CameraTools"))
+		if (ImGuiInterface::BeginTabItemBool("Camera"))
 		{
 			//カメラ切り替え
 			ChangeCamera(socketedCameraMap_, cameraLibrary_);

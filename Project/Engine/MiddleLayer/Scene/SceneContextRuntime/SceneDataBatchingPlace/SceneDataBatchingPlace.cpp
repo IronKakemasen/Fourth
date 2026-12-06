@@ -1,6 +1,5 @@
 #include "PreCompileHeader.h"
 #include "SceneDataBatchingPlace.h"
-#include "../SceneController/SceneController.h"
 #include "../../SceneStructure/SceneOutput/SceneOutput.h"
 
 //外部
@@ -16,15 +15,13 @@ using namespace ProjectConfig::Render;
 void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 (
 	UINT const frameIndex_,
-	SceneController const& sceneController_,
+	SceneBehavior::Output const& sceneOutput_,
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
 	MaterialContextDiplomat& materialContextDiplomat_
 )
 {
-	auto const& sceneOutput = sceneController_.WatchCurrentSceneOutput();
-
 	//モデルコンテキストの代行者
 	auto& modelAgent = modelContextDiplomat_.Access<ModelContext::ExecutionAgent>();
 	//カメラコンテキストの代行者
@@ -36,7 +33,7 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	cameraAgent.BatchCameraData
 	(
 		CameraContext::ExecutionAgent::SceneContextProof{},
-		sceneOutput.WatchUsingCamera(),
+		sceneOutput_.WatchUsingCamera(),
 		frameIndex_,
 		bufferContextDiplomat_
 	);
@@ -47,7 +44,7 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	(
 		ModelContext::ExecutionAgent::SceneContextProof{},
 		frameIndex_,
-		sceneOutput.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kDynamic>(),
+		sceneOutput_.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kDynamic>(),
 		bufferContextDiplomat_
 	);
 
@@ -55,27 +52,27 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	materialAgent.WriteInAllMaterialData
 	(
 		MaterialContext::ExecutionAgent::SceneContextProof{},
-		sceneOutput.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kDynamic)],
+		sceneOutput_.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kDynamic)],
 		frameIndex_,
 		bufferContextDiplomat_
 	);
 
 
 	//Staticなものはここでまとめて
-	if (sceneOutput.DoBatchStatics())
+	if (sceneOutput_.DoBatchStatics())
 	{
 		modelAgent.BatchModelData
 		(
 			ModelContext::ExecutionAgent::SceneContextProof{},
 			frameIndex_,
-			sceneOutput.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kStatic>(),
+			sceneOutput_.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kStatic>(),
 			bufferContextDiplomat_
 		);
 
 		materialAgent.WriteInAllMaterialData
 		(
 			MaterialContext::ExecutionAgent::SceneContextProof{},
-			sceneOutput.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kStatic)],
+			sceneOutput_.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kStatic)],
 			frameIndex_,
 			bufferContextDiplomat_
 		);

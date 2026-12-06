@@ -456,6 +456,9 @@ void CameraNodeEditor::Draw(
                         // 既存接続は上書き
                         socketedCameraMap[tag] =
                             cameraIt->second.get();
+
+                        Logger::ConsoleLog<Logger::kInfo>
+                            ("Connected " + std::string(cameraName) + " -> " + StructuredBufferCameraData::SocketName(tag));
                     }
                 }
 

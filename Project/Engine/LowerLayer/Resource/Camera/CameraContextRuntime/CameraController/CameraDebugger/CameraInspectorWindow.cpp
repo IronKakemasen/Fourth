@@ -6,7 +6,7 @@
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::ShowCameraInfoInInspector
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::ShowCameraInfoInInWindow
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,

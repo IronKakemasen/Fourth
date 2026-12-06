@@ -18,14 +18,14 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 #ifndef NDEBUG
 
 	//ワークスペースウィンドウに作成したツールを展開する
-	workspaceWindow.ExpandDebugToolsInWorkspaceWindow
+	workspaceWindow.ExpandDebugToolsInWindow
 	(
 		socketedCameraMap_,
 		cameraLibrary_
 	);
 
 	//ヒエラルキーウィンドウにカメラの名前を登録する
-	hierarchyWindow.AddCameraNameToHierarchyWindow
+	hierarchyWindow.AddCameraNameToHierarchy
 	(
 		socketedCameraMap_,
 		cameraLibrary_,
@@ -34,7 +34,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 
 
 	//インスペクターウィンドウでフォーカスされたカメラのデバッグ表示
-	inspectorWindow.ShowCameraInfoInInspector
+	inspectorWindow.ShowCameraInfoInInWindow
 	(
 		socketedCameraMap_,
 		cameraLibrary_,

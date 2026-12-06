@@ -1,36 +1,28 @@
 #pragma once
 #include "../SceneCreator/SceneCreator.h"
 
-//外部
-#include "../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/RenderStateKey.h"
 
 class BufferContextDiplomat;
 
-
-class Model;
-struct RenderStateKey;
-
 class SceneContext::ScenePipeline
 {
-	//ランタイムでシーンの制御を行う
-	class SceneController;
 	//そのシーンで使用しているデータのバッチング場
 	class SceneDataBatchingPlace;
-	//シーンのユニークを保管
+	//シーンのユニークを管理
 	class SceneLibrary;
-	//シーンの前線システム
-	class FrontlineSystems;
 
 public:
+
+	//ランタイムでシーンの制御を行う
+	class SceneController;
 
 	ScenePipeline(NexusFieldProof proof_);
 	~ScenePipeline();
 
 	SceneBehavior::Output const& WatchCurSceneOutput(AgentKey key_);
 
-	//シーンの更新処理を呼ぶ
 	//更新処理の呼び出しは代行でやってもらう
-	void Run
+	void Update
 	(
 		NexusFieldProof proof_ ,
 		AgentKey key_,
@@ -69,6 +61,7 @@ public:
 		std::unique_ptr<SceneType> scene = sceneCreator.Create<SceneType>
 		(
 			sceneName_,
+			frontlineSystems.get(),
 			cameraContextDiplomat_,
 			modelContextDiplomat_,
 			gameObjectContextDiplomat_,
@@ -86,6 +79,7 @@ private:
 
 	std::unique_ptr<SceneLibrary> sceneLibrary;
 	std::unique_ptr<SceneController> sceneController;
+	std::unique_ptr<FrontlineSystems> frontlineSystems;
 
 };
 

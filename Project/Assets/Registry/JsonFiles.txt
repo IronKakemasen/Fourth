@@ -4,3 +4,4 @@ key: "RenderGraphSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderG
 key: "RenderPassSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderPassSettings.json"
 key: "RenderPathSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderPathSettings.json"
 key: "RenderingTestScene" , value: "Assets/JsonFiles/SceneData/RenderingTestScene.json"
+key: "Test" , value: "Assets/JsonFiles/SceneData/Test.json"

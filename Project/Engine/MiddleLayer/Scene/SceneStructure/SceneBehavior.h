@@ -1,5 +1,7 @@
 #pragma once
 #include "AllSceneInterfaceFwd.h"
+#include "../SceneContext.h"
+
 
 //外部
 #include "../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
@@ -10,7 +12,6 @@
 
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
 
-class SceneContext;
 class Model;
 struct CameraDesc;
 
@@ -68,7 +69,8 @@ private:
 		CameraContext::FrontlineSystems* cameraSystems_,
 		ModelContext::FrontlineSystems* modelSystems_,
 		GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-		MaterialContext::FrontlineSystems* materialSystems_
+		MaterialContext::FrontlineSystems* materialSystems_,
+		SceneContext::FrontlineSystems* sceneSystems
 	);
 
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
@@ -100,6 +102,7 @@ private:
 	ModelContext::FrontlineSystems* modelSystems = nullptr;
 	GameObjectContext::FrontlineSystems* objSystems = nullptr;
 	MaterialContext::FrontlineSystems* materialSystems = nullptr;
+	SceneContext::FrontlineSystems* sceneSystems = nullptr;
 
 	//シーンの出力物
 	std::unique_ptr<Output> output;
@@ -115,6 +118,6 @@ struct SceneBehavior::InstancingLicense
 {
 
 private:
-	friend class SceneContext;
+	friend class SceneContext::SceneCreator;
 	explicit InstancingLicense() = default;
 };

@@ -26,8 +26,8 @@ private:
 		WorkspaceWindow();
 		~WorkspaceWindow();
 
-		//ワークスペースウィンドウにカメラのツールを定義する
-		void ExpandDebugToolsInWorkspaceWindow
+		//ワークスペースウィンドウにカメラのツールを展開する
+		void ExpandDebugToolsInWindow
 		(
 			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 			CameraLibrary& cameraLibrary_
@@ -51,7 +51,7 @@ private:
 
 		//ヒエラルキーウィンドウにカメラの名前を登録する
 		//ゲームオブジェクトのときと違って、母数が少ないのでカメラの更新処理とは別にここで１ループします
-		void AddCameraNameToHierarchyWindow
+		void AddCameraNameToHierarchy
 		(
 			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 			CameraLibrary& cameraLibrary_,
@@ -65,7 +65,7 @@ private:
 	public:
 
 		//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
-		void ShowCameraInfoInInspector
+		void ShowCameraInfoInInWindow
 		(
 			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 			CameraLibrary& cameraLibrary_,

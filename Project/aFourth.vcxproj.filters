@@ -708,9 +708,6 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\MiddleLayer\Scene\SceneLibrary\SceneLibrary.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextDiplomat\SceneContextDiplomat.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -907,6 +904,21 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="External\AI\ImGui\CameraNodeEditor.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneFrontlineSystems\SceneFrontlineSystems.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1817,9 +1829,6 @@
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\MiddleLayer\Scene\SceneLibrary\SceneLibrary.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraContextDiplomat\CameraContextExecutionAgent\CameraContextAgentLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -2082,6 +2091,21 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="External\AI\ImGui\CameraNodeEditor.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneFrontlineSystems\SceneFrontlineSystems.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\MiddleLayer\Scene\SceneSpecification\SceneSpecification.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

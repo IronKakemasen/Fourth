@@ -99,9 +99,12 @@ void SceneBehavior::SetSystems
 	CameraContext::FrontlineSystems* cameraSystems_,
 	ModelContext::FrontlineSystems* modelSystems_,
 	GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-	MaterialContext::FrontlineSystems* materialSystems_
+	MaterialContext::FrontlineSystems* materialSystems_,
+	SceneContext::FrontlineSystems* sceneSystems_
 )
 {
+#ifdef _DEBUG
+
 	ErrorMessageOutput::Assert::DetectError
 	(
 		cameraSystems_ ,
@@ -130,10 +133,20 @@ void SceneBehavior::SetSystems
 		fileName
 	);
 
+	ErrorMessageOutput::Assert::DetectError
+	(
+		sceneSystems_,
+		"シーンシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+
+#endif // _DEBUG
+
 	cameraSystems = cameraSystems_;
 	modelSystems = modelSystems_;
 	objSystems = objFrontlineSystems_;
 	materialSystems = materialSystems_;
+	sceneSystems = sceneSystems_;
 
 	//ヌルチェック重複は偽りの注意のせい
 
@@ -144,21 +157,22 @@ void SceneBehavior::SetSystems
 	if (cameraSystems && modelSystems && objSystems && materialSystems)
 	{
 		std::get<std::unique_ptr<SceneInitInterface>>(interfaces) = 
-			std::make_unique<SceneInitInterface>
-			(
-				*cameraSystems, 
-				*modelSystems,
-				*objSystems,
-				*materialSystems
-			);
+		std::make_unique<SceneInitInterface>
+		(
+			*cameraSystems, 
+			*modelSystems,
+			*objSystems,
+			*materialSystems
+		);
 		Logger::Log("Instantiate: SceneInitInterface", fileName);
 
 		std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
-			std::make_unique<SceneRuntimeInterface>
-			(
-				*cameraSystems,
-				*objSystems
-			);
+		std::make_unique<SceneRuntimeInterface>
+		(
+			*cameraSystems,
+			*objSystems,
+			*sceneSystems
+		);
 		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 
 		std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =

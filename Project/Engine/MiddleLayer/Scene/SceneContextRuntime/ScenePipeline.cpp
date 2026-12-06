@@ -2,7 +2,8 @@
 #include "ScenePipeline.h"
 #include "SceneController/SceneController.h"
 #include "SceneDataBatchingPlace/SceneDataBatchingPlace.h"
-#include "../SceneLibrary/SceneLibrary.h"
+#include "SceneLibrary/SceneLibrary.h"
+#include "SceneFrontlineSystems/SceneFrontlineSystems.h"
 
 namespace
 {
@@ -17,6 +18,9 @@ SceneContext::ScenePipeline::ScenePipeline(NexusFieldProof proof_)
 
 	sceneController = std::make_unique<SceneController>(proof_, *sceneLibrary);
 	Logger::Log("Instantiate: SceneController", fileName);
+
+	frontlineSystems = std::make_unique<FrontlineSystems>(proof_,*sceneController);
+	Logger::Log("Instantiate: FrontlineSystems", fileName);
 
 }
 
@@ -53,7 +57,7 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 
 }
 
-void SceneContext::ScenePipeline::Run
+void SceneContext::ScenePipeline::Update
 (
 	NexusFieldProof proof_,
 	AgentKey key_,
@@ -61,7 +65,7 @@ void SceneContext::ScenePipeline::Run
 )
 {
 	//シーンの制御、更新処理
-	sceneController->Run(debugContextDiplomat_);
+	sceneController->Update(debugContextDiplomat_);
 }
 
 void SceneContext::ScenePipeline::BatchSceneData
@@ -80,7 +84,7 @@ void SceneContext::ScenePipeline::BatchSceneData
 	sceneDataBatchingPlace.BatchingPlace
 	(
 		frameIndex_,
-		*sceneController,
+		sceneController->WatchCurrentSceneOutput(),
 		modelContextDiplomat_,
 		cameraContextDiplomat_,
 		bufferContextDiplomat_,

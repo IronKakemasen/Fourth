@@ -17,6 +17,7 @@ public:
 	std::unique_ptr<SceneType> Create
 	(
 		std::string const& sceneName_,
+		FrontlineSystems* sceneFrontlineSystems_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
@@ -31,7 +32,8 @@ public:
 			ReceiveSystems<CameraContext::FrontlineSystems>(cameraContextDiplomat_),
 			ReceiveSystems<ModelContext::FrontlineSystems>(modelContextDiplomat_),
 			ReceiveSystems<GameObjectContext::FrontlineSystems>(gameObjectContextDiplomat_),
-			ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_)
+			ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_),
+			sceneFrontlineSystems_
 		);
 
 		//プリセットカメラを備え付ける
