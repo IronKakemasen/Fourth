@@ -10009,7 +10009,6 @@ public:
 private:
 	class SetUpper;
 	class SceneViewWindow;
-	class WorkspaceWindow;
 	enum class HierarchyDealClasses
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
@@ -10019,6 +10018,7 @@ private:
 public:
 	class HierarchyWindow;
 	class InspectorWindow;
+	class WorkspaceWindow;
 	ImGuiDebugger
 	(
 		NexusFieldProof proof_,
@@ -10348,8 +10348,8 @@ private:
 	//回収した名簿をクリアする
 	void ClearNameLists();
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
-	char const* kActiveListWindowName	= "[Active]";
-	char const* kInActiveListWindowName	= "[InActive]";
+	char const* kActiveListWindowName	= "     [Active]";
+	char const* kInActiveListWindowName	= "   [InActive]";
 	static float constexpr kChildWIndowHeight = 278.5f;
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
 	std::array<std::vector<std::string const*>, UINT(HierarchyDealClasses::kCount)>  inActiveListArr;
@@ -11322,7 +11322,6 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "WorkspaceWindow.h"
-#include "ImGuiInterface.h"
 //外部
 #include "../../../../Math/Vector/Vector4.h"
 using namespace ProjectConfig::Debug;
@@ -11343,6 +11342,8 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 		ImGuiInterface::WindowAttach::kNoCollapse |
 		ImGuiInterface::WindowAttach::kNoResize
 	);
+    //フレームの計測を行う
+    fpsMonitor.MeasureFPS();
 	//こちら側で制御するタブの表示
 	DefaultTabs();
 #endif // !NDEBUG
@@ -11351,7 +11352,11 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 {
 	if (ImGuiInterface::BeginTabBarBool(kTabBarName))
 	{
-		ShowConsoleLog();
+        if (ImGuiInterface::BeginTabItemBool("Log"))
+        {
+            ShowConsoleLog();
+            ImGuiInterface::EndTabItem();
+        }
 		if (ImGuiInterface::BeginTabItemBool("Performance"))
 		{
 			//フレーム時間の描画
@@ -11363,29 +11368,25 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
-	if (ImGuiInterface::BeginTabItemBool("Log"))
+    auto const& consoleLogs = Logger::WatchConsoleLogTexts();
+	//ログコンソールの描画
+	ImGuiInterface::BeginChild("Log");
+	for(auto const& log: consoleLogs)
 	{
-		auto const& consoleLogs = Logger::WatchConsoleLogTexts();
-		//ログコンソールの描画
-		ImGuiInterface::BeginChild("Log");
-		for(auto const& log: consoleLogs)
-		{
-			ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
-		}
-		//スクロールの下端を見るように
-		if (ImGuiInterface::IsScrollAtBottom())
-		{
-			ImGuiInterface::ScrollToBottom();
-		}
-		ImGuiInterface::EndChild();
-		ImGuiInterface::EndTabItem();
+		ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
 	}
+	//スクロールの下端を見るように
+	if (ImGuiInterface::IsScrollAtBottom())
+	{
+		ImGuiInterface::ScrollToBottom();
+	}
+	ImGuiInterface::EndChild();
 }
-void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
+void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::MeasureFPS()
 {
     float dt = ImGuiInterface::GetDeltaTime();
-    float fps = 1.0f / dt;
-    frameTime = dt * 1000.0f;
+    if (dt == 0.0f) return;
+    fps = 1.0f / dt;
     // FPS History
     history[historyOffset] = fps;
     historyOffset = (historyOffset + 1) % kHistorySize;
@@ -11397,12 +11398,12 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
         if (!samples.empty())
         {
             averageFPS =
-            std::accumulate
-            (
-                samples.begin(),
-                samples.end(),
-                0.0f
-            ) / samples.size();
+                std::accumulate
+                (
+                    samples.begin(),
+                    samples.end(),
+                    0.0f
+                ) / samples.size();
             minFPS = *std::min_element
             (
                 samples.begin(),
@@ -11412,6 +11413,9 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
         samples.clear();
         updateTimer = 0.0f;
     }
+}
+void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
+{
     ImGuiInterface::BeginColumns(nullptr, 3, false);
     //現在FPS 
     ImGuiInterface::TextDisabled("Current");
@@ -11438,8 +11442,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
         minFPS
     );
     ImGuiInterface::EndColumns();
-    //ImGuiInterface::Spacing();
-    // Graph
+    //グラフ
     ImGuiInterface::PlotLines
     (
         "##fpsGraph",
@@ -11469,6 +11472,7 @@ Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTabl
 ========================================
 #pragma once
 #include "../ImGuiDebugger.h"
+#include "ImGuiInterface.h"
 template<typename T> struct Vector4;
 class DebugContext::ImGuiDebugger::WorkspaceWindow
 {
@@ -11478,17 +11482,20 @@ public:
 	//書き込む先のウィンドウを共有するためにパブリック
 	static inline char const* kWindowName = "--- Workspace ---";
 	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
+    static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
 private:
     struct FPSMonitor
     {
         void Show();
-        static constexpr UINT kHistorySize= 120;
+        void MeasureFPS();
+        static constexpr UINT kHistorySize = 120;
         float history[kHistorySize] = {};
-        int historyOffset = 0;
-        float updateTimer = 0.0f;
-        float averageFPS = 0.0f;
-        float minFPS = 0.0f;
-        float frameTime = 0.0f;
+        int historyOffset{};
+        float fps{};
+        float updateTimer{};
+        float averageFPS{};
+        float minFPS{};
+        float frameTime{};
         std::vector<float> samples;
     };
     FPSMonitor fpsMonitor;
@@ -12260,11 +12267,6 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "CameraDebugger.h"
-#include "../../CameraLibrary/CameraLibrary.h"
-//外部
-#include "ImGuiInterface.h"
-#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
-#include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::CameraDebugger(NexusFieldProof proof_)
 {
 }
@@ -12277,15 +12279,21 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 )
 {
 #ifndef NDEBUG
+	//ワークスペースウィンドウに作成したツールを展開する
+	workspaceWindow.ExpandDebugToolsInWorkspaceWindow
+	(
+		socketedCameraMap_,
+		cameraLibrary_
+	);
 	//ヒエラルキーウィンドウにカメラの名前を登録する
-	AddCameraNameToHierarchyWindow
+	hierarchyWindow.AddCameraNameToHierarchyWindow
 	(
 		socketedCameraMap_,
 		cameraLibrary_,
 		debugContextDiplomat_
 	);
 	//インスペクターウィンドウでフォーカスされたカメラのデバッグ表示
-	ShowCameraInfoInInspector
+	inspectorWindow.ShowCameraInfoInInspector
 	(
 		socketedCameraMap_,
 		cameraLibrary_,
@@ -12294,91 +12302,100 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 	);
 #endif
 }
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::ShowCameraInfoInInspector
-(
-	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
-	CameraLibrary& cameraLibrary_,
-	SceneDebugInterface& debugInterface_,
-	DebugContextDiplomat& debugContextDiplomat_
-)
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraDebugger.h ===
+========================================
+#pragma once
+#include "../CameraController.h"
+class CameraNodeEditor;
+class CameraContext::FrontlineSystems::CameraController::CameraDebugger
 {
-	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
-	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<CameraBehavior>
-		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
-	//名前入ってなかったらリターン
-	if(currentFocusedName.size() == 0)
-	{
-		focusedCameraName.clear();
-		focusedCamera = nullptr;
-		return;
-	}
-	//検索して名前がヒットしなくてもリターン
-	FindFocusedCamera(cameraLibrary_, currentFocusedName);
-	if (!focusedCamera) return;
-	ImGuiInterface::Window inspectorWindow
+public:
+	CameraDebugger(NexusFieldProof proof_);
+	void Update
 	(
-		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
-		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
+		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& cameraMap_,
+		CameraLibrary& cameraLibrary_,
+		SceneDebugInterface& debugInterface_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
-	//共通のカメラのデバッグ表示
-	CommonDebug(socketedCameraMap_);
-	//継承先カメラ固有のデバッグ表示
-	UniqueDebug(debugInterface_);
-}
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::UniqueDebug
-(
-	SceneDebugInterface& debugInterface_
-)
-{
-	if (ImGuiInterface::TreeNodeBool("Unique"))
+private:
+	class WorkspaceWindow
 	{
-		focusedCamera->Debug(debugInterface_);
-		ImGuiInterface::TreePop();
-	}
-}
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::CommonDebug
-(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
-{
-	//接続されているソケット名を表示
-	ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kGreen>(), GetSocketName(socketedCameraMap_).c_str());
-	//カメラ専用のトランスフォームのデバッグ表示
-	focusedCamera->DebugCameraTransform();
-}
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::FindFocusedCamera
-(
-	CameraLibrary& cameraLibrary_, 
-	std::string const& dstName_
-)
-{
-	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
-	if (focusedCameraName.size() == 0 || focusedCameraName != dstName_)
+	public:
+		WorkspaceWindow();
+		~WorkspaceWindow();
+		//ワークスペースウィンドウにカメラのツールを定義する
+		void ExpandDebugToolsInWorkspaceWindow
+		(
+			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
+			CameraLibrary& cameraLibrary_
+		);
+	private:
+		//ツール：カメラ切り替え
+		void ChangeCamera
+		(
+			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
+			CameraLibrary& cameraLibrary_
+		);
+		std::unique_ptr<CameraNodeEditor> cameraNodeEditor;
+	};
+	class HierarchyWindow
 	{
-		focusedCameraName = dstName_;
-		focusedCamera = cameraLibrary_.Export(dstName_);
-		if (!focusedCamera) return;
-	}
-}
-std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::GetSocketName
-(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
-{
-	//対象のカメラがどこのソケットに接続されているか検索する
-	std::string socketName = "";
-	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	public:
+		//ヒエラルキーウィンドウにカメラの名前を登録する
+		//ゲームオブジェクトのときと違って、母数が少ないのでカメラの更新処理とは別にここで１ループします
+		void AddCameraNameToHierarchyWindow
+		(
+			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
+			CameraLibrary& cameraLibrary_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+	};
+	class InspectorWindow
 	{
-		if (cameraConnected == focusedCamera)
-		{
-			socketName = "Socket Type: " + StructuredBufferCameraData::SocketName(socketType);
-			break;
-		}
-	}
-	if (socketName.size() == 0)
-	{
-		socketName += "Socket Type: kNone" ;
-	}
-	return socketName;
-}
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCameraNameToHierarchyWindow
+	public:
+		//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
+		void ShowCameraInfoInInspector
+		(
+			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
+			CameraLibrary& cameraLibrary_,
+			SceneDebugInterface& debugInterface_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+	private:
+		//カメラ共通のデバッグ表示
+		void CommonDebug(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
+		//継承先カメラ固有のデバッグ表示
+		void UniqueDebug(SceneDebugInterface& debugInterface_);
+		//カメラを検索する。無かったら止まるかヌルがfocusedCameraに入ります
+		void FindFocusedCamera
+		(
+			CameraLibrary& cameraLibrary_,
+			std::string const& dstName_
+		);
+		//フォーカス中のカメラのソケット名を返す
+		std::string GetSocketName(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
+		//フォーカスされているカメラとカメラ名、その接続されているソケット名のキャッシュ
+		//検索するコストを省くため
+		std::string focusedCameraName{};
+		CameraBehavior* focusedCamera = nullptr;
+	};
+	WorkspaceWindow workspaceWindow;
+	InspectorWindow inspectorWindow;
+	HierarchyWindow hierarchyWindow;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraHierarchyWindow.cpp ===
+========================================
+#include "CameraDebugger.h"
+#include "../../CameraLibrary/CameraLibrary.h"
+//外部
+#include "ImGuiInterface.h"
+#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchyWindow
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,
@@ -12408,55 +12425,145 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::AddCamer
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraDebugger.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraInspectorWindow.cpp ===
 ========================================
-#pragma once
-#include "../CameraController.h"
-class CameraContext::FrontlineSystems::CameraController::CameraDebugger
+#include "CameraDebugger.h"
+#include "../../CameraLibrary/CameraLibrary.h"
+//外部
+#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::ShowCameraInfoInInspector
+(
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	CameraLibrary& cameraLibrary_,
+	SceneDebugInterface& debugInterface_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
-public:
-	CameraDebugger(NexusFieldProof proof_);
-	void Update
+	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<CameraBehavior>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	//名前入ってなかったらリターン
+	if (currentFocusedName.size() == 0)
+	{
+		focusedCameraName.clear();
+		focusedCamera = nullptr;
+		return;
+	}
+	//検索して名前がヒットしなくてもリターン
+	FindFocusedCamera(cameraLibrary_, currentFocusedName);
+	if (!focusedCamera) return;
+	ImGuiInterface::Window inspectorWindow
 	(
-		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& cameraMap_,
-		CameraLibrary& cameraLibrary_,
-		SceneDebugInterface& debugInterface_,
-		DebugContextDiplomat& debugContextDiplomat_
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
 	);
-private:
-	//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
-	void ShowCameraInfoInInspector
-	(
-		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
-		CameraLibrary& cameraLibrary_,
-		SceneDebugInterface& debugInterface_,
-		DebugContextDiplomat& debugContextDiplomat_
-	);
-	//ヒエラルキーウィンドウにカメラの名前を登録する
-	//ゲームオブジェクトのときと違って、母数が少ないのでカメラの更新処理とは別にここで１ループします
-	void AddCameraNameToHierarchyWindow
-	(
-		std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
-		CameraLibrary& cameraLibrary_,
-		DebugContextDiplomat& debugContextDiplomat_
-	);
-	//カメラ共通のデバッグ表示
-	void CommonDebug(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
+	//共通のカメラのデバッグ表示
+	CommonDebug(socketedCameraMap_);
 	//継承先カメラ固有のデバッグ表示
-	void UniqueDebug(SceneDebugInterface& debugInterface_);
-	//カメラを検索する。無かったら止まるかヌルがfocusedCameraに入ります
-	void FindFocusedCamera
+	UniqueDebug(debugInterface_);
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::UniqueDebug
+(
+	SceneDebugInterface& debugInterface_
+)
+{
+	if (ImGuiInterface::TreeNodeBool("Unique"))
+	{
+		focusedCamera->Debug(debugInterface_);
+		ImGuiInterface::TreePop();
+	}
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::CommonDebug
+(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
+{
+	//接続されているソケット名を表示
+	ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kGreen>(), GetSocketName(socketedCameraMap_).c_str());
+	//カメラ専用のトランスフォームのデバッグ表示
+	focusedCamera->DebugCameraTransform();
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::FindFocusedCamera
+(
+	CameraLibrary& cameraLibrary_,
+	std::string const& dstName_
+)
+{
+	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
+	if (focusedCameraName.size() == 0 || focusedCameraName != dstName_)
+	{
+		focusedCameraName = dstName_;
+		focusedCamera = cameraLibrary_.Export(dstName_);
+		if (!focusedCamera) return;
+	}
+}
+std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::GetSocketName
+(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_)
+{
+	//対象のカメラがどこのソケットに接続されているか検索する
+	std::string socketName = "";
+	for (auto& [socketType, cameraConnected] : socketedCameraMap_)
+	{
+		if (cameraConnected == focusedCamera)
+		{
+			socketName = "Socket Type: " + StructuredBufferCameraData::SocketName(socketType);
+			break;
+		}
+	}
+	if (socketName.size() == 0)
+	{
+		socketName += "Socket Type: kNone";
+	}
+	return socketName;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraController\CameraDebugger\CameraWorkspaceWindow.cpp ===
+========================================
+#include "CameraDebugger.h"
+#include "../../CameraLibrary/CameraLibrary.h"
+//外部
+#include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+#include "../../../../../../../External/AI/ImGui/CameraNodeEditor.h"
+CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::WorkspaceWindow()
+{
+	cameraNodeEditor = std::make_unique<CameraNodeEditor>();
+	Logger::Log("Instantiate: cameraNodeEditor ", "CameraWorkspaceWindow.cpp");
+}
+CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::~WorkspaceWindow()
+{
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::ExpandDebugToolsInWorkspaceWindow
+(
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	CameraLibrary& cameraLibrary_
+)
+{
+	ImGuiInterface::Window workspaceWindow
 	(
-		CameraLibrary& cameraLibrary_,
-		std::string const& dstName_
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
 	);
-	//フォーカス中のカメラのソケット名を返す
-	std::string GetSocketName(std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_);
-	//フォーカスされているカメラとカメラ名、その接続されているソケット名のキャッシュ
-	//検索するコストを省くため
-	std::string focusedCameraName{};
-	CameraBehavior* focusedCamera = nullptr;
-};
+	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+	{
+		if (ImGuiInterface::BeginTabItemBool("CameraTools"))
+		{
+			//カメラ切り替え
+			ChangeCamera(socketedCameraMap_, cameraLibrary_);
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+}
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::ChangeCamera
+(
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
+	CameraLibrary& cameraLibrary_
+)
+{
+	auto& cameraMap = cameraLibrary_.RefCameraLibrary();
+	cameraNodeEditor->Draw(cameraMap, socketedCameraMap_);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContextRuntime\CameraDataBatcher\CameraDataBatcher.cpp ===
@@ -22407,9 +22514,6 @@ GameObjectBehavior* GameObjectContext::FrontlineSystems::GameObjController::ObjD
 {
 	return objLibrary_.RefSortedObjContainer()[dstObjIndex_name.first];
 }
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ResetThisFramework(GameObjectBehavior* obj_)
-{
-}
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::CallObjDebugFunc(GameObjectBehavior* obj_, SceneDebugInterface& debugInterface_)
 {
 	if (ImGuiInterface::TreeNodeBool("Unique"))
@@ -22490,8 +22594,6 @@ private:
 	bool FindFocusedObjName(std::string const& dst_, ObjLibrary& objLibrary_);
 	//インデックスからオブジェクトのポインタを取得
 	GameObjectBehavior* AccessObj(ObjLibrary& objLibrary_);
-	//初回検索時にこちらのデバッグ用変数の初期化をしたいので
-	void ResetThisFramework(GameObjectBehavior* obj_);
 	//ゲームオブジェクト共通のパラメーターのデバッグ
 	void CommonDebug(GameObjectBehavior* obj_);
 	//ゲームオブジェクトのDebug()を呼ぶ
@@ -30336,5 +30438,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 620
-Effective Lines  : 22416
+Total Files      : 623
+Effective Lines  : 22493

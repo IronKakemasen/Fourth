@@ -21,8 +21,6 @@ private:
 	bool FindFocusedObjName(std::string const& dst_, ObjLibrary& objLibrary_);
 	//インデックスからオブジェクトのポインタを取得
 	GameObjectBehavior* AccessObj(ObjLibrary& objLibrary_);
-	//初回検索時にこちらのデバッグ用変数の初期化をしたいので
-	void ResetThisFramework(GameObjectBehavior* obj_);
 
 
 	//ゲームオブジェクト共通のパラメーターのデバッグ
