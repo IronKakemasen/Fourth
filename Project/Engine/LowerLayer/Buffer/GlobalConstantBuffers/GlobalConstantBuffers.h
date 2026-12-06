@@ -22,7 +22,7 @@ public:
 	void Import
 	(
 		Local_ImportLicence licence_,
-		std::string const bufferName_,
+		std::string const& bufferName_,
 		const uint8_t bindSlot_ , 
 		DoubleVirtualGPUAddress doubleVirtualGPUAddress_
 	);

@@ -55,9 +55,13 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Workspac
 	CameraLibrary& cameraLibrary_
 )
 {
+#ifndef NDEBUG
+
 	auto& cameraMap = cameraLibrary_.RefCameraLibrary();
 
 	cameraNodeEditor->Draw(cameraMap, socketedCameraMap_);
+
+#endif // !NDEBUG
 
 }
 

@@ -8,7 +8,7 @@ using namespace RenderPassComponent ;
 void PSO_InfoOutputter::OutputGraphicsPSOInfo
 (
 	PipelineStateDesc::Graphics& srcDesc_,
-	std::string debugName_
+	std::string const& debugName_
 )
 {
 	debugName = "< " + debugName_ + " >";

@@ -25,7 +25,7 @@ private:
 	//データのコピーは他者にやってもらいたいから、バッファユニークIDを渡す
 	std::pair<BufferUniqueID, ConstantBuffer*> Create
 	(
-		std::string name_,
+		std::string const& name_,
 		UINT const realDataSize_, 
 		UINT const bindSlot_
 	);

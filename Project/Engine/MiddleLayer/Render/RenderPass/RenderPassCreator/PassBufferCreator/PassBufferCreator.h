@@ -7,7 +7,7 @@ class RenderContext::RenderPassCreator::PassBufferCreator
 
 	static void CreateBuffer
 	(
-		std::string const passName_,
+		std::string const& passName_,
 		PassDesc& desc_,
 		std::unordered_map<std::string, BufferUniqueID>& passBufferCache_,
 		std::unordered_map<std::string, RequiredBufferInfo::ColorBuffer*>& colorBufferInfosMapCache_,

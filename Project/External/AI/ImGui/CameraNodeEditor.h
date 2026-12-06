@@ -1,6 +1,12 @@
 #pragma once
+
+#ifndef NDEBUG
+
 #include "../../../Assets/Shared/StructuredBufferCameraData.h"
 #include "../../../Engine/LowerLayer/DebugSystem/ImGuiDebugger/ImGuiInclude.h"
+
+#endif // !NDEBUG
+
 
 
 
@@ -11,7 +17,7 @@
 
 
 class CameraBehavior;
-
+    
 class CameraNodeEditor
 {
 #ifndef NDEBUG

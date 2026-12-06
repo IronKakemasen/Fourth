@@ -5,8 +5,7 @@
 //外部
 #include "../../../../../LowerLayer/Buffer/BufferCreateTools/BufferCreator.h"
 #include "../../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/ColorBuffer/ColorBuffer.h"
-#include "../../../../../LowerLayer/Buffer/BufferDefinition/BufferDescriptions/ColorBufferDescription/ColorBufferDescription.h"
-#include "../../../../../LowerLayer/Buffer/BufferDefinition/BufferDescriptions/DepthStencilBufferDescription/DepthStencilBufferDescription.h"
+#include "../../../../../LowerLayer/Buffer/BufferDefinition/AllBufferDescsInclude.h"
 #include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferContextDiplomat.h"
 #include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLender.h"
 #include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLenderLicence.h"
@@ -18,7 +17,7 @@ namespace
 
 void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 (
-	std::string const passName_,
+	std::string const& passName_,
 	PassDesc& desc_,
 	std::unordered_map<std::string, BufferUniqueID>& passBufferCache_,
 	std::unordered_map<std::string, RequiredBufferInfo::ColorBuffer*>& colorBufferInfosMapCache_,

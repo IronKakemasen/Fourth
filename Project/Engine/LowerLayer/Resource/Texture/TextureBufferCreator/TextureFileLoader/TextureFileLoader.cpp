@@ -11,7 +11,11 @@ namespace
 }
 
 
-DirectX::ScratchImage TextureContext::TextureBufferCreator::TextureFileLoader::LoadTextureFile(std::string const filePath_, TextureComponent::TextureType textureType_)
+DirectX::ScratchImage TextureContext::TextureBufferCreator::TextureFileLoader::LoadTextureFile
+(
+	std::string const& filePath_, 
+	TextureComponent::TextureType textureType_
+)
 {
 	CheckExtension(filePath_);
 
@@ -41,8 +45,10 @@ DirectX::ScratchImage TextureContext::TextureBufferCreator::TextureFileLoader::L
 	return image;
 }
 
-void TextureContext::TextureBufferCreator::TextureFileLoader::CheckExtension(std::string const filePath_)
+void TextureContext::TextureBufferCreator::TextureFileLoader::CheckExtension(std::string const& filePath_)
 {
+#ifdef _DEBUG
+
 	if
 	(
 		!StringProcessing::CheckFileExtension(filePath_, ".dds") &&
@@ -51,6 +57,9 @@ void TextureContext::TextureBufferCreator::TextureFileLoader::CheckExtension(std
 	{
 		ErrorMessageOutput::Assert::OutputError(filePath_ + "のファイル指定子がdds以外っす", fileName);
 	}
+
+#endif // _DEBUG
+
 }
 
 DirectX::DDS_FLAGS TextureContext::TextureBufferCreator::TextureFileLoader::DDS_FLAGS_Table(TextureComponent::TextureType textureType_)

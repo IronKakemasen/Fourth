@@ -108,13 +108,12 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::MeasureFPS()
     {
         if (!samples.empty())
         {
-            averageFPS =
-                std::accumulate
-                (
-                    samples.begin(),
-                    samples.end(),
-                    0.0f
-                ) / samples.size();
+            averageFPS = std::accumulate
+            (
+                samples.begin(),
+                samples.end(),
+                0.0f
+            ) / samples.size();
 
             minFPS = *std::min_element
             (
