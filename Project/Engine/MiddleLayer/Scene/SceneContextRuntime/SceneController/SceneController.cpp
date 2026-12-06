@@ -23,7 +23,7 @@ void SceneContext::ScenePipeline::SceneController::Run(DebugContextDiplomat& deb
 void SceneContext::ScenePipeline::SceneController::ChangeScene(std::string const& next_)
 {
 	curScene = sceneLib.Export(next_);
-	Logger::Log("Changed Scene To  " + next_, "SceneController.cpp");
+	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + next_);
 }
 
 SceneBehavior::Output const& SceneContext::ScenePipeline::SceneController::WatchCurrentSceneOutput()const

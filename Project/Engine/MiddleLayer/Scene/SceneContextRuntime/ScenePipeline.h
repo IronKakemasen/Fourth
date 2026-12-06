@@ -18,6 +18,8 @@ class SceneContext::ScenePipeline
 	class SceneDataBatchingPlace;
 	//シーンのユニークを保管
 	class SceneLibrary;
+	//シーンの前線システム
+	class FrontlineSystems;
 
 public:
 

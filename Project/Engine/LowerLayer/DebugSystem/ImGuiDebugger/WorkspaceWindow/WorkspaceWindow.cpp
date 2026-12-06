@@ -18,24 +18,24 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 {
 #ifndef NDEBUG
 
-	//ウィンドウの位置とサイズを決定
-	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kWorkspaceWindowRateX, ImGuiLayout::kWorkspaceWindowRateY);
-	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kWorkspaceWindowPosX, ImGuiLayout::kWorkspaceWindowPosY);
+    //ウィンドウの位置とサイズを決定
+    ImGuiInterface::SetNextWindowSize(ImGuiLayout::kWorkspaceWindowRateX, ImGuiLayout::kWorkspaceWindowRateY);
+    ImGuiInterface::SetNextWindowPos(ImGuiLayout::kWorkspaceWindowPosX, ImGuiLayout::kWorkspaceWindowPosY);
 
-	//最終描画結果をImGUiウィンドウで描画
-	ImGuiInterface::Window window
-	(
-		kWindowName,
-		ImGuiInterface::WindowAttach::kNoMove     |
-		ImGuiInterface::WindowAttach::kNoCollapse |
-		ImGuiInterface::WindowAttach::kNoResize
-	);
+    //最終描画結果をImGUiウィンドウで描画
+    ImGuiInterface::Window window
+    (
+        kWindowName,
+        ImGuiInterface::WindowAttach::kNoMove |
+        ImGuiInterface::WindowAttach::kNoCollapse |
+        ImGuiInterface::WindowAttach::kNoResize
+    );
 
     //フレームの計測を行う
     fpsMonitor.MeasureFPS();
 
-	//こちら側で制御するタブの表示
-	DefaultTabs();
+    //こちら側で制御するタブの表示
+    DefaultTabs();
 
 #endif // !NDEBUG
 
@@ -45,8 +45,8 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 {
 
-	if (ImGuiInterface::BeginTabBarBool(kTabBarName))
-	{
+    if (ImGuiInterface::BeginTabBarBool(kTabBarName))
+    {
         if (ImGuiInterface::BeginTabItemBool("Log"))
         {
             ShowConsoleLog();
@@ -55,36 +55,36 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 
         }
 
-		if (ImGuiInterface::BeginTabItemBool("Performance"))
-		{
-			//フレーム時間の描画
+        if (ImGuiInterface::BeginTabItemBool("Performance"))
+        {
+            //フレーム時間の描画
             fpsMonitor.Show();
 
-			ImGuiInterface::EndTabItem();
-		}
-		ImGuiInterface::EndTabBar();
-	}
+            ImGuiInterface::EndTabItem();
+        }
+        ImGuiInterface::EndTabBar();
+    }
 }
 
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
 
-	//ログコンソールの描画
-	ImGuiInterface::BeginChild("Log");
+    //ログコンソールの描画
+    ImGuiInterface::BeginChild("Log");
 
-	for(auto const& log: consoleLogs)
-	{
-		ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
-	}
+    for (auto const& log : consoleLogs)
+    {
+        ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
+    }
 
-	//スクロールの下端を見るように
-	if (ImGuiInterface::IsScrollAtBottom())
-	{
-		ImGuiInterface::ScrollToBottom();
-	}
+    //スクロールの下端を見るように
+    if (ImGuiInterface::IsScrollAtBottom())
+    {
+        ImGuiInterface::ScrollToBottom();
+    }
 
-	ImGuiInterface::EndChild();
+    ImGuiInterface::EndChild();
 
 }
 
@@ -95,11 +95,9 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::MeasureFPS()
 
     fps = 1.0f / dt;
 
-    // FPS History
     history[historyOffset] = fps;
     historyOffset = (historyOffset + 1) % kHistorySize;
 
-    // Statistics
     updateTimer += dt;
 
     samples.push_back(fps);
@@ -132,7 +130,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
 {
     ImGuiInterface::BeginColumns(nullptr, 3, false);
 
-    
+
     //現在FPS 
     ImGuiInterface::TextDisabled("Current");
     ImGuiInterface::TextColoredFormatable
@@ -185,13 +183,13 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
 
 Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
 {
-	static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
-	{
-		ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
+    static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
+    {
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>()
     };
 
-	return colTable[(UINT)priority_];
+    return colTable[(UINT)priority_];
 }
 
