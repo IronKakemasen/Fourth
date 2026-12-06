@@ -8,7 +8,7 @@ class Logger
 
 public:
 
-	enum class Priority
+	enum Priority
 	{
 		kInfo,
 		kWarning,

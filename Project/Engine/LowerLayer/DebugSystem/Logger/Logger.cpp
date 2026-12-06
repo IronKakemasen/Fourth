@@ -123,7 +123,7 @@ void Logger::ConsoleLog(std::string const& message_, const std::string& fileName
 	priority_Message.first = priority;
 
 	priority_Message.second = message_;
-	if (fileName_.size() > 0) priority_Message.second = message_ + "(" + fileName_ + ")";
+	if (fileName_.size() > 0) priority_Message.second = message_ + "    ( " + fileName_ + " )";
 
 
 	consoleLogTexts.push_back(std::move(priority_Message));
