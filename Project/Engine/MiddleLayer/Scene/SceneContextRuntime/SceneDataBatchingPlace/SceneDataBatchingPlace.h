@@ -10,7 +10,7 @@ public:
 	void BatchingPlace
 	(
 		UINT const frameIndex_,
-		SceneController const& sceneController_,
+		SceneBehavior::Output const& sceneOutput_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,

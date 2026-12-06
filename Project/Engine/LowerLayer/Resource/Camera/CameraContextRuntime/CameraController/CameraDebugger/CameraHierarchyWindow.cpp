@@ -7,7 +7,7 @@
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 
 
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchyWindow
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchy
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,

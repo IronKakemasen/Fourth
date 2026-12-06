@@ -1,5 +1,5 @@
 #pragma once
-
+#include "../../../SceneContext.h"
 
 
 //外部
@@ -16,13 +16,15 @@ public:
 	enum class SystemTag
 	{
 		kGameObject,
-		kCamera
+		kCamera,
+		kScene
 	};
 
 	SceneRuntimeInterface
 	(
 		CameraContext::FrontlineSystems& cameraSystems_,
-		GameObjectContext::FrontlineSystems& gameObjSystems_
+		GameObjectContext::FrontlineSystems& gameObjSystems_,
+		SceneContext::FrontlineSystems& sceneSystems_
 	);
 
 	template<SystemTag tag>
@@ -33,12 +35,28 @@ public:
 
 private:
 
-	struct GameObject
+	class Scene
 	{
+	public:
+
+		Scene(SceneContext::FrontlineSystems& sceneSystems_);
+
+		//シーンを切り替える
+		void ChangeScene(std::string const& sceneName_);
+
+	private:
+
+		SceneContext::FrontlineSystems& sceneFrontlineSystems;
+	};
+
+	class GameObject
+	{
+	public:
+
 		GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_);
 
 		//オブジェを名前から検索する
-		//単一バージョン
+		//単一バージョン(ぶっちゃけイランと思うが)
 		GameObjectBehavior* FindAnObject(std::string const& objName_);
 		//複数バージョン
 		std::vector<GameObjectBehavior*>& FindObjects(std::string const& objName_);
@@ -47,16 +65,17 @@ private:
 		GameObjectContext::FrontlineSystems& gameObjSystems;
 	};
 
-	struct Camera
+	class Camera
 	{
+	public:
+
 		Camera(CameraContext::FrontlineSystems& cameraSystems_);
 
-		//カメラ切り替えコマンドを返す
-		//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
+		//カメラを目的のソケットへ接続する
 		template<StructuredBufferCameraData::SocketTag dstSocket>
-		[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+		void ConnectCameraToSocket(std::string const& cameraName_)
 		{
-			return cameraSystems.GetCmdConnectCamera<dstSocket>();
+			cameraSystems.ConnectCameraToSocket<dstSocket>(cameraName_);
 		}
 
 	private:
@@ -70,7 +89,8 @@ private:
 	std::tuple
 	<
 		std::unique_ptr<Camera>,
-		std::unique_ptr<GameObject>
+		std::unique_ptr<GameObject>,
+		std::unique_ptr<Scene>
 	> systems;
 
 };
@@ -85,4 +105,10 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kCamera>
 {
 	using ClassType = Camera;
+};
+
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kScene>
+{
+	using ClassType = Scene;
 };

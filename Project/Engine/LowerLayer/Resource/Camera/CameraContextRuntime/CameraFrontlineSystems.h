@@ -14,8 +14,6 @@ class CameraContext::FrontlineSystems
 
 public:
 
-	template<StructuredBufferCameraData::SocketTag dstSocket_>
-	using CmdConnectCamera = std::function<void(std::string const&)>;
 
 	FrontlineSystems(NexusFieldProof proof_, CameraCreator& cameraCreator_);
 	~FrontlineSystems();
@@ -53,7 +51,7 @@ public:
 
 	//カメラ接続の変更するコマンドを返す
 	template<StructuredBufferCameraData::SocketTag dstSocket>
-	CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+	void ConnectCameraToSocket(std::string cameraName_)
 	{
 		static_assert
 		(
@@ -61,10 +59,7 @@ public:
 			"do not select kCount at GetCmdConnectCamera()"
 		);
 
-		return [this](std::string const& dstCamera_)
-		{
-			Connect<dstSocket>(dstCamera_);
-		};
+		Connect<dstSocket>(cameraName_);
 	}
 
 	//カメラのアップデート

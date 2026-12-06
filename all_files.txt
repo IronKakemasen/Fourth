@@ -5078,7 +5078,7 @@ void BufferContext::GlobalConstantBuffers::PackRuntimeContainer(NexusFieldProof 
 void BufferContext::GlobalConstantBuffers::Import
 (
 	Local_ImportLicence licence_,
-	std::string const bufferName_,
+	std::string const& bufferName_,
 	const uint8_t bindSlot_,
 	DoubleVirtualGPUAddress doubleVirtualGPUAddress_
 ) 
@@ -5112,7 +5112,7 @@ public:
 	void Import
 	(
 		Local_ImportLicence licence_,
-		std::string const bufferName_,
+		std::string const& bufferName_,
 		const uint8_t bindSlot_ , 
 		DoubleVirtualGPUAddress doubleVirtualGPUAddress_
 	);
@@ -5155,7 +5155,7 @@ BufferContext::GlobalConstantBufferCreator::GlobalConstantBufferCreator
 }
 std::pair<BufferUniqueID, ConstantBuffer*> BufferContext::GlobalConstantBufferCreator::Create
 (
-	std::string name_, 
+	std::string const& name_,
 	UINT const realDataSize_, 
 	UINT const bindSlot_
 )
@@ -5177,7 +5177,7 @@ std::pair<BufferUniqueID, ConstantBuffer*> BufferContext::GlobalConstantBufferCr
 }
 BufferContextCmds::CreateCBufferCmd BufferContext::GlobalConstantBufferCreator::ProvideCreateCBufferCmd(ProviderKey key_)
 {
-	return [this](std::string name_, UINT const realDataSize_, UINT const bindSlot_)
+	return [this](std::string const& name_, UINT const realDataSize_, UINT const bindSlot_)
 	{
 		return Create(name_, realDataSize_, bindSlot_);
 	};
@@ -5205,7 +5205,7 @@ private:
 	//データのコピーは他者にやってもらいたいから、バッファユニークIDを渡す
 	std::pair<BufferUniqueID, ConstantBuffer*> Create
 	(
-		std::string name_,
+		std::string const& name_,
 		UINT const realDataSize_, 
 		UINT const bindSlot_
 	);
@@ -10348,7 +10348,7 @@ private:
 	//回収した名簿をクリアする
 	void ClearNameLists();
 	char const* kHierarchyWindowName	= "--- Hierarchy ---";
-	char const* kActiveListWindowName	= "     [Active]";
+	char const* kActiveListWindowName	= "    [Active]";
 	char const* kInActiveListWindowName	= "   [InActive]";
 	static float constexpr kChildWIndowHeight = 278.5f;
 	std::array<std::vector<std::string const*> ,UINT(HierarchyDealClasses::kCount)>  activeListArr;
@@ -11331,66 +11331,64 @@ DebugContext::ImGuiDebugger::WorkspaceWindow::WorkspaceWindow(NexusFieldProof pr
 void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 {
 #ifndef NDEBUG
-	//ウィンドウの位置とサイズを決定
-	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kWorkspaceWindowRateX, ImGuiLayout::kWorkspaceWindowRateY);
-	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kWorkspaceWindowPosX, ImGuiLayout::kWorkspaceWindowPosY);
-	//最終描画結果をImGUiウィンドウで描画
-	ImGuiInterface::Window window
-	(
-		kWindowName,
-		ImGuiInterface::WindowAttach::kNoMove     |
-		ImGuiInterface::WindowAttach::kNoCollapse |
-		ImGuiInterface::WindowAttach::kNoResize
-	);
+    //ウィンドウの位置とサイズを決定
+    ImGuiInterface::SetNextWindowSize(ImGuiLayout::kWorkspaceWindowRateX, ImGuiLayout::kWorkspaceWindowRateY);
+    ImGuiInterface::SetNextWindowPos(ImGuiLayout::kWorkspaceWindowPosX, ImGuiLayout::kWorkspaceWindowPosY);
+    //最終描画結果をImGUiウィンドウで描画
+    ImGuiInterface::Window window
+    (
+        kWindowName,
+        ImGuiInterface::WindowAttach::kNoMove |
+        ImGuiInterface::WindowAttach::kNoCollapse |
+        ImGuiInterface::WindowAttach::kNoResize
+    );
     //フレームの計測を行う
     fpsMonitor.MeasureFPS();
-	//こちら側で制御するタブの表示
-	DefaultTabs();
+    //こちら側で制御するタブの表示
+    DefaultTabs();
 #endif // !NDEBUG
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 {
-	if (ImGuiInterface::BeginTabBarBool(kTabBarName))
-	{
+    if (ImGuiInterface::BeginTabBarBool(kTabBarName))
+    {
         if (ImGuiInterface::BeginTabItemBool("Log"))
         {
             ShowConsoleLog();
             ImGuiInterface::EndTabItem();
         }
-		if (ImGuiInterface::BeginTabItemBool("Performance"))
-		{
-			//フレーム時間の描画
+        if (ImGuiInterface::BeginTabItemBool("Performance"))
+        {
+            //フレーム時間の描画
             fpsMonitor.Show();
-			ImGuiInterface::EndTabItem();
-		}
-		ImGuiInterface::EndTabBar();
-	}
+            ImGuiInterface::EndTabItem();
+        }
+        ImGuiInterface::EndTabBar();
+    }
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
-	//ログコンソールの描画
-	ImGuiInterface::BeginChild("Log");
-	for(auto const& log: consoleLogs)
-	{
-		ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
-	}
-	//スクロールの下端を見るように
-	if (ImGuiInterface::IsScrollAtBottom())
-	{
-		ImGuiInterface::ScrollToBottom();
-	}
-	ImGuiInterface::EndChild();
+    //ログコンソールの描画
+    ImGuiInterface::BeginChild("Log");
+    for (auto const& log : consoleLogs)
+    {
+        ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
+    }
+    //スクロールの下端を見るように
+    if (ImGuiInterface::IsScrollAtBottom())
+    {
+        ImGuiInterface::ScrollToBottom();
+    }
+    ImGuiInterface::EndChild();
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::MeasureFPS()
 {
     float dt = ImGuiInterface::GetDeltaTime();
     if (dt == 0.0f) return;
     fps = 1.0f / dt;
-    // FPS History
     history[historyOffset] = fps;
     historyOffset = (historyOffset + 1) % kHistorySize;
-    // Statistics
     updateTimer += dt;
     samples.push_back(fps);
     if (updateTimer >= 1.0f)
@@ -11457,13 +11455,13 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
 }
 Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
 {
-	static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
-	{
-		ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
+    static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
+    {
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>()
     };
-	return colTable[(UINT)priority_];
+    return colTable[(UINT)priority_];
 }
 
 ========================================
@@ -11598,7 +11596,7 @@ void Logger::ConsoleLog(std::string const& message_, const std::string& fileName
 	std::pair<Priority, std::string> priority_Message;
 	priority_Message.first = priority;
 	priority_Message.second = message_;
-	if (fileName_.size() > 0) priority_Message.second = message_ + "(" + fileName_ + ")";
+	if (fileName_.size() > 0) priority_Message.second = message_ + "    ( " + fileName_ + " )";
 	consoleLogTexts.push_back(std::move(priority_Message));
 	if (consoleLogTexts.size() > kMaxSizeOfConsoleLogTexts)
 	{
@@ -11626,7 +11624,7 @@ class Logger
 {
 	friend class DebugContext;
 public:
-	enum class Priority
+	enum Priority
 	{
 		kInfo,
 		kWarning,
@@ -12102,6 +12100,7 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 	);
 #endif // _DEBUG
 	cameraController->Connect<socket>(dstCamera);
+	Logger::ConsoleLog<Logger::kInfo>("Connected " + name_ + " -> " + StructuredBufferCameraData::SocketName(socket));
 }
 template
 void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>(std::string const& name_);
@@ -12120,8 +12119,6 @@ class CameraContext::FrontlineSystems
 	//カメラのアップデートを読んだり、デバッグ操作などを行う
 	class CameraController;
 public:
-	template<StructuredBufferCameraData::SocketTag dstSocket_>
-	using CmdConnectCamera = std::function<void(std::string const&)>;
 	FrontlineSystems(NexusFieldProof proof_, CameraCreator& cameraCreator_);
 	~FrontlineSystems();
 	//カメラの作成
@@ -12150,17 +12147,14 @@ public:
 	}
 	//カメラ接続の変更するコマンドを返す
 	template<StructuredBufferCameraData::SocketTag dstSocket>
-	CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+	void ConnectCameraToSocket(std::string cameraName_)
 	{
 		static_assert
 		(
 			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
 			"do not select kCount at GetCmdConnectCamera()"
 		);
-		return [this](std::string const& dstCamera_)
-		{
-			Connect<dstSocket>(dstCamera_);
-		};
+		Connect<dstSocket>(cameraName_);
 	}
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
@@ -12277,20 +12271,20 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 {
 #ifndef NDEBUG
 	//ワークスペースウィンドウに作成したツールを展開する
-	workspaceWindow.ExpandDebugToolsInWorkspaceWindow
+	workspaceWindow.ExpandDebugToolsInWindow
 	(
 		socketedCameraMap_,
 		cameraLibrary_
 	);
 	//ヒエラルキーウィンドウにカメラの名前を登録する
-	hierarchyWindow.AddCameraNameToHierarchyWindow
+	hierarchyWindow.AddCameraNameToHierarchy
 	(
 		socketedCameraMap_,
 		cameraLibrary_,
 		debugContextDiplomat_
 	);
 	//インスペクターウィンドウでフォーカスされたカメラのデバッグ表示
-	inspectorWindow.ShowCameraInfoInInspector
+	inspectorWindow.ShowCameraInfoInInWindow
 	(
 		socketedCameraMap_,
 		cameraLibrary_,
@@ -12323,8 +12317,8 @@ private:
 	public:
 		WorkspaceWindow();
 		~WorkspaceWindow();
-		//ワークスペースウィンドウにカメラのツールを定義する
-		void ExpandDebugToolsInWorkspaceWindow
+		//ワークスペースウィンドウにカメラのツールを展開する
+		void ExpandDebugToolsInWindow
 		(
 			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 			CameraLibrary& cameraLibrary_
@@ -12343,7 +12337,7 @@ private:
 	public:
 		//ヒエラルキーウィンドウにカメラの名前を登録する
 		//ゲームオブジェクトのときと違って、母数が少ないのでカメラの更新処理とは別にここで１ループします
-		void AddCameraNameToHierarchyWindow
+		void AddCameraNameToHierarchy
 		(
 			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 			CameraLibrary& cameraLibrary_,
@@ -12354,7 +12348,7 @@ private:
 	{
 	public:
 		//フォーカスされたカメラの情報をインスペクターウィンドウに描画する
-		void ShowCameraInfoInInspector
+		void ShowCameraInfoInInWindow
 		(
 			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 			CameraLibrary& cameraLibrary_,
@@ -12392,7 +12386,7 @@ private:
 //外部
 #include "ImGuiInterface.h"
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchyWindow
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchy
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,
@@ -12429,7 +12423,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Hierarch
 //外部
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::ShowCameraInfoInInspector
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::ShowCameraInfoInInWindow
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_,
@@ -12530,7 +12524,7 @@ CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWind
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::~WorkspaceWindow()
 {
 }
-void CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::ExpandDebugToolsInWorkspaceWindow
+void CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::ExpandDebugToolsInWindow
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 	CameraLibrary& cameraLibrary_
@@ -12543,7 +12537,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Workspac
 	);
 	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
 	{
-		if (ImGuiInterface::BeginTabItemBool("CameraTools"))
+		if (ImGuiInterface::BeginTabItemBool("Camera"))
 		{
 			//カメラ切り替え
 			ChangeCamera(socketedCameraMap_, cameraLibrary_);
@@ -12779,6 +12773,7 @@ private:
 #include "../CameraStructure/CameraTransform/CameraTransform.h"
 #include "../CameraStructure/CameraDesc/CameraDesc.h"
 #include "../../../../MiddleLayer/Scene/SceneStructure/AllSceneInterfaceInclude.h"
+using namespace StructuredBufferCameraData;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraStructure\CameraBehavior.cpp ===
@@ -15290,7 +15285,7 @@ ModelContext::ModelDataCreator::MeshDataBufferCreator::CreateMeshDataBuffer
     ///メッシュデータのバッファユニークID群のコンテナ
     std::vector<MeshDataBufferUniqueIDGroup> meshDataBufferUniqueIDContainer;
     //バッファディスクを作り、それをもとにバッファを生成してユニークIDを返す
-    auto tmpCreateBufferFunc = [bufferCreator_]<typename DataType>(size_t size_, std::string meshDataKey_, std::string bufferName_)
+    auto tmpCreateBufferFunc = [bufferCreator_]<typename DataType>(size_t size_, std::string const& meshDataKey_, std::string const& bufferName_)
     {
         std::string bufferName = meshDataKey_ + "<" + bufferName_ + ">";
         StaticStructuredBufferDescription desc(sizeof(DataType), (UINT)size_, 0);
@@ -18851,7 +18846,7 @@ using namespace RenderPassComponent ;
 void PSO_InfoOutputter::OutputGraphicsPSOInfo
 (
 	PipelineStateDesc::Graphics& srcDesc_,
-	std::string debugName_
+	std::string const& debugName_
 )
 {
 	debugName = "< " + debugName_ + " >";
@@ -18989,7 +18984,7 @@ public:
 	void OutputGraphicsPSOInfo
 	(
 		PipelineStateDesc::Graphics& srcDesc_, 
-		std::string debugName_
+		std::string const& debugName_
 	);
 private:
 	std::string debugName;
@@ -20681,7 +20676,7 @@ class TextureContext::TextureBufferCreator::GlobalConstantBufferPackager
 #include "../../../../Buffer/BufferContextDiplomat/BufferDiplomatIncludes.h"
 SRVHeapIndex TextureContext::TextureBufferCreator::BufferAssembler::AssembleTexture2DBuffer
 (
-	std::string const name_,
+	std::string const& name_,
 	DirectX::ScratchImage& scratchImage_,
 	Texture2DState const& texture2DState_,
 	BufferContextDiplomat& bufferContextDiplomat_
@@ -20722,7 +20717,7 @@ class TextureContext::TextureBufferCreator::BufferAssembler
 	friend class TextureBufferCreator;
 	static SRVHeapIndex AssembleTexture2DBuffer
 	(
-		std::string const name_,
+		std::string const& name_,
 		DirectX::ScratchImage& scratchImage_,
 		Texture2DState const& texture2DState_,
 		BufferContextDiplomat& bufferContextDiplomat_
@@ -20808,7 +20803,11 @@ namespace
 {
 	auto const fileName = "TextureFileLoader.cpp";
 }
-DirectX::ScratchImage TextureContext::TextureBufferCreator::TextureFileLoader::LoadTextureFile(std::string const filePath_, TextureComponent::TextureType textureType_)
+DirectX::ScratchImage TextureContext::TextureBufferCreator::TextureFileLoader::LoadTextureFile
+(
+	std::string const& filePath_, 
+	TextureComponent::TextureType textureType_
+)
 {
 	CheckExtension(filePath_);
 	DirectX::ScratchImage image{};
@@ -20831,8 +20830,9 @@ DirectX::ScratchImage TextureContext::TextureBufferCreator::TextureFileLoader::L
 	Logger::Log("Load TextureFile: " + filePath_, fileName);
 	return image;
 }
-void TextureContext::TextureBufferCreator::TextureFileLoader::CheckExtension(std::string const filePath_)
+void TextureContext::TextureBufferCreator::TextureFileLoader::CheckExtension(std::string const& filePath_)
 {
+#ifdef _DEBUG
 	if
 	(
 		!StringProcessing::CheckFileExtension(filePath_, ".dds") &&
@@ -20841,6 +20841,7 @@ void TextureContext::TextureBufferCreator::TextureFileLoader::CheckExtension(std
 	{
 		ErrorMessageOutput::Assert::OutputError(filePath_ + "のファイル指定子がdds以外っす", fileName);
 	}
+#endif // _DEBUG
 }
 DirectX::DDS_FLAGS TextureContext::TextureBufferCreator::TextureFileLoader::DDS_FLAGS_Table(TextureComponent::TextureType textureType_)
 {
@@ -20865,11 +20866,15 @@ DirectX::DDS_FLAGS TextureContext::TextureBufferCreator::TextureFileLoader::DDS_
 class TextureContext::TextureBufferCreator::TextureFileLoader
 {
 	friend class TextureBufferCreator;
-	static DirectX::ScratchImage LoadTextureFile(std::string const filePath_, TextureComponent::TextureType textureType_);
+	static DirectX::ScratchImage LoadTextureFile
+	(
+		std::string const& filePath_, 
+		TextureComponent::TextureType textureType_
+	);
 	//以下ヘルパー
 private:
 	//念のためのファイル指定子チェック
-	static void CheckExtension(std::string const filePath_);
+	static void CheckExtension(std::string const& filePath_);
 	//textureType別のDDS_FLAGSテーブル
 	static DirectX::DDS_FLAGS DDS_FLAGS_Table(TextureComponent::TextureType textureType_);
 };
@@ -22462,7 +22467,6 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 #include "ObjDebugger.h"
 #include "../../GameObjLibrary/GameObjLibrary.h"
 //外部
-#include "ImGuiInterface.h"
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 using namespace ProjectConfig;
@@ -27196,11 +27200,13 @@ class Nexus;
 class SceneContextDiplomat;
 class SceneContext
 {
-	//シーンを作成する
-	class SceneCreator;
 public:
 	//シーンの制御、シーンデータのバッチングなどをランタイムで行う
 	class ScenePipeline;
+	//シーンの前線システム
+	class FrontlineSystems;
+	//シーンを作成する
+	class SceneCreator;
 	class ExecutionAgent;
 	struct NexusFieldProof;
 	struct AgentKey;
@@ -27229,6 +27235,7 @@ private:
 ========================================
 #pragma once
 #include "ScenePreset/RenderingTestScene/RenderingTestScene.h"
+#include "ScenePreset/TestScene/TestScene.h"
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextDiplomat\SceneContextDiplomat.cpp ===
@@ -27287,7 +27294,7 @@ void SceneContext::ExecutionAgent::RunScenePipeline
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	scenePipeline.Run(proof_, AgentKey{}, debugContextDiplomat_);
+	scenePipeline.Update(proof_, AgentKey{}, debugContextDiplomat_);
 }
 void SceneContext::ExecutionAgent::BatchSceneData
 (
@@ -27394,7 +27401,8 @@ private:
 #include "ScenePipeline.h"
 #include "SceneController/SceneController.h"
 #include "SceneDataBatchingPlace/SceneDataBatchingPlace.h"
-#include "../SceneLibrary/SceneLibrary.h"
+#include "SceneLibrary/SceneLibrary.h"
+#include "SceneFrontlineSystems/SceneFrontlineSystems.h"
 namespace
 {
 	auto const fileName = "ScenePipeline.cpp";
@@ -27405,6 +27413,8 @@ SceneContext::ScenePipeline::ScenePipeline(NexusFieldProof proof_)
 	Logger::Log("Instantiate: SceneLibrary", fileName);
 	sceneController = std::make_unique<SceneController>(proof_, *sceneLibrary);
 	Logger::Log("Instantiate: SceneController", fileName);
+	frontlineSystems = std::make_unique<FrontlineSystems>(proof_,*sceneController);
+	Logger::Log("Instantiate: FrontlineSystems", fileName);
 }
 SceneContext::ScenePipeline::~ScenePipeline()
 {
@@ -27429,7 +27439,7 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 	}
 #endif // DEBUG
 }
-void SceneContext::ScenePipeline::Run
+void SceneContext::ScenePipeline::Update
 (
 	NexusFieldProof proof_,
 	AgentKey key_,
@@ -27437,7 +27447,7 @@ void SceneContext::ScenePipeline::Run
 )
 {
 	//シーンの制御、更新処理
-	sceneController->Run(debugContextDiplomat_);
+	sceneController->Update(debugContextDiplomat_);
 }
 void SceneContext::ScenePipeline::BatchSceneData
 (
@@ -27455,7 +27465,7 @@ void SceneContext::ScenePipeline::BatchSceneData
 	sceneDataBatchingPlace.BatchingPlace
 	(
 		frameIndex_,
-		*sceneController,
+		sceneController->WatchCurrentSceneOutput(),
 		modelContextDiplomat_,
 		cameraContextDiplomat_,
 		bufferContextDiplomat_,
@@ -27468,26 +27478,21 @@ void SceneContext::ScenePipeline::BatchSceneData
 ========================================
 #pragma once
 #include "../SceneCreator/SceneCreator.h"
-//外部
-#include "../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/RenderStateKey.h"
 class BufferContextDiplomat;
-class Model;
-struct RenderStateKey;
 class SceneContext::ScenePipeline
 {
-	//ランタイムでシーンの制御を行う
-	class SceneController;
 	//そのシーンで使用しているデータのバッチング場
 	class SceneDataBatchingPlace;
-	//シーンのユニークを保管
+	//シーンのユニークを管理
 	class SceneLibrary;
 public:
+	//ランタイムでシーンの制御を行う
+	class SceneController;
 	ScenePipeline(NexusFieldProof proof_);
 	~ScenePipeline();
 	SceneBehavior::Output const& WatchCurSceneOutput(AgentKey key_);
-	//シーンの更新処理を呼ぶ
 	//更新処理の呼び出しは代行でやってもらう
-	void Run
+	void Update
 	(
 		NexusFieldProof proof_ ,
 		AgentKey key_,
@@ -27522,6 +27527,7 @@ public:
 		std::unique_ptr<SceneType> scene = sceneCreator.Create<SceneType>
 		(
 			sceneName_,
+			frontlineSystems.get(),
 			cameraContextDiplomat_,
 			modelContextDiplomat_,
 			gameObjectContextDiplomat_,
@@ -27534,6 +27540,7 @@ private:
 	void ImportScene(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_);
 	std::unique_ptr<SceneLibrary> sceneLibrary;
 	std::unique_ptr<SceneController> sceneController;
+	std::unique_ptr<FrontlineSystems> frontlineSystems;
 };
 
 ========================================
@@ -27541,22 +27548,35 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneController.h"
-#include "../../SceneLibrary/SceneLibrary.h"
+#include "../SceneLibrary/SceneLibrary.h"
+#include "SceneDebugger/SceneDebugger.h"
 SceneContext::ScenePipeline::SceneController::SceneController
 (
 	NexusFieldProof proof_,
 	SceneLibrary& sceneLib_
 ):sceneLib(sceneLib_)
 {
+	sceneDebugger = std::make_unique<SceneDebugger>(proof_);
+	Logger::Log("Instantiate: SceneDebugger", "SceneController.cpp");
 }
-void SceneContext::ScenePipeline::SceneController::Run(DebugContextDiplomat& debugContextDiplomat_)
+SceneContext::ScenePipeline::SceneController::~SceneController()
+{
+}
+void SceneContext::ScenePipeline::SceneController::Update(DebugContextDiplomat& debugContextDiplomat_)
+{
+	//シーンのデバッグ
+	sceneDebugger->Update(*this, sceneLib, curScene);
+	//シーンの更新処理を呼ぶ
+	RunScene(debugContextDiplomat_);
+}
+void SceneContext::ScenePipeline::SceneController::RunScene(DebugContextDiplomat& debugContextDiplomat_)
 {
 	curScene->Update(debugContextDiplomat_);
 }
 void SceneContext::ScenePipeline::SceneController::ChangeScene(std::string const& next_)
 {
 	curScene = sceneLib.Export(next_);
-	Logger::Log("Changed Scene To  " + next_, "SceneController.cpp");
+	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + next_);
 }
 SceneBehavior::Output const& SceneContext::ScenePipeline::SceneController::WatchCurrentSceneOutput()const
 {
@@ -27571,28 +27591,152 @@ SceneBehavior::Output const& SceneContext::ScenePipeline::SceneController::Watch
 #include "../../SceneStructure/SceneBehavior.h"
 class SceneContext::ScenePipeline::SceneController
 {
+	class SceneDebugger;
 public:
 	SceneController
 	(
 		NexusFieldProof proof_,
 		SceneLibrary& sceneLib_
 	);
-	//シーンの制御、更新処理
-	void Run(DebugContextDiplomat& debugContextDiplomat_);
+	~SceneController();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
+	//稼働中シーンの出力物を返す
 	SceneBehavior::Output const& WatchCurrentSceneOutput()const;
+	//シーンを切り替える
 	void ChangeScene(std::string const& next_);
 private:
+	//シーンの制御、更新処理
+	void RunScene(DebugContextDiplomat& debugContextDiplomat_);
 	//現在稼働しているシーン
 	SceneBehavior* curScene = nullptr;
 	SceneLibrary& sceneLib;
+	std::unique_ptr<SceneDebugger> sceneDebugger;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneDebugger.h"
+SceneContext::ScenePipeline::SceneController::SceneDebugger::SceneDebugger(NexusFieldProof proof_)
+{
+}
+void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
+(
+	[[maybe_unused]] SceneController& sceneController_,
+	[[maybe_unused]] SceneLibrary& sceneLib_,
+	[[maybe_unused]] SceneBehavior* curScene_
+)
+{
+#ifndef NDEBUG
+	//ワークスペースウィンドウにツールを展開
+	workspaceWindow.ExpandDebugToolsInWindow(sceneController_, sceneLib_, curScene_);
+#endif // !NDEBUG
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.h ===
+========================================
+#pragma once
+#include "../SceneController.h"
+class SceneContext::ScenePipeline::SceneController::SceneDebugger
+{
+	class WorkspaceWindow
+	{
+	public:
+		//ワークスペースウィンドウにシーンのツールを展開する
+		void ExpandDebugToolsInWindow
+		(
+			SceneController& sceneController_,
+			SceneLibrary& sceneLib_,
+			SceneBehavior* curScene_
+		);
+	private:
+		//シーン切り替えツール
+		void ToolChangeScene
+		(
+			SceneController& sceneController_,
+			SceneLibrary& sceneLib_,
+			SceneBehavior* curScene_
+		);
+	};
+public:
+	SceneDebugger(NexusFieldProof proof_);
+	void Update
+	(
+		SceneController& sceneController_,
+		SceneLibrary& sceneLib_,
+		SceneBehavior* curScene_
+	);
+private:
+	WorkspaceWindow workspaceWindow;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp ===
+========================================
+#include "SceneDebugger.h"
+#include "../../SceneLibrary/SceneLibrary.h"
+//外部
+#include "../../../../../LowerLayer/DebugSystem/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindow::ExpandDebugToolsInWindow
+(
+	SceneController& sceneController_,
+	SceneLibrary& sceneLib_,
+	SceneBehavior* curScene_
+)
+{
+	//ワークスペースウィンドウに書き込んでいく
+	ImGuiInterface::Window workspaceWindow
+	(
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
+	);
+	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+	{
+		if (ImGuiInterface::BeginTabItemBool("Scene"))
+		{
+            //シーン切り替え
+            ToolChangeScene
+            (
+                sceneController_,
+                sceneLib_,
+                curScene_
+            );
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+}
+void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindow::ToolChangeScene
+(
+	SceneController& sceneController_,
+	SceneLibrary& sceneLib_,
+	SceneBehavior* curScene_
+)
+{
+    auto const& sceneMap = sceneLib_.WatchLib();
+    for (auto const& [sceneName, sceneBehavior] : sceneMap)
+    {
+        bool isCurrent = (sceneBehavior.get() == curScene_);
+        if (ImGuiInterface::RadioButtonBool(
+            sceneName.c_str(),
+            isCurrent ? 1 : 0,
+            1))
+        {
+            if (!isCurrent)
+            {
+                sceneController_.ChangeScene(sceneName);
+            }
+        }
+    }
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneDataBatchingPlace\SceneDataBatchingPlace.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneDataBatchingPlace.h"
-#include "../SceneController/SceneController.h"
 #include "../../SceneStructure/SceneOutput/SceneOutput.h"
 //外部
 #include "../../../../LowerLayer/Resource/Camera/CameraContextDiplomats.h"
@@ -27603,14 +27747,13 @@ using namespace ProjectConfig::Render;
 void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 (
 	UINT const frameIndex_,
-	SceneController const& sceneController_,
+	SceneBehavior::Output const& sceneOutput_,
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
 	MaterialContextDiplomat& materialContextDiplomat_
 )
 {
-	auto const& sceneOutput = sceneController_.WatchCurrentSceneOutput();
 	//モデルコンテキストの代行者
 	auto& modelAgent = modelContextDiplomat_.Access<ModelContext::ExecutionAgent>();
 	//カメラコンテキストの代行者
@@ -27621,7 +27764,7 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	cameraAgent.BatchCameraData
 	(
 		CameraContext::ExecutionAgent::SceneContextProof{},
-		sceneOutput.WatchUsingCamera(),
+		sceneOutput_.WatchUsingCamera(),
 		frameIndex_,
 		bufferContextDiplomat_
 	);
@@ -27630,31 +27773,31 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	(
 		ModelContext::ExecutionAgent::SceneContextProof{},
 		frameIndex_,
-		sceneOutput.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kDynamic>(),
+		sceneOutput_.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kDynamic>(),
 		bufferContextDiplomat_
 	);
 	//マテリアルデータのバッチング
 	materialAgent.WriteInAllMaterialData
 	(
 		MaterialContext::ExecutionAgent::SceneContextProof{},
-		sceneOutput.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kDynamic)],
+		sceneOutput_.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kDynamic)],
 		frameIndex_,
 		bufferContextDiplomat_
 	);
 	//Staticなものはここでまとめて
-	if (sceneOutput.DoBatchStatics())
+	if (sceneOutput_.DoBatchStatics())
 	{
 		modelAgent.BatchModelData
 		(
 			ModelContext::ExecutionAgent::SceneContextProof{},
 			frameIndex_,
-			sceneOutput.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kStatic>(),
+			sceneOutput_.WatchModelContainer()->WatchSeparatedByModelType<Model::MeshUpdateType::kStatic>(),
 			bufferContextDiplomat_
 		);
 		materialAgent.WriteInAllMaterialData
 		(
 			MaterialContext::ExecutionAgent::SceneContextProof{},
-			sceneOutput.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kStatic)],
+			sceneOutput_.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kStatic)],
 			frameIndex_,
 			bufferContextDiplomat_
 		);
@@ -27673,12 +27816,114 @@ public:
 	void BatchingPlace
 	(
 		UINT const frameIndex_,
-		SceneController const& sceneController_,
+		SceneBehavior::Output const& sceneOutput_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_
 	);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneFrontlineSystems\SceneFrontlineSystems.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneFrontlineSystems.h"
+#include "../SceneController/SceneController.h"
+SceneContext::FrontlineSystems::FrontlineSystems
+(
+	NexusFieldProof proof_,
+	ScenePipeline::SceneController& sceneController_
+):sceneController(sceneController_)
+{
+}
+void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
+{
+	sceneController.ChangeScene(sceneName_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneFrontlineSystems\SceneFrontlineSystems.h ===
+========================================
+#pragma once
+#include "../ScenePipeline.h"
+class SceneContext::FrontlineSystems
+{
+public:
+	FrontlineSystems
+	(
+		NexusFieldProof proof_,
+		ScenePipeline::SceneController& sceneController_
+	);
+	void ChangeScene(std::string const& sceneName_);
+private:
+	ScenePipeline::SceneController& sceneController;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneLibrary.h"
+#include "../SceneStructure/SceneBehavior.h"
+namespace
+{
+	auto const fileName = "SceneLibrary.cpp";
+}
+SceneContext::ScenePipeline::SceneLibrary::SceneLibrary(NexusFieldProof proof_)
+{
+}
+void SceneContext::ScenePipeline::SceneLibrary::Import(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_)
+{
+#ifndef NDEBUG
+	ErrorMessageOutput::Assert::DetectError
+	(
+		sceneMap.find(sceneName_) == sceneMap.end(),
+		sceneName_ + "←名前被りです",
+		fileName
+	);
+#endif
+	Logger::Log("Import Scene: " + sceneName_, fileName);
+	sceneMap[sceneName_] = std::move(scene_);
+}
+SceneBehavior* SceneContext::ScenePipeline::SceneLibrary::Export(std::string const& sceneName_)
+{
+#ifdef _DEBUG
+	ErrorMessageOutput::Assert::DetectError
+	(
+		sceneMap.find(sceneName_) != sceneMap.end(),
+		sceneName_ + "こんな名前のSceneは作成されていない",
+		fileName
+	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		sceneMap[sceneName_].get(),
+		sceneName_ + "nullptrやんけ(エンジン)",
+		fileName
+	);
+#endif // _DEBUG
+	return sceneMap[sceneName_].get();
+}
+std::unordered_map<std::string, std::unique_ptr<SceneBehavior>> const& SceneContext::ScenePipeline::SceneLibrary::WatchLib()const
+{
+	return sceneMap;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.h ===
+========================================
+#pragma once
+#include "../SceneContextRuntime/ScenePipeline.h"
+class SceneBehavior;
+class SceneContext::ScenePipeline::SceneLibrary
+{
+public:
+	SceneLibrary(NexusFieldProof proof_);
+	void Import(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_);
+	SceneBehavior* Export(std::string const& sceneName_);
+	std::unordered_map<std::string, std::unique_ptr<SceneBehavior>> const& WatchLib()const;
+private:
+	std::unordered_map<std::string, std::unique_ptr<SceneBehavior>> sceneMap;
 };
 
 ========================================
@@ -27747,6 +27992,7 @@ public:
 	std::unique_ptr<SceneType> Create
 	(
 		std::string const& sceneName_,
+		FrontlineSystems* sceneFrontlineSystems_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
@@ -27760,7 +28006,8 @@ public:
 			ReceiveSystems<CameraContext::FrontlineSystems>(cameraContextDiplomat_),
 			ReceiveSystems<ModelContext::FrontlineSystems>(modelContextDiplomat_),
 			ReceiveSystems<GameObjectContext::FrontlineSystems>(gameObjectContextDiplomat_),
-			ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_)
+			ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_),
+			sceneFrontlineSystems_
 		);
 		//プリセットカメラを備え付ける
 		sceneUnique->CreatePresetCamera();
@@ -27823,70 +28070,12 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneLibrary\SceneLibrary.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "SceneLibrary.h"
-#include "../SceneStructure/SceneBehavior.h"
-namespace
-{
-	auto const fileName = "SceneLibrary.cpp";
-}
-SceneContext::ScenePipeline::SceneLibrary::SceneLibrary(NexusFieldProof proof_)
-{
-}
-void SceneContext::ScenePipeline::SceneLibrary::Import(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_)
-{
-	ErrorMessageOutput::Assert::DetectError
-	(
-		sceneMap.find(sceneName_) == sceneMap.end(),
-		sceneName_ + "←名前被りです",
-		fileName
-	);
-	Logger::Log("Import Scene: " + sceneName_, fileName);
-	sceneMap[sceneName_] = std::move(scene_);
-}
-SceneBehavior* SceneContext::ScenePipeline::SceneLibrary::Export(std::string const& sceneName_)
-{
-	ErrorMessageOutput::Assert::DetectError
-	(
-		sceneMap.find(sceneName_) != sceneMap.end(),
-		sceneName_ + "こんななまえのSceneは作成されていない",
-		fileName
-	);
-	ErrorMessageOutput::Assert::DetectError
-	(
-		sceneMap[sceneName_].get(),
-		sceneName_ + "nullptrやんけ",
-		fileName
-	);
-	return sceneMap[sceneName_].get();
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneLibrary\SceneLibrary.h ===
-========================================
-#pragma once
-#include "../SceneContextRuntime/ScenePipeline.h"
-class SceneBehavior;
-class SceneContext::ScenePipeline::SceneLibrary
-{
-public:
-	SceneLibrary(NexusFieldProof proof_);
-	void Import(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_);
-	SceneBehavior* Export(std::string const& sceneName_);
-private:
-	std::unordered_map<std::string, std::unique_ptr<SceneBehavior>> sceneMap;
-};
-
-========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\ScenePreset\RenderingTestScene\RenderingTestScene.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "RenderingTestScene.h"
 #include "../../../GameObject/GameObjectPreset/GridFloor/GridFloor.h"
 #include "../../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
-using namespace StructuredBufferCameraData;
 void RenderingTestScene::Init()
 {
 	CreateObj<GridFloor>("GridFloor");
@@ -27906,6 +28095,41 @@ public:
 	//アクセス修飾子はどれでも
 	virtual void Init()override;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "TestScene.h"
+#include "../../../GameObject/GameObjectPreset/GridFloor/GridFloor.h"
+#include "../../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
+void TestScene::Init()
+{
+	CreateObj<GridFloor>("GridFloor");
+	CameraDesc desc;
+	desc.pos = { 0.0f,10.0f,-5.0f };
+	CreateCamera<SocketTag::kNone,DefaultDebugCamera>(desc,"TestCam");
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h ===
+========================================
+#pragma once
+#include "SceneBehavior.h"
+class TestScene : public SceneBehavior
+{
+public:
+	//パブリックで
+	TestScene(InstancingLicense license_) :SceneBehavior(license_) {}
+	//ここの中でゲームオブジェクトの生成などの処理を書く。一発しか呼びません。
+	//アクセス修飾子はどれでも
+	virtual void Init()override;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneSpecification\SceneSpecification.h ===
+========================================
+#pragma once
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\AllSceneInterfaceFwd.h ===
@@ -28013,9 +28237,11 @@ void SceneBehavior::SetSystems
 	CameraContext::FrontlineSystems* cameraSystems_,
 	ModelContext::FrontlineSystems* modelSystems_,
 	GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-	MaterialContext::FrontlineSystems* materialSystems_
+	MaterialContext::FrontlineSystems* materialSystems_,
+	SceneContext::FrontlineSystems* sceneSystems_
 )
 {
+#ifdef _DEBUG
 	ErrorMessageOutput::Assert::DetectError
 	(
 		cameraSystems_ ,
@@ -28040,10 +28266,18 @@ void SceneBehavior::SetSystems
 		"マテリアルシステムがぬるです(エンジンのせい)",
 		fileName
 	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		sceneSystems_,
+		"シーンシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+#endif // _DEBUG
 	cameraSystems = cameraSystems_;
 	modelSystems = modelSystems_;
 	objSystems = objFrontlineSystems_;
 	materialSystems = materialSystems_;
+	sceneSystems = sceneSystems_;
 	//ヌルチェック重複は偽りの注意のせい
 	//シーン出力ようにモデルコンテナのアドレスを格納
 	if(modelSystems) output->modelContainer = modelSystems->WatchModelContainer();
@@ -28051,20 +28285,21 @@ void SceneBehavior::SetSystems
 	if (cameraSystems && modelSystems && objSystems && materialSystems)
 	{
 		std::get<std::unique_ptr<SceneInitInterface>>(interfaces) = 
-			std::make_unique<SceneInitInterface>
-			(
-				*cameraSystems, 
-				*modelSystems,
-				*objSystems,
-				*materialSystems
-			);
+		std::make_unique<SceneInitInterface>
+		(
+			*cameraSystems, 
+			*modelSystems,
+			*objSystems,
+			*materialSystems
+		);
 		Logger::Log("Instantiate: SceneInitInterface", fileName);
 		std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
-			std::make_unique<SceneRuntimeInterface>
-			(
-				*cameraSystems,
-				*objSystems
-			);
+		std::make_unique<SceneRuntimeInterface>
+		(
+			*cameraSystems,
+			*objSystems,
+			*sceneSystems
+		);
 		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 		std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
 			std::make_unique<SceneDebugInterface>();
@@ -28130,12 +28365,12 @@ void SceneBehavior::UpdateTransform()
 ========================================
 #pragma once
 #include "AllSceneInterfaceFwd.h"
+#include "../SceneContext.h"
 //外部
 #include "../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
-class SceneContext;
 class Model;
 struct CameraDesc;
 class SceneBehavior
@@ -28179,7 +28414,8 @@ private:
 		CameraContext::FrontlineSystems* cameraSystems_,
 		ModelContext::FrontlineSystems* modelSystems_,
 		GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-		MaterialContext::FrontlineSystems* materialSystems_
+		MaterialContext::FrontlineSystems* materialSystems_,
+		SceneContext::FrontlineSystems* sceneSystems
 	);
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
 	void InitAllGameObj(std::string const& sceneName_);
@@ -28202,6 +28438,7 @@ private:
 	ModelContext::FrontlineSystems* modelSystems = nullptr;
 	GameObjectContext::FrontlineSystems* objSystems = nullptr;
 	MaterialContext::FrontlineSystems* materialSystems = nullptr;
+	SceneContext::FrontlineSystems* sceneSystems = nullptr;
 	//シーンの出力物
 	std::unique_ptr<Output> output;
 	//シーンの設定
@@ -28212,7 +28449,7 @@ private:
 struct SceneBehavior::InstancingLicense
 {
 private:
-	friend class SceneContext;
+	friend class SceneContext::SceneCreator;
 	explicit InstancingLicense() = default;
 };
 
@@ -28308,8 +28545,9 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
-	struct ImGuiWrapper
+	class ImGuiWrapper
 	{
+	public:
 		void Text(const char* text_);
 		void Separator();
 		void SameLine();
@@ -28464,8 +28702,9 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
-	struct GameObject
+	class GameObject
 	{
+	public:
 		GameObject
 		(
 			CameraContext::FrontlineSystems& cameraSystems_,
@@ -28511,11 +28750,14 @@ struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.cpp ===
 ========================================
 #include "SceneRuntimeInterface.h"
+#include "../../../SceneContextRuntime/SceneFrontlineSystems/SceneFrontlineSystems.h"
+//外部
 #include "../../../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
 SceneRuntimeInterface::SceneRuntimeInterface
 (
 	CameraContext::FrontlineSystems& cameraSystems_,
-	GameObjectContext::FrontlineSystems& gameObjSystems_
+	GameObjectContext::FrontlineSystems& gameObjSystems_,
+	SceneContext::FrontlineSystems& sceneSystems_
 )
 {
 	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
@@ -28524,6 +28766,13 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	std::get<std::unique_ptr<SceneRuntimeInterface::Camera>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Camera>(cameraSystems_);
 	Logger::Log("Instantiate: CameraRuntimeInterface", "SceneRuntimeInterface.cpp");
+	std::get<std::unique_ptr<SceneRuntimeInterface::Scene>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Scene>(sceneSystems_);
+	Logger::Log("Instantiate: SceneRuntimeInterface", "SceneRuntimeInterface.cpp");
+}
+SceneRuntimeInterface::Scene::Scene(SceneContext::FrontlineSystems& sceneSystems_)
+	:sceneFrontlineSystems(sceneSystems_)
+{
 }
 SceneRuntimeInterface::GameObject::GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_)
 	:gameObjSystems(gameObjSystems_)
@@ -28532,6 +28781,10 @@ SceneRuntimeInterface::GameObject::GameObject(GameObjectContext::FrontlineSystem
 SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSystems_)
 	:cameraSystems(cameraSystems_)
 {
+}
+void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
+{
+	sceneFrontlineSystems.ChangeScene(sceneName_);
 }
 [[nodiscard]] GameObjectBehavior* SceneRuntimeInterface::GameObject::FindAnObject(std::string const& objName_)
 {
@@ -28547,6 +28800,7 @@ SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSys
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.h ===
 ========================================
 #pragma once
+#include "../../../SceneContext.h"
 //外部
 #include "../../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
 #include "../../../../GameObject/GameObjectContext.h"
@@ -28557,12 +28811,14 @@ public:
 	enum class SystemTag
 	{
 		kGameObject,
-		kCamera
+		kCamera,
+		kScene
 	};
 	SceneRuntimeInterface
 	(
 		CameraContext::FrontlineSystems& cameraSystems_,
-		GameObjectContext::FrontlineSystems& gameObjSystems_
+		GameObjectContext::FrontlineSystems& gameObjSystems_,
+		SceneContext::FrontlineSystems& sceneSystems_
 	);
 	template<SystemTag tag>
 	auto& RefSystem()
@@ -28570,26 +28826,36 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
-	struct GameObject
+	class Scene
 	{
+	public:
+		Scene(SceneContext::FrontlineSystems& sceneSystems_);
+		//シーンを切り替える
+		void ChangeScene(std::string const& sceneName_);
+	private:
+		SceneContext::FrontlineSystems& sceneFrontlineSystems;
+	};
+	class GameObject
+	{
+	public:
 		GameObject(GameObjectContext::FrontlineSystems& gameObjSystems_);
 		//オブジェを名前から検索する
-		//単一バージョン
+		//単一バージョン(ぶっちゃけイランと思うが)
 		GameObjectBehavior* FindAnObject(std::string const& objName_);
 		//複数バージョン
 		std::vector<GameObjectBehavior*>& FindObjects(std::string const& objName_);
 	private:
 		GameObjectContext::FrontlineSystems& gameObjSystems;
 	};
-	struct Camera
+	class Camera
 	{
+	public:
 		Camera(CameraContext::FrontlineSystems& cameraSystems_);
-		//カメラ切り替えコマンドを返す
-		//ゲームオブジェクトが好きなタイミングでカメラを切り替えられるように
+		//カメラを目的のソケットへ接続する
 		template<StructuredBufferCameraData::SocketTag dstSocket>
-		[[nodiscard]] CameraContext::FrontlineSystems::CmdConnectCamera<dstSocket> GetCmdConnectCamera()
+		void ConnectCameraToSocket(std::string const& cameraName_)
 		{
-			return cameraSystems.GetCmdConnectCamera<dstSocket>();
+			cameraSystems.ConnectCameraToSocket<dstSocket>(cameraName_);
 		}
 	private:
 		CameraContext::FrontlineSystems& cameraSystems;
@@ -28599,7 +28865,8 @@ private:
 	std::tuple
 	<
 		std::unique_ptr<Camera>,
-		std::unique_ptr<GameObject>
+		std::unique_ptr<GameObject>,
+		std::unique_ptr<Scene>
 	> systems;
 };
 template<>
@@ -28611,6 +28878,11 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kCamera>
 {
 	using ClassType = Camera;
+};
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kScene>
+{
+	using ClassType = Scene;
 };
 
 ========================================
@@ -30432,5 +30704,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 623
-Effective Lines  : 22487
+Total Files      : 631
+Effective Lines  : 22684

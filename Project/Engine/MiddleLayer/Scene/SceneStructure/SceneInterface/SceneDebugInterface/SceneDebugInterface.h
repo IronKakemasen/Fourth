@@ -22,8 +22,10 @@ public:
 
 private:
 
-	struct ImGuiWrapper
+	class ImGuiWrapper
 	{
+	public:
+
 		void Text(const char* text_);
 		void Separator();
 		void SameLine();

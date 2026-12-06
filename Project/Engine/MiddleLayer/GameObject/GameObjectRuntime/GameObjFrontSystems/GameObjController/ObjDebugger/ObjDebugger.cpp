@@ -5,7 +5,6 @@
 
 
 //外部
-#include "ImGuiInterface.h"
 #include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../../LowerLayer/DebugSystem/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 

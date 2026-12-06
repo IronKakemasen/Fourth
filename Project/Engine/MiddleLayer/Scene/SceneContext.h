@@ -6,12 +6,15 @@ class SceneContextDiplomat;
 
 class SceneContext
 {
-	//シーンを作成する
-	class SceneCreator;
 
 public:
 	//シーンの制御、シーンデータのバッチングなどをランタイムで行う
 	class ScenePipeline;
+	//シーンの前線システム
+	class FrontlineSystems;
+	//シーンを作成する
+	class SceneCreator;
+
 	class ExecutionAgent;
 
 	struct NexusFieldProof;

@@ -39,8 +39,10 @@ public:
 
 private:
 
-	struct GameObject
+	class GameObject
 	{
+	public:
+
 		GameObject
 		(
 			CameraContext::FrontlineSystems& cameraSystems_,

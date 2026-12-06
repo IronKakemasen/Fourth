@@ -6,8 +6,6 @@
 
 
 
-using namespace StructuredBufferCameraData;
-
 void RenderingTestScene::Init()
 {
 	CreateObj<GridFloor>("GridFloor");
