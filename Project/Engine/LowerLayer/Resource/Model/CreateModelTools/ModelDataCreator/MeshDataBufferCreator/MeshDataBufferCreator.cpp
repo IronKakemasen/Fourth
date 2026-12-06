@@ -25,7 +25,7 @@ ModelContext::ModelDataCreator::MeshDataBufferCreator::CreateMeshDataBuffer
     std::vector<MeshDataBufferUniqueIDGroup> meshDataBufferUniqueIDContainer;
 
     //バッファディスクを作り、それをもとにバッファを生成してユニークIDを返す
-    auto tmpCreateBufferFunc = [bufferCreator_]<typename DataType>(size_t size_, std::string meshDataKey_, std::string bufferName_)
+    auto tmpCreateBufferFunc = [bufferCreator_]<typename DataType>(size_t size_, std::string const& meshDataKey_, std::string const& bufferName_)
     {
         std::string bufferName = meshDataKey_ + "<" + bufferName_ + ">";
         StaticStructuredBufferDescription desc(sizeof(DataType), (UINT)size_, 0);

@@ -1,11 +1,7 @@
-
 #include "CameraNodeEditor.h"
 
-#include <algorithm>
-#include <cmath>
-#include <cstring>
 
-#include "../../../Engine/LowerLayer/Resource/Camera/CameraStructure/CameraBehavior.h" // 実際のヘッダー名に合わせて変更
+#ifndef NDEBUG
 
 
 namespace
@@ -683,3 +679,4 @@ bool CameraNodeEditor::IsMouseOnBezier(
 
     return false;
 }
+#endif // !NDEBUG

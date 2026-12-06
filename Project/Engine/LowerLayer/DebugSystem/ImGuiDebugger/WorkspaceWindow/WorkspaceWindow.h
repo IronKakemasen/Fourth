@@ -36,15 +36,13 @@ private:
         float updateTimer{};
         float averageFPS{};
         float minFPS{};
-        float frameTime{};
 
         std::vector<float> samples;
     };
 
     FPSMonitor fpsMonitor;
 
-	//このクラスで制御する
-	//ログコンソールの描画、フレーム時間の描画などを行う
+	//このクラスで制御するログコンソールの描画、フレーム時間の描画などを行う
 	void DefaultTabs();
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);

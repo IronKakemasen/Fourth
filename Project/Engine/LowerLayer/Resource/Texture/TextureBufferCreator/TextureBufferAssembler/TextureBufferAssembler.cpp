@@ -13,7 +13,7 @@
 
 SRVHeapIndex TextureContext::TextureBufferCreator::BufferAssembler::AssembleTexture2DBuffer
 (
-	std::string const name_,
+	std::string const& name_,
 	DirectX::ScratchImage& scratchImage_,
 	Texture2DState const& texture2DState_,
 	BufferContextDiplomat& bufferContextDiplomat_

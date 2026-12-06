@@ -9,7 +9,7 @@ public:
 	void OutputGraphicsPSOInfo
 	(
 		PipelineStateDesc::Graphics& srcDesc_, 
-		std::string debugName_
+		std::string const& debugName_
 	);
 
 private:

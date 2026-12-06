@@ -22,7 +22,7 @@ BufferContext::GlobalConstantBufferCreator::GlobalConstantBufferCreator
 
 std::pair<BufferUniqueID, ConstantBuffer*> BufferContext::GlobalConstantBufferCreator::Create
 (
-	std::string name_, 
+	std::string const& name_,
 	UINT const realDataSize_, 
 	UINT const bindSlot_
 )
@@ -49,7 +49,7 @@ std::pair<BufferUniqueID, ConstantBuffer*> BufferContext::GlobalConstantBufferCr
 
 BufferContextCmds::CreateCBufferCmd BufferContext::GlobalConstantBufferCreator::ProvideCreateCBufferCmd(ProviderKey key_)
 {
-	return [this](std::string name_, UINT const realDataSize_, UINT const bindSlot_)
+	return [this](std::string const& name_, UINT const realDataSize_, UINT const bindSlot_)
 	{
 		return Create(name_, realDataSize_, bindSlot_);
 	};

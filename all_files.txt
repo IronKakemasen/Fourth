@@ -11397,13 +11397,12 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::MeasureFPS()
     {
         if (!samples.empty())
         {
-            averageFPS =
-                std::accumulate
-                (
-                    samples.begin(),
-                    samples.end(),
-                    0.0f
-                ) / samples.size();
+            averageFPS = std::accumulate
+            (
+                samples.begin(),
+                samples.end(),
+                0.0f
+            ) / samples.size();
             minFPS = *std::min_element
             (
                 samples.begin(),
@@ -11495,12 +11494,10 @@ private:
         float updateTimer{};
         float averageFPS{};
         float minFPS{};
-        float frameTime{};
         std::vector<float> samples;
     };
     FPSMonitor fpsMonitor;
-	//このクラスで制御する
-	//ログコンソールの描画、フレーム時間の描画などを行う
+	//このクラスで制御するログコンソールの描画、フレーム時間の描画などを行う
 	void DefaultTabs();
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);
@@ -12561,8 +12558,10 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Workspac
 	CameraLibrary& cameraLibrary_
 )
 {
+#ifndef NDEBUG
 	auto& cameraMap = cameraLibrary_.RefCameraLibrary();
 	cameraNodeEditor->Draw(cameraMap, socketedCameraMap_);
+#endif // !NDEBUG
 }
 
 ========================================
@@ -26277,8 +26276,7 @@ private:
 //外部
 #include "../../../../../LowerLayer/Buffer/BufferCreateTools/BufferCreator.h"
 #include "../../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/ColorBuffer/ColorBuffer.h"
-#include "../../../../../LowerLayer/Buffer/BufferDefinition/BufferDescriptions/ColorBufferDescription/ColorBufferDescription.h"
-#include "../../../../../LowerLayer/Buffer/BufferDefinition/BufferDescriptions/DepthStencilBufferDescription/DepthStencilBufferDescription.h"
+#include "../../../../../LowerLayer/Buffer/BufferDefinition/AllBufferDescsInclude.h"
 #include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferContextDiplomat.h"
 #include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLender.h"
 #include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLenderLicence.h"
@@ -26288,7 +26286,7 @@ namespace
 }
 void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 (
-	std::string const passName_,
+	std::string const& passName_,
 	PassDesc& desc_,
 	std::unordered_map<std::string, BufferUniqueID>& passBufferCache_,
 	std::unordered_map<std::string, RequiredBufferInfo::ColorBuffer*>& colorBufferInfosMapCache_,
@@ -26390,7 +26388,7 @@ class RenderContext::RenderPassCreator::PassBufferCreator
 	friend class RenderPassCreator;
 	static void CreateBuffer
 	(
-		std::string const passName_,
+		std::string const& passName_,
 		PassDesc& desc_,
 		std::unordered_map<std::string, BufferUniqueID>& passBufferCache_,
 		std::unordered_map<std::string, RequiredBufferInfo::ColorBuffer*>& colorBufferInfosMapCache_,
@@ -27892,10 +27890,6 @@ using namespace StructuredBufferCameraData;
 void RenderingTestScene::Init()
 {
 	CreateObj<GridFloor>("GridFloor");
-	CameraDesc desc;
-	desc.pos = { 0,5,-3 };
-	desc.lookDir = { 0.0f,-0.75f,1.0f };
-	CreateCamera<SocketTag::kMain,DefaultDebugCamera>(desc, "testCam");
 }
 
 ========================================
@@ -30439,4 +30433,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 623
-Effective Lines  : 22493
+Effective Lines  : 22487
