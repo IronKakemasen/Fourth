@@ -104,6 +104,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.cpp">
@@ -225,6 +226,7 @@
     <ClCompile Include="External\imgui\imgui_draw.cpp" />
     <ClCompile Include="External\imgui\imgui_impl_dx12.cpp" />
     <ClCompile Include="External\imgui\imgui_impl_win32.cpp" />
+    <ClCompile Include="External\imgui\imgui_stdlib.cpp" />
     <ClCompile Include="External\imgui\imgui_tables.cpp" />
     <ClCompile Include="External\imgui\imgui_widgets.cpp" />
     <ClCompile Include="External\MeshOptimizer\allocator.cpp">
@@ -338,6 +340,8 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\HierarchyWindow\HierarchyWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\InspectorWindow\InspectorWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\FrameContext.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputContext.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -494,15 +498,14 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Application\AllCameraIncludes.h" />
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
     <ClInclude Include="Assets\BAKA\StructuredBuffer.h" />
     <ClInclude Include="Assets\Shared\ConstantBuffers.h" />
     <ClInclude Include="Assets\Shared\StaticSampler.h" />
     <ClInclude Include="Assets\Shared\StructuredBufferCameraData.h" />
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
-    <ClInclude Include="Application\AllGameObjectIncludes.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneSpecification\SceneSpecification.h" />
@@ -705,6 +708,7 @@
     <ClInclude Include="External\imgui\imgui_impl_dx12.h" />
     <ClInclude Include="External\imgui\imgui_impl_win32.h" />
     <ClInclude Include="External\imgui\imgui_internal.h" />
+    <ClInclude Include="External\imgui\imgui_stdlib.h" />
     <ClInclude Include="External\imgui\imstb_rectpack.h" />
     <ClInclude Include="External\imgui\imstb_textedit.h" />
     <ClInclude Include="External\imgui\imstb_truetype.h" />
@@ -889,6 +893,8 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Model\ModelManuplater\ModelManuplater.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneFrontlineSystems\SceneFrontlineSystems.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\FrameContext.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputContext.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

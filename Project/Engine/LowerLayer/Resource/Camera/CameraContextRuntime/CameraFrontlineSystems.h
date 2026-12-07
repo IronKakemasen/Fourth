@@ -49,14 +49,14 @@ public:
 		return cameraPtr;
 	}
 
-	//カメラ接続の変更するコマンドを返す
+	//カメラを目的のソケットへ接続する
 	template<StructuredBufferCameraData::SocketTag dstSocket>
-	void ConnectCameraToSocket(std::string cameraName_)
+	void ConnectCameraToSocket(std::string const& cameraName_)
 	{
 		static_assert
 		(
 			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
-			"do not select kCount at GetCmdConnectCamera()"
+			"do not select kCount at ConnectCameraToSocket()"
 		);
 
 		Connect<dstSocket>(cameraName_);

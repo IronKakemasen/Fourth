@@ -20,7 +20,8 @@ public:
 		kRed,
 		kWhite,
 		kGreen,
-		kYellow
+		kYellow,
+		kGray
 	};
 
 
@@ -159,6 +160,10 @@ public:
 	static float GetDeltaTime();
 
 
+	//文字列入力
+	static void InputText(char const* label_, std::string& dst_);
+
+
 	//折れ線グラフを描画する
 	static void PlotLines
 	(
@@ -224,3 +229,10 @@ struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kYellow>
 {
 	static constexpr Vector4<float> kCol = { 0.75f, 0.75f, 0.2f, 1.0f };
 };
+template<>
+struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kGray>
+{
+	static constexpr Vector4<float> kCol = { 0.35f, 0.35f, 0.35f, 1.0f };
+};
+
+

@@ -68,6 +68,28 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
+    //クリアボタン
+    if (ImGuiInterface::Button("Clear"))
+    {
+        Logger::ClearConsoleLog();
+    }
+
+    ImGuiInterface::SameLine();
+
+    //ファイル書き込みボタン
+    if (ImGuiInterface::Button("Output"))
+    {
+        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + colsoleLogFileName + " )");
+        Logger::OutputConsoleLog(colsoleLogFileName);
+    }
+
+    ImGuiInterface::SameLine();
+    ImGuiInterface::TextDisabled("File Name: ");
+    ImGuiInterface::SameLine();
+    ImGuiInterface::InputText("##File Name", colsoleLogFileName);
+
+
+
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
 
     //ログコンソールの描画
@@ -85,6 +107,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
     }
 
     ImGuiInterface::EndChild();
+
 
 }
 
@@ -187,7 +210,8 @@ Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTabl
     {
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>()
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGray>()
     };
 
     return colTable[(UINT)priority_];

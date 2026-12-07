@@ -771,5 +771,16 @@ float ImGuiInterface::GetDeltaTime()
 #endif
 }
 
+void ImGuiInterface::InputText(char const* label_, std::string& dst_)
+{
+#ifndef NDEBUG
+
+	ImGui::InputText(label_, &dst_);
+
+#endif
+
+}
+
+
 
 

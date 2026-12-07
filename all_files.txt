@@ -10066,6 +10066,7 @@ private:
 #include "../../../../External/imgui/imgui.h"
 #include "../../../../External/imgui/imgui_impl_dx12.h"
 #include "../../../../External/imgui/imgui_impl_win32.h"
+#include "../../../../External/imgui/imgui_stdlib.h"
 #endif
 
 ========================================
@@ -10929,6 +10930,12 @@ float ImGuiInterface::GetDeltaTime()
 	return 1.0f;
 #endif
 }
+void ImGuiInterface::InputText(char const* label_, std::string& dst_)
+{
+#ifndef NDEBUG
+	ImGui::InputText(label_, &dst_);
+#endif
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
@@ -10948,7 +10955,8 @@ public:
 		kRed,
 		kWhite,
 		kGreen,
-		kYellow
+		kYellow,
+		kGray
 	};
 	ImGuiInterface() = delete;
 	enum class WindowAttach:UINT
@@ -11050,6 +11058,8 @@ public:
 	//ImGuiIOから取得できるデータ
 	static float GetFPS();
 	static float GetDeltaTime();
+	//文字列入力
+	static void InputText(char const* label_, std::string& dst_);
 	//折れ線グラフを描画する
 	static void PlotLines
 	(
@@ -11104,6 +11114,11 @@ template<>
 struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kYellow>
 {
 	static constexpr Vector4<float> kCol = { 0.75f, 0.75f, 0.2f, 1.0f };
+};
+template<>
+struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kGray>
+{
+	static constexpr Vector4<float> kCol = { 0.35f, 0.35f, 0.35f, 1.0f };
 };
 
 ========================================
@@ -11368,6 +11383,22 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
+    //クリアボタン
+    if (ImGuiInterface::Button("Clear"))
+    {
+        Logger::ClearConsoleLog();
+    }
+    ImGuiInterface::SameLine();
+    //ファイル書き込みボタン
+    if (ImGuiInterface::Button("Output"))
+    {
+        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + colsoleLogFileName + " )");
+        Logger::OutputConsoleLog(colsoleLogFileName);
+    }
+    ImGuiInterface::SameLine();
+    ImGuiInterface::TextDisabled("File Name: ");
+    ImGuiInterface::SameLine();
+    ImGuiInterface::InputText("##File Name", colsoleLogFileName);
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
     //ログコンソールの描画
     ImGuiInterface::BeginChild("Log");
@@ -11459,7 +11490,8 @@ Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTabl
     {
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
         ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>()
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGray>()
     };
     return colTable[(UINT)priority_];
 }
@@ -11499,29 +11531,69 @@ private:
 	void DefaultTabs();
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);
+    //保存するコンソールログファイル名の記録用
+    std::string colsoleLogFileName{};
 };
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Logger\Logger.cpp ===
 ========================================
 #include "Logger.h"
-#include <filesystem>
-void Logger::Init()
+void Logger::InitDebugLogFile()
 {
 	static int onlyOnce{ };
 	if (onlyOnce++ > 0) return;
-	std::filesystem::create_directory("DebugLog");
-	//現在時刻を取得
-	auto now = std::chrono::system_clock::now();
-	std::time_t time_t_now = std::chrono::system_clock::to_time_t(now);
-	std::tm localTime{};
-	localtime_s(&localTime, &time_t_now);
-	//バッファに "YYYYMMDD_HHMMSS" を書き込む
-	char buffer[32];
-	std::strftime(buffer, sizeof(buffer), "%Y%m%d_%H%M%S", &localTime);
-	std::string dateString(buffer);
-	std::string logFilePath = std::string("DebugLog/") + dateString + ".log";
-	logFIle.open(logFilePath);
+	//ログファイル格納先フォルダの作成
+	std::filesystem::create_directories(kDebugLogFolderPath);
+	//デバッグログは初動で開いておく
+	OpenFile(logFile, kDebugLogPath);
+}
+void Logger::InitConsoleLogFile()
+{
+	static int onlyOnce{ };
+	if (onlyOnce++ > 0) return;
+	std::filesystem::create_directories(kConsoleLogFolderPath);
+}
+void Logger::OpenFile
+(
+	std::ofstream& file_,
+	std::string const& filePath_,
+	std::string const& fileName
+)
+{
+	std::string logFilePath = filePath_;
+	//保存時ファイル名の指定が無ければ現在時刻を入れておく
+	if (fileName.size() == 0)
+	{
+		//現在時刻を取得
+		auto now = std::chrono::system_clock::now();
+		std::time_t time_t_now = std::chrono::system_clock::to_time_t(now);
+		std::tm localTime{};
+		localtime_s(&localTime, &time_t_now);
+		//バッファに "YYYYMMDD_HHMMSS" を書き込む
+		char buffer[32];
+		std::strftime(buffer, sizeof(buffer), "%Y%m%d_%H%M%S", &localTime);
+		std::string dateString(buffer);
+		logFilePath += dateString;
+	}
+	logFilePath += fileName + ".log";
+	file_.open(logFilePath);
+}
+void Logger::OutputConsoleLog(std::string const& fileName_)
+{
+#ifndef NDEBUG
+	//一度だけ呼ばれるコンソールログ用初期化
+	InitConsoleLogFile();
+	//コンソール用のログファイルを開く
+	OpenFile(consoleLogFile, kConsoleLogPath, fileName_);
+	//consoleLogTextsの中身を全て書き込む
+	for (auto const& text : consoleLogTexts)
+	{
+		consoleLogFile << text.second << std::endl;
+	}
+	consoleLogFile.clear();
+	consoleLogFile.close();
+#endif // !NDEBUG
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -11529,7 +11601,7 @@ void Logger::Init()
 void Logger::Log(std::string const& message_, const std::string& fileName_)
 {
 #ifdef _DEBUG
-	Init();
+	InitDebugLogFile();
 	std::string output = message_;
 	if (fileName_.size() > 0)
 	{
@@ -11543,7 +11615,7 @@ void Logger::Log(std::string const& message_, const std::string& fileName_)
 		}
 		output += colon + fileName_;
 	}
-	logFIle << output << std::endl;
+	logFile << output << std::endl;
 	OutputDebugStringA((output + "\n").c_str());
 #endif
 }
@@ -11553,7 +11625,7 @@ void Logger::Log(std::string const& message_, const std::string& fileName_)
 void Logger::Entry(const std::string& message_)
 {
 #ifdef _DEBUG
-	Init();
+	InitDebugLogFile();
 	std::string output = "\n[ Entry ]=======----[ " + message_ + " ]----";
 	static std::string const lineBreak = "\n";
 	static std::string const doubleLine = "=";
@@ -11564,7 +11636,7 @@ void Logger::Entry(const std::string& message_)
 		output += doubleLine;
 	}
 	output += lineBreak;
-	logFIle << output << std::endl;
+	logFile << output << std::endl;
 	OutputDebugStringA(output.c_str());
 #endif
 }
@@ -11575,16 +11647,16 @@ void Logger::End(const std::string& message_)
 {
 #ifdef _DEBUG
 	std::string output = "\n[ End ]=========----[ " + message_ + " ]----";
-	std::string const lineBreak = "\n";
-	std::string const doubleLine = "=";
-	int const numEnd = 90;
+	static std::string const lineBreak = "\n";
+	static std::string const doubleLine = "=";
+	static int const numEnd = 90;
 	int numCharRequired = numEnd - (int)output.size();
 	for (int i = 0;i < numCharRequired;++i)
 	{
 		output += doubleLine;
 	}
 	output += lineBreak;
-	logFIle << output << std::endl;
+	logFile << output << std::endl;
 	OutputDebugStringA(output.c_str());
 #endif
 }
@@ -11608,12 +11680,18 @@ std::deque<std::pair<Logger::Priority, std::string>> const& Logger::WatchConsole
 {
 	return consoleLogTexts;
 }
+void Logger::ClearConsoleLog()
+{
+	consoleLogTexts.clear();
+}
 template
 void Logger::ConsoleLog<Logger::Priority::kInfo>(std::string const& message_, const std::string& fileName_);
 template
 void Logger::ConsoleLog<Logger::Priority::kWarning>(std::string const& message_, const std::string& fileName_);
 template
 void Logger::ConsoleLog<Logger::Priority::kError>(std::string const& message_, const std::string& fileName_);
+template
+void Logger::ConsoleLog<Logger::Priority::kSystemLike>(std::string const& message_, const std::string& fileName_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Logger\Logger.h ===
@@ -11629,6 +11707,7 @@ public:
 		kInfo,
 		kWarning,
 		kError,
+		kSystemLike,
 		kCount
 	};
 	static void Log(std::string const& message_, const std::string& fileName_ = "");
@@ -11637,12 +11716,33 @@ public:
 	template<Priority priority>
 	static void ConsoleLog(std::string const& message_, const std::string& fileName_ = "");
 private:
-	static void Init();
+	//Loggerの初期化関数2種
+	static void InitDebugLogFile();
+	static void InitConsoleLogFile();
+	//ファイルを作成し、書き込み可能状態にする
+	static void OpenFile
+	(
+		std::ofstream& file_,
+		std::string const& filePath_,
+		std::string const& fileName = ""
+	);
 	static std::deque<std::pair<Priority, std::string>> const& WatchConsoleLogTexts();
-	static inline std::ofstream logFIle;
+	//コンソールログのクリア
+	static void ClearConsoleLog();
+	//consoleLogFileの中身をコンソールログとして出力する
+	static void OutputConsoleLog(std::string const& fileName_);
+	//デバッグログ用の書き込み先
+	static inline std::ofstream logFile;
+	//コンソールログ用
+	static inline std::ofstream consoleLogFile;
 	//コンソール画面でのログ出力用
 	static inline constexpr size_t kMaxSizeOfConsoleLogTexts = 300;
 	static inline std::deque<std::pair<Priority, std::string>> consoleLogTexts;
+	//ファイルの格納先、フォルダ名
+	static inline const std::filesystem::path kConsoleLogFolderPath = "Log/ConsoleLog";
+	static inline const std::filesystem::path kDebugLogFolderPath = "Log/DebugLog";
+	static inline const std::string kConsoleLogPath = "Log/ConsoleLog/";
+	static inline const std::string kDebugLogPath = "Log/DebugLog/";
 };
 
 ========================================
@@ -11765,6 +11865,48 @@ class DebugContext::PrimaryDebugger::PointerValidator
 {
 public:
 	PointerValidator(NexusFieldProof proof_);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\AudioContext.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "AudioContext.h"
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\AudioContext.h ===
+========================================
+#pragma once
+class AudioContext
+{
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FrameContext.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrameContext.h"
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FrameContext.h ===
+========================================
+#pragma once
+class FrameContext
+{
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContext.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputContext.h"
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContext.h ===
+========================================
+#pragma once
+class InputContext
+{
 };
 
 ========================================
@@ -12145,14 +12287,14 @@ public:
 		if constexpr (dstSocket != StructuredBufferCameraData::SocketTag::kNone) Connect<dstSocket>(name_);
 		return cameraPtr;
 	}
-	//カメラ接続の変更するコマンドを返す
+	//カメラを目的のソケットへ接続する
 	template<StructuredBufferCameraData::SocketTag dstSocket>
-	void ConnectCameraToSocket(std::string cameraName_)
+	void ConnectCameraToSocket(std::string const& cameraName_)
 	{
 		static_assert
 		(
 			dstSocket != StructuredBufferCameraData::SocketTag::kCount,
-			"do not select kCount at GetCmdConnectCamera()"
+			"do not select kCount at ConnectCameraToSocket()"
 		);
 		Connect<dstSocket>(cameraName_);
 	}
@@ -27430,12 +27572,12 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 #ifdef _DEBUG
 	if (sceneName_ == ProjectConfig::Window::FirstSceneDebug())
 	{
-		sceneController->ChangeScene(sceneName_);
+		sceneController->InputNextSceneName(sceneName_);
 	}
 #else
 	if (sceneName_ == ProjectConfig::Window::FirstSceneRelease())
 	{
-		sceneController->ChangeScene(sceneName_);
+		sceneController->InputNextSceneName(sceneName_);
 	}
 #endif // DEBUG
 }
@@ -27564,6 +27706,8 @@ SceneContext::ScenePipeline::SceneController::~SceneController()
 }
 void SceneContext::ScenePipeline::SceneController::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
+	//シーンの切り替え(中に名前が入っていれば)
+	ChangeScene();
 	//シーンのデバッグ
 	sceneDebugger->Update(*this, sceneLib, curScene);
 	//シーンの更新処理を呼ぶ
@@ -27573,10 +27717,17 @@ void SceneContext::ScenePipeline::SceneController::RunScene(DebugContextDiplomat
 {
 	curScene->Update(debugContextDiplomat_);
 }
-void SceneContext::ScenePipeline::SceneController::ChangeScene(std::string const& next_)
+void SceneContext::ScenePipeline::SceneController::InputNextSceneName(std::string const& next_)
 {
-	curScene = sceneLib.Export(next_);
-	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + next_);
+	nextSceneName = next_;
+}
+void SceneContext::ScenePipeline::SceneController::ChangeScene()
+{
+	//移行するシーン名が空ならリターン
+	if (nextSceneName.size() == 0) return;
+	curScene = sceneLib.Export(nextSceneName);
+	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + nextSceneName);
+	nextSceneName.clear();
 }
 SceneBehavior::Output const& SceneContext::ScenePipeline::SceneController::WatchCurrentSceneOutput()const
 {
@@ -27602,14 +27753,18 @@ public:
 	void Update(DebugContextDiplomat& debugContextDiplomat_);
 	//稼働中シーンの出力物を返す
 	SceneBehavior::Output const& WatchCurrentSceneOutput()const;
-	//シーンを切り替える
-	void ChangeScene(std::string const& next_);
+	//切り替え先のシーンを指定する
+	void InputNextSceneName(std::string const& next_);
 private:
+	//実際にシーンを切り替える
+	void ChangeScene();
 	//シーンの制御、更新処理
 	void RunScene(DebugContextDiplomat& debugContextDiplomat_);
 	//現在稼働しているシーン
 	SceneBehavior* curScene = nullptr;
 	SceneLibrary& sceneLib;
+	//切り替える先のシーン名のキャッシュ。シーンの実際の切り替えを、フレームの先頭で行いたいので
+	std::string nextSceneName{};
 	std::unique_ptr<SceneDebugger> sceneDebugger;
 };
 
@@ -27719,14 +27874,20 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
     for (auto const& [sceneName, sceneBehavior] : sceneMap)
     {
         bool isCurrent = (sceneBehavior.get() == curScene_);
-        if (ImGuiInterface::RadioButtonBool(
-            sceneName.c_str(),
-            isCurrent ? 1 : 0,
-            1))
+        if 
+        (
+            ImGuiInterface::RadioButtonBool
+            (
+                sceneName.c_str(),
+                isCurrent ? 1 : 0,
+                1
+            )
+        )
         {
             if (!isCurrent)
             {
-                sceneController_.ChangeScene(sceneName);
+                sceneController_.InputNextSceneName(sceneName);
+                break;
             }
         }
     }
@@ -27839,7 +28000,7 @@ SceneContext::FrontlineSystems::FrontlineSystems
 }
 void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
 {
-	sceneController.ChangeScene(sceneName_);
+	sceneController.InputNextSceneName(sceneName_);
 }
 
 ========================================
@@ -29730,6 +29891,7 @@ void Nexus::Run(aFourthProof proof_)
 #include <bit>
 #include <set>
 #include <deque>
+#include <filesystem>
 #include "../Math/MathConstants.h"
 //abort()やassert()でエラーを吐いて文字列を出力する
 #include "../LowerLayer/DebugSystem/ErrorMessageOutput/ErrorMessageOutput.h"
@@ -29829,7 +29991,7 @@ namespace ProjectConfig
 			static float constexpr kLittleSpaceY = 0.005f;
 		public:
 			//シーンビューのサイズ
-			static float constexpr kSceneViewImageRateX	 = 0.6f;
+			static float constexpr kSceneViewImageRateX	 = 0.575f;
 			static float constexpr kSceneViewImageRateY	 = kSceneViewImageRateX;
 			//シーンビューウィンドウのサイズ
 			static float constexpr kSceneViewWindowRateX = kSceneViewImageRateX + 0.0125f;
@@ -30704,5 +30866,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 631
-Effective Lines  : 22684
+Total Files      : 637
+Effective Lines  : 22787
