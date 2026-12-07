@@ -79,14 +79,14 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
     //ファイル書き込みボタン
     if (ImGuiInterface::Button("Output"))
     {
-        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + colsoleLogFileName + " )");
-        Logger::OutputConsoleLog(colsoleLogFileName);
+        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + consoleLogFileName + " )");
+        Logger::OutputConsoleLog(consoleLogFileName);
     }
 
     ImGuiInterface::SameLine();
     ImGuiInterface::TextDisabled("File Name: ");
     ImGuiInterface::SameLine();
-    ImGuiInterface::InputText("##File Name", colsoleLogFileName);
+    ImGuiInterface::InputText("##File Name", consoleLogFileName);
 
 
 

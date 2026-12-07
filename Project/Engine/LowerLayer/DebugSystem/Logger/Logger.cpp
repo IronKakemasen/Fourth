@@ -143,6 +143,8 @@ void Logger::End(const std::string& message_)
 {
 #ifdef _DEBUG
 
+	InitDebugLogFile();
+
 	std::string output = "\n[ End ]=========----[ " + message_ + " ]----";
 
 	static std::string const lineBreak = "\n";

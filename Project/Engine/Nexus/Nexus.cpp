@@ -18,6 +18,10 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Buffer/BufferContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/AudioContext/AudioContext.h"
+#include "../LowerLayer/Platform/FrameContext/FrameContext.h"
+#include "../LowerLayer/Platform/InputContext/InputContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Render/RenderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Scene/SceneContext.h"
@@ -63,6 +67,9 @@ void Nexus::PrimaryInit()
 	InitializeInSequence<InitSequence::kDebugContext>();
 	InitializeInSequence<InitSequence::kDeviceContext>();
 	InitializeInSequence<InitSequence::kWindowContext>();
+	InitializeInSequence<InitSequence::kInputContext>();
+	InitializeInSequence<InitSequence::kAudioContext>();
+	InitializeInSequence<InitSequence::kFrameContext>();
 	InitializeInSequence<InitSequence::kDescriptorHeapContext>();
 	InitializeInSequence<InitSequence::kCommandContext>();
 	InitializeInSequence<InitSequence::kBufferContext>();
