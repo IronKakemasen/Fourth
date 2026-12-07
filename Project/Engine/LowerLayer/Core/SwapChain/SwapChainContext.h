@@ -40,7 +40,7 @@ public:
 
 	~SwapChainContext();
 	
-	auto& AccessDiplomat(){return *diplomat;}
+	auto& RefDiplomat(){return *diplomat;}
 
 private:
 

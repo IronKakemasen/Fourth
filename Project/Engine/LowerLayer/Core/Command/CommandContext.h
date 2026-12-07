@@ -43,7 +43,7 @@ public:
 
 	//同期してCloseHandle()する
 	void Finalize(NexusFieldProof proof_);
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 
 

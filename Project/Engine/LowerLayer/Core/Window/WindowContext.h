@@ -28,7 +28,7 @@ public:
 	~WindowContext();
 
 	void Finalize(NexusFieldProof proof_, AgentKey agentKey_);
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 private:
 

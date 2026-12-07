@@ -56,7 +56,7 @@ public:
 
 	///代役に、モデルデータのキャッシュを消してもらう
 	void DeleteModelDataCache(NexusFieldProof proof_, AgentKey agentKey_);
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 
 private:

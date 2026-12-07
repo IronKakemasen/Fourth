@@ -20,7 +20,7 @@ template<>
 void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>()
 {
 	//ウィンドウコンテキストの終了処理を代行してもらう
-	auto& agent = windowContext->AccessDiplomat().Access<WindowContext::ExecutionAgent>();
+	auto& agent = windowContext->RefDiplomat().Access<WindowContext::ExecutionAgent>();
 	agent.WindowContextFinalize(WindowContext::NexusFieldProof{});
 }
 
@@ -40,9 +40,3 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>()
 
 
 
-template
-void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>();
-template
-void Nexus::Finalize<Nexus::FinalizeSequence::kCommandContext>();
-template
-void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>();

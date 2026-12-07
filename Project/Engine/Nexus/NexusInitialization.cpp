@@ -100,7 +100,7 @@ void Nexus::Init<Nexus::InitSequence::kDescriptorHeapContext>()
 		new DescriptorHeapContext
 		(
 			DescriptorHeapContext::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 
@@ -115,9 +115,9 @@ void Nexus::Init<Nexus::InitSequence::kBufferContext>()
 	bufferContext = std::make_unique<BufferContext>
 	(
 		BufferContext::NexusFieldProof{},
-		deviceContext->AccessDiplomat(),
-		descriptorHeapContext->AccessDiplomat(),
-		commandContext->AccessDiplomat()
+		deviceContext->RefDiplomat(),
+		descriptorHeapContext->RefDiplomat(),
+		commandContext->RefDiplomat()
 	);
 
 	Logger::Log("Instantiate: bufferContext", fileName);
@@ -133,7 +133,7 @@ void Nexus::Init<Nexus::InitSequence::kCommandContext>()
 		new CommandContext
 		(
 			CommandContext::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 
@@ -150,10 +150,10 @@ void Nexus::Init<Nexus::InitSequence::kSwapChainContext>()
 		new SwapChainContext
 		(
 			SwapChainContext::NexusFieldProof{},
-			descriptorHeapContext->AccessDiplomat(),
-			commandContext->AccessDiplomat(),
-			deviceContext->AccessDiplomat(),
-			windowContext->AccessDiplomat()
+			descriptorHeapContext->RefDiplomat(),
+			commandContext->RefDiplomat(),
+			deviceContext->RefDiplomat(),
+			windowContext->RefDiplomat()
 		)
 	);
 
@@ -166,7 +166,7 @@ void Nexus::Init<Nexus::InitSequence::kSwapChainContext>()
 template<>
 void Nexus::Init<Nexus::InitSequence::kShaderContext>()
 {
-	shaderContext.reset(new ShaderContext(ShaderContext::NexusFieldProof{},bufferContext->AccessDiplomat()));
+	shaderContext.reset(new ShaderContext(ShaderContext::NexusFieldProof{},bufferContext->RefDiplomat()));
 	Logger::Log("Instantiate: ShaderContext", fileName);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -180,7 +180,7 @@ void Nexus::Init<Nexus::InitSequence::kPSO_Context>()
 		new PSO_Context
 		(
 			PSO_Context::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: PSO_Context", fileName);
@@ -196,7 +196,7 @@ void Nexus::Init<Nexus::InitSequence::kRootSignatureContext>()
 		new RootSignatureContext
 		(
 			RootSignatureContext::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 
@@ -214,7 +214,7 @@ void Nexus::Init<Nexus::InitSequence::kTextureContext>()
 		new TextureContext
 		(
 			TextureContext::NexusFieldProof{},
-			bufferContext->AccessDiplomat()
+			bufferContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: TextureContext", fileName);
@@ -228,7 +228,7 @@ void Nexus::Init<Nexus::InitSequence::kMaterialContext>()
 	materialContext = std::make_unique<MaterialContext>
 	(
 		MaterialContext::NexusFieldProof{},
-		bufferContext->AccessDiplomat()
+		bufferContext->RefDiplomat()
 	);
 
 	Logger::Log("Instantiate: MaterialContext", fileName);
@@ -244,11 +244,11 @@ void Nexus::Init<Nexus::InitSequence::kRenderContext>()
 		new RenderContext
 		(
 			RenderContext::NexusFieldProof{},
-			bufferContext->AccessDiplomat(),
-			rootSignatureContext->AccessDiplomat(),
-			modelContext->AccessDiplomat(),
-			pso_context->AccessDiplomat(),
-			shaderContext->AccessDiplomat()
+			bufferContext->RefDiplomat(),
+			rootSignatureContext->RefDiplomat(),
+			modelContext->RefDiplomat(),
+			pso_context->RefDiplomat(),
+			shaderContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: RenderContext", fileName);
@@ -262,9 +262,9 @@ void Nexus::Init<Nexus::InitSequence::kModelContext>()
 	modelContext = std::make_unique<ModelContext>
 	(
 		ModelContext::NexusFieldProof{},
-		bufferContext->AccessDiplomat(),
-		textureContext->AccessDiplomat(),
-		materialContext->AccessDiplomat()
+		bufferContext->RefDiplomat(),
+		textureContext->RefDiplomat(),
+		materialContext->RefDiplomat()
 	);
 	Logger::Log("Instantiate: ModelContext", fileName);
 }
@@ -277,7 +277,7 @@ void Nexus::Init<Nexus::InitSequence::kCameraContext>()
 	cameraContext = std::make_unique<CameraContext>
 	(
 		CameraContext::NexusFieldProof{},
-		bufferContext->AccessDiplomat()
+		bufferContext->RefDiplomat()
 	);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -287,7 +287,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kKickCommands>()
 {
 	//CommandContextの代行者
-	auto& agent = commandContext->AccessDiplomat().Access<CommandContext::ExecutionAgent>();
+	auto& agent = commandContext->RefDiplomat().Access<CommandContext::ExecutionAgent>();
 	//リソースアップロードのために溜まったコマンドを全てキックして同期し、コマンドリストを閉じる
 	agent.KickAndSynchronizeUploadCommand(CommandContext::NexusFieldProof{});
 }
@@ -298,7 +298,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->AccessDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderのキャッシュデータ削除を代行
 	agent->DeleteBufferUploaderCacheData(BufferContext::NexusFieldProof{});
 }
@@ -309,7 +309,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kUploadAllResources>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->AccessDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderの削除を代行
 	agent->UploadAllBuffer(BufferContext::NexusFieldProof{});
 }
@@ -320,7 +320,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->AccessDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//ランタイム用のベクターコンテナに詰め変える(全てのコンスタントバッファの生成が終わった後)
 	agent->PackRuntimeContainer(BufferContext::NexusFieldProof{});
 
@@ -332,7 +332,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kDeleteModelDataCache>()
 {
 	//modelContextの代行者
-	auto& agent = modelContext->AccessDiplomat().Access<ModelContext::ExecutionAgent>();
+	auto& agent = modelContext->RefDiplomat().Access<ModelContext::ExecutionAgent>();
 	//初期化処理に使ったモデルデータのキャッシュを削除
 	agent.DeleteModelDataCache(ModelContext::NexusFieldProof{});
 }
@@ -358,8 +358,8 @@ void Nexus::Init<Nexus::InitSequence::kGameObjectContext>()
 template<>
 void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>()
 {
-	auto& materialContextAgent = materialContext->AccessDiplomat().Access<MaterialContext::ExecutionAgent>();
-	materialContextAgent.WriteInMaterialIndexGroupsArrBuffer(MaterialContext::NexusFieldProof{}, bufferContext->AccessDiplomat());
+	auto& materialContextAgent = materialContext->RefDiplomat().Access<MaterialContext::ExecutionAgent>();
+	materialContextAgent.WriteInMaterialIndexGroupsArrBuffer(MaterialContext::NexusFieldProof{}, bufferContext->RefDiplomat());
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -367,14 +367,14 @@ void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>()
 template<>
 void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>()
 {
-	auto& agent = debugContext->AccessDiplomat().Access<DebugContext::ExecutionAgent>();
+	auto& agent = debugContext->RefDiplomat().Access<DebugContext::ExecutionAgent>();
 	
 	agent.InstantiateImguiDebugger
 	(
 		DebugContext::NexusFieldProof{},
-		windowContext->AccessDiplomat(),
-		deviceContext->AccessDiplomat(),
-		descriptorHeapContext->AccessDiplomat()
+		windowContext->RefDiplomat(),
+		deviceContext->RefDiplomat(),
+		descriptorHeapContext->RefDiplomat()
 	);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -386,7 +386,7 @@ void Nexus::Init<Nexus::InitSequence::kInputContext>()
 	inputContext = std::make_unique<InputContext>
 	(
 		InputContext::NexusFieldProof{},
-		windowContext->AccessDiplomat()
+		windowContext->RefDiplomat()
 	);
 	Logger::Log("Instantiate: InputContext", fileName);
 }
@@ -412,59 +412,5 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>()
 
 
 
-template
-void Nexus::Init<Nexus::InitSequence::kDebugContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kDeviceContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kWindowContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kDescriptorHeapContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kBufferContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kCommandContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kSwapChainContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kShaderContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kPSO_Context>();
-template
-void Nexus::Init<Nexus::InitSequence::kRootSignatureContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kTextureContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kModelContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kCameraContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kSceneContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kRenderContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kUploadAllResources>();
-template
-void Nexus::Init<Nexus::InitSequence::kKickCommands>();
-template
-void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>();
-template
-void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>();
-template
-void Nexus::Init<Nexus::InitSequence::kDeleteModelDataCache>();
-template
-void Nexus::Init<Nexus::InitSequence::kGameObjectContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kMaterialContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>();
-template
-void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>();
-template
-void Nexus::Init<Nexus::InitSequence::kInputContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kAudioContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kFrameContext>();
 
 

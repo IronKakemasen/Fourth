@@ -23,3 +23,9 @@ InputContext::InputInterface::~InputInterface()
 {
 
 }
+
+void InputContext::InputInterface::Update(NexusFieldProof proof_, AgentKey key_)
+{
+	keyBoard->Update();
+}
+

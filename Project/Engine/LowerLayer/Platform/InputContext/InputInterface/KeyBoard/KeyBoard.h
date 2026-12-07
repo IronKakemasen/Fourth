@@ -18,14 +18,22 @@ public:
 		IDirectInputDevice8* inputDevice_
 	);
 
+	~KeyBoard();
+
+	//実際の入力をkeysに反映させる
+	void Update();
+
 	//InputDetectionに応じた入力の検知
 	template<InputDetection type>
-	bool Detect(KeyType type_);
+	bool Detect(KeyType type_)const;
+
+
+private:
 
 	//現在キーをprekeysにコピーする
 	void CopyKeys();
-
-private:
+	//ImGuiに入力の主導権が持ってかれてないか返す
+	bool IsBlockedByImGui() const;
 
 	BYTE keys[256] = {};
 	BYTE preKeys[256] = {};
@@ -33,5 +41,14 @@ private:
 	IDirectInput8* directInput = nullptr;
 	IDirectInputDevice8* inputDevice = nullptr;
 
+	//imGuiに入力の主導権を持ってかれているかどうか
+	bool isBlocked{};
 };
+
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)const;
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)const;
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)const;
 

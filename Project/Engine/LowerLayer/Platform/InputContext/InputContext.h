@@ -2,7 +2,7 @@
 
 class Nexus;
 class WindowContextDiplomat;
-
+class InputContextDiplomat;
 
 class InputContext
 {
@@ -10,8 +10,11 @@ public:
 
 	//入力のインターフェース
 	class InputInterface;
+	class ExecutionAgent;
+
 
 	struct NexusFieldProof;
+	struct AgentKey;
 
 	InputContext
 	(
@@ -20,10 +23,13 @@ public:
 	);
 	~InputContext();
 
+	auto& RefDiplomat() { return *diplomat; }
 
 private:
 
 	std::unique_ptr<InputInterface> inputInterface;
+	std::unique_ptr<InputContextDiplomat> diplomat;
+
 
 };
 
@@ -34,5 +40,15 @@ private:
 	explicit NexusFieldProof() = default;
 
 };
+
+struct InputContext::AgentKey
+{
+private:
+
+	friend class ExecutionAgent;
+	explicit AgentKey() = default;
+
+};
+
 
 

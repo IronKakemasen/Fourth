@@ -176,7 +176,7 @@ private:
 
 
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
-		auto& agent = sceneContext.AccessDiplomat().Access<SceneContext::ExecutionAgent>();
+		auto& agent = sceneContext.RefDiplomat().Access<SceneContext::ExecutionAgent>();
 
 		//シーンの数とシーンネームの数が一致しているかチェック
 		auto const numScenes = sizeof...(SceneTypes);
@@ -195,10 +195,10 @@ private:
 			(
 				SceneContext::ExecutionAgent::EngineInterfaceProof{},
 				correspondedSceneNames[cnt++],
-				cameraContext.AccessDiplomat(),
-				modelContext.AccessDiplomat(),
-				gameObjContext.AccessDiplomat(),
-				materialContext.AccessDiplomat()
+				cameraContext.RefDiplomat(),
+				modelContext.RefDiplomat(),
+				gameObjContext.RefDiplomat(),
+				materialContext.RefDiplomat()
 			), 
 			...
 		);	

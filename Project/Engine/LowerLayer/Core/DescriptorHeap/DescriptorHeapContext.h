@@ -31,7 +31,7 @@ public:
 
 	~DescriptorHeapContext();
 
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 private:
 
