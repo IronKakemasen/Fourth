@@ -211,3 +211,66 @@ private:
 
 
 
+template<>
+void Nexus::Init<Nexus::InitSequence::kDebugContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDeviceContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kWindowContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDescriptorHeapContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kBufferContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kCommandContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kSwapChainContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kShaderContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kPSO_Context>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kRootSignatureContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kTextureContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kModelContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kCameraContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kSceneContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kRenderContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kUploadAllResources>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kKickCommands>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDeleteModelDataCache>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kGameObjectContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kMaterialContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>();
+template<>
+void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kInputContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kAudioContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kFrameContext>();
+
+
+
+template<>
+void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>();
+template<>
+void Nexus::Finalize<Nexus::FinalizeSequence::kCommandContext>();
+template<>
+void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>();

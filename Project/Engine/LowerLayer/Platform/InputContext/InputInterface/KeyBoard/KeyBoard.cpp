@@ -2,6 +2,10 @@
 #include "KeyBoard.h"
 
 
+//外部
+#include "../../../../DebugSystem/ImGuiDebugger/ImGuiInclude.h"
+
+
 InputContext::InputInterface::KeyBoard::KeyBoard
 (
 	NexusFieldProof proof_,
@@ -12,6 +16,57 @@ InputContext::InputInterface::KeyBoard::KeyBoard
 
 }
 
+bool InputContext::InputInterface::KeyBoard::IsBlockedByImGui() const
+{
+#ifndef NDEBUG
+
+	return ImGui::GetIO().WantCaptureKeyboard;
+
+#else
+
+	return false;
+
+#endif
+}
+
+
+InputContext::InputInterface::KeyBoard::~KeyBoard()
+{
+	if (inputDevice) 
+	{
+		inputDevice->Unacquire();
+		inputDevice->Release();
+	}
+
+	if(directInput) directInput->Release();
+}
+
+void InputContext::InputInterface::KeyBoard::Update()
+{
+	//現在キーをプレキーにコピー
+	CopyKeys();
+
+	//まずデバイスの入力情報を取得してみる
+	HRESULT hr = inputDevice->GetDeviceState(sizeof(keys), keys);
+
+	//ダメだった場合は取得しなおす
+	if (FAILED(hr))
+	{
+		if (SUCCEEDED(inputDevice->Acquire()))
+		{
+			hr = inputDevice->GetDeviceState(sizeof(keys), keys);
+		}
+
+		//それでもなおだめなら、全キーを離した状態にする
+		if (FAILED(hr))
+		{
+			memset(keys, 0, sizeof(keys));
+		}
+	}
+
+	//Imguiへの入力検知
+	isBlocked = IsBlockedByImGui();
+}
 
 
 void InputContext::InputInterface::KeyBoard::CopyKeys()
@@ -20,29 +75,29 @@ void InputContext::InputInterface::KeyBoard::CopyKeys()
 }
 
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)const
 {
+	if (isBlocked) return false;
+
 	return (keys[(UINT)type_] && !preKeys[(UINT)type_]);
 }
 
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)const
 {
+	if (isBlocked) return false;
+
 	return (keys[(UINT)type_]);
 }
 
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)\
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)const
 {
+	if (isBlocked) return false;
+
 	return (!keys[(UINT)type_] && preKeys[(UINT)type_]);
 }
 
 
 
 
-template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_);
-template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_);
-template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_);

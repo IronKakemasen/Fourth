@@ -12,6 +12,11 @@
 #include "../../../../Core/Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
 
 
+namespace
+{
+	auto const fileName = "InputSetupper.cpp";
+}
+
 std::unique_ptr<InputContext::InputInterface::KeyBoard> InputContext::InputInterface::Setupper::SetupKeyBoard
 (
 	NexusFieldProof proof_,
@@ -36,18 +41,42 @@ std::unique_ptr<InputContext::InputInterface::KeyBoard> InputContext::InputInter
 		(void**)&directInput, 
 		nullptr
 	);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のDirectInput8Create()で失敗",
+		fileName
+	);
 
 	//キーボードデバイスの生成
 	hr = directInput->CreateDevice(GUID_SysKeyboard, &inputDevice, NULL);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のCreateDevice()で失敗",
+		fileName
+	);
 
 	//入力データ形式のセット
 	hr = inputDevice->SetDataFormat(&c_dfDIKeyboard);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のSetDataFormat()で失敗",
+		fileName
+	);
 
 	//排他制御レベルのセット
 	hr = inputDevice->SetCooperativeLevel
 	(
 		hwnd, 
 		DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY
+	);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のSetCooperativeLevel()で失敗",
+		fileName
 	);
 
 	return std::make_unique<KeyBoard>

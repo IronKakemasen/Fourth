@@ -37,7 +37,7 @@ public:
 
 	~MaterialContext();
 
-	auto& AccessDiplomat() { return *materialContextDiplomat; }
+	auto& RefDiplomat() { return *materialContextDiplomat; }
 
 private:
 

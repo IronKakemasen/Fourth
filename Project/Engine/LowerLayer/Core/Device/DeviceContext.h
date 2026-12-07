@@ -28,7 +28,7 @@ public:
 
 	DeviceContext(NexusFieldProof proof_);
 	~DeviceContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 private:
 

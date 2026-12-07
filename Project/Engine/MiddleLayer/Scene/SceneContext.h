@@ -23,7 +23,7 @@ public:
 	SceneContext(NexusFieldProof proof_);
 	~SceneContext();
 
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 private:
 

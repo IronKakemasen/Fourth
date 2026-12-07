@@ -1,0 +1,20 @@
+#include "PreCompileHeader.h"
+#include "InputExecutionAgent.h"
+#include "../../InputInterface/InputInterface.h"
+
+
+InputContext::ExecutionAgent::ExecutionAgent
+(
+	NexusFieldProof proof_,
+	InputInterface& inputInterface_
+):inputInterface(inputInterface_)
+{
+
+}
+
+
+
+void InputContext::ExecutionAgent::RunInputInterface(NexusFieldProof proof_)
+{
+	inputInterface.Update(proof_, AgentKey{});
+}

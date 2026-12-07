@@ -25,7 +25,7 @@ public:
 
 	RootSignatureContext(NexusFieldProof proof_, DeviceContextDiplomat& deviceContextDiplomat_);
 	~RootSignatureContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 
 

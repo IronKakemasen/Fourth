@@ -26,7 +26,7 @@ public:
 	);
 
 	~PSO_Context();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 private:
 

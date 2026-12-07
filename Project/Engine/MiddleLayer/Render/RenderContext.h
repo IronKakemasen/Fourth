@@ -54,7 +54,7 @@ public:
 
 	~RenderContext();
 
-	auto& AccessDiplomat() { return *diplomat; };
+	auto& RefDiplomat() { return *diplomat; };
 
 private:
 

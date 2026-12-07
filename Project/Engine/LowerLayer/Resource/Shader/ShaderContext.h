@@ -25,7 +25,7 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 	~ShaderContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 
 
 

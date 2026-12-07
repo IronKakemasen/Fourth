@@ -345,6 +345,8 @@
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputInterface.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputSetupper\InputSetupper.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyBoard.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputContextDiplomat.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputExecutionAgent\InputExecutionAgent.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -903,6 +905,8 @@
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputInterface.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputSetupper\InputSetupper.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyBoard.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputContextDiplomat.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputExecutionAgent\InputExecutionAgent.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

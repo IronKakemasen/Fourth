@@ -174,7 +174,7 @@ private:
 		auto& gameObjContext = nexus->AccessContext<GameObjectContext>(aFourthProof);
 		auto& materialContext = nexus->AccessContext<MaterialContext>(aFourthProof);
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
-		auto& agent = sceneContext.AccessDiplomat().Access<SceneContext::ExecutionAgent>();
+		auto& agent = sceneContext.RefDiplomat().Access<SceneContext::ExecutionAgent>();
 		//シーンの数とシーンネームの数が一致しているかチェック
 		auto const numScenes = sizeof...(SceneTypes);
 		ErrorMessageOutput::Assert::DetectError
@@ -190,10 +190,10 @@ private:
 			(
 				SceneContext::ExecutionAgent::EngineInterfaceProof{},
 				correspondedSceneNames[cnt++],
-				cameraContext.AccessDiplomat(),
-				modelContext.AccessDiplomat(),
-				gameObjContext.AccessDiplomat(),
-				materialContext.AccessDiplomat()
+				cameraContext.RefDiplomat(),
+				modelContext.RefDiplomat(),
+				gameObjContext.RefDiplomat(),
+				materialContext.RefDiplomat()
 			), 
 			...
 		);	
@@ -543,7 +543,7 @@ public:
 		CommandContextDiplomat& commandContextDiplomat_
 	);
 	~BufferContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	///複数のバッファのプールが定義されている
 	std::unique_ptr<BufferPoolSet> bufferPoolSet;
@@ -5333,7 +5333,7 @@ public:
 	~CommandContext();
 	//同期してCloseHandle()する
 	void Finalize(NexusFieldProof proof_);
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<Synchronizer> synchronizer;
 	std::unique_ptr<RuntimeWrapper> runtimeWrapper;
@@ -6325,7 +6325,7 @@ public:
 		DeviceContextDiplomat& deviceContextDiplomat_
 	);
 	~DescriptorHeapContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	//DescriptorHeapPoolのコンテナ
 	std::unique_ptr<DescriptorHeapPoolContainer> descriptorHeapPoolContainer;
@@ -7091,7 +7091,7 @@ public:
 	class CommandExecutor;
 	DeviceContext(NexusFieldProof proof_);
 	~DeviceContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	Microsoft::WRL::ComPtr<ID3D12Device8> device = nullptr;
 	Microsoft::WRL::ComPtr<IDXGIFactory7> dxgiFactory = nullptr;
@@ -8634,7 +8634,7 @@ public:
 		WindowContextDiplomat& windowContextDiplomat_
 	);
 	~SwapChainContext();
-	auto& AccessDiplomat(){return *diplomat;}
+	auto& RefDiplomat(){return *diplomat;}
 private:
 	Microsoft::WRL::ComPtr<IDXGISwapChain4> swapChain;
 	std::unique_ptr<SwapChainBuffer> swapChainBuffer;
@@ -9201,7 +9201,7 @@ public:
 	WindowContext(NexusFieldProof proof_);
 	~WindowContext();
 	void Finalize(NexusFieldProof proof_, AgentKey agentKey_);
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	CoreParts coreParts;
 	std::unique_ptr<WindowContextDiplomat> diplomat;
@@ -9622,7 +9622,7 @@ public:
 		DeviceContextDiplomat& deviceContextDip_,
 		DescriptorHeapContextDiplomat& descriptorHeapContextDip_
 	);
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	class PrimaryDebugger;
 	std::unique_ptr<ImGuiDebugger> imGuiDebugger;
@@ -11967,6 +11967,8 @@ private:
 #include "PreCompileHeader.h"
 #include "InputContext.h"
 #include "InputInterface/InputInterface.h"
+#include "InputContextDiplomat/InputContextDiplomat.h"
+#include "InputContextDiplomat/InputExecutionAgent/InputExecutionAgent.h"
 namespace
 {
 	auto const fileName = "InputContext.cpp";
@@ -11984,6 +11986,13 @@ InputContext::InputContext
 		windowContextDiplomat_
 	);
 	Logger::Log("Instantiate: InputInterface", fileName);
+	diplomat = std::make_unique<InputContextDiplomat>
+	(
+		proof_,
+		std::make_unique<ExecutionAgent>(proof_, *inputInterface)
+	);
+	Logger::Log("Instantiate: InputContextDiplomat", fileName);
+	Logger::Log("Instantiate: ExecutionAgent", fileName);
 	Logger::End("InputContext: Constructor");
 }
 InputContext::~InputContext()
@@ -11996,26 +12005,114 @@ InputContext::~InputContext()
 #pragma once
 class Nexus;
 class WindowContextDiplomat;
+class InputContextDiplomat;
 class InputContext
 {
 public:
 	//入力のインターフェース
 	class InputInterface;
+	class ExecutionAgent;
 	struct NexusFieldProof;
+	struct AgentKey;
 	InputContext
 	(
 		NexusFieldProof proof_,
 		WindowContextDiplomat& windowContextDiplomat_
 	);
 	~InputContext();
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<InputInterface> inputInterface;
+	std::unique_ptr<InputContextDiplomat> diplomat;
 };
 struct InputContext::NexusFieldProof
 {
 private:
 	friend class Nexus;
 	explicit NexusFieldProof() = default;
+};
+struct InputContext::AgentKey
+{
+private:
+	friend class ExecutionAgent;
+	explicit AgentKey() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputContextDiplomat.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputContextDiplomat.h"
+#include "InputExecutionAgent/InputExecutionAgent.h"
+InputContextDiplomat::InputContextDiplomat
+(
+	InputContext::NexusFieldProof proof_,
+	std::unique_ptr<InputContext::ExecutionAgent>&& agent_
+)
+{
+	std::get<std::unique_ptr<InputContext::ExecutionAgent>>(tools) = std::move(agent_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputContextDiplomat.h ===
+========================================
+#pragma once
+#include "../InputContext.h"
+class InputContextDiplomat
+{
+public:
+	InputContextDiplomat
+	(
+		InputContext::NexusFieldProof proof_,
+		std::unique_ptr<InputContext::ExecutionAgent>&& agent_
+	);
+	template<typename ToolType>
+	auto& Access()
+	{
+		return *std::get<std::unique_ptr<ToolType>>(tools);
+	}
+private:
+	std::tuple
+	<
+		std::unique_ptr<InputContext::ExecutionAgent>
+	>tools;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputExecutionAgent\InputExecutionAgent.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputExecutionAgent.h"
+#include "../../InputInterface/InputInterface.h"
+InputContext::ExecutionAgent::ExecutionAgent
+(
+	NexusFieldProof proof_,
+	InputInterface& inputInterface_
+):inputInterface(inputInterface_)
+{
+}
+void InputContext::ExecutionAgent::RunInputInterface(NexusFieldProof proof_)
+{
+	inputInterface.Update(proof_, AgentKey{});
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContextDiplomat\InputExecutionAgent\InputExecutionAgent.h ===
+========================================
+#pragma once
+#include "../../InputContext.h"
+class InputContext::ExecutionAgent
+{
+public:
+	ExecutionAgent
+	(
+		NexusFieldProof proof_,
+		InputInterface& inputInterface_
+	);
+	//InputInterfaceの更新処理を呼ぶ
+	void RunInputInterface(NexusFieldProof proof_);
+private:
+	InputInterface& inputInterface;
 };
 
 ========================================
@@ -12052,6 +12149,10 @@ InputContext::InputInterface::InputInterface
 InputContext::InputInterface::~InputInterface()
 {
 }
+void InputContext::InputInterface::Update(NexusFieldProof proof_, AgentKey key_)
+{
+	keyBoard->Update();
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\InputInterface.h ===
@@ -12071,6 +12172,8 @@ public:
 		WindowContextDiplomat& windowContextDiplomat_
 	);
 	~InputInterface();
+	//各種入力インターフェースの更新処理を呼ぶ
+	void Update(NexusFieldProof proof_, AgentKey key_);
 private:
 	std::unique_ptr<KeyBoard> keyBoard;
 };
@@ -12087,6 +12190,10 @@ private:
 #include "../../../../Core/Window/WindowContextDiplomat/WindowContextDiplomat.h"
 #include "../../../../Core/Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLender.h"
 #include "../../../../Core/Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
+namespace
+{
+	auto const fileName = "InputSetupper.cpp";
+}
 std::unique_ptr<InputContext::InputInterface::KeyBoard> InputContext::InputInterface::Setupper::SetupKeyBoard
 (
 	NexusFieldProof proof_,
@@ -12108,15 +12215,39 @@ std::unique_ptr<InputContext::InputInterface::KeyBoard> InputContext::InputInter
 		(void**)&directInput, 
 		nullptr
 	);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のDirectInput8Create()で失敗",
+		fileName
+	);
 	//キーボードデバイスの生成
 	hr = directInput->CreateDevice(GUID_SysKeyboard, &inputDevice, NULL);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のCreateDevice()で失敗",
+		fileName
+	);
 	//入力データ形式のセット
 	hr = inputDevice->SetDataFormat(&c_dfDIKeyboard);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のSetDataFormat()で失敗",
+		fileName
+	);
 	//排他制御レベルのセット
 	hr = inputDevice->SetCooperativeLevel
 	(
 		hwnd, 
 		DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY
+	);
+	ErrorMessageOutput::Abort::DetectError
+	(
+		SUCCEEDED(hr),
+		"キーボードクラス作成時のSetCooperativeLevel()で失敗",
+		fileName
 	);
 	return std::make_unique<KeyBoard>
 	(
@@ -12147,6 +12278,8 @@ class InputContext::InputInterface::Setupper
 ========================================
 #include "PreCompileHeader.h"
 #include "KeyBoard.h"
+//外部
+#include "../../../../DebugSystem/ImGuiDebugger/ImGuiInclude.h"
 InputContext::InputInterface::KeyBoard::KeyBoard
 (
 	NexusFieldProof proof_,
@@ -12155,31 +12288,71 @@ InputContext::InputInterface::KeyBoard::KeyBoard
 ):directInput(directInput_), inputDevice(inputDevice_)
 {
 }
+bool InputContext::InputInterface::KeyBoard::IsBlockedByImGui() const
+{
+#ifndef NDEBUG
+	return ImGui::GetIO().WantCaptureKeyboard;
+#else
+	return false;
+#endif
+}
+InputContext::InputInterface::KeyBoard::~KeyBoard()
+{
+	if (inputDevice) 
+	{
+		inputDevice->Unacquire();
+		inputDevice->Release();
+	}
+	if(directInput) directInput->Release();
+}
+void InputContext::InputInterface::KeyBoard::Update()
+{
+	if (Detect<InputDetection::kRelease>(KeyType::kSPACE))
+	{
+		Logger::ConsoleLog<Logger::kError>("wei");
+	}
+	//現在キーをプレキーにコピー
+	CopyKeys();
+	//まずデバイスの入力情報を取得してみる
+	HRESULT hr = inputDevice->GetDeviceState(sizeof(keys), keys);
+	//ダメだった場合は取得しなおす
+	if (FAILED(hr))
+	{
+		if (SUCCEEDED(inputDevice->Acquire()))
+		{
+			hr = inputDevice->GetDeviceState(sizeof(keys), keys);
+		}
+		//それでもなおだめなら、全キーを離した状態にする
+		if (FAILED(hr))
+		{
+			memset(keys, 0, sizeof(keys));
+		}
+	}
+	//Imguiへの入力検知
+	isBlocked = IsBlockedByImGui();
+}
 void InputContext::InputInterface::KeyBoard::CopyKeys()
 {
 	memcpy(preKeys, keys, 256);
 }
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)const
 {
+	if (isBlocked) return false;
 	return (keys[(UINT)type_] && !preKeys[(UINT)type_]);
 }
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)const
 {
+	if (isBlocked) return false;
 	return (keys[(UINT)type_]);
 }
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)\
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)const
 {
+	if (isBlocked) return false;
 	return (!keys[(UINT)type_] && preKeys[(UINT)type_]);
 }
-template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_);
-template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_);
-template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyBoard.h ===
@@ -12199,17 +12372,30 @@ public:
 		IDirectInput8* directInput_,
 		IDirectInputDevice8* inputDevice_
 	);
+	~KeyBoard();
+	//実際の入力をkeysに反映させる
+	void Update();
 	//InputDetectionに応じた入力の検知
 	template<InputDetection type>
-	bool Detect(KeyType type_);
+	bool Detect(KeyType type_)const;
+private:
 	//現在キーをprekeysにコピーする
 	void CopyKeys();
-private:
+	//ImGuiに入力の主導権が持ってかれてないか返す
+	bool IsBlockedByImGui() const;
 	BYTE keys[256] = {};
 	BYTE preKeys[256] = {};
 	IDirectInput8* directInput = nullptr;
 	IDirectInputDevice8* inputDevice = nullptr;
+	//imGuiに入力の主導権を持ってかれているかどうか
+	bool isBlocked{};
 };
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)const;
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)const;
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyType.h ===
@@ -12323,7 +12509,7 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 	~CameraContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
 	std::unique_ptr<CameraDataBatcher> cameraDataBatcher;
@@ -13843,7 +14029,7 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 	~MaterialContext();
-	auto& AccessDiplomat() { return *materialContextDiplomat; }
+	auto& RefDiplomat() { return *materialContextDiplomat; }
 private:
 	std::unique_ptr<MaterialContextDiplomat> materialContextDiplomat;
 	std::unique_ptr<MaterialIndexDispatcher> materialIndexDispatcher;
@@ -15195,7 +15381,7 @@ public:
 	~ModelContext();
 	///代役に、モデルデータのキャッシュを消してもらう
 	void DeleteModelDataCache(NexusFieldProof proof_, AgentKey agentKey_);
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<ModelSlotAllocator> modelSlotAllocator;
 	std::unique_ptr<ModelCreator> modelCreator;
@@ -18602,7 +18788,7 @@ public:
 		DeviceContextDiplomat& deviceContextDiplomat_
 	);
 	~PSO_Context();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<PSO_Creator> psoCreator;
 	std::unique_ptr<PSO_Container> psoContainer;
@@ -19576,7 +19762,7 @@ public:
 	struct CmdProviderKey;
 	RootSignatureContext(NexusFieldProof proof_, DeviceContextDiplomat& deviceContextDiplomat_);
 	~RootSignatureContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	class RootSignatureLibrary;
 	//rootSignatureを組み立てる
@@ -20316,7 +20502,7 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 	~ShaderContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	//コンパイラー
 	class Compiler;
@@ -20985,7 +21171,7 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 	~TextureContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<TextureLibrary> textureLibrary;
 	std::unique_ptr<TextureContextDiplomat> diplomat;
@@ -22428,7 +22614,7 @@ public:
 	class ExecutionAgent;
 	GameObjectContext(NexusFieldProof proof_);
 	~GameObjectContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<GameObjectContextDiplomat> diplomat;
 	std::unique_ptr<GameObjectCreator> gameObjectCreator;
@@ -23583,7 +23769,7 @@ public:
 		ShaderContextDiplomat& shaderContextDiplomat_
 	);
 	~RenderContext();
-	auto& AccessDiplomat() { return *diplomat; };
+	auto& RefDiplomat() { return *diplomat; };
 private:
 	std::unique_ptr<RenderPassContainer> renderPassContainer;
 	std::unique_ptr<RenderPathContainer> renderPathContainer;
@@ -27696,7 +27882,7 @@ public:
 	struct AgentKey;
 	SceneContext(NexusFieldProof proof_);
 	~SceneContext();
-	auto& AccessDiplomat() { return *diplomat; }
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<ScenePipeline> scenePipeline;
 	std::unique_ptr<SceneContextDiplomat> diplomat;
@@ -29689,6 +29875,66 @@ private:
 	friend class aFourth;
 	explicit aFourthProof() = default;
 };
+template<>
+void Nexus::Init<Nexus::InitSequence::kDebugContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDeviceContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kWindowContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDescriptorHeapContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kBufferContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kCommandContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kSwapChainContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kShaderContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kPSO_Context>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kRootSignatureContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kTextureContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kModelContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kCameraContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kSceneContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kRenderContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kUploadAllResources>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kKickCommands>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kDeleteModelDataCache>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kGameObjectContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kMaterialContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>();
+template<>
+void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kInputContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kAudioContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kFrameContext>();
+template<>
+void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>();
+template<>
+void Nexus::Finalize<Nexus::FinalizeSequence::kCommandContext>();
+template<>
+void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Nexus\NexusFinalization.cpp ===
@@ -29711,7 +29957,7 @@ template<>
 void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>()
 {
 	//ウィンドウコンテキストの終了処理を代行してもらう
-	auto& agent = windowContext->AccessDiplomat().Access<WindowContext::ExecutionAgent>();
+	auto& agent = windowContext->RefDiplomat().Access<WindowContext::ExecutionAgent>();
 	agent.WindowContextFinalize(WindowContext::NexusFieldProof{});
 }
 template<>
@@ -29723,12 +29969,6 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>()
 	ImGui::DestroyContext();
 #endif
 }
-template
-void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>();
-template
-void Nexus::Finalize<Nexus::FinalizeSequence::kCommandContext>();
-template
-void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Nexus\NexusInitialization.cpp ===
@@ -29830,7 +30070,7 @@ void Nexus::Init<Nexus::InitSequence::kDescriptorHeapContext>()
 		new DescriptorHeapContext
 		(
 			DescriptorHeapContext::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: descriptorHeapContext", fileName);
@@ -29844,9 +30084,9 @@ void Nexus::Init<Nexus::InitSequence::kBufferContext>()
 	bufferContext = std::make_unique<BufferContext>
 	(
 		BufferContext::NexusFieldProof{},
-		deviceContext->AccessDiplomat(),
-		descriptorHeapContext->AccessDiplomat(),
-		commandContext->AccessDiplomat()
+		deviceContext->RefDiplomat(),
+		descriptorHeapContext->RefDiplomat(),
+		commandContext->RefDiplomat()
 	);
 	Logger::Log("Instantiate: bufferContext", fileName);
 }
@@ -29861,7 +30101,7 @@ void Nexus::Init<Nexus::InitSequence::kCommandContext>()
 		new CommandContext
 		(
 			CommandContext::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: commandContext", fileName);
@@ -29877,10 +30117,10 @@ void Nexus::Init<Nexus::InitSequence::kSwapChainContext>()
 		new SwapChainContext
 		(
 			SwapChainContext::NexusFieldProof{},
-			descriptorHeapContext->AccessDiplomat(),
-			commandContext->AccessDiplomat(),
-			deviceContext->AccessDiplomat(),
-			windowContext->AccessDiplomat()
+			descriptorHeapContext->RefDiplomat(),
+			commandContext->RefDiplomat(),
+			deviceContext->RefDiplomat(),
+			windowContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: swapChainContext", fileName);
@@ -29891,7 +30131,7 @@ void Nexus::Init<Nexus::InitSequence::kSwapChainContext>()
 template<>
 void Nexus::Init<Nexus::InitSequence::kShaderContext>()
 {
-	shaderContext.reset(new ShaderContext(ShaderContext::NexusFieldProof{},bufferContext->AccessDiplomat()));
+	shaderContext.reset(new ShaderContext(ShaderContext::NexusFieldProof{},bufferContext->RefDiplomat()));
 	Logger::Log("Instantiate: ShaderContext", fileName);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -29905,7 +30145,7 @@ void Nexus::Init<Nexus::InitSequence::kPSO_Context>()
 		new PSO_Context
 		(
 			PSO_Context::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: PSO_Context", fileName);
@@ -29921,7 +30161,7 @@ void Nexus::Init<Nexus::InitSequence::kRootSignatureContext>()
 		new RootSignatureContext
 		(
 			RootSignatureContext::NexusFieldProof{},
-			deviceContext->AccessDiplomat()
+			deviceContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: RootSignatureContext", fileName);
@@ -29937,7 +30177,7 @@ void Nexus::Init<Nexus::InitSequence::kTextureContext>()
 		new TextureContext
 		(
 			TextureContext::NexusFieldProof{},
-			bufferContext->AccessDiplomat()
+			bufferContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: TextureContext", fileName);
@@ -29951,7 +30191,7 @@ void Nexus::Init<Nexus::InitSequence::kMaterialContext>()
 	materialContext = std::make_unique<MaterialContext>
 	(
 		MaterialContext::NexusFieldProof{},
-		bufferContext->AccessDiplomat()
+		bufferContext->RefDiplomat()
 	);
 	Logger::Log("Instantiate: MaterialContext", fileName);
 }
@@ -29966,11 +30206,11 @@ void Nexus::Init<Nexus::InitSequence::kRenderContext>()
 		new RenderContext
 		(
 			RenderContext::NexusFieldProof{},
-			bufferContext->AccessDiplomat(),
-			rootSignatureContext->AccessDiplomat(),
-			modelContext->AccessDiplomat(),
-			pso_context->AccessDiplomat(),
-			shaderContext->AccessDiplomat()
+			bufferContext->RefDiplomat(),
+			rootSignatureContext->RefDiplomat(),
+			modelContext->RefDiplomat(),
+			pso_context->RefDiplomat(),
+			shaderContext->RefDiplomat()
 		)
 	);
 	Logger::Log("Instantiate: RenderContext", fileName);
@@ -29984,9 +30224,9 @@ void Nexus::Init<Nexus::InitSequence::kModelContext>()
 	modelContext = std::make_unique<ModelContext>
 	(
 		ModelContext::NexusFieldProof{},
-		bufferContext->AccessDiplomat(),
-		textureContext->AccessDiplomat(),
-		materialContext->AccessDiplomat()
+		bufferContext->RefDiplomat(),
+		textureContext->RefDiplomat(),
+		materialContext->RefDiplomat()
 	);
 	Logger::Log("Instantiate: ModelContext", fileName);
 }
@@ -29999,7 +30239,7 @@ void Nexus::Init<Nexus::InitSequence::kCameraContext>()
 	cameraContext = std::make_unique<CameraContext>
 	(
 		CameraContext::NexusFieldProof{},
-		bufferContext->AccessDiplomat()
+		bufferContext->RefDiplomat()
 	);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -30009,7 +30249,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kKickCommands>()
 {
 	//CommandContextの代行者
-	auto& agent = commandContext->AccessDiplomat().Access<CommandContext::ExecutionAgent>();
+	auto& agent = commandContext->RefDiplomat().Access<CommandContext::ExecutionAgent>();
 	//リソースアップロードのために溜まったコマンドを全てキックして同期し、コマンドリストを閉じる
 	agent.KickAndSynchronizeUploadCommand(CommandContext::NexusFieldProof{});
 }
@@ -30020,7 +30260,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->AccessDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderのキャッシュデータ削除を代行
 	agent->DeleteBufferUploaderCacheData(BufferContext::NexusFieldProof{});
 }
@@ -30031,7 +30271,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kUploadAllResources>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->AccessDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderの削除を代行
 	agent->UploadAllBuffer(BufferContext::NexusFieldProof{});
 }
@@ -30042,7 +30282,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->AccessDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//ランタイム用のベクターコンテナに詰め変える(全てのコンスタントバッファの生成が終わった後)
 	agent->PackRuntimeContainer(BufferContext::NexusFieldProof{});
 }
@@ -30053,7 +30293,7 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kDeleteModelDataCache>()
 {
 	//modelContextの代行者
-	auto& agent = modelContext->AccessDiplomat().Access<ModelContext::ExecutionAgent>();
+	auto& agent = modelContext->RefDiplomat().Access<ModelContext::ExecutionAgent>();
 	//初期化処理に使ったモデルデータのキャッシュを削除
 	agent.DeleteModelDataCache(ModelContext::NexusFieldProof{});
 }
@@ -30079,8 +30319,8 @@ void Nexus::Init<Nexus::InitSequence::kGameObjectContext>()
 template<>
 void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>()
 {
-	auto& materialContextAgent = materialContext->AccessDiplomat().Access<MaterialContext::ExecutionAgent>();
-	materialContextAgent.WriteInMaterialIndexGroupsArrBuffer(MaterialContext::NexusFieldProof{}, bufferContext->AccessDiplomat());
+	auto& materialContextAgent = materialContext->RefDiplomat().Access<MaterialContext::ExecutionAgent>();
+	materialContextAgent.WriteInMaterialIndexGroupsArrBuffer(MaterialContext::NexusFieldProof{}, bufferContext->RefDiplomat());
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -30088,13 +30328,13 @@ void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>()
 template<>
 void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>()
 {
-	auto& agent = debugContext->AccessDiplomat().Access<DebugContext::ExecutionAgent>();
+	auto& agent = debugContext->RefDiplomat().Access<DebugContext::ExecutionAgent>();
 	agent.InstantiateImguiDebugger
 	(
 		DebugContext::NexusFieldProof{},
-		windowContext->AccessDiplomat(),
-		deviceContext->AccessDiplomat(),
-		descriptorHeapContext->AccessDiplomat()
+		windowContext->RefDiplomat(),
+		deviceContext->RefDiplomat(),
+		descriptorHeapContext->RefDiplomat()
 	);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -30106,7 +30346,7 @@ void Nexus::Init<Nexus::InitSequence::kInputContext>()
 	inputContext = std::make_unique<InputContext>
 	(
 		InputContext::NexusFieldProof{},
-		windowContext->AccessDiplomat()
+		windowContext->RefDiplomat()
 	);
 	Logger::Log("Instantiate: InputContext", fileName);
 }
@@ -30128,60 +30368,6 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>()
 	frameContext = std::make_unique<FrameContext>(FrameContext::NexusFieldProof{});
 	Logger::Log("Instantiate: FrameContext", fileName);
 }
-template
-void Nexus::Init<Nexus::InitSequence::kDebugContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kDeviceContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kWindowContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kDescriptorHeapContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kBufferContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kCommandContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kSwapChainContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kShaderContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kPSO_Context>();
-template
-void Nexus::Init<Nexus::InitSequence::kRootSignatureContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kTextureContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kModelContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kCameraContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kSceneContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kRenderContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kUploadAllResources>();
-template
-void Nexus::Init<Nexus::InitSequence::kKickCommands>();
-template
-void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>();
-template
-void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>();
-template
-void Nexus::Init<Nexus::InitSequence::kDeleteModelDataCache>();
-template
-void Nexus::Init<Nexus::InitSequence::kGameObjectContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kMaterialContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>();
-template
-void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>();
-template
-void Nexus::Init<Nexus::InitSequence::kInputContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kAudioContext>();
-template
-void Nexus::Init<Nexus::InitSequence::kFrameContext>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Nexus\NexusRun.cpp ===
@@ -30206,26 +30392,38 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>();
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/DebugSystem/DebugContextDiplomat/DebugContextDiplomat.h"
 #include "../LowerLayer/DebugSystem/DebugContextDiplomat/DebugExecutionAgent/DebugExecutionAgent.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/InputContext/InputContextDiplomat/InputContextDiplomat.h"
+#include "../LowerLayer/Platform/InputContext/InputContextDiplomat/InputExecutionAgent/InputExecutionAgent.h"
 void Nexus::Run(aFourthProof proof_)
 {
 	//SwapChainContextの代行クラス
-	auto& swap_ExecutionAgent = swapChainContext->AccessDiplomat().Access<SwapChainContext::ExecutionAgent>();
+	auto& swap_ExecutionAgent = swapChainContext->RefDiplomat().Access<SwapChainContext::ExecutionAgent>();
 	//CommandContextの代行クラス
-	auto& cmd_Diplomat = commandContext->AccessDiplomat();
+	auto& cmd_Diplomat = commandContext->RefDiplomat();
 	auto& cmd_ExecutionAgent = cmd_Diplomat.Access<CommandContext::ExecutionAgent>();
 	//SceneContextの代行クラス
-	auto& scene_ExecutionAgent = sceneContext->AccessDiplomat().Access<SceneContext::ExecutionAgent>();
+	auto& scene_ExecutionAgent = sceneContext->RefDiplomat().Access<SceneContext::ExecutionAgent>();
 	//RenderContextの代行クラス
-	auto& render_ExecutionAgent = renderContext->AccessDiplomat().Access<RenderContext::ExecutionAgent>();
+	auto& render_ExecutionAgent = renderContext->RefDiplomat().Access<RenderContext::ExecutionAgent>();
 	//DebugContextの代行クラス
-	auto& debug_Diplomat = debugContext->AccessDiplomat();
+	auto& debug_Diplomat = debugContext->RefDiplomat();
 	auto& debug_ExecutionAgent = debug_Diplomat.Access<DebugContext::ExecutionAgent>();
+	//InputContextの代行クラス
+	auto& input_ExecutionAgent = inputContext->RefDiplomat().Access<InputContext::ExecutionAgent>();
 	//ImGuiのフレーム開始関数を呼ぶ
 	debug_ExecutionAgent.BeginImGuiNewFrame(DebugContext::NexusFieldProof{});
+	//デバイスからの入力を取得する
+	input_ExecutionAgent.RunInputInterface(InputContext::NexusFieldProof{});
 	//シーンの更新処理
 	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{}, debug_Diplomat);
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});
+	//　↑GPUと関係ない処理↑
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//　↓GPUと関係ある処理(バッチング、描画コマンドなど)↓
 	//コマンドの記録開始
 	cmd_ExecutionAgent.StartRecordingCommands(CommandContext::NexusFieldProof{}, frameIndex);
 	//シーンデータのバッファへのバッチング
@@ -30233,21 +30431,21 @@ void Nexus::Run(aFourthProof proof_)
 	(
 		SceneContext::NexusFieldProof{},
 		frameIndex,
-		modelContext->AccessDiplomat(),
-		cameraContext->AccessDiplomat(),
-		bufferContext->AccessDiplomat(),
-		materialContext->AccessDiplomat()
+		modelContext->RefDiplomat(),
+		cameraContext->RefDiplomat(),
+		bufferContext->RefDiplomat(),
+		materialContext->RefDiplomat()
 	);
 	//全ての描画コマンドはここに(ImGuiも)
 	render_ExecutionAgent.RenderGraphRun
 	(
 		RenderContext::NexusFieldProof{},
 		frameIndex,
-		descriptorHeapContext->AccessDiplomat(),
+		descriptorHeapContext->RefDiplomat(),
 		cmd_Diplomat,
-		bufferContext->AccessDiplomat(),
-		sceneContext->AccessDiplomat(),
-		swapChainContext->AccessDiplomat(),
+		bufferContext->RefDiplomat(),
+		sceneContext->RefDiplomat(),
+		swapChainContext->RefDiplomat(),
 		debug_Diplomat
 	);
 	//コマンドを送る
@@ -31277,5 +31475,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 645
-Effective Lines  : 23098
+Total Files      : 649
+Effective Lines  : 23243
