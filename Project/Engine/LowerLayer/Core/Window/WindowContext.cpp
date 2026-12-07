@@ -22,7 +22,7 @@ WindowContext::WindowContext(NexusFieldProof proof_)
 		new WindowContextDiplomat
 		(
 			proof_,
-			std::make_unique<ToolLender>(proof_, coreParts.hWnd),
+			std::make_unique<ToolLender>(proof_, coreParts.hWnd, coreParts.hInst),
 			std::make_unique<ExecutionAgent>(proof_, *this)
 
 		)
