@@ -57,9 +57,6 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 #endif // _DEBUG
 
 	cameraController->Connect<socket>(dstCamera);
-
-	Logger::ConsoleLog<Logger::kInfo>("Connected " + name_ + " -> " + StructuredBufferCameraData::SocketName(socket));
-
 }
 
 

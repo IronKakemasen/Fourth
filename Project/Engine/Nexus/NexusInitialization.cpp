@@ -41,7 +41,12 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/GameObject/GameObjectContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+#include "../LowerLayer/Platform/AudioContext/AudioContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/FrameContext/FrameContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/InputContext/InputContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 namespace
 {
@@ -347,14 +352,18 @@ void Nexus::Init<Nexus::InitSequence::kGameObjectContext>()
 {
 	gameObjectContext = std::make_unique<GameObjectContext>(GameObjectContext::NexusFieldProof{});
 }
-
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>()
 {
 	auto& materialContextAgent = materialContext->AccessDiplomat().Access<MaterialContext::ExecutionAgent>();
 	materialContextAgent.WriteInMaterialIndexGroupsArrBuffer(MaterialContext::NexusFieldProof{}, bufferContext->AccessDiplomat());
 }
-
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>()
 {
@@ -368,78 +377,90 @@ void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>()
 		descriptorHeapContext->AccessDiplomat()
 	);
 }
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kInputContext>()
+{
+	inputContext = std::make_unique<InputContext>(InputContext::NexusFieldProof{});
+	Logger::Log("Instantiate: InputContext", fileName);
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kAudioContext>()
+{
+	audioContext = std::make_unique<AudioContext>(AudioContext::NexusFieldProof{});
+	Logger::Log("Instantiate: AudioContext ", fileName);
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kFrameContext>()
+{
+	frameContext = std::make_unique<FrameContext>(FrameContext::NexusFieldProof{});
+	Logger::Log("Instantiate: FrameContext", fileName);
+}
+
 
 
 
 template
 void Nexus::Init<Nexus::InitSequence::kDebugContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kDeviceContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kWindowContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kDescriptorHeapContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kBufferContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kCommandContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kSwapChainContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kShaderContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kPSO_Context>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kRootSignatureContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kTextureContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kModelContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kCameraContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kSceneContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kRenderContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kUploadAllResources>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kKickCommands>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kDeleteModelDataCache>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kGameObjectContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kMaterialContext>();
-
 template
 void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>();
-
 template
 void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>();
+template
+void Nexus::Init<Nexus::InitSequence::kInputContext>();
+template
+void Nexus::Init<Nexus::InitSequence::kAudioContext>();
+template
+void Nexus::Init<Nexus::InitSequence::kFrameContext>();
+
 

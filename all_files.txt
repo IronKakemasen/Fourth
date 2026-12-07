@@ -12242,7 +12242,6 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 	);
 #endif // _DEBUG
 	cameraController->Connect<socket>(dstCamera);
-	Logger::ConsoleLog<Logger::kInfo>("Connected " + name_ + " -> " + StructuredBufferCameraData::SocketName(socket));
 }
 template
 void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>(std::string const& name_);
@@ -30867,4 +30866,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 637
-Effective Lines  : 22787
+Effective Lines  : 22786

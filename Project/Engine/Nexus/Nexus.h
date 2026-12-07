@@ -1,11 +1,15 @@
 #pragma once
 
+//エンジンのインターフェースクラス
 template<typename... SceneTypes>
 class aFourth;
 
 class DeviceContext;
 class BufferContext;
 class WindowContext;
+class InputContext;
+class AudioContext;
+class FrameContext;
 class DescriptorHeapContext;
 class SwapChainContext;
 class CommandContext;
@@ -20,6 +24,7 @@ class DebugContext;
 class SceneContext;
 class GameObjectContext;
 class MaterialContext;
+
 
 
 //交易場
@@ -63,6 +68,9 @@ private:
 		kDebugContext,
 		kDeviceContext,
 		kWindowContext,
+		kInputContext,
+		kAudioContext,
+		kFrameContext,
 		kDescriptorHeapContext,
 		kCommandContext,
 		kBufferContext,
@@ -110,6 +118,12 @@ private:
 	std::unique_ptr<DeviceContext> deviceContext;
 	//ウィンドウを制御するもの
 	std::unique_ptr<WindowContext> windowContext;
+	//キーボード、マウス、パッドの入力の制御をする
+	std::unique_ptr<InputContext> inputContext;
+	//サウンドの読み込み、再生などのインターフェースを構築
+	std::unique_ptr<AudioContext> audioContext;
+	//フレームレートの制御を行う
+	std::unique_ptr<FrameContext> frameContext;
 	//DescriptorHeapを作り、各種バッファのviewを生成するツールを持つ
 	std::unique_ptr<DescriptorHeapContext> descriptorHeapContext;
 	//GPUバッファを生成・管理
