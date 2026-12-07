@@ -15,6 +15,6 @@ SceneContext::FrontlineSystems::FrontlineSystems
 
 void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
 {
-	sceneController.ChangeScene(sceneName_);
+	sceneController.InputNextSceneName(sceneName_);
 }
 

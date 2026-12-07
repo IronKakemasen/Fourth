@@ -52,14 +52,21 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
     {
         bool isCurrent = (sceneBehavior.get() == curScene_);
 
-        if (ImGuiInterface::RadioButtonBool(
-            sceneName.c_str(),
-            isCurrent ? 1 : 0,
-            1))
+        if 
+        (
+            ImGuiInterface::RadioButtonBool
+            (
+                sceneName.c_str(),
+                isCurrent ? 1 : 0,
+                1
+            )
+        )
         {
             if (!isCurrent)
             {
-                sceneController_.ChangeScene(sceneName);
+                sceneController_.InputNextSceneName(sceneName);
+
+                break;
             }
         }
     }

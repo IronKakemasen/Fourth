@@ -24,6 +24,10 @@ SceneContext::ScenePipeline::SceneController::~SceneController()
 
 void SceneContext::ScenePipeline::SceneController::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
+	//シーンの切り替え(中に名前が入っていれば)
+	ChangeScene();
+
+
 	//シーンのデバッグ
 	sceneDebugger->Update(*this, sceneLib, curScene);
 
@@ -37,11 +41,22 @@ void SceneContext::ScenePipeline::SceneController::RunScene(DebugContextDiplomat
 
 }
 
-void SceneContext::ScenePipeline::SceneController::ChangeScene(std::string const& next_)
+void SceneContext::ScenePipeline::SceneController::InputNextSceneName(std::string const& next_)
 {
-	curScene = sceneLib.Export(next_);
-	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + next_);
+	nextSceneName = next_;
 }
+
+void SceneContext::ScenePipeline::SceneController::ChangeScene()
+{
+	//移行するシーン名が空ならリターン
+	if (nextSceneName.size() == 0) return;
+
+	curScene = sceneLib.Export(nextSceneName);
+	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + nextSceneName);
+
+	nextSceneName.clear();
+}
+
 
 SceneBehavior::Output const& SceneContext::ScenePipeline::SceneController::WatchCurrentSceneOutput()const
 {

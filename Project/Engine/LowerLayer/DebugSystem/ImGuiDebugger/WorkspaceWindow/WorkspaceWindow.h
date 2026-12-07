@@ -47,5 +47,8 @@ private:
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);
 
+    //保存するコンソールログファイル名の記録用
+    std::string colsoleLogFileName{};
+
 };
 

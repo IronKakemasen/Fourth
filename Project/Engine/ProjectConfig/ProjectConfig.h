@@ -94,7 +94,7 @@ namespace ProjectConfig
 		public:
 
 			//シーンビューのサイズ
-			static float constexpr kSceneViewImageRateX	 = 0.6f;
+			static float constexpr kSceneViewImageRateX	 = 0.575f;
 			static float constexpr kSceneViewImageRateY	 = kSceneViewImageRateX;
 
 			//シーンビューウィンドウのサイズ

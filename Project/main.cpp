@@ -1,4 +1,5 @@
 #include "Engine/EngineInterface.h"
+#include "Application/AllSceneIncludes.h"
 
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
