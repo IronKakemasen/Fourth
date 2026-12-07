@@ -32,7 +32,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	std::vector<RenderState> renderStates;
 	renderStates.emplace_back(std::move(renderState));
 
-	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
+	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	
 

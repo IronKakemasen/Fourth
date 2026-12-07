@@ -383,7 +383,11 @@ void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>()
 template<>
 void Nexus::Init<Nexus::InitSequence::kInputContext>()
 {
-	inputContext = std::make_unique<InputContext>(InputContext::NexusFieldProof{});
+	inputContext = std::make_unique<InputContext>
+	(
+		InputContext::NexusFieldProof{},
+		windowContext->AccessDiplomat()
+	);
 	Logger::Log("Instantiate: InputContext", fileName);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -342,6 +342,9 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\ImGuiDebugger\InspectorWindow\InspectorWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\FrameContext.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputContext.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputInterface.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputSetupper\InputSetupper.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyBoard.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -506,6 +509,8 @@
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputDetection.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyType.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneSpecification\SceneSpecification.h" />
@@ -895,6 +900,9 @@
     <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\FrameContext.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputContext.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputInterface.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputSetupper\InputSetupper.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyBoard.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

@@ -9142,7 +9142,7 @@ WindowContext::WindowContext(NexusFieldProof proof_)
 		new WindowContextDiplomat
 		(
 			proof_,
-			std::make_unique<ToolLender>(proof_, coreParts.hWnd),
+			std::make_unique<ToolLender>(proof_, coreParts.hWnd, coreParts.hInst),
 			std::make_unique<ExecutionAgent>(proof_, *this)
 		)
 	);
@@ -9424,10 +9424,12 @@ private:
 WindowContext::ToolLender::ToolLender
 (
 	NexusFieldProof proof_,
-	HWND const& HWND_
+	HWND& HWND_,
+	HINSTANCE& HINSTANCE_
 )
 {
-	std::get<HWND>(tools) = HWND_;
+	std::get<HWND*>(tools) = &HWND_;
+	std::get<HINSTANCE*>(tools) = &HINSTANCE_;
 }
 
 ========================================
@@ -9440,26 +9442,33 @@ class WindowContext::ToolLender
 	template<typename ToolType>
 	struct ToolTypeTraits;
 	struct UsesHWNDLicence;
+	struct UsesHINSTANCELicence;
 public:
 	template<typename ToolType>
 	using LicenceType = typename ToolTypeTraits<ToolType>::Licence;
 	ToolLender
 	(
 		NexusFieldProof proof_,
-		HWND const& HWND_
+		HWND& HWND_,
+		HINSTANCE& HINSTANCE_
 	);
 	template<typename ToolType>
 	ToolType& Lend(typename ToolTypeTraits<ToolType>::Licence licence_)
 	{
-		return std::get<ToolType>(tools);
+		return *std::get<ToolType*>(tools);
 	}
 private:
-	std::tuple<HWND> tools;
+	std::tuple<HWND*, HINSTANCE*> tools;
 };
 template<>
 struct WindowContext::ToolLender::ToolTypeTraits<HWND>
 {
 	using Licence = UsesHWNDLicence;
+};
+template<>
+struct WindowContext::ToolLender::ToolTypeTraits<HINSTANCE>
+{
+	using Licence = UsesHINSTANCELicence;
 };
 
 ========================================
@@ -9469,12 +9478,20 @@ struct WindowContext::ToolLender::ToolTypeTraits<HWND>
 #include "WindowContextToolLender.h"
 class SwapChainContext;
 class DebugContext;
+class InputContext;
 struct WindowContext::ToolLender::UsesHWNDLicence
 {
 private:
 	friend class DebugContext;
 	friend class SwapChainContext;
+	friend class InputContext;
 	explicit UsesHWNDLicence() = default;
+};
+struct WindowContext::ToolLender::UsesHINSTANCELicence
+{
+private:
+	friend class InputContext;
+	explicit UsesHINSTANCELicence() = default;
 };
 
 ========================================
@@ -11392,13 +11409,13 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
     //ファイル書き込みボタン
     if (ImGuiInterface::Button("Output"))
     {
-        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + colsoleLogFileName + " )");
-        Logger::OutputConsoleLog(colsoleLogFileName);
+        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + consoleLogFileName + " )");
+        Logger::OutputConsoleLog(consoleLogFileName);
     }
     ImGuiInterface::SameLine();
     ImGuiInterface::TextDisabled("File Name: ");
     ImGuiInterface::SameLine();
-    ImGuiInterface::InputText("##File Name", colsoleLogFileName);
+    ImGuiInterface::InputText("##File Name", consoleLogFileName);
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
     //ログコンソールの描画
     ImGuiInterface::BeginChild("Log");
@@ -11532,7 +11549,7 @@ private:
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);
     //保存するコンソールログファイル名の記録用
-    std::string colsoleLogFileName{};
+    std::string consoleLogFileName{};
 };
 
 ========================================
@@ -11646,6 +11663,7 @@ void Logger::Entry(const std::string& message_)
 void Logger::End(const std::string& message_)
 {
 #ifdef _DEBUG
+	InitDebugLogFile();
 	std::string output = "\n[ End ]=========----[ " + message_ + " ]----";
 	static std::string const lineBreak = "\n";
 	static std::string const doubleLine = "=";
@@ -11872,13 +11890,37 @@ public:
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioContext.h"
+namespace
+{
+	auto const fileName = "AudioContext.cpp";
+}
+AudioContext::AudioContext(NexusFieldProof proof_)
+{
+	Logger::Entry("AudioContext: Constructor");
+	Logger::End("AudioContext: Constructor");
+}
+AudioContext::~AudioContext()
+{
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\AudioContext.h ===
 ========================================
 #pragma once
+class Nexus;
 class AudioContext
 {
+public:
+	struct NexusFieldProof;
+	AudioContext(NexusFieldProof proof_);
+	~AudioContext();
+private:
+};
+struct AudioContext::NexusFieldProof
+{
+private:
+	friend class Nexus;
+	explicit NexusFieldProof() = default;
 };
 
 ========================================
@@ -11886,13 +11928,37 @@ class AudioContext
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameContext.h"
+namespace
+{
+	auto const fileName = "FrameContext.cpp";
+}
+FrameContext::FrameContext(NexusFieldProof proof_)
+{
+	Logger::Entry("FrameContext: Constructor");
+	Logger::End("FrameContext: Constructor");
+}
+FrameContext::~FrameContext()
+{
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FrameContext.h ===
 ========================================
 #pragma once
+class Nexus;
 class FrameContext
 {
+public:
+	struct NexusFieldProof;
+	FrameContext(NexusFieldProof proof_);
+	~FrameContext();
+private:
+};
+struct FrameContext::NexusFieldProof
+{
+private:
+	friend class Nexus;
+	explicit NexusFieldProof() = default;
 };
 
 ========================================
@@ -11900,13 +11966,290 @@ class FrameContext
 ========================================
 #include "PreCompileHeader.h"
 #include "InputContext.h"
+#include "InputInterface/InputInterface.h"
+namespace
+{
+	auto const fileName = "InputContext.cpp";
+}
+InputContext::InputContext
+(
+	NexusFieldProof proof_,
+	WindowContextDiplomat& windowContextDiplomat_
+)
+{
+	Logger::Entry("InputContext: Constructor");
+	inputInterface = std::make_unique<InputInterface>
+	(
+		proof_,
+		windowContextDiplomat_
+	);
+	Logger::Log("Instantiate: InputInterface", fileName);
+	Logger::End("InputContext: Constructor");
+}
+InputContext::~InputContext()
+{
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContext.h ===
 ========================================
 #pragma once
+class Nexus;
+class WindowContextDiplomat;
 class InputContext
 {
+public:
+	//入力のインターフェース
+	class InputInterface;
+	struct NexusFieldProof;
+	InputContext
+	(
+		NexusFieldProof proof_,
+		WindowContextDiplomat& windowContextDiplomat_
+	);
+	~InputContext();
+private:
+	std::unique_ptr<InputInterface> inputInterface;
+};
+struct InputContext::NexusFieldProof
+{
+private:
+	friend class Nexus;
+	explicit NexusFieldProof() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\InputDetection.h ===
+========================================
+#pragma once
+enum class InputDetection
+{
+	kTrigger,
+	kRelease,
+	kPress
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\InputInterface.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputInterface.h"
+#include "KeyBoard/KeyBoard.h"
+#include "InputSetupper/InputSetupper.h"
+namespace
+{
+	auto const fileName = "InputInterface.cpp";
+}
+InputContext::InputInterface::InputInterface
+(
+	NexusFieldProof proof_,
+	WindowContextDiplomat& windowContextDiplomat_
+)
+{
+	keyBoard = Setupper::SetupKeyBoard(proof_, windowContextDiplomat_);
+	Logger::Log("Instanriate: KeyBoard", fileName);
+}
+InputContext::InputInterface::~InputInterface()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\InputInterface.h ===
+========================================
+#pragma once
+#include "../InputContext.h"
+class InputContext::InputInterface
+{
+	//セットアップを行う
+	class Setupper;
+public:
+	//キーボードの入力を担当
+	class KeyBoard;
+	InputInterface
+	(
+		NexusFieldProof proof_,
+		WindowContextDiplomat& windowContextDiplomat_
+	);
+	~InputInterface();
+private:
+	std::unique_ptr<KeyBoard> keyBoard;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\InputSetupper\InputSetupper.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputSetupper.h"
+#include "../KeyBoard/KeyBoard.h"
+//外部
+#include <dinput.h>
+#pragma comment(lib,"dinput8.lib")
+#include "../../../../Core/Window/WindowContextDiplomat/WindowContextDiplomat.h"
+#include "../../../../Core/Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLender.h"
+#include "../../../../Core/Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
+std::unique_ptr<InputContext::InputInterface::KeyBoard> InputContext::InputInterface::Setupper::SetupKeyBoard
+(
+	NexusFieldProof proof_,
+	WindowContextDiplomat& windowContextDiplomat_
+)
+{
+	//HWNDとHINSTANCEを借りる
+	auto& toolLender = windowContextDiplomat_.Access<WindowContext::ToolLender>();
+	auto& hwnd = toolLender.Lend<HWND>(WindowContext::ToolLender::LicenceType<HWND>{});
+	auto& hinstance = toolLender.Lend<HINSTANCE>(WindowContext::ToolLender::LicenceType<HINSTANCE>{});
+	IDirectInput8* directInput = nullptr;
+	IDirectInputDevice8* inputDevice = nullptr;
+	//DirectInputの初期化
+	HRESULT hr = DirectInput8Create
+	(
+		hinstance,
+		DIRECTINPUT_VERSION, 
+		IID_IDirectInput8,
+		(void**)&directInput, 
+		nullptr
+	);
+	//キーボードデバイスの生成
+	hr = directInput->CreateDevice(GUID_SysKeyboard, &inputDevice, NULL);
+	//入力データ形式のセット
+	hr = inputDevice->SetDataFormat(&c_dfDIKeyboard);
+	//排他制御レベルのセット
+	hr = inputDevice->SetCooperativeLevel
+	(
+		hwnd, 
+		DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY
+	);
+	return std::make_unique<KeyBoard>
+	(
+		proof_,
+		directInput,
+		inputDevice
+	);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\InputSetupper\InputSetupper.h ===
+========================================
+#pragma once
+#include "../InputInterface.h"
+class InputContext::InputInterface::Setupper
+{
+	friend class InputInterface;
+	//キーボードクラスのセットアップ
+	static std::unique_ptr<KeyBoard> SetupKeyBoard
+	(
+		NexusFieldProof proof_,
+		WindowContextDiplomat& windowContextDiplomat_
+	);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyBoard.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "KeyBoard.h"
+InputContext::InputInterface::KeyBoard::KeyBoard
+(
+	NexusFieldProof proof_,
+	IDirectInput8* directInput_,
+	IDirectInputDevice8* inputDevice_
+):directInput(directInput_), inputDevice(inputDevice_)
+{
+}
+void InputContext::InputInterface::KeyBoard::CopyKeys()
+{
+	memcpy(preKeys, keys, 256);
+}
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)
+{
+	return (keys[(UINT)type_] && !preKeys[(UINT)type_]);
+}
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)
+{
+	return (keys[(UINT)type_]);
+}
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)\
+{
+	return (!keys[(UINT)type_] && preKeys[(UINT)type_]);
+}
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_);
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_);
+template<>
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_);
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyBoard.h ===
+========================================
+#pragma once
+#include "../InputInterface.h"
+#include "KeyType.h"
+#include "../InputDetection.h"
+#define DIRECTINPUT_VERSION 0x0800
+#include <dinput.h>
+class InputContext::InputInterface::KeyBoard
+{
+public:
+	KeyBoard
+	(
+		NexusFieldProof proof_,
+		IDirectInput8* directInput_,
+		IDirectInputDevice8* inputDevice_
+	);
+	//InputDetectionに応じた入力の検知
+	template<InputDetection type>
+	bool Detect(KeyType type_);
+	//現在キーをprekeysにコピーする
+	void CopyKeys();
+private:
+	BYTE keys[256] = {};
+	BYTE preKeys[256] = {};
+	IDirectInput8* directInput = nullptr;
+	IDirectInputDevice8* inputDevice = nullptr;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyType.h ===
+========================================
+#pragma once
+enum class KeyType
+{
+	kESCAPE = 0x01,
+	kQ = 0x10,
+	kW = 0x11,
+	kE = 0x12,
+	kR = 0x13,
+	kT = 0x14,
+	kY = 0x15,
+	kU = 0x16,
+	kI = 0x17,
+	kO = 0x18,
+	kP = 0x19,
+	kA = 0x1E,
+	kS = 0x1F,
+	kD = 0x20,
+	kF = 0x21,
+	kG = 0x22,
+	kH = 0x23,
+	kJ = 0x24,
+	kK = 0x25,
+	kL = 0x26,
+	kZ = 0x2C,
+	kX = 0x2D,
+	kC = 0x2E,
+	kV = 0x2F,
+	kB = 0x30,
+	kN = 0x31,
+	kM = 0x32,
+	kUP = 0xC8,
+	kDOWN = 0xD0,
+	kLEFT = 0xCB,
+	kRIGHT = 0xCD,
+	kSPACE = 0x39,
+	kSHIFT = 0x2A
 };
 
 ========================================
@@ -22243,7 +22586,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderState.materialTypes.emplace_back(Material::Type::kStandard);
 	std::vector<RenderState> renderStates;
 	renderStates.emplace_back(std::move(renderState));
-	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kDynamic,Materials::UpdateType::kDynamic>
+	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	//CubeGltf
 	auto& modelManuplater = gameObjInterface.AttachSystem<ModelManuplater>(*this);
@@ -29104,6 +29447,10 @@ private:
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Buffer/BufferContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/AudioContext/AudioContext.h"
+#include "../LowerLayer/Platform/FrameContext/FrameContext.h"
+#include "../LowerLayer/Platform/InputContext/InputContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Render/RenderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Scene/SceneContext.h"
@@ -29133,6 +29480,9 @@ void Nexus::PrimaryInit()
 	InitializeInSequence<InitSequence::kDebugContext>();
 	InitializeInSequence<InitSequence::kDeviceContext>();
 	InitializeInSequence<InitSequence::kWindowContext>();
+	InitializeInSequence<InitSequence::kInputContext>();
+	InitializeInSequence<InitSequence::kAudioContext>();
+	InitializeInSequence<InitSequence::kFrameContext>();
 	InitializeInSequence<InitSequence::kDescriptorHeapContext>();
 	InitializeInSequence<InitSequence::kCommandContext>();
 	InitializeInSequence<InitSequence::kBufferContext>();
@@ -29165,11 +29515,15 @@ void Nexus::SecondaryInit(aFourthProof proof_)
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Nexus\Nexus.h ===
 ========================================
 #pragma once
+//エンジンのインターフェースクラス
 template<typename... SceneTypes>
 class aFourth;
 class DeviceContext;
 class BufferContext;
 class WindowContext;
+class InputContext;
+class AudioContext;
+class FrameContext;
 class DescriptorHeapContext;
 class SwapChainContext;
 class CommandContext;
@@ -29217,6 +29571,9 @@ private:
 		kDebugContext,
 		kDeviceContext,
 		kWindowContext,
+		kInputContext,
+		kAudioContext,
+		kFrameContext,
 		kDescriptorHeapContext,
 		kCommandContext,
 		kBufferContext,
@@ -29256,6 +29613,12 @@ private:
 	std::unique_ptr<DeviceContext> deviceContext;
 	//ウィンドウを制御するもの
 	std::unique_ptr<WindowContext> windowContext;
+	//キーボード、マウス、パッドの入力の制御をする
+	std::unique_ptr<InputContext> inputContext;
+	//サウンドの読み込み、再生などのインターフェースを構築
+	std::unique_ptr<AudioContext> audioContext;
+	//フレームレートの制御を行う
+	std::unique_ptr<FrameContext> frameContext;
 	//DescriptorHeapを作り、各種バッファのviewを生成するツールを持つ
 	std::unique_ptr<DescriptorHeapContext> descriptorHeapContext;
 	//GPUバッファを生成・管理
@@ -29412,6 +29775,12 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>();
 #include "../MiddleLayer/Scene/SceneContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/GameObject/GameObjectContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/AudioContext/AudioContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/FrameContext/FrameContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/InputContext/InputContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 namespace
 {
@@ -29704,12 +30073,18 @@ void Nexus::Init<Nexus::InitSequence::kGameObjectContext>()
 {
 	gameObjectContext = std::make_unique<GameObjectContext>(GameObjectContext::NexusFieldProof{});
 }
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>()
 {
 	auto& materialContextAgent = materialContext->AccessDiplomat().Access<MaterialContext::ExecutionAgent>();
 	materialContextAgent.WriteInMaterialIndexGroupsArrBuffer(MaterialContext::NexusFieldProof{}, bufferContext->AccessDiplomat());
 }
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>()
 {
@@ -29721,6 +30096,37 @@ void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>()
 		deviceContext->AccessDiplomat(),
 		descriptorHeapContext->AccessDiplomat()
 	);
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kInputContext>()
+{
+	inputContext = std::make_unique<InputContext>
+	(
+		InputContext::NexusFieldProof{},
+		windowContext->AccessDiplomat()
+	);
+	Logger::Log("Instantiate: InputContext", fileName);
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kAudioContext>()
+{
+	audioContext = std::make_unique<AudioContext>(AudioContext::NexusFieldProof{});
+	Logger::Log("Instantiate: AudioContext ", fileName);
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kFrameContext>()
+{
+	frameContext = std::make_unique<FrameContext>(FrameContext::NexusFieldProof{});
+	Logger::Log("Instantiate: FrameContext", fileName);
 }
 template
 void Nexus::Init<Nexus::InitSequence::kDebugContext>();
@@ -29770,6 +30176,12 @@ template
 void Nexus::Init<Nexus::InitSequence::kWriteMaterialIndexGroupsArrBuffer>();
 template
 void Nexus::Init<Nexus::InitSequence::InstantiateImguiDebugger>();
+template
+void Nexus::Init<Nexus::InitSequence::kInputContext>();
+template
+void Nexus::Init<Nexus::InitSequence::kAudioContext>();
+template
+void Nexus::Init<Nexus::InitSequence::kFrameContext>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Nexus\NexusRun.cpp ===
@@ -30865,5 +31277,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 637
-Effective Lines  : 22786
+Total Files      : 645
+Effective Lines  : 23098
