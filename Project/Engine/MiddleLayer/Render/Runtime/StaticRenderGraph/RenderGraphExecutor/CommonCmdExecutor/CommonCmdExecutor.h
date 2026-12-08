@@ -12,7 +12,7 @@ public:
 	(
 		UINT const frameIndex_,
 		DescriptorHeapContextDiplomat& descriptorHeapContextDiplomat_,
-		RenderCmdWrapper& runtimeWrapper_,
+		RenderCmdWrapper& renderCmdWrapper_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 
@@ -23,19 +23,19 @@ private:
 	void SetGlobalConstantViews
 	(
 		UINT const frameIndex_, 
-		RenderCmdWrapper& runtimeWrapper_,
+		RenderCmdWrapper& renderCmdWrapper_,
 		std::array<std::vector<D3D12_GPU_VIRTUAL_ADDRESS>, (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer> const& constantsGPU_
 	);
 
 	void SetGraphicsRootSignature
 	(
-		RenderCmdWrapper& runtimeWrapper_
+		RenderCmdWrapper& renderCmdWrapper_
 	);
 
 	void SetDescriptorHeaps
 	(
 		ID3D12DescriptorHeap* descriptorHeap_,
-		RenderCmdWrapper& runtimeWrapper_
+		RenderCmdWrapper& renderCmdWrapper_
 	);
 
 

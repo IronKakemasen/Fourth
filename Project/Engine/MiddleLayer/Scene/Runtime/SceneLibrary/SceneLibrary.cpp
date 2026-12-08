@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "SceneLibrary.h"
-#include "../SceneStructure/SceneBehavior.h"
+#include "../../SceneStructure/SceneBehavior.h"
 
 namespace
 {

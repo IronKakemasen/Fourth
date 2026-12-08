@@ -3,7 +3,7 @@
 
 
 //外部
-#include "../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiWndProcHandler.h"
+#include "../../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiWndProcHandler.h"
 
 LRESULT CALLBACK WindowContext::WindowProcedure::WndProc(HWND hWnd_, UINT msg_, WPARAM wParam_, LPARAM lParam_)
 {

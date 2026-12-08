@@ -7,9 +7,9 @@ CommandContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
 	CommandContext::ResourceUploader& resourceUploader_,
-	CommandController& runtimeCommandController_
+	CommandController& commandController_
 )
-:resourceUploader(resourceUploader_), commandController(runtimeCommandController_)
+:resourceUploader(resourceUploader_), commandController(commandController_)
 {
 
 }

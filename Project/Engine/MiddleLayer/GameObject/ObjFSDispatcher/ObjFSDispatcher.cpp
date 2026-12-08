@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "ObjFSDispatcher.h"
-#include "../Runtime/GameObjFrontSystems/GameObjFrontlineSystems.h"
+#include "../Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
 
 GameObjectContext::ObjFSDispatcher::ObjFSDispatcher

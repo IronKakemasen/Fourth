@@ -34,7 +34,7 @@ public:
 		NexusFieldProof proof_,
 		ID3D12CommandQueue& cmdQueue_,
 		ID3D12GraphicsCommandList6& cmdList_,
-		RenderCmdWrapper& runtimeWrapper_
+		RenderCmdWrapper& renderCmdWrapper_
 	);
 
 
