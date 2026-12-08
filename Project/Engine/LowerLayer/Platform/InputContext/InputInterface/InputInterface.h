@@ -10,6 +10,8 @@ public:
 
 	//キーボードの入力を担当
 	class KeyBoard;
+	//ゲームパッドの入力を担当
+	class GamePad;
 
 	InputInterface
 	(
@@ -25,7 +27,11 @@ public:
 
 private:
 
-	std::unique_ptr<KeyBoard> keyBoard;
+	//パッド生成数
+	UINT numPadInstantiated{};
 
+	std::unique_ptr<KeyBoard> keyBoard;
+	//複数パッドに対応しているが、たぶん１台しか使わんかな
+	std::vector<std::unique_ptr<GamePad>> gamePads;
 };
 

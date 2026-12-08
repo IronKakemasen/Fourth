@@ -1,8 +1,8 @@
 #pragma once
 
 
-///CPU⇔GPUデータ間のやり取りで使う
 ///データアライメント揃えるの汚いしバグの温床なんで
+///CPU⇔GPUデータ間のやり取りでも使う
 ///operatorはAIに出力してもらいました
 #pragma once
 

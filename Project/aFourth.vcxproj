@@ -105,6 +105,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputInterface\GamePad\GamePad.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneLibrary\SceneLibrary.cpp">
@@ -511,6 +512,8 @@
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\GamePad\GamePad.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\GamePad\PadButton.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\InputDetection.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputInterface\KeyBoard\KeyType.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContextRuntime\SceneController\SceneDebugger\SceneDebugger.h" />
