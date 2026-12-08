@@ -1,8 +1,8 @@
 #include "Nexus.h"
 #include "../LowerLayer/Core/Command/CommandContext.h"
-#include "../LowerLayer/Core/Window/Diplomat/WindowContextExecutionAgent/WindowContextExecutionAgent.h"
+#include "../LowerLayer/Core/Window/Diplomat/ExecutionAgent/WindowContextExecutionAgent.h"
 #include "../LowerLayer/Core/Window/Diplomat/WindowContextDiplomat.h"
-#include "../LowerLayer/DebugSystem/ImGuiDebugger/ImGuiInclude.h"
+#include "../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
 
 namespace
 {

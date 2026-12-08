@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "WindowContextBuilder.h"
 #include "DumpExporter.h"
-#include "../WindowProcedure/WindowProcedure.h"
+#include "../Runtime/WindowProcedure/WindowProcedure.h"
 
 //外部
 #include "StringConverter/StringConverter.h"
@@ -14,8 +14,6 @@ namespace
 WindowContext::CoreParts WindowContext::Builder::CreateCoreParts()
 {
 	CoreParts coreParts;
-
-	
 
 	auto hInst = GetModuleHandle(nullptr);
 	ErrorMessageOutput::Abort::DetectError(hInst, "hInstがぬるぽ", fileName);

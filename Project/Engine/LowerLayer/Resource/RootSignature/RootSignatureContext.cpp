@@ -6,7 +6,7 @@
 
 #include "Diplomat/RootSignatureContextDiplomat.h"
 #include "Diplomat/RootSignatureToolLender/RootSignatureToolLender.h"
-#include "Diplomat/RootSignatureCmdProvider/RootSignatureCmdProvider.h"
+#include "Diplomat/CmdProvider/RootSignatureCmdProvider.h"
 
 namespace
 {

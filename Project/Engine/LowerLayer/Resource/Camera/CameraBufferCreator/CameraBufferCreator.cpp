@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "CameraBufferCreator.h"
-#include "../CameraContextRuntime/CameraDataBatcher/CameraDataBatcher.h"
+#include "../Runtime/CameraDataBatcher/CameraDataBatcher.h"
 
 
 //外部

@@ -8,14 +8,14 @@
 
 //外部
 #include "../../../Core/Command/Diplomat/CommandContextDiplomat.h"
-#include "../../../Core/Command/Diplomat/CommandContextCmdProvider/CommandContextCmdProvider.h"
-#include "../../../Core/Command/Diplomat/CommandContextCmdProvider/CommandContextCmdProviderLicences.h"
+#include "../../../Core/Command/Diplomat/CmdProvider/CommandContextCmdProvider.h"
+#include "../../../Core/Command/Diplomat/CmdProvider/CommandContextCmdProviderLicences.h"
 
 //外部
 #include "../../../Core/Device/DeviceContextCmds.h"
 #include "../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../../Core/Device/Diplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
-#include "../../../Core/Device/Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
+#include "../../../Core/Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
+#include "../../../Core/Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
 
 
 namespace

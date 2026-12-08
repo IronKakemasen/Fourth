@@ -3,11 +3,11 @@
 
 
 //外部
-#include "../../../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 
-#include "../../../../../LowerLayer/Resource/Material/MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Material/Runtime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
 
-#include "../../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 
 SceneInitInterface::SceneInitInterface
 (

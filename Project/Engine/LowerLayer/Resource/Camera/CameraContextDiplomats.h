@@ -1,4 +1,4 @@
 #pragma once
 #include "Diplomat/CameraContextDiplomat.h"
-#include "Diplomat/CameraContextExecutionAgent/CameraContextAgentLicences.h"
-#include "Diplomat/CameraContextExecutionAgent/CameraContextExecutionAgent.h"
+#include "Diplomat/ExecutionAgent/CameraContextAgentLicences.h"
+#include "Diplomat/ExecutionAgent/CameraContextExecutionAgent.h"

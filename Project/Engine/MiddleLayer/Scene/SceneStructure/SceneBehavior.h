@@ -4,9 +4,9 @@
 
 
 //外部
-#include "../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
+#include "../../GameObject/Runtime/GameObjFrontSystems/GameObjFrontlineSystems.h"
 
-#include "../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+#include "../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 

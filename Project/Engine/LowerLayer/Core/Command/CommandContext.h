@@ -3,12 +3,12 @@
 class Nexus;
 class CommandContextDiplomat;
 class DeviceContextDiplomat;
-class RuntimeWrapper;
+class RenderCmdWrapper;
 
 class CommandContext
 {
 	//ランタイムでのコマンド制御を行う
-	class RuntimeCommandController;
+	class CommandController;
 	//FenceでCPUとGPUを同期させる
 	class Synchronizer;
 	//立ち上げを手伝ってもらう
@@ -50,10 +50,10 @@ public:
 private:
 
 	std::unique_ptr<Synchronizer> synchronizer;
-	std::unique_ptr<RuntimeWrapper> runtimeWrapper;
+	std::unique_ptr<RenderCmdWrapper> renderCmdWrapper;
 	std::unique_ptr<ResourceUploader> resourceUploader;
 	std::unique_ptr<CommandContextDiplomat> diplomat;
-	std::unique_ptr<RuntimeCommandController> runtimeCommandController;
+	std::unique_ptr<CommandController> commandController;
 
 	
 	//コマンドキュー

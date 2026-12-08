@@ -1,6 +1,6 @@
 #pragma once
 #include "../ModelDataCreator.h"
-#include "../../../ModelContextRuntime/ModelDataBatcher/ModelDataBatcher.h"
+#include "../../../Runtime/ModelDataBatcher/ModelDataBatcher.h"
 
 //外部
 #include "../../../../../Buffer/BufferContextCmds.h"

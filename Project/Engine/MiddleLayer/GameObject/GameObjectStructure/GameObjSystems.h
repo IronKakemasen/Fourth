@@ -1,6 +1,6 @@
 #pragma once
 #include "../../../Math/Transform/Transform.h"
-#include "../../../LowerLayer/Resource/Model/ModelManuplater/ModelManuplater.h"
+#include "../../../LowerLayer/Resource/Model/Runtime/ModelManuplater/ModelManuplater.h"
 
 
 using GameObjSystems = 

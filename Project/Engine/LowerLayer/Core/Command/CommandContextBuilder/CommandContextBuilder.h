@@ -14,8 +14,8 @@ class CommandContext::Builder
 		HANDLE fenceEvent;
 		//フェンス
 		Microsoft::WRL::ComPtr<ID3D12Fence> fence = nullptr;
-		//RuntimeCommandController
-		std::unique_ptr<RuntimeCommandController> runtimeCommandController;
+		//CommandController
+		std::unique_ptr<CommandController> CommandController;
 	};
 
 	friend class CommandContext;

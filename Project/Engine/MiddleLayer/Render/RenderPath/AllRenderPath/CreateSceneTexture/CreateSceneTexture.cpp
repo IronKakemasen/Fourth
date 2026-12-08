@@ -14,7 +14,7 @@ void CreateSceneTexture::Run
 	std::vector<std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>>> const& modelContainer_,
 	RenderStateComponent::FillMode const modelFillMode_,
 	RenderContext::PSO_PoolDispatcher& psoDispatcher_,
-	RuntimeWrapper& cmdWrapper_,
+	RenderCmdWrapper& cmdWrapper_,
 	BufferContext::BufferDispatcher& bufDispatcher_
 )
 {

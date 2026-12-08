@@ -1,7 +1,7 @@
 #pragma once
 #include "BufferCollector/BufferCollector.h"
 #include "BufferAssembler/BufferAssembler.h"
-#include "../BufferRuntime/BufferDispatcher/BufferDispatcher.h"
+#include "../Runtime/BufferDispatcher/BufferDispatcher.h"
 #include "../BufferDefinition/AllBuffersInclude.h"
 
 class BufferContext::BufferCreator

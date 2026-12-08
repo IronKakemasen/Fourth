@@ -1,4 +1,4 @@
 #pragma once
 #include "Diplomat/SwapChainContextDiplomat.h"
-#include "Diplomat/SwapChainContextToolLender/SwapChainContextToolLender.h"
-#include "Diplomat/SwapChainContextToolLender/SwapChainContextToolLenderLicences.h"
+#include "Diplomat/ToolLender/SwapChainContextToolLender.h"
+#include "Diplomat/ToolLender/SwapChainContextToolLenderLicences.h"

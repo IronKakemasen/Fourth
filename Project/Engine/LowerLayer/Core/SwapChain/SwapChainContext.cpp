@@ -1,10 +1,10 @@
 #include "SwapChainContext.h"
 #include "SwapChainBuffer/SwapChainBuffer.h"
-#include "Presenter/Presenter.h"
+#include "Runtime/Presenter/Presenter.h"
 #include "SwapChainContextBuilder/SwapChainContextBuilder.h"
 #include "Diplomat/SwapChainContextDiplomat.h"
-#include "Diplomat/SwapChainContextToolLender/SwapChainContextToolLender.h"
-#include "Diplomat/SwapChainExecutionAgent/SwapChainExecutionAgent.h"
+#include "Diplomat/ToolLender/SwapChainContextToolLender.h"
+#include "Diplomat/ExecutionAgent/SwapChainExecutionAgent.h"
 
 
 using namespace ProjectConfig::Render;

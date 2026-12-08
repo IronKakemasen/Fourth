@@ -1,4 +1,4 @@
 #pragma once
 #include "Diplomat/DescriptorHeapContextDiplomat.h"
-#include "Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
-#include "Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
+#include "Diplomat/ToolLender/DescriptorHeapToolLender.h"
+#include "Diplomat/ToolLender/DescriptorHeapToolLenderLicences.h"

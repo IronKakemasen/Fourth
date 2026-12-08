@@ -3,8 +3,8 @@
 
 
 #include "Diplomat/DeviceContextDiplomat.h"
-#include "Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
-#include "Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
+#include "Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
+#include "Diplomat/CommandProvider/DeviceContextCommandProvider.h"
 
 
 namespace

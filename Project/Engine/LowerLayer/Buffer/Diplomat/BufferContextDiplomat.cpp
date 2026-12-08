@@ -1,8 +1,8 @@
 #include "PreCompileHeader.h"
 #include "BufferContextDiplomat.h"
-#include "BufferToolLender/BufferToolLender.h"
-#include "BufferContextExecutionAgent/BufferContextExecutionAgent.h"
-#include "BufferContextCmdProvider/BufferContextCmdProvider.h"
+#include "ToolLender/BufferToolLender.h"
+#include "ExecutionAgent/BufferContextExecutionAgent.h"
+#include "CmdProvider/BufferContextCmdProvider.h"
 
 
 BufferContextDiplomat::BufferContextDiplomat

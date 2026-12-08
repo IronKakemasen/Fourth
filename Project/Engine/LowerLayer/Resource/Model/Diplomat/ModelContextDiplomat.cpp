@@ -1,8 +1,8 @@
 #include "PreCompileHeader.h"
 #include "ModelContextDiplomat.h"
-#include "ModelContextExecutionAgent/ModelContextExecutionAgent.h"
-#include "ModelContextToolLender/ModelContextToolLender.h"
-#include "ModelContextCmdProvider/ModelContextCmdProvider.h"
+#include "ExecutionAgent/ModelContextExecutionAgent.h"
+#include "ToolLender/ModelContextToolLender.h"
+#include "CmdProvider/ModelContextCmdProvider.h"
 
 ModelContextDiplomat::ModelContextDiplomat
 (

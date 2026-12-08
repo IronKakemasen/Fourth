@@ -2,7 +2,7 @@
 #include "../SceneBehavior.h"
 
 //外部
-#include "../../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
+#include "../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 
 #include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
 

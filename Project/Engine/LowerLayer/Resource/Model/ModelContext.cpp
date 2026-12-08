@@ -8,11 +8,11 @@
 #include "CreateModelTools/ModelCreator.h"
 
 #include "Diplomat/ModelContextDiplomat.h"
-#include "Diplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
-#include "Diplomat/ModelContextToolLender/ModelContextToolLender.h"
-#include "Diplomat/ModelContextCmdProvider/ModelContextCmdProvider.h"
+#include "Diplomat/ExecutionAgent/ModelContextExecutionAgent.h"
+#include "Diplomat/ToolLender/ModelContextToolLender.h"
+#include "Diplomat/CmdProvider/ModelContextCmdProvider.h"
 
-#include "ModelContextRuntime/ModelDataBatcher/ModelDataBatcher.h"
+#include "Runtime/ModelDataBatcher/ModelDataBatcher.h"
 #include "ModelFSDispatcher/ModelFSDispatcher.h"
 
 

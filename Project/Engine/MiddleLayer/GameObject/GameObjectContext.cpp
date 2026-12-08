@@ -3,7 +3,7 @@
 #include "GameObjectCreator/GameObjectCreator.h"
 #include "GameObjSetupper/GameObjSetupper.h"
 #include "ObjFSDispatcher/ObjFSDispatcher.h"
-#include "Diplomat/GameObjectAgent/GameObjectAgent.h"
+#include "Diplomat/ExecutionAgent/GameObjectAgent.h"
 #include "Diplomat/GameObjectContextDiplomat.h"	
 
 namespace

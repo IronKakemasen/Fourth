@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "ShaderContextDiplomat.h"
-#include "ShaderContextToolLender/ShaderContextToolLender.h"
+#include "ToolLender/ShaderContextToolLender.h"
 
 
 

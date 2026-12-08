@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "DescriptorHeapContextDiplomat.h"
-#include "DescriptorHeapToolLender/DescriptorHeapToolLender.h"
+#include "ToolLender/DescriptorHeapToolLender.h"
 
 
 DescriptorHeapContextDiplomat::DescriptorHeapContextDiplomat

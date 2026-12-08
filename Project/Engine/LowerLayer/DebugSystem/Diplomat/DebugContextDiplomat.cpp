@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "DebugContextDiplomat.h"
-#include "DebugExecutionAgent/DebugExecutionAgent.h"
+#include "ExecutionAgent/DebugExecutionAgent.h"
 
 DebugContextDiplomat::DebugContextDiplomat
 (

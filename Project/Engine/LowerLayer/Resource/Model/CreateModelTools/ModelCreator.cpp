@@ -4,8 +4,8 @@
 
 //外部
 #include "../../Material/Diplomat/MaterialContextDiplomat.h"
-#include "../../Material/Diplomat/MaterialToolLender/MaterialToolLender.h"
-#include "../../Material/Diplomat/MaterialToolLender/MaterialToolLenderLicences.h"
+#include "../../Material/Diplomat/ToolLender/MaterialToolLender.h"
+#include "../../Material/Diplomat/ToolLender/MaterialToolLenderLicences.h"
 #include "../../Material/MaterialAttacher/MaterialAttacher.h"
 
 

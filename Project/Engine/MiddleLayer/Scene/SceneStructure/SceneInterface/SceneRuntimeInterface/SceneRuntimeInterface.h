@@ -3,7 +3,7 @@
 
 
 //外部
-#include "../../../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 
 #include "../../../../GameObject/GameObjectContext.h"
 

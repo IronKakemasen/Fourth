@@ -4,7 +4,7 @@
 #include "PSO_Container/PSO_Container.h"
 
 #include "Diplomat/PSO_ContextDiplomat.h"
-#include "Diplomat/PSO_ContextToolLender/PSO_ContextToolLender.h"
+#include "Diplomat/ToolLender/PSO_ContextToolLender.h"
 
 namespace
 {

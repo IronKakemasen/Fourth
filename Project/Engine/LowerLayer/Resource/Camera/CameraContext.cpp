@@ -1,9 +1,9 @@
 #include "PreCompileHeader.h"
 #include "CameraContext.h"
-#include "CameraContextRuntime/CameraDataBatcher/CameraDataBatcher.h"
+#include "Runtime/CameraDataBatcher/CameraDataBatcher.h"
 #include "CameraFSDispatcher/CameraFSDispatcher.h"
 #include "Diplomat/CameraContextDiplomat.h"
-#include "Diplomat/CameraContextExecutionAgent/CameraContextExecutionAgent.h"
+#include "Diplomat/ExecutionAgent/CameraContextExecutionAgent.h"
 #include "CameraBufferCreator/CameraBufferCreator.h"
 #include "CameraCreator/CameraCreator.h"
 

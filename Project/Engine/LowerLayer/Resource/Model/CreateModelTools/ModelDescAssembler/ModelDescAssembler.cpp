@@ -5,8 +5,8 @@
 
 //外部
 #include "../../../Texture/Diplomat/TextureContextDiplomat.h"
-#include "../../../Texture/Diplomat/TextureContextToolLender/TextureContextToolLender.h"
-#include "../../../Texture/Diplomat/TextureContextToolLender/TextureContextToolLenderLicences.h"
+#include "../../../Texture/Diplomat/ToolLender/TextureContextToolLender.h"
+#include "../../../Texture/Diplomat/ToolLender/TextureContextToolLenderLicences.h"
 #include "../../../Texture/TextureLibrary/TextureLibrary.h"
 
 
