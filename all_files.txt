@@ -11180,7 +11180,6 @@ void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
 		<DescriptorHeapContext::ViewCreator::HeapType::kSRVUAV>((UINT)DescriptorHeapContext::ViewCreator::ReservedSrvIndex::kImGui);
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-	//ImGui::StyleColorsClassic();
 	ImGui_ImplWin32_Init(windowHandle);
 	//deviceが必要なImGui初期化関数を呼んでもらう
 	deviceContextDip_.Access<DeviceContext::CommandExecutor>().
@@ -11192,7 +11191,6 @@ void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
 		imguiHandle.cpu,
 		imguiHandle.gpu
 	);
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 	//AIに書いてもらったビジュアル設定
 	ImGuiVisualAI::ApplyModernStyle();
 	Logger::Log("Complete ImGui Initializing", "ImGuiSetUpper.cpp");
@@ -12132,6 +12130,7 @@ enum class InputDetection
 #include "PreCompileHeader.h"
 #include "InputInterface.h"
 #include "KeyBoard/KeyBoard.h"
+#include "GamePad/GamePad.h"
 #include "InputSetupper/InputSetupper.h"
 namespace
 {
@@ -12145,6 +12144,8 @@ InputContext::InputInterface::InputInterface
 {
 	keyBoard = Setupper::SetupKeyBoard(proof_, windowContextDiplomat_);
 	Logger::Log("Instanriate: KeyBoard", fileName);
+	gamePads.emplace_back(std::make_unique<GamePad>(proof_, numPadInstantiated++));
+	Logger::Log("Instanriate: GamePad[" + std::to_string(numPadInstantiated - 1) + "]", fileName);
 }
 InputContext::InputInterface::~InputInterface()
 {
@@ -12152,6 +12153,10 @@ InputContext::InputInterface::~InputInterface()
 void InputContext::InputInterface::Update(NexusFieldProof proof_, AgentKey key_)
 {
 	keyBoard->Update();
+	for (auto& gamePad : gamePads)
+	{
+		gamePad->Update();
+	}
 }
 
 ========================================
@@ -12166,6 +12171,8 @@ class InputContext::InputInterface
 public:
 	//キーボードの入力を担当
 	class KeyBoard;
+	//ゲームパッドの入力を担当
+	class GamePad;
 	InputInterface
 	(
 		NexusFieldProof proof_,
@@ -12175,7 +12182,247 @@ public:
 	//各種入力インターフェースの更新処理を呼ぶ
 	void Update(NexusFieldProof proof_, AgentKey key_);
 private:
+	//パッド生成数
+	UINT numPadInstantiated{};
 	std::unique_ptr<KeyBoard> keyBoard;
+	//複数パッドに対応しているが、たぶん１台しか使わんかな
+	std::vector<std::unique_ptr<GamePad>> gamePads;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\GamePad\GamePad.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "GamePad.h"
+//外部
+#include <Xinput.h>
+#pragma comment(lib,"xinput.lib")
+namespace
+{
+	auto const fileName = "GamePad.cpp";
+}
+InputContext::InputInterface::GamePad::GamePad
+(
+	NexusFieldProof proof_,
+	UINT userIndex_
+) :userIndex(userIndex_)
+{
+	ErrorMessageOutput::Abort::DetectError
+	(
+		userIndex_ < XUSER_MAX_COUNT,
+		"GamePadのユーザー番号が範囲外",
+		fileName
+	);
+}
+InputContext::InputInterface::GamePad::~GamePad(){}
+void InputContext::InputInterface::GamePad::Update()
+{
+	//現在のボタンの状態をプレボタンにコピー
+	preButtons = buttons;
+	//未接続の間は、毎フレームは確認せず、一定フレームごとに確認する
+	if (!isConnected)
+	{
+		if (++reconnectCounter < kReconnectInterval) return;
+		reconnectCounter = 0;
+	}
+	//パッドの状態を取得
+	XINPUT_STATE state{};
+	DWORD const result = XInputGetState(userIndex, &state);
+	if (result != ERROR_SUCCESS)
+	{
+		//接続中だったのに取得できなくなったら切断と
+		if (isConnected) OnConnectionChanged(false);
+		return;
+	}
+	//未接続から接続されたのを検知
+	if (!isConnected) OnConnectionChanged(true);
+	//各種入力を反映
+	XINPUT_GAMEPAD const& pad = state.Gamepad;
+	buttons = pad.wButtons;
+	sticks[(UINT)Dir::kLeft]	= NormalizeStick(pad.sThumbLX, pad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
+	sticks[(UINT)Dir::KRight]	= NormalizeStick(pad.sThumbRX, pad.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
+	triggers[(UINT)Dir::kLeft]	= NormalizeTrigger(pad.bLeftTrigger);
+	triggers[(UINT)Dir::KRight] = NormalizeTrigger(pad.bRightTrigger);
+}
+void InputContext::InputInterface::GamePad::OnConnectionChanged(bool isConnected_)
+{
+	isConnected = isConnected_;
+	if (isConnected_)
+	{
+		Logger::ConsoleLog<Logger::kInfo>("GamePad Connected ( index: " + std::to_string(userIndex) + " )", fileName);
+	}
+	else
+	{
+		//パッドが切断されたら全て未入力状態にする
+		ResetState();
+		reconnectCounter = 0;
+		Logger::ConsoleLog<Logger::kWarning>("GamePad Disconnected ( index: " + std::to_string(userIndex) + " )", fileName);
+	}
+}
+void InputContext::InputInterface::GamePad::ResetState()
+{
+	buttons = {};
+	sticks[(UINT)Dir::kLeft]	= {};
+	sticks[(UINT)Dir::KRight]	= {};
+	triggers[(UINT)Dir::kLeft]	= {};
+	triggers[(UINT)Dir::KRight] = {};
+}
+Vector2 InputContext::InputInterface::GamePad::NormalizeStick
+(
+	short x_,
+	short y_,
+	short deadZone_
+)
+{
+	//スティックの最大値
+	static constexpr float kMaxValue = 32767.0f;
+	Vector2 input = { float(x_) ,float(y_) };
+	float deadZone = float(deadZone_);
+	float inputStickMag = input.GetMagnitude();
+	//デッドゾーンの内側は入力なしとしてリターン
+	if (inputStickMag <= deadZone) return Vector2{};
+	float const clampedStickMag = Comparison::Min(inputStickMag, kMaxValue);
+	//円形のデッドゾーン: 向きを保ったまま、デッドゾーンの外側を 0〜1 に引き伸ばす
+	float scaled = (clampedStickMag - deadZone) / (kMaxValue - deadZone);
+	float inv_scaledMag = 1.0f / inputStickMag * scaled;
+	return input * inv_scaledMag;
+}
+float InputContext::InputInterface::GamePad::NormalizeTrigger(unsigned char value_)
+{
+	static constexpr float kThreshold = float(XINPUT_GAMEPAD_TRIGGER_THRESHOLD);
+	float value = float(value_);
+	if (value <= kThreshold) return 0.0f;
+	return (value - kThreshold) / (255.0f - kThreshold);
+}
+bool InputContext::InputInterface::GamePad::IsConnected()const 
+{
+	return isConnected; 
+}
+template<InputContext::InputInterface::GamePad::Dir dir>
+Vector2 const& InputContext::InputInterface::GamePad::GetStick()const
+{
+	return sticks[UINT(dir)];
+}
+template<InputContext::InputInterface::GamePad::Dir dir>
+float const& InputContext::InputInterface::GamePad::GetTrigger()const
+{
+	return triggers[UINT(dir)];
+}
+template<>
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(PadButton button_)const
+{
+	unsigned short mask = unsigned short(button_);
+	return (buttons & mask) && !(preButtons & mask);
+}
+template<>
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(PadButton button_)const
+{
+	return (buttons & unsigned short(button_));
+}
+template<>
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(PadButton button_)const
+{
+	unsigned short mask = unsigned short(button_);
+	return !(buttons & mask) && (preButtons & mask);
+}
+template
+Vector2 const& InputContext::InputInterface::GamePad::GetStick <InputContext::InputInterface::GamePad::Dir::kLeft>()const;
+template
+Vector2 const& InputContext::InputInterface::GamePad::GetStick <InputContext::InputInterface::GamePad::Dir::KRight>()const;
+template
+float const& InputContext::InputInterface::GamePad::GetTrigger<InputContext::InputInterface::GamePad::Dir::kLeft>()const;
+template
+float const& InputContext::InputInterface::GamePad::GetTrigger<InputContext::InputInterface::GamePad::Dir::KRight>()const;
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\GamePad\GamePad.h ===
+========================================
+#pragma once
+#include "../InputInterface.h"
+#include "PadButton.h"
+#include "../InputDetection.h"
+#include "../../../../../Math/Vector/Vector2.h"
+class InputContext::InputInterface::GamePad
+{
+public:
+	enum Dir
+	{
+		kLeft,
+		KRight
+	};
+	GamePad
+	(
+		NexusFieldProof proof_,
+		UINT userIndex_
+	);
+	~GamePad();
+	//実際の入力を反映させる
+	void Update();
+	//InputDetectionに応じた入力の検知
+	//ボタン偏
+	template<InputDetection type>
+	bool DetectButton(PadButton button_)const;
+	//スティック編
+	template<Dir dir>
+	Vector2 const& GetStick()const;
+	//トリガーボタン偏
+	template<Dir dir>
+	float const& GetTrigger()const;
+	//パッドが接続されているか
+	bool IsConnected()const;
+private:
+	//トリガー(0〜255)をしきい値で補正して0〜1にする
+	float NormalizeTrigger(unsigned char value_);
+	//スティック(-32768〜32767)をデッドゾーンで補正して-1〜1にする
+	Vector2 NormalizeStick(short x_, short y_, short deadZone_);
+	//接続状態の変化を反映する
+	void OnConnectionChanged(bool isConnected_);
+	//全ての状態を未入力にする
+	void ResetState();
+	//担当するパッドの番号(0〜3)
+	UINT const userIndex;
+	//接続されているかどうか
+	bool isConnected = false;
+	//未接続の間に毎フレーム確認する必要が無いので一定フレームごとに確認する
+	static constexpr UINT kReconnectInterval = 60;	
+	UINT reconnectCounter = kReconnectInterval;
+	//左右のスティック
+	std::array<Vector2, 2> sticks;
+	//LT/RT
+	std::array<float, 2> triggers{};
+	//ボタン検知用
+	unsigned short buttons = 0;
+	unsigned short preButtons = 0;
+};
+template<>
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(PadButton button_)const;
+template<>
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(PadButton button_)const;
+template<>
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(PadButton button_)const;
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputInterface\GamePad\PadButton.h ===
+========================================
+#pragma once
+enum class PadButton
+{
+	kDPadUp = 0x0001,
+	kDPadDown = 0x0002,
+	kDPadLeft = 0x0004,
+	kDPadRight = 0x0008,
+	kStart = 0x0010,
+	kBack = 0x0020,
+	//左スティックの押し込み
+	kLeftStick = 0x0040,	
+	//右バージョン
+	kRightStick = 0x0080,	
+	kLB = 0x0100,
+	kRB = 0x0200,
+	kA = 0x1000,
+	kB = 0x2000,
+	kX = 0x4000,
+	kY = 0x8000
 };
 
 ========================================
@@ -12307,10 +12554,6 @@ InputContext::InputInterface::KeyBoard::~KeyBoard()
 }
 void InputContext::InputInterface::KeyBoard::Update()
 {
-	if (Detect<InputDetection::kRelease>(KeyType::kSPACE))
-	{
-		Logger::ConsoleLog<Logger::kError>("wei");
-	}
 	//現在キーをプレキーにコピー
 	CopyKeys();
 	//まずデバイスの入力情報を取得してみる
@@ -22167,7 +22410,7 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Vector\Vector2.cpp ===
 ========================================
 #include "Vector2.h"
-float Vector2::GetMagnitude()
+float Vector2::GetMagnitude()const
 {
 	float ret_mag = sqrtf(x * x + y * y);
 	return ret_mag;
@@ -22175,7 +22418,7 @@ float Vector2::GetMagnitude()
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-Vector2 Vector2::GetNormalized()
+Vector2 Vector2::GetNormalized()const
 {
 	if (x == 0.0f && y == 0.0f)
 	{
@@ -22187,7 +22430,14 @@ Vector2 Vector2::GetNormalized()
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-float Vector2::GetCos(Vector2 other_)
+float Vector2::LengthSq()const
+{
+	return x * x + y * y;
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+float Vector2::GetCos(Vector2 other_)const
 {
 	//正規化する
 	Vector2 normalized1 = GetNormalized();
@@ -22199,10 +22449,14 @@ float Vector2::GetCos(Vector2 other_)
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-float Vector2::GetDot(Vector2 other_)
+float Vector2::GetDot(Vector2 other_)const
 {
 	float ret_dot = x * other_.x + y * other_.y;
 	return ret_dot;
+}
+Vector2 Vector2::operator*(float scalar_)const 
+{
+	return { x * scalar_, y * scalar_ }; 
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -22234,13 +22488,15 @@ struct Vector2
 {
 	float x{};
 	float y{};
-	Vector2(std::array<float,2> entries_) : x(entries_[0]), y(entries_[1]) {}
+	Vector2(std::array<float, 2> entries_) : x(entries_[0]), y(entries_[1]) {}
 	Vector2(float x_, float y_) : x(x_), y(y_) {}
 	Vector2() {};
-	float GetMagnitude();
-	Vector2 GetNormalized();
-	float GetCos(Vector2 other_);
-	float GetDot(Vector2 other_);
+	float GetMagnitude()const;
+	Vector2 GetNormalized()const;
+	float LengthSq()const;
+	float GetCos(Vector2 other_)const;
+	float GetDot(Vector2 other_)const;
+	Vector2 operator*(float scalar_)const;
 };
 
 ========================================
@@ -22431,8 +22687,8 @@ inline Vector3 operator*(const float num_,Vector3 const& vec_)
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Vector\Vector4.h ===
 ========================================
 #pragma once
-///CPU⇔GPUデータ間のやり取りで使う
 ///データアライメント揃えるの汚いしバグの温床なんで
+///CPU⇔GPUデータ間のやり取りでも使う
 ///operatorはAIに出力してもらいました
 #pragma once
 #include <array>
@@ -30792,17 +31048,24 @@ namespace Comparison
 	template<typename ValueType>
 	ValueType Max(ValueType const lVal_, ValueType const rVal_)
 	{
-		return lVal_ >= rVal_ ? lVal_ : rVal_;
+		return (lVal_ >= rVal_) ? lVal_ : rVal_;
 	}
 	template<typename ValueType>
 	ValueType Min(ValueType const lVal_, ValueType const rVal_)
 	{
-		return lVal_ <= rVal_ ? lVal_ : rVal_;
+		return (lVal_ <= rVal_) ? lVal_ : rVal_;
 	}
 	template<typename ValueType>
 	int Sign(ValueType const val_)
 	{
 		return (val_ > 0) - (val_ < 0);
+	}
+	template<typename ValueType>
+	ValueType Clamp(ValueType const val_, ValueType const min_, ValueType const max_)
+	{
+		if (val_ < min_) return min_;
+		if (val_ > max_) return max_;
+		return val_;
 	}
 }
 
@@ -31475,5 +31738,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 649
-Effective Lines  : 23243
+Total Files      : 652
+Effective Lines  : 23449

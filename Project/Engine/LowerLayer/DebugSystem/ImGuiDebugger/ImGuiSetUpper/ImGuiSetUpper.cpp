@@ -50,8 +50,6 @@ void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
 
 	ImGui::CreateContext();
 
-	//ImGui::StyleColorsClassic();
-
 	ImGui_ImplWin32_Init(windowHandle);
 
 	//deviceが必要なImGui初期化関数を呼んでもらう
@@ -64,8 +62,6 @@ void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
 		imguiHandle.cpu,
 		imguiHandle.gpu
 	);
-
-	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
 	//AIに書いてもらったビジュアル設定
 	ImGuiVisualAI::ApplyModernStyle();
