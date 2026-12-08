@@ -954,6 +954,12 @@
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\LowerLayer\Core\Window\WindowContext.h">
@@ -2175,6 +2181,12 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
