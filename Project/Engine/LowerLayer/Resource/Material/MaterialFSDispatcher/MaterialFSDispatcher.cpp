@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "MaterialFSDispatcher.h"
-#include "../MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
+#include "../Runtime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
 
 
 namespace

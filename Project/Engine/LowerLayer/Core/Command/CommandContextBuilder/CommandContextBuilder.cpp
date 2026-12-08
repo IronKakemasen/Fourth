@@ -1,11 +1,11 @@
 #include "PreCompileHeader.h"
 #include "CommandContextBuilder.h"
-#include "../RuntimeCommandController/RuntimeCommandController.h"
+#include "../Runtime/CommandController/CommandController.h"
 
 //外部
 #include "../../Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
-#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceCmdExecutorLicences.h"
+#include "../../Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../Device/Diplomat/CommandExecutor/DeviceCmdExecutorLicences.h"
 
 namespace
 {

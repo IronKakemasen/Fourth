@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "SwapChainContextDiplomat.h"
-#include "SwapChainContextToolLender/SwapChainContextToolLender.h"
-#include "SwapChainExecutionAgent/SwapChainExecutionAgent.h"
+#include "ToolLender/SwapChainContextToolLender.h"
+#include "ExecutionAgent/SwapChainExecutionAgent.h"
 
 SwapChainContextDiplomat::SwapChainContextDiplomat
 (

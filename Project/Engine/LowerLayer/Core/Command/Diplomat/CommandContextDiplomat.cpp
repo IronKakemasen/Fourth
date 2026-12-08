@@ -1,9 +1,9 @@
 #include "PreCompileHeader.h"
 #include "CommandContextDiplomat.h"
 
-#include "CommandContextToolLender/CommandContextToolLender.h"
-#include "CommandContextCmdProvider/CommandContextCmdProvider.h"
-#include "CommandContextExecutionAgent/CommandContextExecutionAgent.h"
+#include "ToolLender/CommandContextToolLender.h"
+#include "CmdProvider/CommandContextCmdProvider.h"
+#include "ExecutionAgent/CommandContextExecutionAgent.h"
 
 namespace
 {

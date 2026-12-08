@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "WindowContextDiplomat.h"
-#include "WindowContextToolLender/WindowContextToolLender.h"
-#include "WindowContextExecutionAgent/WindowContextExecutionAgent.h"
+#include "ToolLender/WindowContextToolLender.h"
+#include "ExecutionAgent/WindowContextExecutionAgent.h"
 
 WindowContextDiplomat::WindowContextDiplomat
 (

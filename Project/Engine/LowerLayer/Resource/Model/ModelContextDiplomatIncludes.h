@@ -2,12 +2,12 @@
 
 #include "Diplomat/ModelContextDiplomat.h"
 
-#include "Diplomat/ModelContextCmdProvider/ModelContextCmdProvider.h"
-#include "Diplomat/ModelContextCmdProvider/ModelContextCmdProviderLicences.h"
+#include "Diplomat/CmdProvider/ModelContextCmdProvider.h"
+#include "Diplomat/CmdProvider/ModelContextCmdProviderLicences.h"
 
-#include "Diplomat/ModelContextToolLender/ModelContextToolLender.h"
-#include "Diplomat/ModelContextToolLender/ModelContextToolLenderLicence.h"
+#include "Diplomat/ToolLender/ModelContextToolLender.h"
+#include "Diplomat/ToolLender/ModelContextToolLenderLicence.h"
 
-#include "Diplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
-#include "Diplomat/ModelContextExecutionAgent/ModelAgentLicences.h"
+#include "Diplomat/ExecutionAgent/ModelContextExecutionAgent.h"
+#include "Diplomat/ExecutionAgent/ModelAgentLicences.h"
 

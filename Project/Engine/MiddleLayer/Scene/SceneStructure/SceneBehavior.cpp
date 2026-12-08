@@ -5,14 +5,14 @@
 #include "SceneConfig/SceneConfig.h"
 
 //外部
-#include "../../../LowerLayer/Resource/Camera/CameraContextRuntime/CameraFrontlineSystems.h"
+#include "../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Camera/CameraStructure/CameraDesc/CameraDesc.h"
 //エンジン備え付けのカメラ
 #include "../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
 
-#include "../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/ModelFrontlineSystems.h"
+#include "../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 
-#include "../../../LowerLayer/Resource/Material/MaterialRuntime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
+#include "../../../LowerLayer/Resource/Material/Runtime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
 
 using namespace ProjectConfig::Render;
 

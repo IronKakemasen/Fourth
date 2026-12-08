@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "MaterialContextDiplomat.h"
-#include "MaterialToolLender/MaterialToolLender.h"
-#include "MaterialExecutionAgent/MaterialExecutionAgent.h"
+#include "ToolLender/MaterialToolLender.h"
+#include "ExecutionAgent/MaterialExecutionAgent.h"
 
 
 

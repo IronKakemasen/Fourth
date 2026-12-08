@@ -1,6 +1,6 @@
 #pragma once
 #include "../MaterialIndexDispatcher/MaterialIndexDispatcher.h"
-#include "../MaterialRuntime/MaterialDataBatcher/MaterialDataBatcher.h"
+#include "../Runtime/MaterialDataBatcher/MaterialDataBatcher.h"
 #include "../Materials/Materials.h"
 
 class MaterialContext::MaterialAttacher

@@ -2,15 +2,15 @@
 #include "RenderPassBehavior.h"
 #include "../PassDesc/PassDesc.h"
 #include "../RuntimePassInfo/RuntimePassInfo.h"
-#include "../../RenderContextRuntime/PSO_PoolDispatcher/PSO_PoolDispatcher.h"
+#include "../../Runtime/PSO_PoolDispatcher/PSO_PoolDispatcher.h"
 
 
 //外部
-#include "../../../../LowerLayer/Buffer/BufferRuntime/BufferDispatcher/BufferDispatcher.h"
+#include "../../../../LowerLayer/Buffer/Runtime/BufferDispatcher/BufferDispatcher.h"
 #include "../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/ColorBuffer/ColorBuffer.h"
 #include "../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/DepthStencilBuffer/DepthStencilBuffer.h"
 
-#include "../../../../LowerLayer/Core/Command/RuntimeWrapper/RuntimeWrapper.h"
+#include "../../../../LowerLayer/Core/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
 
 #include "../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 
@@ -57,7 +57,7 @@ RenderContext::PassDesc& RenderContext::PassBehavior::RefPassDesc(NexusFieldProo
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void RenderContext::PassBehavior::PitchBarrierCached(RuntimeWrapper& cmdWrapper_)
+void RenderContext::PassBehavior::PitchBarrierCached(RenderCmdWrapper& cmdWrapper_)
 {
 	cmdWrapper_.ResourceBarrier((UINT)barrierCache.size(), barrierCache.data());
 	barrierCache.clear();
@@ -65,7 +65,7 @@ void RenderContext::PassBehavior::PitchBarrierCached(RuntimeWrapper& cmdWrapper_
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void RenderContext::PassBehavior::BeginPass(RuntimeWrapper& cmdWrapper_, BufferContext::BufferDispatcher& bufDispatcher_)
+void RenderContext::PassBehavior::BeginPass(RenderCmdWrapper& cmdWrapper_, BufferContext::BufferDispatcher& bufDispatcher_)
 {
 	auto const& colorBuffersInfo = runtimePassInfo->WatchColorBuffersInfo();
 	UINT const numColorBuffers = UINT(colorBuffersInfo.size());
@@ -138,7 +138,7 @@ std::pair<std::array<ColorBuffer*, D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT>,Depth
 (
 	std::vector<RuntimePassInfo::ColorBuffer> const& colorBuffersInfo_,
 	std::optional<RuntimePassInfo::DepthStencilBuffer> const& depthStencilBufferInfo_,
-	RuntimeWrapper& cmdWrapper_,
+	RenderCmdWrapper& cmdWrapper_,
 	BufferContext::BufferDispatcher& bufDispatcher_
 )
 {
@@ -175,7 +175,7 @@ std::pair<std::array<ColorBuffer*, D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT>,Depth
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void RenderContext::PassBehavior::TransitionRefBuffersReading
 (
-	RuntimeWrapper& cmdWrapper_,
+	RenderCmdWrapper& cmdWrapper_,
 	BufferContext::BufferDispatcher& bufDispatcher_
 )
 {
@@ -206,7 +206,7 @@ void RenderContext::PassBehavior::TransitionRefBuffersReading
 void RenderContext::PassBehavior::RenderOffScreen
 (
 	PSO_PoolDispatcher& psoDispatcher_, 
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 )
 {
 	//psoDispatcherがキーをもとにpsoを検索
@@ -232,7 +232,7 @@ void RenderContext::PassBehavior::RenderModels
 	std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>> const& modelContainer_,
 	RenderStateComponent::FillMode const fillMode_,
 	PSO_PoolDispatcher& psoDispatcher_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 )
 {
 	//PSOキー
@@ -294,7 +294,7 @@ void RenderContext::PassBehavior::RenderModels
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void RenderContext::PassBehavior::TransferRootConstants(RuntimeWrapper& cmdWrapper_)
+void RenderContext::PassBehavior::TransferRootConstants(RenderCmdWrapper& cmdWrapper_)
 {
 	auto const bindSlot = ConstantBuffers::RootConstantsBindSlots::kPassConstants;
 
@@ -314,7 +314,7 @@ void RenderContext::PassBehavior::SetRenderTargets
 	std::array<D3D12_CPU_DESCRIPTOR_HANDLE, D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT> const& rtHandles_,
 	UINT const numRT_,
 	D3D12_CPU_DESCRIPTOR_HANDLE* depthHandle_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 )
 {
 	cmdWrapper_.OMSetRenderTargets(numRT_, rtHandles_.data(), false, depthHandle_);
@@ -375,7 +375,7 @@ void RenderContext::PassBehavior::ClearColorBufferView
 (
 	D3D12_CPU_DESCRIPTOR_HANDLE const handleCPU_,
 	const FLOAT* clearColorPtr_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 )
 {
 	cmdWrapper_.ClearRenderTargetView(handleCPU_, clearColorPtr_, 0, nullptr);
@@ -386,7 +386,7 @@ void RenderContext::PassBehavior::ClearColorBufferView
 void RenderContext::PassBehavior::ClearDepthStencilBufferView
 (
 	D3D12_CPU_DESCRIPTOR_HANDLE const handleCPU_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 )
 {
 	auto const& depthSInfo = runtimePassInfo->WatchDepthStencilBufferInfo();
@@ -412,7 +412,7 @@ void RenderContext::PassBehavior::SetMatrix<D3D12_VIEWPORT>
 (
 	UINT const num_,
 	const D3D12_VIEWPORT* matrix_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 )
 {
 	cmdWrapper_.RSSetViewports(num_, matrix_);
@@ -423,7 +423,7 @@ void RenderContext::PassBehavior::SetMatrix<D3D12_RECT>
 (
 	UINT const num_,
 	const D3D12_RECT* matrix_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 )
 {
 	cmdWrapper_.RSSetScissorRects(num_, matrix_);

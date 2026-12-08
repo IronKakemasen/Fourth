@@ -2,7 +2,7 @@
 #include "ShaderLibrary/ShaderLibrary.h"
 #include "ShaderLoader/ShaderLoader.h"
 #include "Diplomat/ShaderContextDiplomat.h"
-#include "Diplomat/ShaderContextToolLender/ShaderContextToolLender.h"
+#include "Diplomat/ToolLender/ShaderContextToolLender.h"
 
 
 namespace

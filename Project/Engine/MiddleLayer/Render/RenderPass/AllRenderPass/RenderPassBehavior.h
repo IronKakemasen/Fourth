@@ -1,14 +1,14 @@
 #pragma once
 #include "../../RenderPass/RuntimePassInfo/RuntimePassInfo.h"
-#include "../../RenderContextRuntime/PSO_PoolDispatcher/GraphicsPSO_Key.h"
+#include "../../Runtime/PSO_PoolDispatcher/GraphicsPSO_Key.h"
 
 //外部
 #include "../../../../LowerLayer/Buffer/BufferContext.h"
 #include "../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/BufferInterface.h"
 
-#include "../../../../LowerLayer/Resource/Model/ModelContextRuntime/ModelFrontlineSystems/RenderStateKey.h"
+#include "../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/RenderStateKey.h"
 
-class RuntimeWrapper;
+class RenderCmdWrapper;
 class Model;
 class ColorBuffer;
 class DepthStencilBuffer;
@@ -33,14 +33,14 @@ public:
 		[[maybe_unused]] std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>> const& modelContainer_,
 		[[maybe_unused]] RenderStateComponent::FillMode const modelFillMode_,
 		PSO_PoolDispatcher& psoDispatcher_,
-		RuntimeWrapper& cmdWrapper_,
+		RenderCmdWrapper& cmdWrapper_,
 		[[maybe_unused]] BufferContext::BufferDispatcher& bufDispatcher_
 	) = 0;
 
 	//レンダーターゲットのあれこれの描画コマンドをたたく
 	//自身の所持するバッファと書き込み共有バッファを全てレンダーターゲットへステート遷移
 	//Pass個人が呼ぶ必要はない
-	void BeginPass(RuntimeWrapper& cmdWrapper_, BufferContext::BufferDispatcher& bufDispatcher_);
+	void BeginPass(RenderCmdWrapper& cmdWrapper_, BufferContext::BufferDispatcher& bufDispatcher_);
 
 	//====以下初期化用=====
 
@@ -70,14 +70,14 @@ protected:
 		std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>> const& modelContainer_,
 		RenderStateComponent::FillMode const fillMode_,
 		PSO_PoolDispatcher& psoDispatcher_,
-		RuntimeWrapper& cmdWrapper_
+		RenderCmdWrapper& cmdWrapper_
 	);
 
 	//オフスクレンダリングをする
 	void RenderOffScreen
 	(
 		PSO_PoolDispatcher& psoDispatcher_,
-		RuntimeWrapper& cmdWrapper_
+		RenderCmdWrapper& cmdWrapper_
 	);
 
 
@@ -98,14 +98,14 @@ private:
 	(
 		std::vector<RuntimePassInfo::ColorBuffer> const& colorBuffersInfo_,
 		std::optional<RuntimePassInfo::DepthStencilBuffer> const& depthStencilBufferInfo_,
-		RuntimeWrapper& cmdWrapper_,
+		RenderCmdWrapper& cmdWrapper_,
 		BufferContext::BufferDispatcher& bufDispatcher_
 	);
 
 	//参照バッファのステートをreadへ遷移させ、そのバリアを張る
 	void TransitionRefBuffersReading
 	(
-		RuntimeWrapper& cmdWrapper_,
+		RenderCmdWrapper& cmdWrapper_,
 		BufferContext::BufferDispatcher& bufDispatcher_
 	);
 
@@ -115,7 +115,7 @@ private:
 	void CreateBarrier(IRenderTarget* buffer_);
 
 	//溜めたステート遷移のバリアを張る
-	void PitchBarrierCached(RuntimeWrapper& cmdWrapper_);
+	void PitchBarrierCached(RenderCmdWrapper& cmdWrapper_);
 
 	//RenderStateKeyから、Passとフィルモード以外のPSOキーの入力をする
 	//呼び出し回数が多いのでヘッダで定義しちゃいます
@@ -129,21 +129,21 @@ private:
 	}
 
 	//Passのルートコンスタンツを転送
-	void TransferRootConstants(RuntimeWrapper& cmdWrapper_);
+	void TransferRootConstants(RenderCmdWrapper& cmdWrapper_);
 
 	//カラーバッファのビューをクリアする
 	void ClearColorBufferView
 	(
 		D3D12_CPU_DESCRIPTOR_HANDLE const handleCPU_,
 		const FLOAT* clearColorPtr_,
-		RuntimeWrapper& cmdWrapper_
+		RenderCmdWrapper& cmdWrapper_
 	);
 
 	//深度ステンシルバッファのビューをクリアする
 	void ClearDepthStencilBufferView
 	(
 		D3D12_CPU_DESCRIPTOR_HANDLE const handleCPU_,
-		RuntimeWrapper& cmdWrapper_
+		RenderCmdWrapper& cmdWrapper_
 	);
 
 	//描画先の決定
@@ -152,7 +152,7 @@ private:
 		std::array<D3D12_CPU_DESCRIPTOR_HANDLE, D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT> const& rtHandles_,
 		UINT const numRT_,
 		D3D12_CPU_DESCRIPTOR_HANDLE* depthHandle_,
-		RuntimeWrapper& cmdWrapper_
+		RenderCmdWrapper& cmdWrapper_
 	);
 
 	//バッファのユニークIDからバッファを検索
@@ -177,7 +177,7 @@ private:
 	(
 		UINT const num_,
 		const MatrixType* matrix_,
-		RuntimeWrapper& cmdWrapper_
+		RenderCmdWrapper& cmdWrapper_
 	);
 };
 
@@ -187,14 +187,14 @@ void RenderContext::PassBehavior::SetMatrix<D3D12_VIEWPORT>
 (
 	UINT const num_,
 	const D3D12_VIEWPORT* matrix_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 );
 template<>
 void RenderContext::PassBehavior::SetMatrix<D3D12_RECT>
 (
 	UINT const num_,
 	const D3D12_RECT* matrix_,
-	RuntimeWrapper& cmdWrapper_
+	RenderCmdWrapper& cmdWrapper_
 );
 
 

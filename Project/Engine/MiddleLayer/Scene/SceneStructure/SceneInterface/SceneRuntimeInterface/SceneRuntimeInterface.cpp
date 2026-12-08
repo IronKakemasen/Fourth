@@ -1,9 +1,9 @@
 #include "SceneRuntimeInterface.h"
-#include "../../../SceneContextRuntime/SceneFrontlineSystems/SceneFrontlineSystems.h"
+#include "../../../Runtime/FrontlineSystems/SceneFrontlineSystems.h"
 
 
 //外部
-#include "../../../../GameObject/GameObjectRuntime/GameObjFrontSystems/GameObjFrontlineSystems.h"
+#include "../../../../GameObject/Runtime/GameObjFrontSystems/GameObjFrontlineSystems.h"
 
 
 SceneRuntimeInterface::SceneRuntimeInterface

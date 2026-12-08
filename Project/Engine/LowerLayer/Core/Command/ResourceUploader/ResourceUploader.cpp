@@ -4,8 +4,8 @@
 
 //外部
 #include "../../Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
-#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceCmdExecutorLicences.h"
+#include "../../Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../Device/Diplomat/CommandExecutor/DeviceCmdExecutorLicences.h"
 namespace
 {
 	auto fileName = "ResourceUploader.cpp";

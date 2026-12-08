@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Diplomat/CommandContextDiplomat.h"
-#include "Diplomat/CommandContextToolLender/CommandContextToolLender.h"
-#include "Diplomat/CommandContextToolLender/CmdContextToolLenderLicences.h"
-#include "Diplomat/CommandContextCmdProvider/CommandContextCmdProvider.h"
-#include "Diplomat/CommandContextCmdProvider/CommandContextCmdProviderLicences.h"
-#include "Diplomat/CommandContextExecutionAgent/CommandContextExecutionAgent.h"
+#include "Diplomat/ToolLender/CommandContextToolLender.h"
+#include "Diplomat/ToolLender/CmdContextToolLenderLicences.h"
+#include "Diplomat/CmdProvider/CommandContextCmdProvider.h"
+#include "Diplomat/CmdProvider/CommandContextCmdProviderLicences.h"
+#include "Diplomat/ExecutionAgent/CommandContextExecutionAgent.h"

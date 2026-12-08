@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "CameraFSDispatcher.h"
-#include "../CameraContextRuntime/CameraFrontlineSystems.h"
+#include "../Runtime/CameraFrontlineSystems.h"
 
 
 namespace

@@ -12,7 +12,7 @@ public:
 		[[maybe_unused]] std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>> const& modelContainer_,
 		[[maybe_unused]] RenderStateComponent::FillMode const modelFillMode_,
 		RenderContext::PSO_PoolDispatcher& psoDispatcher_,
-		RuntimeWrapper& cmdWrapper_,
+		RenderCmdWrapper& cmdWrapper_,
 		[[maybe_unused]] BufferContext::BufferDispatcher& bufDispatcher_
 	)override;
 

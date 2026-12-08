@@ -5,20 +5,20 @@
 
 //外部
 #include "../../../LowerLayer/Resource/Camera/Diplomat/CameraContextDiplomat.h"
-#include "../../../LowerLayer/Resource/Camera/Diplomat/CameraContextExecutionAgent/CameraContextExecutionAgent.h"
-#include "../../../LowerLayer/Resource/Camera/Diplomat/CameraContextExecutionAgent/CameraContextAgentLicences.h"
+#include "../../../LowerLayer/Resource/Camera/Diplomat/ExecutionAgent/CameraContextExecutionAgent.h"
+#include "../../../LowerLayer/Resource/Camera/Diplomat/ExecutionAgent/CameraContextAgentLicences.h"
 
 #include "../../../LowerLayer/Resource/Model/Diplomat/ModelContextDiplomat.h"
-#include "../../../LowerLayer/Resource/Model/Diplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
-#include "../../../LowerLayer/Resource/Model/Diplomat/ModelContextExecutionAgent/ModelAgentLicences.h"
+#include "../../../LowerLayer/Resource/Model/Diplomat/ExecutionAgent/ModelContextExecutionAgent.h"
+#include "../../../LowerLayer/Resource/Model/Diplomat/ExecutionAgent/ModelAgentLicences.h"
 
 #include "../../GameObject/Diplomat/GameObjectContextDiplomat.h"
-#include "../../GameObject/Diplomat/GameObjectAgent/GameObjectAgent.h"
-#include "../../GameObject/Diplomat/GameObjectAgent/GameObjectAgentLicences.h"
+#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgent.h"
+#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgentLicences.h"
 
 #include "../../../LowerLayer/Resource/Material/Diplomat/MaterialContextDiplomat.h"
-#include "../../../LowerLayer/Resource/Material/Diplomat/MaterialExecutionAgent/MaterialAgentLicences.h"
-#include "../../../LowerLayer/Resource/Material/Diplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
+#include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialAgentLicences.h"
+#include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialExecutionAgent.h"
 
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {

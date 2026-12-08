@@ -3,7 +3,7 @@
 #include "TextureLibrary/TextureLibrary.h"
 #include "TextureBufferCreator/TextureBufferCreator.h"
 #include "Diplomat/TextureContextDiplomat.h"
-#include "Diplomat/TextureContextToolLender/TextureContextToolLender.h"
+#include "Diplomat/ToolLender/TextureContextToolLender.h"
 
 
 

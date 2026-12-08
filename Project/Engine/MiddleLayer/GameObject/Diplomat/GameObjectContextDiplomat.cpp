@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "GameObjectContextDiplomat.h"
-#include "GameObjectAgent/GameObjectAgent.h"
+#include "ExecutionAgent/GameObjectAgent.h"
 
 
 GameObjectContextDiplomat::GameObjectContextDiplomat

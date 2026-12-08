@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "TextureContextDiplomat.h"
-#include "TextureContextToolLender/TextureContextToolLender.h"
+#include "ToolLender/TextureContextToolLender.h"
 
 
 TextureContextDiplomat::TextureContextDiplomat

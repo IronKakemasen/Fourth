@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "RootSignatureContextDiplomat.h"
 #include "RootSignatureToolLender/RootSignatureToolLender.h"
-#include "RootSignatureCmdProvider/RootSignatureCmdProvider.h"
+#include "CmdProvider/RootSignatureCmdProvider.h"
 
 
 RootSignatureContextDiplomat::RootSignatureContextDiplomat

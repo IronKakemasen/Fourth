@@ -4,13 +4,13 @@
 #include "ViewCreator/ViewCreator.h"
 #include "DescriptorHeapPoolContainer/DescriptorHeapPoolContainer.h"
 
-#include "Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
+#include "Diplomat/ToolLender/DescriptorHeapToolLender.h"
 #include "Diplomat/DescriptorHeapContextDiplomat.h"
 
 //外部
 #include "../Device/Diplomat/DeviceContextDiplomat.h"
-#include "../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
-#include "../Device/Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
+#include "../Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
+#include "../Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
 
 namespace
 {

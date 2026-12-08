@@ -7,11 +7,11 @@
 #include "BufferCreateTools/BufferUploader/BufferUploader.h"
 //各種ツールを外部へ貸し出します
 #include "Diplomat/BufferContextDiplomat.h"
-#include "Diplomat/BufferToolLender/BufferToolLender.h"
-#include "Diplomat/BufferContextCmdProvider/BufferContextCmdProvider.h"
-#include "Diplomat/BufferContextExecutionAgent/BufferContextExecutionAgent.h"
+#include "Diplomat/ToolLender/BufferToolLender.h"
+#include "Diplomat/CmdProvider/BufferContextCmdProvider.h"
+#include "Diplomat/ExecutionAgent/BufferContextExecutionAgent.h"
 //ランタイム処理ツール
-#include "BufferRuntime/BufferDispatcher/BufferDispatcher.h"
+#include "Runtime/BufferDispatcher/BufferDispatcher.h"
 //ワールドコンスタントバッファの生成
 #include "GlobalConstantBuffers/GlobalConstantBufferCreator/GlobalConstantBufferCreator.h"
 //から仮想GPUアドレスの保持

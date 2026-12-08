@@ -6,8 +6,8 @@
 //外部
 #include "MiddleLayer/Scene/ScenePresetIncludes.h"
 #include "MiddleLayer/Scene/Diplomat/SceneContextDiplomat.h"
-#include "MiddleLayer/Scene/Diplomat/SceneExecutionAgent/SceneExecutionAgent.h"
-#include "MiddleLayer/Scene/Diplomat/SceneExecutionAgent/SceneExecutionAgentLicences.h"
+#include "MiddleLayer/Scene/Diplomat/ExecutionAgent/SceneExecutionAgent.h"
+#include "MiddleLayer/Scene/Diplomat/ExecutionAgent/SceneExecutionAgentLicences.h"
 
 
 

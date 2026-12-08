@@ -1,0 +1,97 @@
+#include "PreCompileHeader.h"
+#include "ModelDataBatcher.h"
+#include "PerDrawBufferLibrary/PerDrawBufferLibrary.h"
+#include "../../ModelStructure/Model.h"
+
+
+//外部
+#include "../../../../Buffer/BufferContextDiplomats.h"
+#include "../../../../Buffer/BufferDefinition/GPUBuffer/UploadStructuredBuffer/UploadStructuredBuffer.h"
+#include "../../../../Buffer/Runtime/BufferDispatcher/BufferDispatcher.h"
+
+using namespace ConstantBuffers;
+using namespace StructuredBufferModelData;
+
+ModelContext::ModelDataBatcher::ModelDataBatcher(NexusFieldProof proof_)
+{
+	perDrawBufferLibrary = std::make_unique<PerDrawBufferLibrary>(proof_);
+}
+
+ModelContext::ModelDataBatcher::~ModelDataBatcher()
+{
+
+}
+
+void ModelContext::ModelDataBatcher::BatchModelData
+(
+	AgentKey agentKey_,
+	UINT const frameIndex_,
+	std::vector<Model*> const& models_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//BufferDispatcherを借りる
+	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
+	auto& dispatcher = *bufferContextDiplomat_.Access<BufferContext::ToolLender>()->Lend<BufferContext::BufferDispatcher>(licence);
+
+	//トランスフォームの書き込み先バッファ
+	BufferUniqueID transformContainerBufferID = perDrawBufferLibrary->Export<ConstantBufferBindSlots::kTransformMatrixContainer>();
+	auto dstWriteBufferTransform = static_cast<IWritableCPU*>(static_cast<UploadStructuredBuffer*>(dispatcher.Dispatch(transformContainerBufferID)));
+
+	//モデルの所持するデータをバッファに書き込んでいく
+	for (Model* model : models_)
+	{
+		auto const& modelConstants = model->WatchModelConstants();
+		auto const numMeshes = modelConstants.size();
+
+		OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainer>
+		(
+			frameIndex_,
+			*model,
+			modelConstants,
+			numMeshes,
+			dstWriteBufferTransform
+		);
+	}
+}
+
+
+template<>
+void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBufferBindSlots::kTransformMatrixContainer>
+(
+	UINT const frameIndex_,
+	Model& model_,
+	std::vector<ConstantBuffers::ModelConstantsCPUGPU> const& modelConstants_,
+	size_t const numMesh_,
+	IWritableCPU* writeDstBufferPtr_
+)
+{
+	//書き込み用のダーティ判定しながら、該当インデックス(modelConstants)を辿って、バッファに書き込む
+	//もちろんサブメッシュ分も
+	for (size_t i = 0;i < numMesh_;++i)
+	{
+		auto& srcTransform = model_.RefTransform(i);
+		
+		//そのトランスフォームのデータを書き込む必要があるかどうか
+		if (!srcTransform.ShouldOverrideBuffer()) continue;
+
+		TransformMatrixCPUGPU transformMatrix(srcTransform.WatchWorldMatrix());
+		writeDstBufferPtr_->WriteElement(frameIndex_, transformMatrix, modelConstants_[i].transformMatrixID);
+
+		//トランスフォームのバッファ書き込みカウントを１つ減らす
+		srcTransform.DecrementNeedOverrideBufferCnt();
+	}
+
+}
+
+template<ConstantBufferBindSlots bindSlot>
+void ModelContext::ModelDataBatcher::ImportPerDrawBufferID
+(Local_InputBufferUniqueIDLicence licence_, BufferUniqueID id_)
+{
+	perDrawBufferLibrary->Import<bindSlot>(id_);
+}
+
+
+template
+void ModelContext::ModelDataBatcher::ImportPerDrawBufferID<ConstantBufferBindSlots::kTransformMatrixContainer>
+(Local_InputBufferUniqueIDLicence licence_, BufferUniqueID id_);

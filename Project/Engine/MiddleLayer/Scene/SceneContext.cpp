@@ -1,10 +1,10 @@
 #include "PreCompileHeader.h"
 #include "SceneContext.h"
-#include "SceneContextRuntime/ScenePipeline.h"
-#include "SceneContextRuntime/SceneDataBatchingPlace/SceneDataBatchingPlace.h"
+#include "Runtime/ScenePipeline.h"
+#include "Runtime/SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 
 #include "Diplomat/SceneContextDiplomat.h"
-#include "Diplomat/SceneExecutionAgent/SceneExecutionAgent.h"
+#include "Diplomat/ExecutionAgent/SceneExecutionAgent.h"
 
 namespace
 {

@@ -6,24 +6,24 @@
 
 //外部
 #include "../../Command/Diplomat/CommandContextDiplomat.h"
-#include "../../Command/Diplomat/CommandContextToolLender/CommandContextToolLender.h"
-#include "../../Command/Diplomat/CommandContextToolLender/CmdContextToolLenderLicences.h"
+#include "../../Command/Diplomat/ToolLender/CommandContextToolLender.h"
+#include "../../Command/Diplomat/ToolLender/CmdContextToolLenderLicences.h"
 
 
 #include "../../Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
-#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
+#include "../../Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
+#include "../../Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
 #include "../../Device/DeviceContextCmds.h"
 
 
 #include "../../DescriptorHeap/Diplomat/DescriptorHeapContextDiplomat.h"
-#include "../../DescriptorHeap/Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
-#include "../../DescriptorHeap/Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
+#include "../../DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLender.h"
+#include "../../DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLenderLicences.h"
 #include "../../DescriptorHeap/ViewCreator/ViewCreator.h"
 
 #include "../../Window/Diplomat/WindowContextDiplomat.h"
-#include "../../Window/Diplomat/WindowContextToolLender/WindowContextToolLender.h"
-#include "../../Window/Diplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
+#include "../../Window/Diplomat/ToolLender/WindowContextToolLender.h"
+#include "../../Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
 
 namespace 
 {

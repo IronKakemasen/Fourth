@@ -1,8 +1,8 @@
 #include "PreCompileHeader.h"
 #include "DeviceContextDiplomat.h"
 
-#include "DeviceContextCommandProvider/DeviceContextCommandProvider.h"
-#include "DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
+#include "CommandProvider/DeviceContextCommandProvider.h"
+#include "CommandExecutor/DeviceContextCommandExecutor.h"
 
 namespace
 {

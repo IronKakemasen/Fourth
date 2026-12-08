@@ -12,7 +12,7 @@
 
 class Model;
 struct RenderStateKey;
-class RuntimeWrapper;
+class RenderCmdWrapper;
 
 class RenderContext::PathBehavior
 {
@@ -35,7 +35,7 @@ public:
 		std::vector<std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>>> const& modelContainer_,
 		RenderStateComponent::FillMode const modelFillMode_,
 		PSO_PoolDispatcher& psoDispatcher_,
-		RuntimeWrapper& cmdWrapper_,
+		RenderCmdWrapper& cmdWrapper_,
 		BufferContext::BufferDispatcher& bufDispatcher_
 	) = 0;
 
@@ -48,7 +48,7 @@ protected:
 		std::vector<std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>>> const& modelContainer_,
 		RenderStateComponent::FillMode const modelFillMode_,
 		PSO_PoolDispatcher& psoDispatcher_,
-		RuntimeWrapper& cmdWrapper_,
+		RenderCmdWrapper& cmdWrapper_,
 		BufferContext::BufferDispatcher& bufDispatcher_
 	)
 	{

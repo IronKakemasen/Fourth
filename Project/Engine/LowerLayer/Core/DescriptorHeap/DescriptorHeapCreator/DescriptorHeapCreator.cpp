@@ -3,9 +3,9 @@
 
 //外部
 #include "../../Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
-#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
-#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
+#include "../../Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
+#include "../../Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
 
 using namespace ProjectConfig::Core;
 

@@ -5,10 +5,10 @@
 #include "RenderPass/AllRenderPass/RenderPassBehavior.h"
 #include "RenderPath/RenderPathAssembler/RenderPathAssembler.h"
 #include "RenderPath/RenderPathContainer/RenderPathContainer.h"
-#include "RenderContextRuntime/StaticRenderGraph/StaticRenderGraph.h"
-#include "RenderContextRuntime/PSO_PoolDispatcher/PSO_PoolDispatcher.h"
+#include "Runtime/StaticRenderGraph/StaticRenderGraph.h"
+#include "Runtime/PSO_PoolDispatcher/PSO_PoolDispatcher.h"
 #include "Diplomat/RenderContextDiplomat.h"
-#include "Diplomat/RenderContextExecutionAgent/RenderContextExecutionAgent.h"
+#include "Diplomat/ExecutionAgent/RenderContextExecutionAgent.h"
 
 
 namespace 

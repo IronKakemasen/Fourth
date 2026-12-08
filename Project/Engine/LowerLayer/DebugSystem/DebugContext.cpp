@@ -1,9 +1,9 @@
 #include "PreCompileHeader.h"
 #include "DebugContext.h"
 #include "PrimaryDebugger/PrimaryDebugger.h"
-#include "ImGuiDebugger/ImGuiDebugger.h"
+#include "Runtime/ImGuiDebugger/ImGuiDebugger.h"
 #include "Diplomat/DebugContextDiplomat.h"
-#include "Diplomat/DebugExecutionAgent/DebugExecutionAgent.h"
+#include "Diplomat/ExecutionAgent/DebugExecutionAgent.h"
 
 
 
