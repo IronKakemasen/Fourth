@@ -2,8 +2,8 @@
 #include "DebugContext.h"
 #include "PrimaryDebugger/PrimaryDebugger.h"
 #include "ImGuiDebugger/ImGuiDebugger.h"
-#include "DebugContextDiplomat/DebugContextDiplomat.h"
-#include "DebugContextDiplomat/DebugExecutionAgent/DebugExecutionAgent.h"
+#include "Diplomat/DebugContextDiplomat.h"
+#include "Diplomat/DebugExecutionAgent/DebugExecutionAgent.h"
 
 
 

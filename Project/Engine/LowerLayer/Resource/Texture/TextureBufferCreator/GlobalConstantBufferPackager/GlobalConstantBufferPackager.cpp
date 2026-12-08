@@ -8,7 +8,7 @@
 #include "../../../../Buffer/GlobalConstantBuffers/GlobalConstantBufferCreator/GlobalConstantBufferCreator.h"
 #include "../../../../Buffer/BufferDefinition/AllBufferDescsInclude.h"
 #include "../../../../Buffer/BufferDefinition/GPUBuffer/StaticStructuredBuffer/StaticStructuredBuffer.h"
-#include "../../../../Buffer/BufferContextDiplomat/BufferDiplomatIncludes.h"
+#include "../../../../Buffer/Diplomat/BufferDiplomatIncludes.h"
 
 void TextureContext::TextureBufferCreator::GlobalConstantBufferPackager::Package
 (

@@ -1,6 +1,6 @@
 #pragma once
-#include "MaterialContextDiplomat/MaterialContextDiplomat.h"
-#include "MaterialContextDiplomat/MaterialExecutionAgent/MaterialAgentLicences.h"
-#include "MaterialContextDiplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
-#include "MaterialContextDiplomat/MaterialToolLender/MaterialToolLender.h"
-#include "MaterialContextDiplomat/MaterialToolLender/MaterialToolLenderLicences.h"
+#include "Diplomat/MaterialContextDiplomat.h"
+#include "Diplomat/MaterialExecutionAgent/MaterialAgentLicences.h"
+#include "Diplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
+#include "Diplomat/MaterialToolLender/MaterialToolLender.h"
+#include "Diplomat/MaterialToolLender/MaterialToolLenderLicences.h"

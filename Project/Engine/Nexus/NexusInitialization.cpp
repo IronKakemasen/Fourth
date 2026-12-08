@@ -1,7 +1,7 @@
 #include "Nexus.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/DebugSystem/DebugContextDiplomat/DebugContextDiplomat.h"
-#include "../LowerLayer/DebugSystem/DebugContextDiplomat/DebugExecutionAgent/DebugExecutionAgent.h"
+#include "../LowerLayer/DebugSystem/Diplomat/DebugContextDiplomat.h"
+#include "../LowerLayer/DebugSystem/Diplomat/DebugExecutionAgent/DebugExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Core/Device/DeviceContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -11,23 +11,23 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Core/SwapChain/SwapChainContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Core/Command/CommandContextDiplomat/CommandContextDiplomat.h"
-#include "../LowerLayer/Core/Command/CommandContextDiplomat/CommandContextExecutionAgent/CommandContextExecutionAgent.h"
+#include "../LowerLayer/Core/Command/Diplomat/CommandContextDiplomat.h"
+#include "../LowerLayer/Core/Command/Diplomat/CommandContextExecutionAgent/CommandContextExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Resource/Shader/ShaderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Buffer/BufferContextDiplomat/BufferContextDiplomat.h"
-#include "../LowerLayer/Buffer/BufferContextDiplomat/BufferContextExecutionAgent/BufferContextExecutionAgent.h"
+#include "../LowerLayer/Buffer/Diplomat/BufferContextDiplomat.h"
+#include "../LowerLayer/Buffer/Diplomat/BufferContextExecutionAgent/BufferContextExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Resource/PSO/PSO_Context.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Resource/RootSignature/RootSignatureContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Resource/Model/ModelContextDiplomat/ModelContextDiplomat.h"
-#include "../LowerLayer/Resource/Model/ModelContextDiplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
+#include "../LowerLayer/Resource/Model/Diplomat/ModelContextDiplomat.h"
+#include "../LowerLayer/Resource/Model/Diplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Resource/Material/MaterialContextDiplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
-#include "../LowerLayer/Resource/Material/MaterialContextDiplomat/MaterialContextDiplomat.h"
+#include "../LowerLayer/Resource/Material/Diplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
+#include "../LowerLayer/Resource/Material/Diplomat/MaterialContextDiplomat.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Resource/Texture/TextureContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////

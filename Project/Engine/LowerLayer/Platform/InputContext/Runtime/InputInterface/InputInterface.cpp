@@ -18,10 +18,10 @@ InputContext::InputInterface::InputInterface
 )
 {
 	keyBoard = Setupper::SetupKeyBoard(proof_, windowContextDiplomat_);
-	Logger::Log("Instanriate: KeyBoard", fileName);
+	Logger::Log("Instantiate: KeyBoard", fileName);
 
 	gamePads.emplace_back(std::make_unique<GamePad>(proof_, numPadInstantiated++));
-	Logger::Log("Instanriate: GamePad[" + std::to_string(numPadInstantiated - 1) + "]", fileName);
+	Logger::Log("Instantiate: GamePad[" + std::to_string(numPadInstantiated - 1) + "]", fileName);
 
 }
 

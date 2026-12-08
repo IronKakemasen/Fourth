@@ -4,9 +4,9 @@
 #include "RootSignatureCreator/RootSignatureAssembler/RootSignatureAssembler.h"
 
 
-#include "RootSignatureContextDiplomat/RootSignatureContextDiplomat.h"
-#include "RootSignatureContextDiplomat/RootSignatureToolLender/RootSignatureToolLender.h"
-#include "RootSignatureContextDiplomat/RootSignatureCmdProvider/RootSignatureCmdProvider.h"
+#include "Diplomat/RootSignatureContextDiplomat.h"
+#include "Diplomat/RootSignatureToolLender/RootSignatureToolLender.h"
+#include "Diplomat/RootSignatureCmdProvider/RootSignatureCmdProvider.h"
 
 namespace
 {

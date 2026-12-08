@@ -3,9 +3,9 @@
 #include "../RuntimeCommandController/RuntimeCommandController.h"
 
 //外部
-#include "../../Device/DeviceContextDiplomat/DeviceContextDiplomat.h"
-#include "../../Device/DeviceContextDiplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
-#include "../../Device/DeviceContextDiplomat/DeviceContextCommandExecutor/DeviceCmdExecutorLicences.h"
+#include "../../Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceCmdExecutorLicences.h"
 
 namespace
 {

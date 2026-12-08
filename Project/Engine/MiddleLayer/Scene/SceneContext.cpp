@@ -3,8 +3,8 @@
 #include "SceneContextRuntime/ScenePipeline.h"
 #include "SceneContextRuntime/SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 
-#include "SceneContextDiplomat/SceneContextDiplomat.h"
-#include "SceneContextDiplomat/SceneExecutionAgent/SceneExecutionAgent.h"
+#include "Diplomat/SceneContextDiplomat.h"
+#include "Diplomat/SceneExecutionAgent/SceneExecutionAgent.h"
 
 namespace
 {

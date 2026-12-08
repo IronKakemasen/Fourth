@@ -4,17 +4,17 @@
 
 
 //外部
-#include "../../../Core/Window/WindowContextDiplomat/WindowContextDiplomat.h"
-#include "../../../Core/Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLender.h"
-#include "../../../Core/Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
+#include "../../../Core/Window/Diplomat/WindowContextDiplomat.h"
+#include "../../../Core/Window/Diplomat/WindowContextToolLender/WindowContextToolLender.h"
+#include "../../../Core/Window/Diplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
 
-#include "../../../Core/Device/DeviceContextDiplomat/DeviceContextDiplomat.h"
-#include "../../../Core/Device/DeviceContextDiplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
-#include "../../../Core/Device/DeviceContextDiplomat/DeviceContextCommandExecutor/DeviceCmdExecutorLicences.h"
+#include "../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../../Core/Device/Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../../Core/Device/Diplomat/DeviceContextCommandExecutor/DeviceCmdExecutorLicences.h"
 
-#include "../../../Core/DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapContextDiplomat.h"
-#include "../../../Core/DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
-#include "../../../Core/DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
+#include "../../../Core/DescriptorHeap/Diplomat/DescriptorHeapContextDiplomat.h"
+#include "../../../Core/DescriptorHeap/Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
+#include "../../../Core/DescriptorHeap/Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
 #include "../../../Core/DescriptorHeap/ViewCreator/ViewCreator.h"
 
 #include "../../../../../External/AI/ImGui/ImGuiVisual.h"

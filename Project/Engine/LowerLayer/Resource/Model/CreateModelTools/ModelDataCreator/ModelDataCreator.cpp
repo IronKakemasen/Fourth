@@ -13,7 +13,7 @@
 #include "PerDrawDataBufferCreator/PerDrawDataBufferCreator.h"
 
 //外部
-#include "../../../../Buffer/BufferContextDiplomat/BufferDiplomatIncludes.h"
+#include "../../../../Buffer/Diplomat/BufferDiplomatIncludes.h"
 #include "RegistryLoader/RegistryLoader.h"
 
 using namespace StructuredBufferModelData;

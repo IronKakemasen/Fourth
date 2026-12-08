@@ -4,9 +4,9 @@
 #include "../../Materials/Materials.h"
 
 //外部
-#include "../../../../Buffer/BufferContextDiplomat/BufferContextDiplomat.h"
-#include "../../../../Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLender.h"
-#include "../../../../Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLenderLicence.h"
+#include "../../../../Buffer/Diplomat/BufferContextDiplomat.h"
+#include "../../../../Buffer/Diplomat/BufferToolLender/BufferToolLender.h"
+#include "../../../../Buffer/Diplomat/BufferToolLender/BufferToolLenderLicence.h"
 #include "../../../../Buffer/BufferRuntime/BufferDispatcher/BufferDispatcher.h"
 #include "../../../../Buffer/BufferDefinition/GPUBuffer/UploadStructuredBuffer/UploadStructuredBuffer.h"
 

@@ -2,8 +2,8 @@
 #include "CameraContext.h"
 #include "CameraContextRuntime/CameraDataBatcher/CameraDataBatcher.h"
 #include "CameraFSDispatcher/CameraFSDispatcher.h"
-#include "CameraContextDiplomat/CameraContextDiplomat.h"
-#include "CameraContextDiplomat/CameraContextExecutionAgent/CameraContextExecutionAgent.h"
+#include "Diplomat/CameraContextDiplomat.h"
+#include "Diplomat/CameraContextExecutionAgent/CameraContextExecutionAgent.h"
 #include "CameraBufferCreator/CameraBufferCreator.h"
 #include "CameraCreator/CameraCreator.h"
 

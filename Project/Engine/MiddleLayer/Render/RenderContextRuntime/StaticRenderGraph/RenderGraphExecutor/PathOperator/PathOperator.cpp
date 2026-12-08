@@ -10,9 +10,9 @@
 #include "../../../../../../LowerLayer/Buffer/BufferRuntime/BufferDispatcher/BufferDispatcher.h"
 #include "../../../../../../LowerLayer/Buffer/BufferDefinition/AllBuffersInclude.h"
 						
-#include "../../../../../Scene/SceneContextDiplomat/SceneContextDiplomat.h"
-#include "../../../../../Scene/SceneContextDiplomat/SceneExecutionAgent/SceneExecutionAgent.h"
-#include "../../../../../Scene/SceneContextDiplomat/SceneExecutionAgent/SceneExecutionAgentLicences.h"
+#include "../../../../../Scene/Diplomat/SceneContextDiplomat.h"
+#include "../../../../../Scene/Diplomat/SceneExecutionAgent/SceneExecutionAgent.h"
+#include "../../../../../Scene/Diplomat/SceneExecutionAgent/SceneExecutionAgentLicences.h"
 #include "../../../../../Scene/SceneStructure/SceneOutput/SceneOutput.h"
 
 #include "../../../../../../LowerLayer/Resource/Model/ModelContextIncludes.h"

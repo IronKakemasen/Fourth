@@ -1,6 +1,6 @@
 #pragma once
-#include "RootSignatureContextDiplomat/RootSignatureCmdProvider/RootSignatureCmdProvider.h"
-#include "RootSignatureContextDiplomat/RootSignatureCmdProvider/RootSigCmdProviderLicences.h"
-#include "RootSignatureContextDiplomat/RootSignatureContextDiplomat.h"
-#include "RootSignatureContextDiplomat/RootSignatureToolLender/RootSignatureToolLender.h"
-#include "RootSignatureContextDiplomat/RootSignatureToolLender/RootSigToolLenderLicences.h"
+#include "Diplomat/RootSignatureCmdProvider/RootSignatureCmdProvider.h"
+#include "Diplomat/RootSignatureCmdProvider/RootSigCmdProviderLicences.h"
+#include "Diplomat/RootSignatureContextDiplomat.h"
+#include "Diplomat/RootSignatureToolLender/RootSignatureToolLender.h"
+#include "Diplomat/RootSignatureToolLender/RootSigToolLenderLicences.h"

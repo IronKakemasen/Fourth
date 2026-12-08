@@ -3,9 +3,9 @@
 #include "MaterialBufferCreator/MaterialBufferCreator.h"
 #include "MaterialIndexDispatcher/MaterialIndexDispatcher.h"
 #include "MaterialAttacher/MaterialAttacher.h"
-#include "MaterialContextDiplomat/MaterialContextDiplomat.h"
-#include "MaterialContextDiplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
-#include "MaterialContextDiplomat/MaterialToolLender/MaterialToolLender.h"
+#include "Diplomat/MaterialContextDiplomat.h"
+#include "Diplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
+#include "Diplomat/MaterialToolLender/MaterialToolLender.h"
 #include "MaterialFSDispatcher/MaterialFSDispatcher.h"
 
 namespace

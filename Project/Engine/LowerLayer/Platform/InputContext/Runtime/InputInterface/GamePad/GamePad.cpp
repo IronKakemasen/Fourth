@@ -58,9 +58,9 @@ void InputContext::InputInterface::GamePad::Update()
 	XINPUT_GAMEPAD const& pad = state.Gamepad;
 	buttons = pad.wButtons;
 	sticks[(UINT)Dir::kLeft]	= NormalizeStick(pad.sThumbLX, pad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-	sticks[(UINT)Dir::KRight]	= NormalizeStick(pad.sThumbRX, pad.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
+	sticks[(UINT)Dir::kRight]	= NormalizeStick(pad.sThumbRX, pad.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
 	triggers[(UINT)Dir::kLeft]	= NormalizeTrigger(pad.bLeftTrigger);
-	triggers[(UINT)Dir::KRight] = NormalizeTrigger(pad.bRightTrigger);
+	triggers[(UINT)Dir::kRight] = NormalizeTrigger(pad.bRightTrigger);
 
 }
 
@@ -85,9 +85,9 @@ void InputContext::InputInterface::GamePad::ResetState()
 {
 	buttons = {};
 	sticks[(UINT)Dir::kLeft]	= {};
-	sticks[(UINT)Dir::KRight]	= {};
+	sticks[(UINT)Dir::kRight]	= {};
 	triggers[(UINT)Dir::kLeft]	= {};
-	triggers[(UINT)Dir::KRight] = {};
+	triggers[(UINT)Dir::kRight] = {};
 }
 
 Vector2 InputContext::InputInterface::GamePad::NormalizeStick
@@ -172,9 +172,9 @@ bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kReleas
 template
 Vector2 const& InputContext::InputInterface::GamePad::GetStick <InputContext::InputInterface::GamePad::Dir::kLeft>()const;
 template
-Vector2 const& InputContext::InputInterface::GamePad::GetStick <InputContext::InputInterface::GamePad::Dir::KRight>()const;
+Vector2 const& InputContext::InputInterface::GamePad::GetStick <InputContext::InputInterface::GamePad::Dir::kRight>()const;
 
 template
 float const& InputContext::InputInterface::GamePad::GetTrigger<InputContext::InputInterface::GamePad::Dir::kLeft>()const;
 template
-float const& InputContext::InputInterface::GamePad::GetTrigger<InputContext::InputInterface::GamePad::Dir::KRight>()const;
+float const& InputContext::InputInterface::GamePad::GetTrigger<InputContext::InputInterface::GamePad::Dir::kRight>()const;

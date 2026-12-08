@@ -8,9 +8,9 @@
 
 
 //外部
-#include "../../../../Core/Device/DeviceContextDiplomat/DeviceContextDiplomat.h"
-#include "../../../../Core/Device/DeviceContextDiplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
-#include "../../../../Core/Device/DeviceContextDiplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
+#include "../../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../../../Core/Device/Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
+#include "../../../../Core/Device/Diplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
 
 
 namespace

@@ -1,8 +1,8 @@
 #include "WindowContext.h"
 #include "WindowContextBuilder/WindowContextBuilder.h"
-#include "WindowContextDiplomat/WindowContextToolLender/WindowContextToolLender.h"
-#include "WindowContextDiplomat/WindowContextDiplomat.h"
-#include "WindowContextDiplomat/WindowContextExecutionAgent/WindowContextExecutionAgent.h"
+#include "Diplomat/WindowContextToolLender/WindowContextToolLender.h"
+#include "Diplomat/WindowContextDiplomat.h"
+#include "Diplomat/WindowContextExecutionAgent/WindowContextExecutionAgent.h"
 
 namespace
 {
