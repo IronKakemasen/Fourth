@@ -26,7 +26,7 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 (
 	UINT const frameIndex_,
 	DescriptorHeapContextDiplomat& descriptorHeapContextDiplomat_,
-	RenderCmdWrapper& runtimeWrapper_,
+	RenderCmdWrapper& renderCmdWrapper_,
 	BufferContextDiplomat& bufferContextDiplomat_
 )
 {
@@ -41,17 +41,17 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 	auto& globalConstantBuffers = *bToolLender->Lend<BufferContext::GlobalConstantBuffers>(bLicence);
 
 	//srvuavディスクリプタヒープをセット
-	SetDescriptorHeaps(srvUavDescriptorHeap, runtimeWrapper_);
+	SetDescriptorHeaps(srvUavDescriptorHeap, renderCmdWrapper_);
 
 	//ルートシグネチャをセット
-	SetGraphicsRootSignature(runtimeWrapper_);
+	SetGraphicsRootSignature(renderCmdWrapper_);
 
 	
 	//フローバル定数バッファビューを転送
 	SetGlobalConstantViews
 	(
 		frameIndex_,
-		runtimeWrapper_,
+		renderCmdWrapper_,
 		globalConstantBuffers.WatchGPUAddressContainer()
 	);
 }
@@ -59,22 +59,22 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 
 void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetGraphicsRootSignature
 (
-	RenderCmdWrapper& runtimeWrapper_
+	RenderCmdWrapper& renderCmdWrapper_
 )
 {
-	runtimeWrapper_.SetGraphicsRootSignature(graphicsRootSig);
+	renderCmdWrapper_.SetGraphicsRootSignature(graphicsRootSig);
 }
 
 void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetGlobalConstantViews
 (
 	UINT const frameIndex_,
-	RenderCmdWrapper& runtimeWrapper_,
+	RenderCmdWrapper& renderCmdWrapper_,
 	std::array<std::vector<D3D12_GPU_VIRTUAL_ADDRESS>, (UINT)NumBuffer::kDoubleBuffer> const& constantsGPU_
 )
 {
 	for (UINT i = 0; i < (UINT)ConstantBufferBindSlots::kCount;++i)
 	{
-		runtimeWrapper_.SetGraphicsRootConstantBufferView(i,constantsGPU_[frameIndex_][i]);
+		renderCmdWrapper_.SetGraphicsRootConstantBufferView(i,constantsGPU_[frameIndex_][i]);
 	}
 }
 
@@ -82,9 +82,9 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetGlobalConstantViews
 void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetDescriptorHeaps
 (
 	ID3D12DescriptorHeap* descriptorHeap_,
-	RenderCmdWrapper& runtimeWrapper_
+	RenderCmdWrapper& renderCmdWrapper_
 )
 {
 	ID3D12DescriptorHeap* descriptorHeaps[] = { descriptorHeap_ };
-	runtimeWrapper_.SetDescriptorHeaps(1, descriptorHeaps);
+	renderCmdWrapper_.SetDescriptorHeaps(1, descriptorHeaps);
 }

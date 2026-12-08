@@ -86,7 +86,7 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 	UINT const frameIndex_,
 	SceneContextDiplomat& sceneContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
-	RenderCmdWrapper& runtimeWrapper_
+	RenderCmdWrapper& renderCmdWrapper_
 )
 {
 	FillInRefBufferSrvIndices(frameIndex_, bufferContextDiplomat_);
@@ -105,6 +105,6 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 	
 	for (auto* path : allPathPtr)
 	{
-		path->Run(srcModelContainer->WatchSeparatedByRenderState(), modelFillMode, pso_PoolDispatcher, runtimeWrapper_, bufferDispatcher);
+		path->Run(srcModelContainer->WatchSeparatedByRenderState(), modelFillMode, pso_PoolDispatcher, renderCmdWrapper_, bufferDispatcher);
 	}
 }

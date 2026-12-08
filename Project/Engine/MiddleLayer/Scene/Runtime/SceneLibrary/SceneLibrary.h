@@ -1,5 +1,5 @@
 #pragma once
-#include "../Runtime/ScenePipeline.h"
+#include "../ScenePipeline.h"
 
 class SceneBehavior;
 

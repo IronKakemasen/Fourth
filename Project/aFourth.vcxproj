@@ -328,9 +328,9 @@
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectContext.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectStructure\GameObjectBehavior.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectCreator\GameObjectCreator.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjFrontlineSystems.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjLibrary\GameObjLibrary.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjController\GameObjController.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjFrontlineSystems.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjLibrary\GameObjLibrary.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\GameObjController.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjSetupper\GameObjSetupper.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\Diplomat\GameObjectContextDiplomat.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\Diplomat\ExecutionAgent\GameObjectAgent.cpp" />
@@ -347,7 +347,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputSetupper\InputSetupper.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\KeyBoard\KeyBoard.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Diplomat\InputContextDiplomat.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Diplomat\InputExecutionAgent\InputExecutionAgent.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
@@ -482,7 +482,7 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\RenderingTestScene\RenderingTestScene.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Render\Diplomat\RenderContextDiplomat.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Render\Diplomat\ExecutionAgent\RenderContextExecutionAgent.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjController\ObjDataLoader\ObjDataLoader.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDataLoader\ObjDataLoader.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\MaterialContext.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\MaterialBufferCreator\MaterialBufferCreator.cpp" />
@@ -493,11 +493,11 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Material\Diplomat\ToolLender\MaterialToolLender.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\Diplomat\ExecutionAgent\MaterialExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\Materials\Materials.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Resource\Material\Runtime\MaterialFrontlineSystems\MaterialFrontlineSystems.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Resource\Material\Runtime\MaterialFrontlineSystems\RenderingObjCollector\RenderingObjCollector.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Material\Runtime\FrontSystems\MaterialFrontlineSystems.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Material\Runtime\FrontSystems\RenderingObjCollector\RenderingObjCollector.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\MaterialFSDispatcher\MaterialFSDispatcher.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjController\ObjDebugger\ObjDebugger.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDebugger\ObjDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManuplater\ModelManuplater.cpp" />
@@ -868,12 +868,12 @@
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectContext.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectStructure\GameObjectBehavior.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectCreator\GameObjectCreator.h" />
-    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjFrontlineSystems.h" />
-    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjLibrary\GameObjLibrary.h" />
-    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjController\ObjDataLoader\ObjDataLoader.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjFrontlineSystems.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjLibrary\GameObjLibrary.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDataLoader\ObjDataLoader.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.h" />
-    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjController\GameObjController.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\GameObjController.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjSetupper\GameObjSetupper.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\Diplomat\GameObjectContextDiplomat.h" />
@@ -888,15 +888,15 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Material\Diplomat\ToolLender\MaterialToolLender.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Material\Diplomat\ExecutionAgent\MaterialExecutionAgent.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Material\Materials\Materials.h" />
-    <ClInclude Include="Engine\LowerLayer\Resource\Material\Runtime\MaterialFrontlineSystems\MaterialFrontlineSystems.h" />
-    <ClInclude Include="Engine\LowerLayer\Resource\Material\Runtime\MaterialFrontlineSystems\RenderingObjCollector\RenderingObjCollector.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Material\Runtime\FrontSystems\MaterialFrontlineSystems.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Material\Runtime\FrontSystems\RenderingObjCollector\RenderingObjCollector.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Material\MaterialFSDispatcher\MaterialFSDispatcher.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.h" />
     <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\InitImGui\InitImGui.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.h" />
-    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\GameObjFrontSystems\GameObjController\ObjDebugger\ObjDebugger.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDebugger\ObjDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\HierarchyWindow\HierarchyWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.h" />
@@ -910,7 +910,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputSetupper\InputSetupper.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\KeyBoard\KeyBoard.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Diplomat\InputContextDiplomat.h" />
-    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Diplomat\InputExecutionAgent\InputExecutionAgent.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputExecutionAgent.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.h" />
   </ItemGroup>
   <ItemGroup>

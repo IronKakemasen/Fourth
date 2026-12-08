@@ -4,20 +4,20 @@
 
 
 //外部
-#include "../../../Core/Window/Diplomat/WindowContextDiplomat.h"
-#include "../../../Core/Window/Diplomat/ToolLender/WindowContextToolLender.h"
-#include "../../../Core/Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
+#include "../../../../Core/Window/Diplomat/WindowContextDiplomat.h"
+#include "../../../../Core/Window/Diplomat/ToolLender/WindowContextToolLender.h"
+#include "../../../../Core/Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
 
-#include "../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../../Core/Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
-#include "../../../Core/Device/Diplomat/CommandExecutor/DeviceCmdExecutorLicences.h"
+#include "../../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../../../Core/Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../../../Core/Device/Diplomat/CommandExecutor/DeviceCmdExecutorLicences.h"
 
-#include "../../../Core/DescriptorHeap/Diplomat/DescriptorHeapContextDiplomat.h"
-#include "../../../Core/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLender.h"
-#include "../../../Core/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLenderLicences.h"
-#include "../../../Core/DescriptorHeap/ViewCreator/ViewCreator.h"
+#include "../../../../Core/DescriptorHeap/Diplomat/DescriptorHeapContextDiplomat.h"
+#include "../../../../Core/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLender.h"
+#include "../../../../Core/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLenderLicences.h"
+#include "../../../../Core/DescriptorHeap/ViewCreator/ViewCreator.h"
 
-#include "../../../../../External/AI/ImGui/ImGuiVisual.h"
+#include "../../../../../../External/AI/ImGui/ImGuiVisual.h"
 
 
 void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui

@@ -41,5 +41,5 @@ CommandContext::Builder::Output CommandContext::Builder::CreateCoreParts
 	output.commandAllocators = std::move(cmdAllocators);
 	output.commandList = std::move(cmdList);
 
-	return std::move(output);
+	return output;
 }

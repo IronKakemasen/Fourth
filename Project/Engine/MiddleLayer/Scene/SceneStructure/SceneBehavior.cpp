@@ -12,7 +12,7 @@
 
 #include "../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 
-#include "../../../LowerLayer/Resource/Material/Runtime/MaterialFrontlineSystems/MaterialFrontlineSystems.h"
+#include "../../../LowerLayer/Resource/Material/Runtime/FrontSystems/MaterialFrontlineSystems.h"
 
 using namespace ProjectConfig::Render;
 

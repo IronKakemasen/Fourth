@@ -3,7 +3,7 @@
 
 
 //外部
-#include "../../../../GameObject/Runtime/GameObjFrontSystems/GameObjFrontlineSystems.h"
+#include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
 
 SceneRuntimeInterface::SceneRuntimeInterface

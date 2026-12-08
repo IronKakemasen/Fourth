@@ -33,7 +33,7 @@ RenderContext::StaticRenderGraph::FinalRenderer::FinalRenderer
 void RenderContext::StaticRenderGraph::FinalRenderer::RenderBackBuffer
 (
 	UINT const frameIndex_,
-	RenderCmdWrapper& runtimeWrapper_,
+	RenderCmdWrapper& renderCmdWrapper_,
 	SwapChainContextDiplomat& swapChainContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
 	DebugContextDiplomat& debugContextDiplomat_,
@@ -62,7 +62,7 @@ void RenderContext::StaticRenderGraph::FinalRenderer::RenderBackBuffer
 	auto const bindSlot = ConstantBuffers::RootConstantsBindSlots::kFinalColorBufferSrv;
 
 	//参照する最終カラーバッファのsrvIndexをルートコンスタンツで送る
-	runtimeWrapper_.SetGraphicsRoot32BitConstants
+	renderCmdWrapper_.SetGraphicsRoot32BitConstants
 	(
 		(UINT)bindSlot,
 		ConstantBuffers::Num32BitValuesTable(bindSlot),
@@ -79,20 +79,20 @@ void RenderContext::StaticRenderGraph::FinalRenderer::RenderBackBuffer
 
 	//バリアを張る→renderTarget
 	barrierCacheBegin.emplace_back(swapChianBuffer.CreateBarrier<D3D12_RESOURCE_STATE_RENDER_TARGET>(frameIndex_));
-	runtimeWrapper_.ResourceBarrier((UINT)barrierCacheBegin.size(), barrierCacheBegin.data());
+	renderCmdWrapper_.ResourceBarrier((UINT)barrierCacheBegin.size(), barrierCacheBegin.data());
 
 	//クリア
-	runtimeWrapper_.ClearRenderTargetView(rtvHandle, swapChianBuffer.WatchClearColor(), 0, nullptr);
+	renderCmdWrapper_.ClearRenderTargetView(rtvHandle, swapChianBuffer.WatchClearColor(), 0, nullptr);
 
 	//描画先に設定
-	runtimeWrapper_.OMSetRenderTargets(1, &rtvHandle, false, nullptr);
+	renderCmdWrapper_.OMSetRenderTargets(1, &rtvHandle, false, nullptr);
 
 	//DXの行列の設定
-	runtimeWrapper_.RSSetViewports(1, viewport_scissor.first);
-	runtimeWrapper_.RSSetScissorRects(1, viewport_scissor.second);
+	renderCmdWrapper_.RSSetViewports(1, viewport_scissor.first);
+	renderCmdWrapper_.RSSetScissorRects(1, viewport_scissor.second);
 
 	//psoのセット
-	runtimeWrapper_.SetPipelineState(finalRenderingPso);
+	renderCmdWrapper_.SetPipelineState(finalRenderingPso);
 
 
 
@@ -109,14 +109,14 @@ void RenderContext::StaticRenderGraph::FinalRenderer::RenderBackBuffer
 #else
 
 	//フルスクリーンで描画
-	runtimeWrapper_.DispatchMesh(3, 1, 1);
+	renderCmdWrapper_.DispatchMesh(3, 1, 1);
 
 #endif // !NDEBUG
 
 
 	//バリアを張る→Present
 	auto barrier = swapChianBuffer.CreateBarrier<D3D12_RESOURCE_STATE_PRESENT>(frameIndex_);
-	runtimeWrapper_.ResourceBarrier(1, &barrier);
+	renderCmdWrapper_.ResourceBarrier(1, &barrier);
 }
 
 void RenderContext::StaticRenderGraph::FinalRenderer::DrawOnImGuiWindow

@@ -8,7 +8,7 @@ public:
 	(
 		NexusFieldProof proof_, 
 		CommandContext::ResourceUploader& resourceUploader_,
-		CommandController& runtimeCommandController_
+		CommandController& commandController_
 	);
 
 	//リソースをアップロードするときに溜まったコマンドリストをキックしてかつ同期し、閉じる

@@ -2,7 +2,7 @@
 #include "InputContext.h"
 #include "Runtime/InputInterface/InputInterface.h"
 #include "Diplomat/InputContextDiplomat.h"
-#include "Diplomat/InputExecutionAgent/InputExecutionAgent.h"
+#include "Diplomat/ExecutionAgent/InputExecutionAgent.h"
 
 
 namespace

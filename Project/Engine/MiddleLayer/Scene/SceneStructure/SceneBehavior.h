@@ -4,7 +4,7 @@
 
 
 //外部
-#include "../../GameObject/Runtime/GameObjFrontSystems/GameObjFrontlineSystems.h"
+#include "../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
 #include "../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 

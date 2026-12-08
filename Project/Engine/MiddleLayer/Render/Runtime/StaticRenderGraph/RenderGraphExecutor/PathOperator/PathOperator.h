@@ -22,7 +22,7 @@ public:
 		UINT const frameIndex_,
 		SceneContextDiplomat& sceneContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
-		RenderCmdWrapper& runtimeWrapper_
+		RenderCmdWrapper& renderCmdWrapper_
 	);
 
 private:

@@ -21,7 +21,7 @@
 #include "../LowerLayer/DebugSystem/Diplomat/ExecutionAgent/DebugExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
-#include "../LowerLayer/Platform/InputContext/Diplomat/InputExecutionAgent/InputExecutionAgent.h"
+#include "../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
 
 
 

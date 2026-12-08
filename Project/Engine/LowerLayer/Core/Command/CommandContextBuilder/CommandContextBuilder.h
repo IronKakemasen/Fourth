@@ -3,6 +3,8 @@
 
 class CommandContext::Builder
 {
+	friend class CommandContext;
+
 	struct Output
 	{
 		Microsoft::WRL::ComPtr<ID3D12CommandQueue> commandQueue;
@@ -14,11 +16,7 @@ class CommandContext::Builder
 		HANDLE fenceEvent;
 		//フェンス
 		Microsoft::WRL::ComPtr<ID3D12Fence> fence = nullptr;
-		//CommandController
-		std::unique_ptr<CommandController> CommandController;
 	};
-
-	friend class CommandContext;
 
 	static Output CreateCoreParts
 	(

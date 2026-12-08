@@ -15,7 +15,7 @@ public:
 	void RenderBackBuffer
 	(
 		UINT const frameIndex_,
-		RenderCmdWrapper& runtimeWrapper_,
+		RenderCmdWrapper& renderCmdWrapper_,
 		SwapChainContextDiplomat& swapChainContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
 		DebugContextDiplomat& debugContextDiplomat_,

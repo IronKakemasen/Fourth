@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../../ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
-#include "../../ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../Runtime/ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
+#include "../../Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 
 
 class DebugContext::ExecutionAgent
