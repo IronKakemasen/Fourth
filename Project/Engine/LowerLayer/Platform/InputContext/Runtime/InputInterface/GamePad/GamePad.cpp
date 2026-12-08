@@ -12,6 +12,7 @@ namespace
 	auto const fileName = "GamePad.cpp";
 }
 
+using namespace InputTag;
 
 InputContext::InputInterface::GamePad::GamePad
 (

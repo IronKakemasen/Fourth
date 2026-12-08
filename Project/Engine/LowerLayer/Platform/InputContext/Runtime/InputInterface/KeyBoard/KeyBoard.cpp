@@ -6,6 +6,8 @@
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
 
 
+using namespace InputTag;
+
 InputContext::InputInterface::KeyBoard::KeyBoard
 (
 	NexusFieldProof proof_,
