@@ -2,9 +2,9 @@
 #include "DeviceSetupper/DeviceContextSetupper.h"
 
 
-#include "DeviceContextDiplomat/DeviceContextDiplomat.h"
-#include "DeviceContextDiplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
-#include "DeviceContextDiplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
+#include "Diplomat/DeviceContextDiplomat.h"
+#include "Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
+#include "Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
 
 
 namespace

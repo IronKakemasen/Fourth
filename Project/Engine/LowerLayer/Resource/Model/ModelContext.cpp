@@ -7,10 +7,10 @@
 #include "CreateModelTools/ModelDataLoader/ModelDataCache/ModelDataCache.h"
 #include "CreateModelTools/ModelCreator.h"
 
-#include "ModelContextDiplomat/ModelContextDiplomat.h"
-#include "ModelContextDiplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
-#include "ModelContextDiplomat/ModelContextToolLender/ModelContextToolLender.h"
-#include "ModelContextDiplomat/ModelContextCmdProvider/ModelContextCmdProvider.h"
+#include "Diplomat/ModelContextDiplomat.h"
+#include "Diplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
+#include "Diplomat/ModelContextToolLender/ModelContextToolLender.h"
+#include "Diplomat/ModelContextCmdProvider/ModelContextCmdProvider.h"
 
 #include "ModelContextRuntime/ModelDataBatcher/ModelDataBatcher.h"
 #include "ModelFSDispatcher/ModelFSDispatcher.h"

@@ -2,10 +2,10 @@
 #include "../DescriptorHeapPoolContainer/DescriptorHeapPoolContainer.h"
 
 //外部
-#include "../../Device/DeviceContextDiplomat/DeviceContextDiplomat.h"
-#include "../../Device/DeviceContextDiplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
-#include "../../Device/DeviceContextDiplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
-#include "../../Device/DeviceContextDiplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
+#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
+#include "../../Device/Diplomat/DeviceContextCommandExecutor/DeviceContextCommandExecutor.h"
 
 using namespace ProjectConfig::Core;
 

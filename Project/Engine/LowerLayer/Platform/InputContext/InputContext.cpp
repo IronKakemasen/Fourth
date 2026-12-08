@@ -1,8 +1,8 @@
 #include "PreCompileHeader.h"
 #include "InputContext.h"
-#include "InputInterface/InputInterface.h"
-#include "InputContextDiplomat/InputContextDiplomat.h"
-#include "InputContextDiplomat/InputExecutionAgent/InputExecutionAgent.h"
+#include "Runtime/InputInterface/InputInterface.h"
+#include "Diplomat/InputContextDiplomat.h"
+#include "Diplomat/InputExecutionAgent/InputExecutionAgent.h"
 
 
 namespace

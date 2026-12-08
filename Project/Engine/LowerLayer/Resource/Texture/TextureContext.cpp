@@ -2,8 +2,8 @@
 #include "TextureContext.h"
 #include "TextureLibrary/TextureLibrary.h"
 #include "TextureBufferCreator/TextureBufferCreator.h"
-#include "TextureContextDiplomat/TextureContextDiplomat.h"
-#include "TextureContextDiplomat/TextureContextToolLender/TextureContextToolLender.h"
+#include "Diplomat/TextureContextDiplomat.h"
+#include "Diplomat/TextureContextToolLender/TextureContextToolLender.h"
 
 
 

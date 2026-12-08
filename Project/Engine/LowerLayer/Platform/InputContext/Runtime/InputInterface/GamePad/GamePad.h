@@ -4,7 +4,7 @@
 #include "../InputDetection.h"
 
 
-#include "../../../../../Math/Vector/Vector2.h"
+#include "../../../../../../Math/Vector/Vector2.h"
 
 
 class InputContext::InputInterface::GamePad
@@ -14,7 +14,7 @@ public:
 	enum Dir
 	{
 		kLeft,
-		KRight
+		kRight
 	};
 
 	GamePad

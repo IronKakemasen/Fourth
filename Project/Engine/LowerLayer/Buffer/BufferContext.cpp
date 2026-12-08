@@ -6,10 +6,10 @@
 //バッファをアップロード
 #include "BufferCreateTools/BufferUploader/BufferUploader.h"
 //各種ツールを外部へ貸し出します
-#include "BufferContextDiplomat/BufferContextDiplomat.h"
-#include "BufferContextDiplomat/BufferToolLender/BufferToolLender.h"
-#include "BufferContextDiplomat/BufferContextCmdProvider/BufferContextCmdProvider.h"
-#include "BufferContextDiplomat/BufferContextExecutionAgent/BufferContextExecutionAgent.h"
+#include "Diplomat/BufferContextDiplomat.h"
+#include "Diplomat/BufferToolLender/BufferToolLender.h"
+#include "Diplomat/BufferContextCmdProvider/BufferContextCmdProvider.h"
+#include "Diplomat/BufferContextExecutionAgent/BufferContextExecutionAgent.h"
 //ランタイム処理ツール
 #include "BufferRuntime/BufferDispatcher/BufferDispatcher.h"
 //ワールドコンスタントバッファの生成

@@ -3,9 +3,9 @@
 #include "ModelDescAssembler/ModelDescAssembler.h"
 
 //外部
-#include "../../Material/MaterialContextDiplomat/MaterialContextDiplomat.h"
-#include "../../Material/MaterialContextDiplomat/MaterialToolLender/MaterialToolLender.h"
-#include "../../Material/MaterialContextDiplomat/MaterialToolLender/MaterialToolLenderLicences.h"
+#include "../../Material/Diplomat/MaterialContextDiplomat.h"
+#include "../../Material/Diplomat/MaterialToolLender/MaterialToolLender.h"
+#include "../../Material/Diplomat/MaterialToolLender/MaterialToolLenderLicences.h"
 #include "../../Material/MaterialAttacher/MaterialAttacher.h"
 
 

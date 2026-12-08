@@ -1,8 +1,8 @@
 #include "ShaderContext.h"
 #include "ShaderLibrary/ShaderLibrary.h"
 #include "ShaderLoader/ShaderLoader.h"
-#include "ShaderContextDiplomat/ShaderContextDiplomat.h"
-#include "ShaderContextDiplomat/ShaderContextToolLender/ShaderContextToolLender.h"
+#include "Diplomat/ShaderContextDiplomat.h"
+#include "Diplomat/ShaderContextToolLender/ShaderContextToolLender.h"
 
 
 namespace

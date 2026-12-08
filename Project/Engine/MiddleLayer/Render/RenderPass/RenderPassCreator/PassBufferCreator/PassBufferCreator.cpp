@@ -6,9 +6,9 @@
 #include "../../../../../LowerLayer/Buffer/BufferCreateTools/BufferCreator.h"
 #include "../../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/ColorBuffer/ColorBuffer.h"
 #include "../../../../../LowerLayer/Buffer/BufferDefinition/AllBufferDescsInclude.h"
-#include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferContextDiplomat.h"
-#include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLender.h"
-#include "../../../../../LowerLayer/Buffer/BufferContextDiplomat/BufferToolLender/BufferToolLenderLicence.h"
+#include "../../../../../LowerLayer/Buffer/Diplomat/BufferContextDiplomat.h"
+#include "../../../../../LowerLayer/Buffer/Diplomat/BufferToolLender/BufferToolLender.h"
+#include "../../../../../LowerLayer/Buffer/Diplomat/BufferToolLender/BufferToolLenderLicence.h"
 
 namespace
 {

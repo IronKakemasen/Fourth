@@ -3,25 +3,25 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Core/DescriptorHeap/DescriptorHeapContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Core/SwapChain/SwapChainContextDiplomat/SwapChainContextDiplomat.h"
-#include "../LowerLayer/Core/SwapChain/SwapChainContextDiplomat/SwapChainExecutionAgent/SwapChainExecutionAgent.h"
+#include "../LowerLayer/Core/SwapChain/Diplomat/SwapChainContextDiplomat.h"
+#include "../LowerLayer/Core/SwapChain/Diplomat/SwapChainExecutionAgent/SwapChainExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Core/Command/CommandContextDiplomat/CommandContextDiplomat.h"
-#include "../LowerLayer/Core/Command/CommandContextDiplomat/CommandContextExecutionAgent/CommandContextExecutionAgent.h"
+#include "../LowerLayer/Core/Command/Diplomat/CommandContextDiplomat.h"
+#include "../LowerLayer/Core/Command/Diplomat/CommandContextExecutionAgent/CommandContextExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../MiddleLayer/Scene/SceneContextDiplomat/SceneContextDiplomat.h"
-#include "../MiddleLayer/Scene/SceneContextDiplomat/SceneExecutionAgent/SceneExecutionAgent.h"
+#include "../MiddleLayer/Scene/Diplomat/SceneContextDiplomat.h"
+#include "../MiddleLayer/Scene/Diplomat/SceneExecutionAgent/SceneExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Buffer/BufferContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../MiddleLayer/Render/RenderContextDiplomat/RenderContextDiplomat.h"
-#include "../MiddleLayer/Render/RenderContextDiplomat/RenderContextExecutionAgent/RenderContextExecutionAgent.h"
+#include "../MiddleLayer/Render/Diplomat/RenderContextDiplomat.h"
+#include "../MiddleLayer/Render/Diplomat/RenderContextExecutionAgent/RenderContextExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/DebugSystem/DebugContextDiplomat/DebugContextDiplomat.h"
-#include "../LowerLayer/DebugSystem/DebugContextDiplomat/DebugExecutionAgent/DebugExecutionAgent.h"
+#include "../LowerLayer/DebugSystem/Diplomat/DebugContextDiplomat.h"
+#include "../LowerLayer/DebugSystem/Diplomat/DebugExecutionAgent/DebugExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/InputContext/InputContextDiplomat/InputContextDiplomat.h"
-#include "../LowerLayer/Platform/InputContext/InputContextDiplomat/InputExecutionAgent/InputExecutionAgent.h"
+#include "../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
+#include "../LowerLayer/Platform/InputContext/Diplomat/InputExecutionAgent/InputExecutionAgent.h"
 
 
 

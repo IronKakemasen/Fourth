@@ -4,21 +4,21 @@
 
 
 //外部
-#include "../../../LowerLayer/Resource/Camera/CameraContextDiplomat/CameraContextDiplomat.h"
-#include "../../../LowerLayer/Resource/Camera/CameraContextDiplomat/CameraContextExecutionAgent/CameraContextExecutionAgent.h"
-#include "../../../LowerLayer/Resource/Camera/CameraContextDiplomat/CameraContextExecutionAgent/CameraContextAgentLicences.h"
+#include "../../../LowerLayer/Resource/Camera/Diplomat/CameraContextDiplomat.h"
+#include "../../../LowerLayer/Resource/Camera/Diplomat/CameraContextExecutionAgent/CameraContextExecutionAgent.h"
+#include "../../../LowerLayer/Resource/Camera/Diplomat/CameraContextExecutionAgent/CameraContextAgentLicences.h"
 
-#include "../../../LowerLayer/Resource/Model/ModelContextDiplomat/ModelContextDiplomat.h"
-#include "../../../LowerLayer/Resource/Model/ModelContextDiplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
-#include "../../../LowerLayer/Resource/Model/ModelContextDiplomat/ModelContextExecutionAgent/ModelAgentLicences.h"
+#include "../../../LowerLayer/Resource/Model/Diplomat/ModelContextDiplomat.h"
+#include "../../../LowerLayer/Resource/Model/Diplomat/ModelContextExecutionAgent/ModelContextExecutionAgent.h"
+#include "../../../LowerLayer/Resource/Model/Diplomat/ModelContextExecutionAgent/ModelAgentLicences.h"
 
-#include "../../GameObject/GameObjectContextDiplomat/GameObjectContextDiplomat.h"
-#include "../../GameObject/GameObjectContextDiplomat/GameObjectAgent/GameObjectAgent.h"
-#include "../../GameObject/GameObjectContextDiplomat/GameObjectAgent/GameObjectAgentLicences.h"
+#include "../../GameObject/Diplomat/GameObjectContextDiplomat.h"
+#include "../../GameObject/Diplomat/GameObjectAgent/GameObjectAgent.h"
+#include "../../GameObject/Diplomat/GameObjectAgent/GameObjectAgentLicences.h"
 
-#include "../../../LowerLayer/Resource/Material/MaterialContextDiplomat/MaterialContextDiplomat.h"
-#include "../../../LowerLayer/Resource/Material/MaterialContextDiplomat/MaterialExecutionAgent/MaterialAgentLicences.h"
-#include "../../../LowerLayer/Resource/Material/MaterialContextDiplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
+#include "../../../LowerLayer/Resource/Material/Diplomat/MaterialContextDiplomat.h"
+#include "../../../LowerLayer/Resource/Material/Diplomat/MaterialExecutionAgent/MaterialAgentLicences.h"
+#include "../../../LowerLayer/Resource/Material/Diplomat/MaterialExecutionAgent/MaterialExecutionAgent.h"
 
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {

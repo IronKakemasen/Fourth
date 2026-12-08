@@ -10,8 +10,11 @@ public:
 
 	//入力のインターフェース
 	class InputInterface;
-	class ExecutionAgent;
+	//シーンが1つ所持する入力のインターフェースクラス
+	class FrontlineSystems;
 
+
+	class ExecutionAgent;
 
 	struct NexusFieldProof;
 	struct AgentKey;

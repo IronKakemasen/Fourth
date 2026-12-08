@@ -5,25 +5,25 @@
 
 
 //外部
-#include "../../Command/CommandContextDiplomat/CommandContextDiplomat.h"
-#include "../../Command/CommandContextDiplomat/CommandContextToolLender/CommandContextToolLender.h"
-#include "../../Command/CommandContextDiplomat/CommandContextToolLender/CmdContextToolLenderLicences.h"
+#include "../../Command/Diplomat/CommandContextDiplomat.h"
+#include "../../Command/Diplomat/CommandContextToolLender/CommandContextToolLender.h"
+#include "../../Command/Diplomat/CommandContextToolLender/CmdContextToolLenderLicences.h"
 
 
-#include "../../Device/DeviceContextDiplomat/DeviceContextDiplomat.h"
-#include "../../Device/DeviceContextDiplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
-#include "../../Device/DeviceContextDiplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
+#include "../../Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCommandProvider.h"
+#include "../../Device/Diplomat/DeviceContextCommandProvider/DeviceContextCmdLicences.h"
 #include "../../Device/DeviceContextCmds.h"
 
 
-#include "../../DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapContextDiplomat.h"
-#include "../../DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
-#include "../../DescriptorHeap/DescriptorHeapContextDiplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
+#include "../../DescriptorHeap/Diplomat/DescriptorHeapContextDiplomat.h"
+#include "../../DescriptorHeap/Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLender.h"
+#include "../../DescriptorHeap/Diplomat/DescriptorHeapToolLender/DescriptorHeapToolLenderLicences.h"
 #include "../../DescriptorHeap/ViewCreator/ViewCreator.h"
 
-#include "../../Window/WindowContextDiplomat/WindowContextDiplomat.h"
-#include "../../Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLender.h"
-#include "../../Window/WindowContextDiplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
+#include "../../Window/Diplomat/WindowContextDiplomat.h"
+#include "../../Window/Diplomat/WindowContextToolLender/WindowContextToolLender.h"
+#include "../../Window/Diplomat/WindowContextToolLender/WindowContextToolLenderLicences.h"
 
 namespace 
 {

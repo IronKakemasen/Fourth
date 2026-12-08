@@ -1,7 +1,7 @@
 #pragma once
 
-#include "BufferContextDiplomat/BufferContextDiplomat.h"
-#include "BufferContextDiplomat/BufferContextCmdProvider/BufferContextCmdProvider.h"
-#include "BufferContextDiplomat/BufferContextCmdProvider/BufferContextCmdProviderLicences.h"
-#include "BufferContextDiplomat/BufferToolLender/BufferToolLender.h"
-#include "BufferContextDiplomat/BufferToolLender/BufferToolLenderLicence.h"
+#include "Diplomat/BufferContextDiplomat.h"
+#include "Diplomat/BufferContextCmdProvider/BufferContextCmdProvider.h"
+#include "Diplomat/BufferContextCmdProvider/BufferContextCmdProviderLicences.h"
+#include "Diplomat/BufferToolLender/BufferToolLender.h"
+#include "Diplomat/BufferToolLender/BufferToolLenderLicence.h"

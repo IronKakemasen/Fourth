@@ -1,4 +1,4 @@
 #pragma once
-#include "ShaderContextDiplomat/ShaderContextDiplomat.h"
-#include "ShaderContextDiplomat/ShaderContextToolLender/ShaderContextToolLender.h"
-#include "ShaderContextDiplomat/ShaderContextToolLender/ShaderContextToolLenderLicences.h"
+#include "Diplomat/ShaderContextDiplomat.h"
+#include "Diplomat/ShaderContextToolLender/ShaderContextToolLender.h"
+#include "Diplomat/ShaderContextToolLender/ShaderContextToolLenderLicences.h"

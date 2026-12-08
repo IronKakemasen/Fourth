@@ -7,10 +7,10 @@
 #include "RuntimeCommandController/RuntimeCommandController.h"
 #include "CommandContextBuilder/CommandContextBuilder.h"
 
-#include "CommandContextDiplomat/CommandContextDiplomat.h"
-#include "CommandContextDiplomat/CommandContextCmdProvider/CommandContextCmdProvider.h"
-#include "CommandContextDiplomat/CommandContextToolLender/CommandContextToolLender.h"
-#include "CommandContextDiplomat/CommandContextExecutionAgent/CommandContextExecutionAgent.h"
+#include "Diplomat/CommandContextDiplomat.h"
+#include "Diplomat/CommandContextCmdProvider/CommandContextCmdProvider.h"
+#include "Diplomat/CommandContextToolLender/CommandContextToolLender.h"
+#include "Diplomat/CommandContextExecutionAgent/CommandContextExecutionAgent.h"
 
 using namespace ProjectConfig::Render;
 
