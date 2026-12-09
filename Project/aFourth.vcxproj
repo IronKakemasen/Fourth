@@ -350,6 +350,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -515,6 +516,7 @@
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputAgentLicences.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\GamePad.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\PadButton.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputDetection.h" />
@@ -916,6 +918,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

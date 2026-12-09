@@ -21,6 +21,7 @@ public:
 
 	~FrontlineSystems();
 
+	void Update();
 
 
 private:
@@ -28,7 +29,6 @@ private:
 	InputInterface& inputInterface;
 	std::unique_ptr<InputMappingManager> inputMappingManager;
 	std::unique_ptr<MappedInput> mappedInput;
-
 
 };
 

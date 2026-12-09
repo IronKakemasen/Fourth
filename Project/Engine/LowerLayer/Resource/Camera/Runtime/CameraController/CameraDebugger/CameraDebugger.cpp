@@ -32,7 +32,6 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 		debugContextDiplomat_
 	);
 
-
 	//インスペクターウィンドウでフォーカスされたカメラのデバッグ表示
 	inspectorWindow.ShowCameraInfoInInWindow
 	(

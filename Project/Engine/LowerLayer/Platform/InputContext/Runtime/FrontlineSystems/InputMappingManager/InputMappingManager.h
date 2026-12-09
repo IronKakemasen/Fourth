@@ -12,6 +12,8 @@ public:
 private:
 
 
+	//入力をマッピングするツールを展開する
+	void InputMappingEditor(MappedInput& mappedInput_);
 
 };
 

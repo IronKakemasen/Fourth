@@ -150,6 +150,8 @@ float const& InputContext::InputInterface::GamePad::GetTrigger()const
 template<>
 bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(PadButton button_)const
 {
+	if (button_ == PadButton::kNone) return false;
+
 	unsigned short mask = unsigned short(button_);
 
 	return (buttons & mask) && !(preButtons & mask);
@@ -158,12 +160,16 @@ bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigge
 template<>
 bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(PadButton button_)const
 {
+	if (button_ == PadButton::kNone) return false;
+
 	return (buttons & unsigned short(button_));
 }
 
 template<>
 bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(PadButton button_)const
 {
+	if (button_ == PadButton::kNone) return false;
+
 	unsigned short mask = unsigned short(button_);
 
 	return !(buttons & mask) && (preButtons & mask);

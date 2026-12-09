@@ -3,44 +3,142 @@
 #include "../../InputInterface/GamePad/PadButton.h"
 #include "../../InputInterface/KeyBoard/KeyType.h"
 
-
 class InputContext::FrontlineSystems::MappedInput
 {
+	struct Actions
+	{
+		//そのシーンで定義されるアクション一覧
+		std::vector<std::string> actionNames;
+
+		//アクション作成
+		void CreateAction(std::string const& actionName_);
+		size_t DeleteAction(std::string const& actionName_);
+
+		//アクションが存在しているかどうか
+		bool IsActionExisting(std::string const& actionName_);
+	};
+
+	template<typename T>
+	struct MappedAction
+	{
+		//アクションがどのボタンに対してなのかを格納するため
+		//１つのアクションに対して複数の入力を登録できる
+		//例：ジャンプ→スペースとZ
+		std::map<std::string, std::vector<T>> actionToInputsMap;
+		
+		//入力に対してなんのアクションが割り振られているか格納するため
+		//一つの入力に対して複数のアクションを登録できる
+		//例：スペース→ジャンプと決定
+		std::map<T,std::vector<std::string>> inputsToActionsMap;
+
+		void MapInput(T type_, std::string const& actionName_)
+		{
+			if (type_ == T::kNone) return;
+
+			//そもそもactionName_が未登録だった場合は別ではじいてるので大丈夫なはず
+			auto& dstVec = actionToInputsMap[actionName_];
+
+			//そのactionName_に対して該当のボタンを既に登録済みならリターン
+			if (std::find(dstVec.begin(), dstVec.end(), type_) != dstVec.end()) return;
+
+			//そのactionName_に対してtype_を結びつける
+			dstVec.emplace_back(type_);
+
+			//そのtype_に対してactionName_を結びつける
+			inputsToActionsMap[type_].emplace_back(actionName_);
+		}
+
+		void UnMapInput(T type_, std::string const& actionName_)
+		{
+			if (type_ == T::kNone) return;
+
+			auto& dstVec = actionToInputsMap[actionName_];
+
+			//該当のキーがなければリターン
+			if (std::find(dstVec.begin(), dstVec.end(), type_) == dstVec.end()) return;
+
+			//そのactionName_結びついているtype_を除去
+			std::erase(dstVec, type_);
+
+			//そのタイプに結びついているアクションからactionName_を削除
+			std::erase(inputsToActionsMap[type_], actionName_);
+		}
+
+		//引数のアクション名に結び付いているものを解除する
+		void UnMapAll(std::string const& actionName_)
+		{
+			auto itr = actionToInputsMap.find(actionName_);
+			if (itr == actionToInputsMap.end()) return;
+
+			//そのアクションに結びついている入力ごとに、逆引き側からアクション名を外す
+			for (T const& input : itr->second)
+			{
+				auto inputItr = inputsToActionsMap.find(input);
+				if (inputItr == inputsToActionsMap.end()) continue;
+
+				std::erase(inputItr->second, actionName_);
+
+				//そのアクションが空になったら項目ごと消す
+				if (inputItr->second.empty()) inputsToActionsMap.erase(inputItr);
+			}
+
+			//順引き側の項目を消す
+			actionToInputsMap.erase(itr);
+		}
+	};
+
 public:
 
 	MappedInput(NexusFieldProof proof_);
 
-	//文字列とキーを結び付ける
-	//いつかfor文で回して呼び出しそうな予感があるのでテンプレにはしない
-	void MapKeyType(InputTag::KeyType type_, std::string const& actionName_);
-	void MapPadButton(InputTag::PadButton type_, std::string const& actionName_);
+	//アクション(文字列)とキーを結び付ける
+	//いつかfor文で回して呼び出しそうな予感があるのでテンプレ指定にはしない
+	template<typename InputType>
+	void MapInput(InputType type_, std::string const& actionName_)
+	{
+		//該当入力インターフェス用のマッピング先を取得
+		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
+
+		//そもそも引数のアクションを事前に作成していなかったらリターン
+		if (!actions.IsActionExisting(actionName_)) return;
+
+		mappedAction.MapInput(type_, actionName_);
+	}
+
+	//その解除バージョン
+	template<typename InputType>
+	void UnMapInput(InputType type_, std::string const& actionName_)
+	{
+		//該当入力インターフェス用のマッピング先を取得
+		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
+
+		//そもそも引数のアクションを事前に作成していなかったらリターン
+		if (!actions.IsActionExisting(actionName_)) return;
+
+		mappedAction.UnMapInput(type_, actionName_);
+	}
+
+	//アクションを作成する
+	void CreateAction(std::string const& actionName_);
+	//アクションを削除する。削除したら、あおのアクション名でマッピングしているやつ全部解除せな
+	//だから、入力インターフェース増えたらこの関数の中身に足さなあかん
+	void DeleteAction(std::string const& actionName_);
+
 
 private:
 
+	//作成したアクション一覧。これは入力形式関係なく、そのシーンに存在するもの
+	Actions actions;
 
-	//そのボタンに対するアクション名を追加する
-	template<InputTag::PadButton buttton>
-	void AddAction(std::string const& actionName_)
-	{
-		buttonToActionsMap[buttton].emplace_back(actionName_);
-	}
-
-	//そのキーに対するアクション名を追加する
-	template<InputTag::KeyType keyType>
-	void AddAction(std::string const& actionName_)
-	{
-		keyToActionsMap[keyType].emplace_back(actionName_);
-	}
-
-
-	//アクションがどのボタンに対してなのかを格納するため
-	std::map<std::string, InputTag::PadButton> actionToButtonMap;
-	std::map<std::string, InputTag::KeyType> actionToKeyMap;
-
-	//各ボタンに対してなんのアクションが割り振られているか格納するため
-	std::map<InputTag::PadButton, std::vector<std::string>> buttonToActionsMap;
-	std::map<InputTag::KeyType, std::vector<std::string>> keyToActionsMap;
-
-
+	//アクションのマッピング先。対応している入力インターフェース分用意してる
+	std::tuple
+	<
+		MappedAction<InputTag::PadButton>,
+		MappedAction<InputTag::KeyType>
+	>mappedActions;
+		
 };
+
+
+
 

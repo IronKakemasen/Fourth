@@ -19,31 +19,12 @@ namespace InputTag
 		kA = 0x1000,
 		kB = 0x2000,
 		kX = 0x4000,
-		kY = 0x8000
+		kY = 0x8000,
+
+
+		kNone = 0xffff
 	};
 
-	inline std::vector<std::string> const& WatchAllPadButtonNames()
-	{
-		static std::vector<std::string> allNames =
-		{
-			"DPadUp",
-			"DPadDown",
-			"DPadLeft",
-			"DPadRight",
-			"START",
-			"BACK",
-			"L3",
-			"R3",
-			"LB",
-			"RB",
-			"A",
-			"B",
-			"X",
-			"Y"
-		};
-
-		return allNames;
-	}
 
 	inline std::string const& PadButtonNameTable(PadButton type_)
 	{
@@ -66,9 +47,41 @@ namespace InputTag
 			{ PadButton::kA, "A" },
 			{ PadButton::kB, "B" },
 			{ PadButton::kX, "X" },
-			{ PadButton::kY, "Y" }
+			{ PadButton::kY, "Y" },
+
+			{ PadButton::kNone, "None" }
+
 		};
 
 		return table[type_];
+	}
+
+	inline std::vector<std::string> const& WatchAllPadButtonNames()
+	{
+		static std::vector<std::string> allNames =
+		{
+			PadButtonNameTable(PadButton::kDPadUp),
+			PadButtonNameTable(PadButton::kDPadDown),
+			PadButtonNameTable(PadButton::kDPadLeft),
+			PadButtonNameTable(PadButton::kDPadRight),
+
+			PadButtonNameTable(PadButton::kStart),
+			PadButtonNameTable(PadButton::kBack),
+
+			PadButtonNameTable(PadButton::kLeftStick),
+			PadButtonNameTable(PadButton::kRightStick),
+
+			PadButtonNameTable(PadButton::kLB),
+			PadButtonNameTable(PadButton::kRB),
+
+			PadButtonNameTable(PadButton::kA),
+			PadButtonNameTable(PadButton::kB),
+			PadButtonNameTable(PadButton::kX),
+			PadButtonNameTable(PadButton::kY),
+
+			PadButtonNameTable(PadButton::kNone)
+		};
+
+		return allNames;
 	}
 }
