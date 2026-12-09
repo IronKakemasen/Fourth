@@ -12002,11 +12002,14 @@ class WindowContextDiplomat;
 class InputContextDiplomat;
 class InputContext
 {
+	//FrontlineSystemsをシーンに割り当てる
+	class FrontlineSystemsDispatcher;
 public:
 	//入力のインターフェース
 	class InputInterface;
 	//シーンが1つ所持する入力のインターフェースクラス
 	class FrontlineSystems;
+	//代行者
 	class ExecutionAgent;
 	struct NexusFieldProof;
 	struct AgentKey;
@@ -12112,10 +12115,90 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputFSDispatcher.h"
+#include "../Runtime/FrontlineSystems/InputFrontlineSystems.h"
+namespace
+{
+	std::string const fileName = "CameraFSDispatcher.cpp";
+}
+InputContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
+(
+	NexusFieldProof proof_, 
+	InputInterface& inputInterface_
+)
+{
+	//シーンの総数をロード
+	auto* miyajison = Miyajison::Get();
+	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
+	simpleFreeList.Resize(numScene, "CameraSys");
+	inputFrontlineSystemsContainer.reserve(numScene);
+	UINT i{};
+	for (;i < numScene;++i)
+	{
+		inputFrontlineSystemsContainer.emplace_back
+		(
+			std::make_unique<FrontlineSystems>(proof_, inputInterface_)
+		);
+	}
+	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
+}
+InputContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+{
+}
+InputContext::FrontlineSystems* InputContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+{
+	return inputFrontlineSystemsContainer[simpleFreeList.Distribute()].get();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.h ===
+========================================
+#pragma once
+#include "../InputContext.h"
+#include "SimpleFreeList/SimpleFreeList.h"
+class InputContext::FrontlineSystemsDispatcher
+{
+public:
+	FrontlineSystemsDispatcher(NexusFieldProof proof_, InputInterface& inputInterface_);
+	~FrontlineSystemsDispatcher();
+	FrontlineSystems* Dispatch(AgentKey key_);
+private:
+	std::vector<std::unique_ptr<FrontlineSystems>> inputFrontlineSystemsContainer;
+	SimpleFreeList simpleFreeList;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputFrontlineSystems.h"
+#include "InputMappingManager/InputMappingManager.h"
+#include "MappedInput/MappedInput.h"
+namespace
+{
+	auto const fileName = "InputFrontlineSystems.cpp";
+}
+InputContext::FrontlineSystems::FrontlineSystems
+(
+	NexusFieldProof proof_,
+	InputInterface& inputInterface_
+):inputInterface(inputInterface_)
+{
+	inputMappingManager = std::make_unique<InputMappingManager>(proof_);
+	Logger::Log("Instantiate: InputMappingManager", fileName);
+	mappedInput = std::make_unique<MappedInput>(proof_);
+	Logger::Log("Instantiate: MappedInput", fileName);
+}
+InputContext::FrontlineSystems::~FrontlineSystems()
+{
+}
+void InputContext::FrontlineSystems::Update()
+{
+	inputMappingManager->Update(*mappedInput);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.h ===
@@ -12124,6 +12207,235 @@ private:
 #include "../../InputContext.h"
 class InputContext::FrontlineSystems
 {
+	//そのシーンのキーのマッピングを担当する
+	//ImGuiで操作するので、そこら辺の役割がメインかな
+	class InputMappingManager;
+	//そのシーンでマッピングするインプットの情報を所持する
+	class MappedInput;
+public:
+	FrontlineSystems
+	(
+		NexusFieldProof proof_,
+		InputInterface& inputInterface_
+	);
+	~FrontlineSystems();
+	void Update();
+private:
+	InputInterface& inputInterface;
+	std::unique_ptr<InputMappingManager> inputMappingManager;
+	std::unique_ptr<MappedInput> mappedInput;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputMappingManager.h"
+//外部
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+InputContext::FrontlineSystems::InputMappingManager::InputMappingManager(NexusFieldProof proof_)
+{
+}
+void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& mappedInput_)
+{
+#ifndef NDEBUG
+	ImGuiInterface::Window workspaceWindow
+	(
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
+	);
+	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+	{
+		if (ImGuiInterface::BeginTabItemBool("Input"))
+		{
+			//入力マッピングツール
+			InputMappingEditor(mappedInput_);
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+#endif
+}
+void InputContext::FrontlineSystems::InputMappingManager::InputMappingEditor(MappedInput& mappedInput_)
+{
+}
+//Logger::ConsoleLog<Logger::kInfo>("Mapped " + actionName_ + "To " + PadButtonNameTable(type_) + " Button");
+//Logger::ConsoleLog<Logger::kInfo>("UnMapped " + actionName_ + "To " + KeyNameTable(type_) + " Key");
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h ===
+========================================
+#pragma once
+#include "../InputFrontlineSystems.h"
+class InputContext::FrontlineSystems::InputMappingManager
+{
+public:
+	InputMappingManager(NexusFieldProof proof_);
+	void Update(MappedInput& mappedInput_);
+private:
+	//入力をマッピングするツールを展開する
+	void InputMappingEditor(MappedInput& mappedInput_);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "MappedInput.h"
+using namespace InputTag;
+InputContext::FrontlineSystems::MappedInput::MappedInput(NexusFieldProof proof_)
+{
+}
+bool InputContext::FrontlineSystems::MappedInput::Actions::IsActionExisting(std::string const& actionName_)
+{
+	return (std::find(actionNames.begin(), actionNames.end(), actionName_) != actionNames.end());
+}
+void InputContext::FrontlineSystems::MappedInput::Actions::CreateAction(std::string const& actionName_)
+{
+	//作成済みのアクションだった場合はリターン
+	if (IsActionExisting(actionName_))
+	{
+		Logger::ConsoleLog<Logger::kWarning>(actionName_ + " is Already Existing");
+		return;
+	}
+	actionNames.emplace_back(actionName_);
+	Logger::ConsoleLog<Logger::kInfo>("Created Action: " + actionName_);
+}
+size_t InputContext::FrontlineSystems::MappedInput::Actions::DeleteAction(std::string const& actionName_)
+{
+	size_t numDeleted = std::erase(actionNames, actionName_);
+	if (numDeleted == 0)
+	{
+		Logger::ConsoleLog<Logger::kWarning>(actionName_ + " was not Existing");
+	}
+	else
+	{
+		Logger::ConsoleLog<Logger::kInfo>("Deleted Action: " + actionName_);
+	}
+	//削除した数を返す
+	return numDeleted;
+}
+void InputContext::FrontlineSystems::MappedInput::CreateAction(std::string const& actionName_)
+{
+	actions.CreateAction(actionName_);
+}
+void InputContext::FrontlineSystems::MappedInput::DeleteAction(std::string const& actionName_)
+{
+	auto numDeleted = actions.DeleteAction(actionName_);
+	//actionName_が存在してなくて何も削除していないならリターン
+	if (numDeleted == 0) return;
+	std::get<MappedAction<PadButton>>(mappedActions).UnMapAll(actionName_);
+	std::get<MappedAction<KeyType>>(mappedActions).UnMapAll(actionName_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.h ===
+========================================
+#pragma once
+#include "../InputFrontlineSystems.h"
+#include "../../InputInterface/GamePad/PadButton.h"
+#include "../../InputInterface/KeyBoard/KeyType.h"
+class InputContext::FrontlineSystems::MappedInput
+{
+	struct Actions
+	{
+		//そのシーンで定義されるアクション一覧
+		std::vector<std::string> actionNames;
+		//アクション作成
+		void CreateAction(std::string const& actionName_);
+		size_t DeleteAction(std::string const& actionName_);
+		//アクションが存在しているかどうか
+		bool IsActionExisting(std::string const& actionName_);
+	};
+	template<typename T>
+	struct MappedAction
+	{
+		//アクションがどのボタンに対してなのかを格納するため
+		//１つのアクションに対して複数の入力を登録できる
+		//例：ジャンプ→スペースとZ
+		std::map<std::string, std::vector<T>> actionToInputsMap;
+		//入力に対してなんのアクションが割り振られているか格納するため
+		//一つの入力に対して複数のアクションを登録できる
+		//例：スペース→ジャンプと決定
+		std::map<T,std::vector<std::string>> inputsToActionsMap;
+		void MapInput(T type_, std::string const& actionName_)
+		{
+			if (type_ == T::kNone) return;
+			//そもそもactionName_が未登録だった場合は別ではじいてるので大丈夫なはず
+			auto& dstVec = actionToInputsMap[actionName_];
+			//そのactionName_に対して該当のボタンを既に登録済みならリターン
+			if (std::find(dstVec.begin(), dstVec.end(), type_) != dstVec.end()) return;
+			//そのactionName_に対してtype_を結びつける
+			dstVec.emplace_back(type_);
+			//そのtype_に対してactionName_を結びつける
+			inputsToActionsMap[type_].emplace_back(actionName_);
+		}
+		void UnMapInput(T type_, std::string const& actionName_)
+		{
+			if (type_ == T::kNone) return;
+			auto& dstVec = actionToInputsMap[actionName_];
+			//該当のキーがなければリターン
+			if (std::find(dstVec.begin(), dstVec.end(), type_) == dstVec.end()) return;
+			//そのactionName_結びついているtype_を除去
+			std::erase(dstVec, type_);
+			//そのタイプに結びついているアクションからactionName_を削除
+			std::erase(inputsToActionsMap[type_], actionName_);
+		}
+		//引数のアクション名に結び付いているものを解除する
+		void UnMapAll(std::string const& actionName_)
+		{
+			auto itr = actionToInputsMap.find(actionName_);
+			if (itr == actionToInputsMap.end()) return;
+			//そのアクションに結びついている入力ごとに、逆引き側からアクション名を外す
+			for (T const& input : itr->second)
+			{
+				auto inputItr = inputsToActionsMap.find(input);
+				if (inputItr == inputsToActionsMap.end()) continue;
+				std::erase(inputItr->second, actionName_);
+				//そのアクションが空になったら項目ごと消す
+				if (inputItr->second.empty()) inputsToActionsMap.erase(inputItr);
+			}
+			//順引き側の項目を消す
+			actionToInputsMap.erase(itr);
+		}
+	};
+public:
+	MappedInput(NexusFieldProof proof_);
+	//アクション(文字列)とキーを結び付ける
+	//いつかfor文で回して呼び出しそうな予感があるのでテンプレ指定にはしない
+	template<typename InputType>
+	void MapInput(InputType type_, std::string const& actionName_)
+	{
+		//該当入力インターフェス用のマッピング先を取得
+		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
+		//そもそも引数のアクションを事前に作成していなかったらリターン
+		if (!actions.IsActionExisting(actionName_)) return;
+		mappedAction.MapInput(type_, actionName_);
+	}
+	//その解除バージョン
+	template<typename InputType>
+	void UnMapInput(InputType type_, std::string const& actionName_)
+	{
+		//該当入力インターフェス用のマッピング先を取得
+		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
+		//そもそも引数のアクションを事前に作成していなかったらリターン
+		if (!actions.IsActionExisting(actionName_)) return;
+		mappedAction.UnMapInput(type_, actionName_);
+	}
+	//アクションを作成する
+	void CreateAction(std::string const& actionName_);
+	//アクションを削除する。削除したら、あおのアクション名でマッピングしているやつ全部解除せな
+	//だから、入力インターフェース増えたらこの関数の中身に足さなあかん
+	void DeleteAction(std::string const& actionName_);
+private:
+	//作成したアクション一覧。これは入力形式関係なく、そのシーンに存在するもの
+	Actions actions;
+	//アクションのマッピング先。対応している入力インターフェース分用意してる
+	std::tuple
+	<
+		MappedAction<InputTag::PadButton>,
+		MappedAction<InputTag::KeyType>
+	>mappedActions;
 };
 
 ========================================
@@ -12214,6 +12526,7 @@ namespace
 {
 	auto const fileName = "GamePad.cpp";
 }
+using namespace InputTag;
 InputContext::InputInterface::GamePad::GamePad
 (
 	NexusFieldProof proof_,
@@ -12324,17 +12637,20 @@ float const& InputContext::InputInterface::GamePad::GetTrigger()const
 template<>
 bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(PadButton button_)const
 {
+	if (button_ == PadButton::kNone) return false;
 	unsigned short mask = unsigned short(button_);
 	return (buttons & mask) && !(preButtons & mask);
 }
 template<>
 bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(PadButton button_)const
 {
+	if (button_ == PadButton::kNone) return false;
 	return (buttons & unsigned short(button_));
 }
 template<>
 bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(PadButton button_)const
 {
+	if (button_ == PadButton::kNone) return false;
 	unsigned short mask = unsigned short(button_);
 	return !(buttons & mask) && (preButtons & mask);
 }
@@ -12374,7 +12690,7 @@ public:
 	//InputDetectionに応じた入力の検知
 	//ボタン偏
 	template<InputDetection type>
-	bool DetectButton(PadButton button_)const;
+	bool DetectButton(InputTag::PadButton button_)const;
 	//スティック編
 	template<Dir dir>
 	Vector2 const& GetStick()const;
@@ -12408,35 +12724,83 @@ private:
 	unsigned short preButtons = 0;
 };
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(InputTag::PadButton button_)const;
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(InputTag::PadButton button_)const;
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(InputTag::PadButton button_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\PadButton.h ===
 ========================================
 #pragma once
-enum class PadButton
+namespace InputTag
 {
-	kDPadUp = 0x0001,
-	kDPadDown = 0x0002,
-	kDPadLeft = 0x0004,
-	kDPadRight = 0x0008,
-	kStart = 0x0010,
-	kBack = 0x0020,
-	//左スティックの押し込み
-	kLeftStick = 0x0040,	
-	//右バージョン
-	kRightStick = 0x0080,	
-	kLB = 0x0100,
-	kRB = 0x0200,
-	kA = 0x1000,
-	kB = 0x2000,
-	kX = 0x4000,
-	kY = 0x8000
-};
+	enum class PadButton
+	{
+		kDPadUp = 0x0001,
+		kDPadDown = 0x0002,
+		kDPadLeft = 0x0004,
+		kDPadRight = 0x0008,
+		kStart = 0x0010,
+		kBack = 0x0020,
+		//左スティックの押し込み
+		kLeftStick = 0x0040,
+		//右バージョン
+		kRightStick = 0x0080,
+		kLB = 0x0100,
+		kRB = 0x0200,
+		kA = 0x1000,
+		kB = 0x2000,
+		kX = 0x4000,
+		kY = 0x8000,
+		kNone = 0xffff
+	};
+	inline std::string const& PadButtonNameTable(PadButton type_)
+	{
+		static std::unordered_map<PadButton, std::string> table =
+		{
+			{ PadButton::kDPadUp,    "DPadUp" },
+			{ PadButton::kDPadDown,  "DPadDown" },
+			{ PadButton::kDPadLeft,  "DPadLeft" },
+			{ PadButton::kDPadRight, "DPadRight" },
+			{ PadButton::kStart,     "START" },
+			{ PadButton::kBack,      "BACK" },
+			{ PadButton::kLeftStick,  "L3" },
+			{ PadButton::kRightStick, "R3" },
+			{ PadButton::kLB, "LB" },
+			{ PadButton::kRB, "RB" },
+			{ PadButton::kA, "A" },
+			{ PadButton::kB, "B" },
+			{ PadButton::kX, "X" },
+			{ PadButton::kY, "Y" },
+			{ PadButton::kNone, "None" }
+		};
+		return table[type_];
+	}
+	inline std::vector<std::string> const& WatchAllPadButtonNames()
+	{
+		static std::vector<std::string> allNames =
+		{
+			PadButtonNameTable(PadButton::kDPadUp),
+			PadButtonNameTable(PadButton::kDPadDown),
+			PadButtonNameTable(PadButton::kDPadLeft),
+			PadButtonNameTable(PadButton::kDPadRight),
+			PadButtonNameTable(PadButton::kStart),
+			PadButtonNameTable(PadButton::kBack),
+			PadButtonNameTable(PadButton::kLeftStick),
+			PadButtonNameTable(PadButton::kRightStick),
+			PadButtonNameTable(PadButton::kLB),
+			PadButtonNameTable(PadButton::kRB),
+			PadButtonNameTable(PadButton::kA),
+			PadButtonNameTable(PadButton::kB),
+			PadButtonNameTable(PadButton::kX),
+			PadButtonNameTable(PadButton::kY),
+			PadButtonNameTable(PadButton::kNone)
+		};
+		return allNames;
+	}
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputSetupper\InputSetupper.cpp ===
@@ -12540,6 +12904,7 @@ class InputContext::InputInterface::Setupper
 #include "KeyBoard.h"
 //外部
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+using namespace InputTag;
 InputContext::InputInterface::KeyBoard::KeyBoard
 (
 	NexusFieldProof proof_,
@@ -12587,6 +12952,10 @@ void InputContext::InputInterface::KeyBoard::Update()
 	//Imguiへの入力検知
 	isBlocked = IsBlockedByImGui();
 }
+bool InputContext::InputInterface::KeyBoard::CanInput(KeyType type_)const
+{
+	return !isBlocked && type_ != KeyType::kNone;
+}
 void InputContext::InputInterface::KeyBoard::CopyKeys()
 {
 	memcpy(preKeys, keys, 256);
@@ -12594,19 +12963,19 @@ void InputContext::InputInterface::KeyBoard::CopyKeys()
 template<>
 bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)const
 {
-	if (isBlocked) return false;
+	if (!CanInput(type_)) return false;
 	return (keys[(UINT)type_] && !preKeys[(UINT)type_]);
 }
 template<>
 bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)const
 {
-	if (isBlocked) return false;
+	if (!CanInput(type_)) return false;
 	return (keys[(UINT)type_]);
 }
 template<>
 bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)const
 {
-	if (isBlocked) return false;
+	if (!CanInput(type_)) return false;
 	return (!keys[(UINT)type_] && preKeys[(UINT)type_]);
 }
 
@@ -12633,7 +13002,7 @@ public:
 	void Update();
 	//InputDetectionに応じた入力の検知
 	template<InputDetection type>
-	bool Detect(KeyType type_)const;
+	bool Detect(InputTag::KeyType type_)const;
 private:
 	//現在キーをprekeysにコピーする
 	void CopyKeys();
@@ -12645,54 +13014,145 @@ private:
 	IDirectInputDevice8* inputDevice = nullptr;
 	//imGuiに入力の主導権を持ってかれているかどうか
 	bool isBlocked{};
+	//例外的に入力を中断ケースがあるので
+	bool CanInput(InputTag::KeyType type_)const;
 };
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(InputTag::KeyType type_)const;
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(InputTag::KeyType type_)const;
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(InputTag::KeyType type_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\KeyBoard\KeyType.h ===
 ========================================
 #pragma once
-enum class KeyType
+#include <vector>
+#include <string>
+#include <unordered_map>
+namespace InputTag
 {
-	kESCAPE = 0x01,
-	kQ = 0x10,
-	kW = 0x11,
-	kE = 0x12,
-	kR = 0x13,
-	kT = 0x14,
-	kY = 0x15,
-	kU = 0x16,
-	kI = 0x17,
-	kO = 0x18,
-	kP = 0x19,
-	kA = 0x1E,
-	kS = 0x1F,
-	kD = 0x20,
-	kF = 0x21,
-	kG = 0x22,
-	kH = 0x23,
-	kJ = 0x24,
-	kK = 0x25,
-	kL = 0x26,
-	kZ = 0x2C,
-	kX = 0x2D,
-	kC = 0x2E,
-	kV = 0x2F,
-	kB = 0x30,
-	kN = 0x31,
-	kM = 0x32,
-	kUP = 0xC8,
-	kDOWN = 0xD0,
-	kLEFT = 0xCB,
-	kRIGHT = 0xCD,
-	kSPACE = 0x39,
-	kSHIFT = 0x2A
-};
+    enum class KeyType
+    {
+        kESCAPE = 0x01,
+        kQ = 0x10,
+        kW = 0x11,
+        kE = 0x12,
+        kR = 0x13,
+        kT = 0x14,
+        kY = 0x15,
+        kU = 0x16,
+        kI = 0x17,
+        kO = 0x18,
+        kP = 0x19,
+        kA = 0x1E,
+        kS = 0x1F,
+        kD = 0x20,
+        kF = 0x21,
+        kG = 0x22,
+        kH = 0x23,
+        kJ = 0x24,
+        kK = 0x25,
+        kL = 0x26,
+        kZ = 0x2C,
+        kX = 0x2D,
+        kC = 0x2E,
+        kV = 0x2F,
+        kB = 0x30,
+        kN = 0x31,
+        kM = 0x32,
+        kUP = 0xC8,
+        kDOWN = 0xD0,
+        kLEFT = 0xCB,
+        kRIGHT = 0xCD,
+        kSPACE = 0x39,
+        kSHIFT = 0x2A,
+        kNone = 0xffff
+    };
+    inline std::string const& KeyNameTable(KeyType type_)
+    {
+        static std::unordered_map<KeyType, std::string> table =
+        {
+            {KeyType::kESCAPE, "ESC"},
+            {KeyType::kQ, "Q"},
+            {KeyType::kW, "W"},
+            {KeyType::kE, "E"},
+            {KeyType::kR, "R"},
+            {KeyType::kT, "T"},
+            {KeyType::kY, "Y"},
+            {KeyType::kU, "U"},
+            {KeyType::kI, "I"},
+            {KeyType::kO, "O"},
+            {KeyType::kP, "P"},
+            {KeyType::kA, "A"},
+            {KeyType::kS, "S"},
+            {KeyType::kD, "D"},
+            {KeyType::kF, "F"},
+            {KeyType::kG, "G"},
+            {KeyType::kH, "H"},
+            {KeyType::kJ, "J"},
+            {KeyType::kK, "K"},
+            {KeyType::kL, "L"},
+            {KeyType::kZ, "Z"},
+            {KeyType::kX, "X"},
+            {KeyType::kC, "C"},
+            {KeyType::kV, "V"},
+            {KeyType::kB, "B"},
+            {KeyType::kN, "N"},
+            {KeyType::kM, "M"},
+            {KeyType::kUP, "UP"},
+            {KeyType::kDOWN, "DOWN"},
+            {KeyType::kLEFT, "LEFT"},
+            {KeyType::kRIGHT, "RIGHT"},
+            {KeyType::kSPACE, "SPACE"},
+            {KeyType::kSHIFT, "SHIFT"},
+            {KeyType::kNone, "None"}
+        };
+        return table[type_];
+    }
+    inline std::vector<std::string> const& WatchAllKeyNames()
+    {
+        static std::vector<std::string> allNames =
+        {
+            KeyNameTable(KeyType::kESCAPE),
+            KeyNameTable(KeyType::kQ),
+            KeyNameTable(KeyType::kW),
+            KeyNameTable(KeyType::kE),
+            KeyNameTable(KeyType::kR),
+            KeyNameTable(KeyType::kT),
+            KeyNameTable(KeyType::kY),
+            KeyNameTable(KeyType::kU),
+            KeyNameTable(KeyType::kI),
+            KeyNameTable(KeyType::kO),
+            KeyNameTable(KeyType::kP),
+            KeyNameTable(KeyType::kA),
+            KeyNameTable(KeyType::kS),
+            KeyNameTable(KeyType::kD),
+            KeyNameTable(KeyType::kF),
+            KeyNameTable(KeyType::kG),
+            KeyNameTable(KeyType::kH),
+            KeyNameTable(KeyType::kJ),
+            KeyNameTable(KeyType::kK),
+            KeyNameTable(KeyType::kL),
+            KeyNameTable(KeyType::kZ),
+            KeyNameTable(KeyType::kX),
+            KeyNameTable(KeyType::kC),
+            KeyNameTable(KeyType::kV),
+            KeyNameTable(KeyType::kB),
+            KeyNameTable(KeyType::kN),
+            KeyNameTable(KeyType::kM),
+            KeyNameTable(KeyType::kUP),
+            KeyNameTable(KeyType::kDOWN),
+            KeyNameTable(KeyType::kLEFT),
+            KeyNameTable(KeyType::kRIGHT),
+            KeyNameTable(KeyType::kSPACE),
+            KeyNameTable(KeyType::kSHIFT),
+            KeyNameTable(KeyType::kNone)
+        };
+        return allNames;
+    }
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraContext.cpp ===
@@ -31751,5 +32211,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 654
-Effective Lines  : 23452
+Total Files      : 660
+Effective Lines  : 23817

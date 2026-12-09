@@ -6,8 +6,9 @@
 InputContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
-	InputInterface& inputInterface_
-):inputInterface(inputInterface_)
+	InputInterface& inputInterface_,
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+):inputInterface(inputInterface_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
 {
 
 }

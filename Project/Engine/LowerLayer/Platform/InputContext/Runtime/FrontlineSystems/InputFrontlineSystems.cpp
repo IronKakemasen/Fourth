@@ -5,7 +5,7 @@
 
 namespace
 {
-	auto const fileName = "InputMappingManager.cpp";
+	auto const fileName = "InputFrontlineSystems.cpp";
 }
 
 
@@ -19,11 +19,17 @@ InputContext::FrontlineSystems::FrontlineSystems
 	Logger::Log("Instantiate: InputMappingManager", fileName);
 
 	mappedInput = std::make_unique<MappedInput>(proof_);
-	Logger::Log("Instantiate: InputMappingManager", fileName);
+	Logger::Log("Instantiate: MappedInput", fileName);
 
 }
 
 InputContext::FrontlineSystems::~FrontlineSystems()
 {
+
+}
+
+void InputContext::FrontlineSystems::Update()
+{
+	inputMappingManager->Update(*mappedInput);
 
 }

@@ -70,6 +70,11 @@ void InputContext::InputInterface::KeyBoard::Update()
 	isBlocked = IsBlockedByImGui();
 }
 
+bool InputContext::InputInterface::KeyBoard::CanInput(KeyType type_)const
+{
+	return !isBlocked && type_ != KeyType::kNone;
+}
+
 
 void InputContext::InputInterface::KeyBoard::CopyKeys()
 {
@@ -79,7 +84,7 @@ void InputContext::InputInterface::KeyBoard::CopyKeys()
 template<>
 bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(KeyType type_)const
 {
-	if (isBlocked) return false;
+	if (!CanInput(type_)) return false;
 
 	return (keys[(UINT)type_] && !preKeys[(UINT)type_]);
 }
@@ -87,7 +92,7 @@ bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(Ke
 template<>
 bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyType type_)const
 {
-	if (isBlocked) return false;
+	if (!CanInput(type_)) return false;
 
 	return (keys[(UINT)type_]);
 }
@@ -95,7 +100,7 @@ bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(KeyT
 template<>
 bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(KeyType type_)const
 {
-	if (isBlocked) return false;
+	if (!CanInput(type_)) return false;
 
 	return (!keys[(UINT)type_] && preKeys[(UINT)type_]);
 }

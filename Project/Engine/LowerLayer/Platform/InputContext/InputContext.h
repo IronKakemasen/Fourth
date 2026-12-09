@@ -6,14 +6,16 @@ class InputContextDiplomat;
 
 class InputContext
 {
+	//FrontlineSystemsをシーンに割り当てる
+	class FrontlineSystemsDispatcher;
+
 public:
 
 	//入力のインターフェース
 	class InputInterface;
 	//シーンが1つ所持する入力のインターフェースクラス
 	class FrontlineSystems;
-
-
+	//代行者
 	class ExecutionAgent;
 
 	struct NexusFieldProof;

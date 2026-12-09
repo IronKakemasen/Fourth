@@ -1,10 +1,15 @@
 #pragma once
 
+#include <vector>
+#include <string>
+#include <unordered_map>
+
 namespace InputTag
 {
     enum class KeyType
     {
         kESCAPE = 0x01,
+
         kQ = 0x10,
         kW = 0x11,
         kE = 0x12,
@@ -15,6 +20,7 @@ namespace InputTag
         kI = 0x17,
         kO = 0x18,
         kP = 0x19,
+
         kA = 0x1E,
         kS = 0x1F,
         kD = 0x20,
@@ -24,6 +30,7 @@ namespace InputTag
         kJ = 0x24,
         kK = 0x25,
         kL = 0x26,
+
         kZ = 0x2C,
         kX = 0x2D,
         kC = 0x2E,
@@ -31,78 +38,113 @@ namespace InputTag
         kB = 0x30,
         kN = 0x31,
         kM = 0x32,
+
         kUP = 0xC8,
         kDOWN = 0xD0,
         kLEFT = 0xCB,
         kRIGHT = 0xCD,
+
         kSPACE = 0x39,
-        kSHIFT = 0x2A
+        kSHIFT = 0x2A,
+
+        kNone = 0xffff
     };
+
+    inline std::string const& KeyNameTable(KeyType type_)
+    {
+        static std::unordered_map<KeyType, std::string> table =
+        {
+            {KeyType::kESCAPE, "ESC"},
+
+            {KeyType::kQ, "Q"},
+            {KeyType::kW, "W"},
+            {KeyType::kE, "E"},
+            {KeyType::kR, "R"},
+            {KeyType::kT, "T"},
+            {KeyType::kY, "Y"},
+            {KeyType::kU, "U"},
+            {KeyType::kI, "I"},
+            {KeyType::kO, "O"},
+            {KeyType::kP, "P"},
+
+            {KeyType::kA, "A"},
+            {KeyType::kS, "S"},
+            {KeyType::kD, "D"},
+            {KeyType::kF, "F"},
+            {KeyType::kG, "G"},
+            {KeyType::kH, "H"},
+            {KeyType::kJ, "J"},
+            {KeyType::kK, "K"},
+            {KeyType::kL, "L"},
+
+            {KeyType::kZ, "Z"},
+            {KeyType::kX, "X"},
+            {KeyType::kC, "C"},
+            {KeyType::kV, "V"},
+            {KeyType::kB, "B"},
+            {KeyType::kN, "N"},
+            {KeyType::kM, "M"},
+
+            {KeyType::kUP, "UP"},
+            {KeyType::kDOWN, "DOWN"},
+            {KeyType::kLEFT, "LEFT"},
+            {KeyType::kRIGHT, "RIGHT"},
+
+            {KeyType::kSPACE, "SPACE"},
+            {KeyType::kSHIFT, "SHIFT"},
+
+            {KeyType::kNone, "None"}
+        };
+
+        return table[type_];
+    }
 
     inline std::vector<std::string> const& WatchAllKeyNames()
     {
         static std::vector<std::string> allNames =
         {
-            "ESC",
-            "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P",
-            "A", "S", "D", "F", "G", "H", "J", "K", "L",
-            "Z", "X", "C", "V", "B", "N", "M",
-            "UP", "DOWN", "LEFT", "RIGHT",
-            "SPACE", "SHIFT"
+            KeyNameTable(KeyType::kESCAPE),
+
+            KeyNameTable(KeyType::kQ),
+            KeyNameTable(KeyType::kW),
+            KeyNameTable(KeyType::kE),
+            KeyNameTable(KeyType::kR),
+            KeyNameTable(KeyType::kT),
+            KeyNameTable(KeyType::kY),
+            KeyNameTable(KeyType::kU),
+            KeyNameTable(KeyType::kI),
+            KeyNameTable(KeyType::kO),
+            KeyNameTable(KeyType::kP),
+
+            KeyNameTable(KeyType::kA),
+            KeyNameTable(KeyType::kS),
+            KeyNameTable(KeyType::kD),
+            KeyNameTable(KeyType::kF),
+            KeyNameTable(KeyType::kG),
+            KeyNameTable(KeyType::kH),
+            KeyNameTable(KeyType::kJ),
+            KeyNameTable(KeyType::kK),
+            KeyNameTable(KeyType::kL),
+
+            KeyNameTable(KeyType::kZ),
+            KeyNameTable(KeyType::kX),
+            KeyNameTable(KeyType::kC),
+            KeyNameTable(KeyType::kV),
+            KeyNameTable(KeyType::kB),
+            KeyNameTable(KeyType::kN),
+            KeyNameTable(KeyType::kM),
+
+            KeyNameTable(KeyType::kUP),
+            KeyNameTable(KeyType::kDOWN),
+            KeyNameTable(KeyType::kLEFT),
+            KeyNameTable(KeyType::kRIGHT),
+
+            KeyNameTable(KeyType::kSPACE),
+            KeyNameTable(KeyType::kSHIFT),
+
+            KeyNameTable(KeyType::kNone)
         };
 
         return allNames;
     }
-
-
-    inline std::string const& KeyNameTable(KeyType type_)
-    {
-        static std::string table[256]{};
-        static int onlyOnce{};
-
-        if (onlyOnce++ == 0)
-        {
-            table[UINT(KeyType::kESCAPE)] = "ESC";
-
-            table[UINT(KeyType::kQ)] = "Q";
-            table[UINT(KeyType::kW)] = "W";
-            table[UINT(KeyType::kE)] = "E";
-            table[UINT(KeyType::kR)] = "R";
-            table[UINT(KeyType::kT)] = "T";
-            table[UINT(KeyType::kY)] = "Y";
-            table[UINT(KeyType::kU)] = "U";
-            table[UINT(KeyType::kI)] = "I";
-            table[UINT(KeyType::kO)] = "O";
-            table[UINT(KeyType::kP)] = "P";
-
-            table[UINT(KeyType::kA)] = "A";
-            table[UINT(KeyType::kS)] = "S";
-            table[UINT(KeyType::kD)] = "D";
-            table[UINT(KeyType::kF)] = "F";
-            table[UINT(KeyType::kG)] = "G";
-            table[UINT(KeyType::kH)] = "H";
-            table[UINT(KeyType::kJ)] = "J";
-            table[UINT(KeyType::kK)] = "K";
-            table[UINT(KeyType::kL)] = "L";
-
-            table[UINT(KeyType::kZ)] = "Z";
-            table[UINT(KeyType::kX)] = "X";
-            table[UINT(KeyType::kC)] = "C";
-            table[UINT(KeyType::kV)] = "V";
-            table[UINT(KeyType::kB)] = "B";
-            table[UINT(KeyType::kN)] = "N";
-            table[UINT(KeyType::kM)] = "M";
-
-            table[UINT(KeyType::kUP)] = "UP";
-            table[UINT(KeyType::kDOWN)] = "DOWN";
-            table[UINT(KeyType::kLEFT)] = "LEFT";
-            table[UINT(KeyType::kRIGHT)] = "RIGHT";
-
-            table[UINT(KeyType::kSPACE)] = "SPACE";
-            table[UINT(KeyType::kSHIFT)] = "SHIFT";
-        }
-
-        return table[UINT(type_)];
-    }
 }
-

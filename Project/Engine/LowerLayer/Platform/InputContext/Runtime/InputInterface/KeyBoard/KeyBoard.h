@@ -43,6 +43,9 @@ private:
 
 	//imGuiに入力の主導権を持ってかれているかどうか
 	bool isBlocked{};
+
+	//例外的に入力を中断ケースがあるので
+	bool CanInput(InputTag::KeyType type_)const;
 };
 
 template<>
