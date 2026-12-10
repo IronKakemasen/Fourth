@@ -151,7 +151,7 @@ void SceneBehavior::SetSystems
 	ErrorMessageOutput::Assert::DetectError
 	(
 		inputSystems_,
-		"シーンシステムがぬるです(エンジンのせい)",
+		"インプットシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 

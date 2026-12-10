@@ -26,14 +26,14 @@ class InputContext::FrontlineSystems::MappedInput
 		//アクションがどのボタンに対してなのかを格納するため
 		//１つのアクションに対して複数の入力を登録できる
 		//例：ジャンプ→スペースとZ
-		std::map<std::string, std::vector<std::pair<T, InputDetection>>> actionToInputsMap;
+		std::map<std::string, std::vector<std::pair<T, InputTag::InputDetection>>> actionToInputsMap;
 		
 		//入力に対してなんのアクションが割り振られているか格納するため
 		//一つの入力に対して複数のアクションを登録できる
 		//例：スペース→ジャンプと決定
-		std::map<std::pair<T, InputDetection>,std::vector<std::string>> inputsToActionsMap;
+		std::map<std::pair<T, InputTag::InputDetection>,std::vector<std::string>> inputsToActionsMap;
 
-		void MapInput(T type_, InputDetection inputDetec_,std::string const& actionName_)
+		void MapInput(T type_, InputTag::InputDetection inputDetec_,std::string const& actionName_)
 		{
 			if (type_ == T::kNone) return;
 
@@ -51,7 +51,7 @@ class InputContext::FrontlineSystems::MappedInput
 			inputsToActionsMap[input].emplace_back(actionName_);
 		}
 
-		void UnMapInput(T type_, InputDetection inputDetec_ , std::string const& actionName_)
+		void UnMapInput(T type_, InputTag::InputDetection inputDetec_ , std::string const& actionName_)
 		{
 			if (type_ == T::kNone) return;
 
@@ -97,7 +97,7 @@ public:
 	//アクション(文字列)とキーを結び付ける
 	//いつかfor文で回して呼び出しそうな予感があるのでテンプレ指定にはしない
 	template<typename InputType>
-	void MapInput(InputType type_, InputDetection inputDetec_, std::string const& actionName_)
+	void MapInput(InputType type_, InputTag::InputDetection inputDetec_, std::string const& actionName_)
 	{
 		//該当入力インターフェス用のマッピング先を取得
 		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
@@ -110,14 +110,13 @@ public:
 
 	//その解除バージョン
 	template<typename InputType>
-	void UnMapInput(InputType type_, InputDetection inputDetec_, std::string const& actionName_)
+	void UnMapInput(InputType type_, InputTag::InputDetection inputDetec_, std::string const& actionName_)
 	{
 		//該当入力インターフェス用のマッピング先を取得
 		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
 
 		//そもそも引数のアクションを事前に作成していなかったらリターン
 		if (!actions.IsActionExisting(actionName_)) return;
-		auto input = std::make_pair(type_, inputDetec_);
 
 		mappedAction.UnMapInput(type_, inputDetec_,actionName_);
 	}
@@ -133,13 +132,13 @@ public:
 	template<typename InputType>
 	auto const& WatchActionToInputsMap()const
 	{
-		return std::get<InputType>(mappedActions).actionToInputsMap;
+		return std::get<MappedAction<InputType>>(mappedActions).actionToInputsMap;
 	}
 
 	template<typename InputType>
 	auto const& WatchInputsToActionMap()const
 	{
-		return std::get<InputType>(mappedActions).inputsToActionsMap;
+		return std::get<MappedAction<InputType>>(mappedActions).inputsToActionsMap;
 	}
 
 private:

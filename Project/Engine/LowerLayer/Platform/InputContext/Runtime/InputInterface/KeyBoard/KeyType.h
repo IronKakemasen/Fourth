@@ -1,9 +1,5 @@
 #pragma once
 
-#include <vector>
-#include <string>
-#include <unordered_map>
-
 namespace InputTag
 {
     enum class KeyType
@@ -49,6 +45,36 @@ namespace InputTag
 
         kNone = 0xffff
     };
+
+    inline std::vector<KeyType> const& WatchAllKeyTypes()
+    {
+        static std::vector<KeyType> allKeyTypes =
+        {
+            KeyType::kESCAPE,
+
+            KeyType::kQ, KeyType::kW, KeyType::kE, KeyType::kR,
+            KeyType::kT, KeyType::kY, KeyType::kU, KeyType::kI,
+            KeyType::kO, KeyType::kP,
+
+            KeyType::kA, KeyType::kS, KeyType::kD, KeyType::kF,
+            KeyType::kG, KeyType::kH, KeyType::kJ, KeyType::kK,
+            KeyType::kL,
+
+            KeyType::kZ, KeyType::kX, KeyType::kC, KeyType::kV,
+            KeyType::kB, KeyType::kN, KeyType::kM,
+
+            KeyType::kUP,
+            KeyType::kDOWN,
+            KeyType::kLEFT,
+            KeyType::kRIGHT,
+
+            KeyType::kSPACE,
+            KeyType::kSHIFT
+        };
+
+        return allKeyTypes;
+    }
+
 
     inline std::string const& KeyNameTable(KeyType type_)
     {

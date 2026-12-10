@@ -84,4 +84,31 @@ namespace InputTag
 
 		return allNames;
 	}
+
+	inline std::vector<PadButton> const& WatchAllPadButtons()
+	{
+		static std::vector<PadButton> allPadButtons = 
+		{
+			PadButton::kDPadUp,
+			PadButton::kDPadDown,
+			PadButton::kDPadLeft,
+			PadButton::kDPadRight,
+
+			PadButton::kStart,
+			PadButton::kBack,
+
+			PadButton::kLeftStick,
+			PadButton::kRightStick,
+
+			PadButton::kLB,
+			PadButton::kRB,
+
+			PadButton::kA,
+			PadButton::kB,
+			PadButton::kX,
+			PadButton::kY
+		};
+
+		return allPadButtons;
+	}
 }

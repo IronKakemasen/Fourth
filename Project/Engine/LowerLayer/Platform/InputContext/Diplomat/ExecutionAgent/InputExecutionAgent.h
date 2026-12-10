@@ -24,7 +24,7 @@ public:
 
 private:
 
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
 	InputInterface& inputInterface;
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
 };
 
