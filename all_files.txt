@@ -12146,8 +12146,8 @@ public:
 	//Inputの前線クラスをシーンに割り当てる
 	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
 	InputInterface& inputInterface;
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
 };
 
 ========================================
@@ -12267,8 +12267,10 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "InputMappingManager.h"
+#include "../MappedInput/MappedInput.h"
 //外部
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+using namespace InputTag;
 InputContext::FrontlineSystems::InputMappingManager::InputMappingManager(NexusFieldProof proof_)
 {
 }
@@ -12284,16 +12286,249 @@ void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& ma
 	{
 		if (ImGuiInterface::BeginTabItemBool("Input"))
 		{
-			//入力マッピングツール
-			InputMappingEditor(mappedInput_);
+			ValidateSelectedAction(mappedInput_);
+			if (ImGuiInterface::BeginTabBarBool("InputToolTabBar"))
+			{
+				//アクションを作成する
+				if (ImGuiInterface::BeginTabItemBool("CreateAction"))
+				{
+					CreateAction(mappedInput_);
+					ImGuiInterface::EndTabItem();
+				}
+				//選択したアクションをマッピングする
+				if (ImGuiInterface::BeginTabItemBool("MapAction"))
+				{
+					MapAction(mappedInput_);
+					ImGuiInterface::EndTabItem();
+				}
+				//アクション一覧
+				if (ImGuiInterface::BeginTabItemBool("Actions"))
+				{
+					ShowMappedActions(mappedInput_);
+					ImGuiInterface::EndTabItem();
+				}
+				ImGuiInterface::EndTabBar();
+			}
 			ImGuiInterface::EndTabItem();
 		}
 		ImGuiInterface::EndTabBar();
 	}
 #endif
 }
-void InputContext::FrontlineSystems::InputMappingManager::InputMappingEditor(MappedInput& mappedInput_)
+void InputContext::FrontlineSystems::InputMappingManager::ValidateSelectedAction(MappedInput& mappedInput_)
 {
+	if (selectedAction.empty()) return;
+	auto const& actions = mappedInput_.WatchAllCreatedActions();
+	//選択中のアクションが存在しなければ選択を解除する
+	if (std::find(actions.begin(), actions.end(), selectedAction) == actions.end())
+	{
+		selectedAction.clear();
+	}
+}
+void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInput& mappedInput_)
+{
+	//アクションの追加
+	ImGuiInterface::InputText("Action Name", newActionName);
+	ImGuiInterface::SameLine();
+	if (ImGuiInterface::Button("Add") && !newActionName.empty())
+	{
+		mappedInput_.CreateAction(newActionName);
+		newActionName.clear();
+	}
+	ImGuiInterface::Separator();
+	//アクション一覧を表示し削除選択をボタンを表示
+	for (auto const& action : mappedInput_.WatchAllCreatedActions())
+	{
+		std::string actionNameCnv = "\"" + action + "\"";
+		ImGuiInterface::TextColored
+		(
+			ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+			actionNameCnv.c_str()
+		);
+		ImGuiInterface::SameLine();
+		//アクションの削除。そのアクションをマッピングしているものもすべて消す
+		if (ImGuiInterface::Button(("Delete##" + action).c_str()))
+		{
+			//DeleteActionは、一覧の要素そのものを消す。
+			std::string const deleteName = action;
+			mappedInput_.DeleteAction(deleteName);
+			if (selectedAction == deleteName)
+			{
+				selectedAction.clear();
+			}
+			break;
+		}
+		ImGuiInterface::SameLine();
+		if (ImGuiInterface::Button(("Select##" + action).c_str()))
+		{
+			selectedAction = action;
+		}
+		//選択中です
+		if (action == selectedAction)
+		{
+			ImGuiInterface::SameLine();
+			ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kYellow>(), "<- selected");
+		}
+	}
+}
+void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput& mappedInput_)
+{
+	if (selectedAction.empty())
+	{
+		ImGuiInterface::TextDisabled("Select an action in CreateAction tab.");
+		return;
+	}
+	ImGuiInterface::TextColoredFormatable
+	(
+		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+		"Selected Action: \"%s\"",
+		selectedAction.c_str()
+	);
+	//入力デバイスの選択
+	for (int i{};i < InputDeviceType::kCount;++i)
+	{
+		auto const nameCnv = "[" + InputDeviceName(InputDeviceType(i)) + "]";
+		if (ImGuiInterface::RadioButtonBool(nameCnv.c_str(), i, (int)selectedDevice))
+		{
+			selectedDevice = InputDeviceType(i);
+		}
+	}
+	//ボタンの検知方法
+	for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
+	{
+		if (i != 0) ImGuiInterface::SameLine();
+		if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
+		{
+			selectedDetection = InputDetection(i);
+		}
+	}
+	auto const detection = static_cast<InputDetection>(selectedDetection);
+	ImGuiInterface::Separator();
+	//キーボード
+	if (selectedDevice == 0)
+	{
+		auto const& keyTypes = WatchAllKeyTypes();
+		for (UINT i{}; i < keyTypes.size(); ++i)
+		{
+			auto const key = keyTypes[i];
+			auto const& name = KeyNameTable(key);
+			if (i % kNumColumns != 0) ImGuiInterface::SameLine();
+			if (ImGuiInterface::Button((name + "##Key").c_str()))
+			{
+				mappedInput_.MapInput(key, detection, selectedAction);
+			}
+		}
+	}
+	else
+	{
+		//ゲームパッド
+		ImGuiInterface::Text("GamePad Buttons");
+		auto const& padButtons = WatchAllPadButtons();
+		for (UINT i{}; i < padButtons.size(); ++i)
+		{
+			auto const button = padButtons[i];
+			auto const& name = PadButtonNameTable(button);
+			if (i % kNumColumns != 0) ImGuiInterface::SameLine();
+			if (ImGuiInterface::Button((name + "##Pad").c_str()))
+			{
+				mappedInput_.MapInput(button, detection, selectedAction);
+			}
+		}
+	}
+}
+void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(MappedInput& mappedInput_)
+{
+	//作成したアクション一覧
+	auto const& allActions = mappedInput_.WatchAllCreatedActions();
+	if (allActions.empty())
+	{
+		ImGuiInterface::TextDisabled("no Actions have Cretaed yet");
+		return;
+	}
+	//アクションに対してマップしたもの(キーボード)
+	auto const& keyMap = mappedInput_.WatchActionToInputsMap<KeyType>();
+	//そのゲームパッド
+	auto const& padMap = mappedInput_.WatchActionToInputsMap<PadButton>();
+	ImGuiInterface::BeginColumns("##actionsColum", 3);
+	ImGuiInterface::NextColumn();
+	ImGuiInterface::TextDisabled("[Keyboard]");
+	ImGuiInterface::NextColumn();
+	ImGuiInterface::TextDisabled("[GamePad]");
+	ImGuiInterface::EndColumns();
+	ImGuiInterface::Separator();
+	ImGuiInterface::Separator();
+	for (auto const& actionName : allActions)
+	{
+		ImGuiInterface::BeginColumns(("actionsColum##" + actionName).c_str(), 3);
+		std::string actionNameCnv = "\"" + actionName + "\"";
+		ImGuiInterface::TextColored
+		(
+			{ ImGuiInterface::Color<ImGuiInterface::kGreen>() },
+			actionNameCnv.c_str()
+		);
+		ImGuiInterface::NextColumn();
+		//キーボード
+		//回しているアクションにでマッピングしているキーボードvecのイテレーター
+		auto keyItr = keyMap.find(actionName);
+		if (keyItr != keyMap.end())
+		{
+			for (auto const& input : keyItr->second)
+			{
+				auto const& name = KeyNameTable(input.first);
+				ImGuiInterface::TextColoredFormatable
+				(
+					ImGuiInterface::Color<ImGuiInterface::kYellow>(),
+					"%s / %s",
+					name.c_str(),
+					DetectionName(input.second).c_str()
+				);
+				ImGuiInterface::SameLine();
+				//UnMapボタンの処理
+				std::string const buttonID = "UnMap##Key" + name + std::to_string(static_cast<int>(input.second));
+				if (ImGuiInterface::Button(buttonID.c_str()))
+				{
+					mappedInput_.UnMapInput(input.first, input.second, actionName);
+					break;
+				}
+			}
+		}
+		ImGuiInterface::NextColumn();
+		//ゲームパッド
+		//キーボードのときと要領は同じ
+		auto padItr = padMap.find(actionName);
+		if (padItr != padMap.end())
+		{
+			for (auto const& input : padItr->second)
+			{
+				auto const& name = PadButtonNameTable(input.first);
+				ImGuiInterface::TextColoredFormatable
+				(
+					ImGuiInterface::Color<ImGuiInterface::kYellow>(),
+					"%s / %s",
+					name.c_str(),
+					DetectionName(input.second).c_str()
+				);
+				ImGuiInterface::SameLine();
+				std::string const buttonID = "UnMap##Pad" + name + std::to_string(static_cast<int>(input.second));
+				if (ImGuiInterface::Button(buttonID.c_str()))
+				{
+					mappedInput_.UnMapInput(input.first, input.second, selectedAction);
+					break;
+				}
+			}
+		}
+		ImGuiInterface::EndColumns();
+		ImGuiInterface::Separator();
+	}
+}
+std::string const& InputContext::FrontlineSystems::InputMappingManager::InputDeviceName(InputDeviceType type_)const
+{
+	static std::string table[UINT(InputDeviceType::kCount)]
+	{
+		"KeyBoard",
+		"GamePad"
+	};
+	return table[UINT(type_)];
 }
 
 ========================================
@@ -12301,14 +12536,36 @@ void InputContext::FrontlineSystems::InputMappingManager::InputMappingEditor(Map
 ========================================
 #pragma once
 #include "../InputFrontlineSystems.h"
+#include "../../InputInterface/InputDetection.h"
 class InputContext::FrontlineSystems::InputMappingManager
 {
 public:
 	InputMappingManager(NexusFieldProof proof_);
 	void Update(MappedInput& mappedInput_);
 private:
-	//入力をマッピングするツールを展開する
-	void InputMappingEditor(MappedInput& mappedInput_);
+	enum InputDeviceType
+	{
+		kKeyBoard,
+		kGamePad,
+		kCount
+	};
+	//選択中のアクションが存在しなくなっていたら、選択を解除する
+	void ValidateSelectedAction(MappedInput& mappedInput_);
+	//"CreateAction"タブ: アクションの作成、一覧、削除、選択
+	void CreateAction(MappedInput& mappedInput_);
+	//"MapAction"タブ: 選択中のアクションへの入力の割り当て
+	void MapAction(MappedInput& mappedInput_);
+	//"Actions"タブ: 選択中のアクションに割り当て済みの入力の表示と解除
+	void ShowMappedActions(MappedInput& mappedInput_);
+	std::string const& InputDeviceName(InputDeviceType type_)const;
+	std::string newActionName;
+	std::string selectedAction;
+	//選択した入力デバイス
+	InputDeviceType selectedDevice = kKeyBoard;
+	//InputDetectionの番号
+	InputTag::InputDetection selectedDetection = InputTag::InputDetection::kTrigger;
+	//キー、ボタンの一覧を、1行に並べる数
+	static constexpr UINT kNumColumns = 8;
 };
 
 ========================================
@@ -12373,6 +12630,7 @@ std::vector<std::string> const& InputContext::FrontlineSystems::MappedInput::Wat
 #include "../InputFrontlineSystems.h"
 #include "../../InputInterface/GamePad/PadButton.h"
 #include "../../InputInterface/KeyBoard/KeyType.h"
+#include "../../InputInterface/InputDetection.h"
 class InputContext::FrontlineSystems::MappedInput
 {
 	struct Actions
@@ -12391,33 +12649,35 @@ class InputContext::FrontlineSystems::MappedInput
 		//アクションがどのボタンに対してなのかを格納するため
 		//１つのアクションに対して複数の入力を登録できる
 		//例：ジャンプ→スペースとZ
-		std::map<std::string, std::vector<T>> actionToInputsMap;
+		std::map<std::string, std::vector<std::pair<T, InputTag::InputDetection>>> actionToInputsMap;
 		//入力に対してなんのアクションが割り振られているか格納するため
 		//一つの入力に対して複数のアクションを登録できる
 		//例：スペース→ジャンプと決定
-		std::map<T,std::vector<std::string>> inputsToActionsMap;
-		void MapInput(T type_, std::string const& actionName_)
+		std::map<std::pair<T, InputTag::InputDetection>,std::vector<std::string>> inputsToActionsMap;
+		void MapInput(T type_, InputTag::InputDetection inputDetec_,std::string const& actionName_)
 		{
 			if (type_ == T::kNone) return;
 			//そもそもactionName_が未登録だった場合は別ではじいてるので大丈夫なはず
 			auto& dstVec = actionToInputsMap[actionName_];
+			auto input = std::make_pair(type_, inputDetec_);
 			//そのactionName_に対して該当のボタンを既に登録済みならリターン
-			if (std::find(dstVec.begin(), dstVec.end(), type_) != dstVec.end()) return;
+			if (std::find(dstVec.begin(), dstVec.end(), input) != dstVec.end()) return;
 			//そのactionName_に対してtype_を結びつける
-			dstVec.emplace_back(type_);
+			dstVec.emplace_back(input);
 			//そのtype_に対してactionName_を結びつける
-			inputsToActionsMap[type_].emplace_back(actionName_);
+			inputsToActionsMap[input].emplace_back(actionName_);
 		}
-		void UnMapInput(T type_, std::string const& actionName_)
+		void UnMapInput(T type_, InputTag::InputDetection inputDetec_ , std::string const& actionName_)
 		{
 			if (type_ == T::kNone) return;
 			auto& dstVec = actionToInputsMap[actionName_];
+			auto input = std::make_pair(type_, inputDetec_);
 			//該当のキーがなければリターン
-			if (std::find(dstVec.begin(), dstVec.end(), type_) == dstVec.end()) return;
+			if (std::find(dstVec.begin(), dstVec.end(), input) == dstVec.end()) return;
 			//そのactionName_結びついているtype_を除去
-			std::erase(dstVec, type_);
+			std::erase(dstVec, input);
 			//そのタイプに結びついているアクションからactionName_を削除
-			std::erase(inputsToActionsMap[type_], actionName_);
+			std::erase(inputsToActionsMap[input], actionName_);
 		}
 		//引数のアクション名に結び付いているものを解除する
 		void UnMapAll(std::string const& actionName_)
@@ -12425,12 +12685,11 @@ class InputContext::FrontlineSystems::MappedInput
 			auto itr = actionToInputsMap.find(actionName_);
 			if (itr == actionToInputsMap.end()) return;
 			//そのアクションに結びついている入力ごとに、逆引き側からアクション名を外す
-			for (T const& input : itr->second)
+			for (auto const& input : itr->second)
 			{
 				auto inputItr = inputsToActionsMap.find(input);
 				if (inputItr == inputsToActionsMap.end()) continue;
 				std::erase(inputItr->second, actionName_);
-				//そのアクションが空になったら項目ごと消す
 				if (inputItr->second.empty()) inputsToActionsMap.erase(inputItr);
 			}
 			//順引き側の項目を消す
@@ -12442,23 +12701,23 @@ public:
 	//アクション(文字列)とキーを結び付ける
 	//いつかfor文で回して呼び出しそうな予感があるのでテンプレ指定にはしない
 	template<typename InputType>
-	void MapInput(InputType type_, std::string const& actionName_)
+	void MapInput(InputType type_, InputTag::InputDetection inputDetec_, std::string const& actionName_)
 	{
 		//該当入力インターフェス用のマッピング先を取得
 		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
 		//そもそも引数のアクションを事前に作成していなかったらリターン
 		if (!actions.IsActionExisting(actionName_)) return;
-		mappedAction.MapInput(type_, actionName_);
+		mappedAction.MapInput(type_ , inputDetec_, actionName_);
 	}
 	//その解除バージョン
 	template<typename InputType>
-	void UnMapInput(InputType type_, std::string const& actionName_)
+	void UnMapInput(InputType type_, InputTag::InputDetection inputDetec_, std::string const& actionName_)
 	{
 		//該当入力インターフェス用のマッピング先を取得
 		auto& mappedAction = std::get<MappedAction<InputType>>(mappedActions);
 		//そもそも引数のアクションを事前に作成していなかったらリターン
 		if (!actions.IsActionExisting(actionName_)) return;
-		mappedAction.UnMapInput(type_, actionName_);
+		mappedAction.UnMapInput(type_, inputDetec_,actionName_);
 	}
 	//アクションを作成する
 	void CreateAction(std::string const& actionName_);
@@ -12467,14 +12726,14 @@ public:
 	void DeleteAction(std::string const& actionName_);
 	std::vector<std::string> const& WatchAllCreatedActions()const;
 	template<typename InputType>
-	std::map<std::string, std::vector<InputType>>const& WatchActionToInputsMap()const
+	auto const& WatchActionToInputsMap()const
 	{
-		return std::get<InputType>(mappedActions).actionToInputsMap;
+		return std::get<MappedAction<InputType>>(mappedActions).actionToInputsMap;
 	}
 	template<typename InputType>
-	std::map<std::vector<InputType>, std::string>const& WatchInputsToActionMap()const
+	auto const& WatchInputsToActionMap()const
 	{
-		return std::get<InputType>(mappedActions).inputsToActionsMap;
+		return std::get<MappedAction<InputType>>(mappedActions).inputsToActionsMap;
 	}
 private:
 	//作成したアクション一覧。これは入力形式関係なく、そのシーンに存在するもの
@@ -12491,12 +12750,26 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputDetection.h ===
 ========================================
 #pragma once
-enum class InputDetection
+namespace InputTag
 {
-	kTrigger,
-	kRelease,
-	kPress
-};
+	enum class InputDetection
+	{
+		kTrigger,
+		kRelease,
+		kPress,
+		kCount
+	};
+	inline std::string const& DetectionName(InputDetection type_)
+	{
+		static std::string table[UINT(InputDetection::kCount)]
+		{
+			"Trigger",
+			"Release",
+			"Press",
+		};
+		return table[UINT(type_)];
+	}
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputInterface.cpp ===
@@ -12571,6 +12844,7 @@ private:
 //外部
 #include <Xinput.h>
 #pragma comment(lib,"xinput.lib")
+using namespace InputTag;
 namespace
 {
 	auto const fileName = "GamePad.cpp";
@@ -12738,7 +13012,7 @@ public:
 	void Update();
 	//InputDetectionに応じた入力の検知
 	//ボタン偏
-	template<InputDetection type>
+	template<InputTag::InputDetection type>
 	bool DetectButton(InputTag::PadButton button_)const;
 	//スティック編
 	template<Dir dir>
@@ -12773,11 +13047,11 @@ private:
 	unsigned short preButtons = 0;
 };
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(InputTag::PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputTag::InputDetection::kTrigger>(InputTag::PadButton button_)const;
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(InputTag::PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputTag::InputDetection::kPress>(InputTag::PadButton button_)const;
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(InputTag::PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputTag::InputDetection::kRelease>(InputTag::PadButton button_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\PadButton.h ===
@@ -12848,6 +13122,27 @@ namespace InputTag
 			PadButtonNameTable(PadButton::kNone)
 		};
 		return allNames;
+	}
+	inline std::vector<PadButton> const& WatchAllPadButtons()
+	{
+		static std::vector<PadButton> allPadButtons = 
+		{
+			PadButton::kDPadUp,
+			PadButton::kDPadDown,
+			PadButton::kDPadLeft,
+			PadButton::kDPadRight,
+			PadButton::kStart,
+			PadButton::kBack,
+			PadButton::kLeftStick,
+			PadButton::kRightStick,
+			PadButton::kLB,
+			PadButton::kRB,
+			PadButton::kA,
+			PadButton::kB,
+			PadButton::kX,
+			PadButton::kY
+		};
+		return allPadButtons;
 	}
 }
 
@@ -13050,7 +13345,7 @@ public:
 	//実際の入力をkeysに反映させる
 	void Update();
 	//InputDetectionに応じた入力の検知
-	template<InputDetection type>
+	template<InputTag::InputDetection type>
 	bool Detect(InputTag::KeyType type_)const;
 private:
 	//現在キーをprekeysにコピーする
@@ -13067,19 +13362,16 @@ private:
 	bool CanInput(InputTag::KeyType type_)const;
 };
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(InputTag::KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputTag::InputDetection::kTrigger>(InputTag::KeyType type_)const;
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(InputTag::KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputTag::InputDetection::kPress>(InputTag::KeyType type_)const;
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(InputTag::KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputTag::InputDetection::kRelease>(InputTag::KeyType type_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\KeyBoard\KeyType.h ===
 ========================================
 #pragma once
-#include <vector>
-#include <string>
-#include <unordered_map>
 namespace InputTag
 {
     enum class KeyType
@@ -13119,6 +13411,28 @@ namespace InputTag
         kSHIFT = 0x2A,
         kNone = 0xffff
     };
+    inline std::vector<KeyType> const& WatchAllKeyTypes()
+    {
+        static std::vector<KeyType> allKeyTypes =
+        {
+            KeyType::kESCAPE,
+            KeyType::kQ, KeyType::kW, KeyType::kE, KeyType::kR,
+            KeyType::kT, KeyType::kY, KeyType::kU, KeyType::kI,
+            KeyType::kO, KeyType::kP,
+            KeyType::kA, KeyType::kS, KeyType::kD, KeyType::kF,
+            KeyType::kG, KeyType::kH, KeyType::kJ, KeyType::kK,
+            KeyType::kL,
+            KeyType::kZ, KeyType::kX, KeyType::kC, KeyType::kV,
+            KeyType::kB, KeyType::kN, KeyType::kM,
+            KeyType::kUP,
+            KeyType::kDOWN,
+            KeyType::kLEFT,
+            KeyType::kRIGHT,
+            KeyType::kSPACE,
+            KeyType::kSHIFT
+        };
+        return allKeyTypes;
+    }
     inline std::string const& KeyNameTable(KeyType type_)
     {
         static std::unordered_map<KeyType, std::string> table =
@@ -29763,7 +30077,7 @@ void SceneBehavior::SetSystems
 	ErrorMessageOutput::Assert::DetectError
 	(
 		inputSystems_,
-		"シーンシステムがぬるです(エンジンのせい)",
+		"インプットシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 #endif // _DEBUG
@@ -32293,4 +32607,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 661
-Effective Lines  : 23884
+Effective Lines  : 24173

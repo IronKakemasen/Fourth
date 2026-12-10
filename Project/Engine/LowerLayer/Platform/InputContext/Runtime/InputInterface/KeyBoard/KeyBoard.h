@@ -24,7 +24,7 @@ public:
 	void Update();
 
 	//InputDetectionに応じた入力の検知
-	template<InputDetection type>
+	template<InputTag::InputDetection type>
 	bool Detect(InputTag::KeyType type_)const;
 
 
@@ -49,9 +49,9 @@ private:
 };
 
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kTrigger>(InputTag::KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputTag::InputDetection::kTrigger>(InputTag::KeyType type_)const;
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kPress>(InputTag::KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputTag::InputDetection::kPress>(InputTag::KeyType type_)const;
 template<>
-bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(InputTag::KeyType type_)const;
+bool InputContext::InputInterface::KeyBoard::Detect<InputTag::InputDetection::kRelease>(InputTag::KeyType type_)const;
 

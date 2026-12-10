@@ -1,12 +1,28 @@
 #pragma once
 
 
-enum class InputDetection
+namespace InputTag
 {
-	kTrigger,
-	kRelease,
-	kPress,
+	enum class InputDetection
+	{
+		kTrigger,
+		kRelease,
+		kPress,
 
 
-	kCount
-};
+		kCount
+	};
+
+	inline std::string const& DetectionName(InputDetection type_)
+	{
+		static std::string table[UINT(InputDetection::kCount)]
+		{
+			"Trigger",
+			"Release",
+			"Press",
+		};
+
+		return table[UINT(type_)];
+	}
+
+}

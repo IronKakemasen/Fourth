@@ -30,7 +30,7 @@ public:
 
 	//InputDetectionに応じた入力の検知
 	//ボタン偏
-	template<InputDetection type>
+	template<InputTag::InputDetection type>
 	bool DetectButton(InputTag::PadButton button_)const;
 	//スティック編
 	template<Dir dir>
@@ -78,8 +78,8 @@ private:
 
 
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kTrigger>(InputTag::PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputTag::InputDetection::kTrigger>(InputTag::PadButton button_)const;
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kPress>(InputTag::PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputTag::InputDetection::kPress>(InputTag::PadButton button_)const;
 template<>
-bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kRelease>(InputTag::PadButton button_)const;
+bool InputContext::InputInterface::GamePad::DetectButton<InputTag::InputDetection::kRelease>(InputTag::PadButton button_)const;

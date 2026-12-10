@@ -6,6 +6,7 @@
 #include <Xinput.h>
 #pragma comment(lib,"xinput.lib")
 
+using namespace InputTag;
 
 namespace
 {
