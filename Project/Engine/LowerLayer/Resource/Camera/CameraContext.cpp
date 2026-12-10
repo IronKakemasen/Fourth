@@ -30,7 +30,6 @@ CameraContext::CameraContext
 	cameraDataBatcher = std::make_unique<CameraDataBatcher>(proof_);
 	Logger::Log("Instantiate: CameraDataBatcher", fileName);
 
-
 	CameraBufferCreator::Create(proof_, *cameraDataBatcher, bufferContextDiplomat_);
 
 	diplomat = std::make_unique<CameraContextDiplomat>

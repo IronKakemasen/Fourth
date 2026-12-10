@@ -20,6 +20,12 @@
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialAgentLicences.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialExecutionAgent.h"
 
+#include "../../../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
+#include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
+#include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputAgentLicences.h"
+
+
+
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {
 	return SceneConfigLoder::Load(sceneName_);
@@ -57,4 +63,12 @@ MaterialContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Ma
 	return agent.DispatchFrontlineSystems(MaterialContext::ExecutionAgent::SceneContextProof{});
 }
 
+
+template<>
+InputContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(InputContextDiplomat& diplomat_)
+{
+	auto& agent = diplomat_.Access<InputContext::ExecutionAgent>();
+
+	return agent.DispatchFrontlineSystems(InputContext::ExecutionAgent::SceneContextProof{});
+}
 

@@ -34,7 +34,7 @@ private:
 
 	std::unique_ptr<InputInterface> inputInterface;
 	std::unique_ptr<InputContextDiplomat> diplomat;
-
+	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
 
 };
 

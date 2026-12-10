@@ -28,6 +28,7 @@ void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& ma
 			//入力マッピングツール
 			InputMappingEditor(mappedInput_);
 
+
 			ImGuiInterface::EndTabItem();
 
 		}
@@ -42,10 +43,6 @@ void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& ma
 void InputContext::FrontlineSystems::InputMappingManager::InputMappingEditor(MappedInput& mappedInput_)
 {
 
+
 }
 
-
-
-
-//Logger::ConsoleLog<Logger::kInfo>("Mapped " + actionName_ + "To " + PadButtonNameTable(type_) + " Button");
-//Logger::ConsoleLog<Logger::kInfo>("UnMapped " + actionName_ + "To " + KeyNameTable(type_) + " Key");

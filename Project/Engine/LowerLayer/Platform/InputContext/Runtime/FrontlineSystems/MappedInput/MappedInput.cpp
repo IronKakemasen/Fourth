@@ -60,10 +60,10 @@ void InputContext::FrontlineSystems::MappedInput::DeleteAction(std::string const
 
 	std::get<MappedAction<PadButton>>(mappedActions).UnMapAll(actionName_);
 	std::get<MappedAction<KeyType>>(mappedActions).UnMapAll(actionName_);
-
-
 }
 
-
-
+std::vector<std::string> const& InputContext::FrontlineSystems::MappedInput::WatchAllCreatedActions()const
+{
+	return actions.actionNames;
+}
 

@@ -173,6 +173,7 @@ private:
 		auto& modelContext	= nexus->AccessContext<ModelContext>(aFourthProof);
 		auto& gameObjContext = nexus->AccessContext<GameObjectContext>(aFourthProof);
 		auto& materialContext = nexus->AccessContext<MaterialContext>(aFourthProof);
+		auto& inputContext = nexus->AccessContext<InputContext>(aFourthProof);
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
 		auto& agent = sceneContext.RefDiplomat().Access<SceneContext::ExecutionAgent>();
 		//シーンの数とシーンネームの数が一致しているかチェック
@@ -193,7 +194,8 @@ private:
 				cameraContext.RefDiplomat(),
 				modelContext.RefDiplomat(),
 				gameObjContext.RefDiplomat(),
-				materialContext.RefDiplomat()
+				materialContext.RefDiplomat(),
+				inputContext.RefDiplomat()
 			), 
 			...
 		);	
@@ -11963,6 +11965,7 @@ private:
 #include "Runtime/InputInterface/InputInterface.h"
 #include "Diplomat/InputContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/InputExecutionAgent.h"
+#include "InputFSDispatcher/InputFSDispatcher.h"
 namespace
 {
 	auto const fileName = "InputContext.cpp";
@@ -11980,10 +11983,16 @@ InputContext::InputContext
 		windowContextDiplomat_
 	);
 	Logger::Log("Instantiate: InputInterface", fileName);
+	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>
+	(
+		proof_,
+		*inputInterface
+	);
+	Logger::Log("Instantiate: FrontlineSystemsDispatcher", fileName);
 	diplomat = std::make_unique<InputContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *inputInterface)
+		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*frontlineSystemsDispatcher)
 	);
 	Logger::Log("Instantiate: InputContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
@@ -12023,6 +12032,7 @@ public:
 private:
 	std::unique_ptr<InputInterface> inputInterface;
 	std::unique_ptr<InputContextDiplomat> diplomat;
+	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
 };
 struct InputContext::NexusFieldProof
 {
@@ -12078,17 +12088,38 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputAgentLicences.h ===
+========================================
+#pragma once
+#include "InputExecutionAgent.h"
+class SceneContext;
+struct InputContext::ExecutionAgent::SceneContextProof
+{
+private:
+	friend class SceneContext;
+	explicit SceneContextProof() = default;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputExecutionAgent.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputExecutionAgent.h"
 #include "../../Runtime/InputInterface/InputInterface.h"
+#include "../../InputFSDispatcher/InputFSDispatcher.h"
+#include "InputAgentLicences.h"
 InputContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
-	InputInterface& inputInterface_
-):inputInterface(inputInterface_)
+	InputInterface& inputInterface_,
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+):inputInterface(inputInterface_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
 {
+}
+InputContext::FrontlineSystems*
+InputContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
+{
+	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
 }
 void InputContext::ExecutionAgent::RunInputInterface(NexusFieldProof proof_)
 {
@@ -12103,14 +12134,19 @@ void InputContext::ExecutionAgent::RunInputInterface(NexusFieldProof proof_)
 class InputContext::ExecutionAgent
 {
 public:
+	struct SceneContextProof;
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
-		InputInterface& inputInterface_
+		InputInterface& inputInterface_,
+		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
 	);
 	//InputInterfaceの更新処理を呼ぶ
 	void RunInputInterface(NexusFieldProof proof_);
+	//Inputの前線クラスをシーンに割り当てる
+	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
 	InputInterface& inputInterface;
 };
 
@@ -12122,7 +12158,7 @@ private:
 #include "../Runtime/FrontlineSystems/InputFrontlineSystems.h"
 namespace
 {
-	std::string const fileName = "CameraFSDispatcher.cpp";
+	std::string const fileName = "InputFSDispatcher.cpp";
 }
 InputContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 (
@@ -12133,7 +12169,7 @@ InputContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 	//シーンの総数をロード
 	auto* miyajison = Miyajison::Get();
 	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
-	simpleFreeList.Resize(numScene, "CameraSys");
+	simpleFreeList.Resize(numScene, "InputSys");
 	inputFrontlineSystemsContainer.reserve(numScene);
 	UINT i{};
 	for (;i < numScene;++i)
@@ -12259,8 +12295,6 @@ void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& ma
 void InputContext::FrontlineSystems::InputMappingManager::InputMappingEditor(MappedInput& mappedInput_)
 {
 }
-//Logger::ConsoleLog<Logger::kInfo>("Mapped " + actionName_ + "To " + PadButtonNameTable(type_) + " Button");
-//Logger::ConsoleLog<Logger::kInfo>("UnMapped " + actionName_ + "To " + KeyNameTable(type_) + " Key");
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h ===
@@ -12326,6 +12360,10 @@ void InputContext::FrontlineSystems::MappedInput::DeleteAction(std::string const
 	if (numDeleted == 0) return;
 	std::get<MappedAction<PadButton>>(mappedActions).UnMapAll(actionName_);
 	std::get<MappedAction<KeyType>>(mappedActions).UnMapAll(actionName_);
+}
+std::vector<std::string> const& InputContext::FrontlineSystems::MappedInput::WatchAllCreatedActions()const
+{
+	return actions.actionNames;
 }
 
 ========================================
@@ -12427,6 +12465,17 @@ public:
 	//アクションを削除する。削除したら、あおのアクション名でマッピングしているやつ全部解除せな
 	//だから、入力インターフェース増えたらこの関数の中身に足さなあかん
 	void DeleteAction(std::string const& actionName_);
+	std::vector<std::string> const& WatchAllCreatedActions()const;
+	template<typename InputType>
+	std::map<std::string, std::vector<InputType>>const& WatchActionToInputsMap()const
+	{
+		return std::get<InputType>(mappedActions).actionToInputsMap;
+	}
+	template<typename InputType>
+	std::map<std::vector<InputType>, std::string>const& WatchInputsToActionMap()const
+	{
+		return std::get<InputType>(mappedActions).inputsToActionsMap;
+	}
 private:
 	//作成したアクション一覧。これは入力形式関係なく、そのシーンに存在するもの
 	Actions actions;
@@ -28754,7 +28803,8 @@ public:
 		CameraContextDiplomat& cameraContextDiplomat_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		InputContextDiplomat& inputContextDiplomat_
 	)
 	{
 		scenePipeline.CreateScene<SceneType>
@@ -28764,7 +28814,8 @@ public:
 			cameraContextDiplomat_,
 			modelContextDiplomat_,
 			gameObjectContextDiplomat_,
-			materialContextDiplomat_
+			materialContextDiplomat_,
+			inputContextDiplomat_
 		);
 	}
 private:
@@ -28918,7 +28969,8 @@ public:
 		CameraContextDiplomat& cameraContextDiplomat_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		InputContextDiplomat& inputContextDiplomat_
 	)
 	{
 		SceneCreator sceneCreator;
@@ -28930,7 +28982,8 @@ public:
 			cameraContextDiplomat_,
 			modelContextDiplomat_,
 			gameObjectContextDiplomat_,
-			materialContextDiplomat_
+			materialContextDiplomat_,
+			inputContextDiplomat_
 		);
 		ImportScene(std::move(scene), sceneName_);
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
@@ -29363,6 +29416,9 @@ private:
 #include "../../../LowerLayer/Resource/Material/Diplomat/MaterialContextDiplomat.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialAgentLicences.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialExecutionAgent.h"
+#include "../../../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
+#include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
+#include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputAgentLicences.h"
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {
 	return SceneConfigLoder::Load(sceneName_);
@@ -29391,6 +29447,12 @@ MaterialContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Ma
 	auto& agent = diplomat_.Access<MaterialContext::ExecutionAgent>();
 	return agent.DispatchFrontlineSystems(MaterialContext::ExecutionAgent::SceneContextProof{});
 }
+template<>
+InputContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(InputContextDiplomat& diplomat_)
+{
+	auto& agent = diplomat_.Access<InputContext::ExecutionAgent>();
+	return agent.DispatchFrontlineSystems(InputContext::ExecutionAgent::SceneContextProof{});
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.h ===
@@ -29414,7 +29476,8 @@ public:
 		CameraContextDiplomat& cameraContextDiplomat_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		InputContextDiplomat& inputContextDiplomat_
 	)
 	{
 		auto sceneUnique = std::make_unique<SceneType>(SceneBehavior::InstancingLicense{});
@@ -29425,7 +29488,8 @@ public:
 			ReceiveSystems<ModelContext::FrontlineSystems>(modelContextDiplomat_),
 			ReceiveSystems<GameObjectContext::FrontlineSystems>(gameObjectContextDiplomat_),
 			ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_),
-			sceneFrontlineSystems_
+			sceneFrontlineSystems_,
+			ReceiveSystems<InputContext::FrontlineSystems>(inputContextDiplomat_)
 		);
 		//プリセットカメラを備え付ける
 		sceneUnique->CreatePresetCamera();
@@ -29455,6 +29519,8 @@ template<>
 GameObjectContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(GameObjectContextDiplomat& diplomat_);
 template<>
 MaterialContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(MaterialContextDiplomat& diplomat_);
+template<>
+InputContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(InputContextDiplomat& diplomat_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.cpp ===
@@ -29587,6 +29653,7 @@ using SceneInterfacesUnique = std::tuple
 #include "../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
 #include "../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Material/Runtime/FrontSystems/MaterialFrontlineSystems.h"
+#include "../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
 using namespace ProjectConfig::Render;
 namespace
 {
@@ -29620,6 +29687,8 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	);
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();
+	//入力システムの更新処理
+	inputSystems->Update();
 	//Staticののこりバッチング回数を1減らす
 	output->leftStaticBatchingCnt--;
 }
@@ -29656,7 +29725,8 @@ void SceneBehavior::SetSystems
 	ModelContext::FrontlineSystems* modelSystems_,
 	GameObjectContext::FrontlineSystems* objFrontlineSystems_,
 	MaterialContext::FrontlineSystems* materialSystems_,
-	SceneContext::FrontlineSystems* sceneSystems_
+	SceneContext::FrontlineSystems* sceneSystems_,
+	InputContext::FrontlineSystems* inputSystems_
 )
 {
 #ifdef _DEBUG
@@ -29690,12 +29760,19 @@ void SceneBehavior::SetSystems
 		"シーンシステムがぬるです(エンジンのせい)",
 		fileName
 	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		inputSystems_,
+		"シーンシステムがぬるです(エンジンのせい)",
+		fileName
+	);
 #endif // _DEBUG
 	cameraSystems = cameraSystems_;
 	modelSystems = modelSystems_;
 	objSystems = objFrontlineSystems_;
 	materialSystems = materialSystems_;
 	sceneSystems = sceneSystems_;
+	inputSystems = inputSystems_;
 	//ヌルチェック重複は偽りの注意のせい
 	//シーン出力ようにモデルコンテナのアドレスを格納
 	if(modelSystems) output->modelContainer = modelSystems->WatchModelContainer();
@@ -29789,6 +29866,7 @@ void SceneBehavior::UpdateTransform()
 #include "../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
+#include "../../../LowerLayer/Platform/InputContext/InputContext.h"
 class Model;
 struct CameraDesc;
 class SceneBehavior
@@ -29833,7 +29911,8 @@ private:
 		ModelContext::FrontlineSystems* modelSystems_,
 		GameObjectContext::FrontlineSystems* objFrontlineSystems_,
 		MaterialContext::FrontlineSystems* materialSystems_,
-		SceneContext::FrontlineSystems* sceneSystems
+		SceneContext::FrontlineSystems* sceneSystems_,
+		InputContext::FrontlineSystems* inputSystems_
 	);
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
 	void InitAllGameObj(std::string const& sceneName_);
@@ -29857,6 +29936,7 @@ private:
 	GameObjectContext::FrontlineSystems* objSystems = nullptr;
 	MaterialContext::FrontlineSystems* materialSystems = nullptr;
 	SceneContext::FrontlineSystems* sceneSystems = nullptr;
+	InputContext::FrontlineSystems* inputSystems = nullptr;
 	//シーンの出力物
 	std::unique_ptr<Output> output;
 	//シーンの設定
@@ -30478,6 +30558,7 @@ public:
 		else if constexpr (std::is_same_v<ContextType, SceneContext>)		return *sceneContext;
 		else if constexpr (std::is_same_v<ContextType, GameObjectContext>)	return *gameObjectContext;
 		else if constexpr (std::is_same_v<ContextType, MaterialContext>)	return *materialContext;
+		else if constexpr (std::is_same_v<ContextType, InputContext>)		return *inputContext;
 	}
 private:
 	//初期化・生成順序
@@ -32211,5 +32292,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 660
-Effective Lines  : 23817
+Total Files      : 661
+Effective Lines  : 23884

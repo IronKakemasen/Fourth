@@ -14,6 +14,8 @@
 
 #include "../../../LowerLayer/Resource/Material/Runtime/FrontSystems/MaterialFrontlineSystems.h"
 
+#include "../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+
 using namespace ProjectConfig::Render;
 
 namespace
@@ -55,6 +57,11 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();
+
+
+	//入力システムの更新処理
+	inputSystems->Update();
+
 
 	//Staticののこりバッチング回数を1減らす
 	output->leftStaticBatchingCnt--;
@@ -100,7 +107,8 @@ void SceneBehavior::SetSystems
 	ModelContext::FrontlineSystems* modelSystems_,
 	GameObjectContext::FrontlineSystems* objFrontlineSystems_,
 	MaterialContext::FrontlineSystems* materialSystems_,
-	SceneContext::FrontlineSystems* sceneSystems_
+	SceneContext::FrontlineSystems* sceneSystems_,
+	InputContext::FrontlineSystems* inputSystems_
 )
 {
 #ifdef _DEBUG
@@ -140,6 +148,13 @@ void SceneBehavior::SetSystems
 		fileName
 	);
 
+	ErrorMessageOutput::Assert::DetectError
+	(
+		inputSystems_,
+		"シーンシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+
 #endif // _DEBUG
 
 	cameraSystems = cameraSystems_;
@@ -147,6 +162,7 @@ void SceneBehavior::SetSystems
 	objSystems = objFrontlineSystems_;
 	materialSystems = materialSystems_;
 	sceneSystems = sceneSystems_;
+	inputSystems = inputSystems_;
 
 	//ヌルチェック重複は偽りの注意のせい
 

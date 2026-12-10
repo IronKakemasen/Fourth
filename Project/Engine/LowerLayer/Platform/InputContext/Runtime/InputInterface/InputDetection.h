@@ -5,5 +5,8 @@ enum class InputDetection
 {
 	kTrigger,
 	kRelease,
-	kPress
+	kPress,
+
+
+	kCount
 };
