@@ -1,6 +1,8 @@
 #include "PreCompileHeader.h"
 #include "InputExecutionAgent.h"
 #include "../../Runtime/InputInterface/InputInterface.h"
+#include "../../InputFSDispatcher/InputFSDispatcher.h"
+#include "InputAgentLicences.h"
 
 
 InputContext::ExecutionAgent::ExecutionAgent
@@ -13,7 +15,11 @@ InputContext::ExecutionAgent::ExecutionAgent
 
 }
 
-
+InputContext::FrontlineSystems*
+InputContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
+{
+	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+}
 
 void InputContext::ExecutionAgent::RunInputInterface(NexusFieldProof proof_)
 {

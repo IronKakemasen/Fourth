@@ -12,6 +12,8 @@
 
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
 
+#include "../../../LowerLayer/Platform/InputContext/InputContext.h"
+
 class Model;
 struct CameraDesc;
 
@@ -70,7 +72,8 @@ private:
 		ModelContext::FrontlineSystems* modelSystems_,
 		GameObjectContext::FrontlineSystems* objFrontlineSystems_,
 		MaterialContext::FrontlineSystems* materialSystems_,
-		SceneContext::FrontlineSystems* sceneSystems
+		SceneContext::FrontlineSystems* sceneSystems_,
+		InputContext::FrontlineSystems* inputSystems_
 	);
 
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
@@ -103,6 +106,7 @@ private:
 	GameObjectContext::FrontlineSystems* objSystems = nullptr;
 	MaterialContext::FrontlineSystems* materialSystems = nullptr;
 	SceneContext::FrontlineSystems* sceneSystems = nullptr;
+	InputContext::FrontlineSystems* inputSystems = nullptr;
 
 	//シーンの出力物
 	std::unique_ptr<Output> output;

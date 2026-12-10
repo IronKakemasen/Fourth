@@ -43,7 +43,8 @@ public:
 		CameraContextDiplomat& cameraContextDiplomat_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		InputContextDiplomat& inputContextDiplomat_
 	)
 	{
 		scenePipeline.CreateScene<SceneType>
@@ -53,7 +54,8 @@ public:
 			cameraContextDiplomat_,
 			modelContextDiplomat_,
 			gameObjectContextDiplomat_,
-			materialContextDiplomat_
+			materialContextDiplomat_,
+			inputContextDiplomat_
 		);
 	}
 

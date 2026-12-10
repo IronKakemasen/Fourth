@@ -21,7 +21,8 @@ public:
 		CameraContextDiplomat& cameraContextDiplomat_,
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		InputContextDiplomat& inputContextDiplomat_
 	)
 	{
 		auto sceneUnique = std::make_unique<SceneType>(SceneBehavior::InstancingLicense{});
@@ -33,7 +34,8 @@ public:
 			ReceiveSystems<ModelContext::FrontlineSystems>(modelContextDiplomat_),
 			ReceiveSystems<GameObjectContext::FrontlineSystems>(gameObjectContextDiplomat_),
 			ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_),
-			sceneFrontlineSystems_
+			sceneFrontlineSystems_,
+			ReceiveSystems<InputContext::FrontlineSystems>(inputContextDiplomat_)
 		);
 
 		//プリセットカメラを備え付ける
@@ -74,3 +76,5 @@ template<>
 GameObjectContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(GameObjectContextDiplomat& diplomat_);
 template<>
 MaterialContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(MaterialContextDiplomat& diplomat_);
+template<>
+InputContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(InputContextDiplomat& diplomat_);

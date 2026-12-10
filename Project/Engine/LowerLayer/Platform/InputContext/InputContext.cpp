@@ -3,6 +3,8 @@
 #include "Runtime/InputInterface/InputInterface.h"
 #include "Diplomat/InputContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/InputExecutionAgent.h"
+#include "InputFSDispatcher/InputFSDispatcher.h"
+
 
 
 namespace
@@ -25,11 +27,18 @@ InputContext::InputContext
 	);
 	Logger::Log("Instantiate: InputInterface", fileName);
 
+	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>
+	(
+		proof_,
+		*inputInterface
+	);
+	Logger::Log("Instantiate: FrontlineSystemsDispatcher", fileName);
+
 
 	diplomat = std::make_unique<InputContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *inputInterface)
+		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*frontlineSystemsDispatcher)
 	);
 	Logger::Log("Instantiate: InputContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
@@ -37,7 +46,6 @@ InputContext::InputContext
 
 
 	Logger::End("InputContext: Constructor");
-
 }
 
 InputContext::~InputContext()

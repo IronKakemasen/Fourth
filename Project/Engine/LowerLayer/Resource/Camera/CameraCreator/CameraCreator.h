@@ -16,7 +16,6 @@ public:
 	template<typename CameraType>
 	std::unique_ptr<CameraType> Create()
 	{
-
 		return std::make_unique<CameraType>(CameraBehavior::InstantiateLicence{});
 	}
 };
