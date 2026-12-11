@@ -1,5 +1,6 @@
 #include "PreCompileHeader.h"
 #include "InputFrontlineSystems.h"
+#include "../InputInterface/InputInterface.h"
 #include "InputMappingManager/InputMappingManager.h"
 #include "MappedInput/MappedInput.h"
 
@@ -152,8 +153,30 @@ bool InputContext::FrontlineSystems::InquiryWithGamePad(std::string const& actio
 			}
 		}
 	}
-
-
 	return false;
 }
+
+template<Dir dir>
+Vector2 InputContext::FrontlineSystems::PadStick(UINT padIndex_)const
+{
+	return inputInterface.PadStick<dir>(padIndex_);
+}
+
+
+template<Dir dir>
+float InputContext::FrontlineSystems::PadTrigger(UINT padIndex_)const
+{
+	return inputInterface.PadTrigger<dir>(padIndex_);
+}
+
+
+template
+Vector2 InputContext::FrontlineSystems::PadStick<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+Vector2 InputContext::FrontlineSystems::PadStick<InputTag::Dir::kRight>(UINT padIndex_)const;
+
+template
+float InputContext::FrontlineSystems::PadTrigger<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+float InputContext::FrontlineSystems::PadTrigger<InputTag::Dir::kRight>(UINT padIndex_)const;
 

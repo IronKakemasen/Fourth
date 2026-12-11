@@ -187,7 +187,8 @@ void SceneBehavior::SetSystems
 		(
 			*cameraSystems,
 			*objSystems,
-			*sceneSystems
+			*sceneSystems,
+			*inputSystems
 		);
 		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 

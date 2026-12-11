@@ -12214,6 +12214,7 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "InputFrontlineSystems.h"
+#include "../InputInterface/InputInterface.h"
 #include "InputMappingManager/InputMappingManager.h"
 #include "MappedInput/MappedInput.h"
 using namespace InputTag;
@@ -12324,14 +12325,32 @@ bool InputContext::FrontlineSystems::InquiryWithGamePad(std::string const& actio
 	}
 	return false;
 }
+template<Dir dir>
+Vector2 InputContext::FrontlineSystems::PadStick(UINT padIndex_)const
+{
+	return inputInterface.PadStick<dir>(padIndex_);
+}
+template<Dir dir>
+float InputContext::FrontlineSystems::PadTrigger(UINT padIndex_)const
+{
+	return inputInterface.PadTrigger<dir>(padIndex_);
+}
+template
+Vector2 InputContext::FrontlineSystems::PadStick<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+Vector2 InputContext::FrontlineSystems::PadStick<InputTag::Dir::kRight>(UINT padIndex_)const;
+template
+float InputContext::FrontlineSystems::PadTrigger<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+float InputContext::FrontlineSystems::PadTrigger<InputTag::Dir::kRight>(UINT padIndex_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../../InputContext.h"
-#include "../InputInterface/InputInterface.h"
 #include "../MappedAction/MappedAction.h"
+#include "../../../../../Math/Vector/Vector2.h"
 class InputContext::FrontlineSystems
 {
 	//そのシーンのキーのマッピングを担当する
@@ -12349,6 +12368,12 @@ public:
 	void Update();
 	//InputInterfaceとMappedInputでアクション名から入力の検知を行うメソッド
 	bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
+	//ゲームパッドのスティックの押し込みを返す
+	template<InputTag::Dir dir>
+	Vector2 PadStick(UINT padIndex_)const;
+	//ゲームパッドのトリガーボタンの押し込みを返す
+	template<InputTag::Dir dir>
+	float PadTrigger(UINT padIndex_)const;
 private:
 	//アクションとキー入力を照会する
 	bool InquiryWithKeyBoard(std::string const& action_)const;
@@ -30356,7 +30381,8 @@ void SceneBehavior::SetSystems
 		(
 			*cameraSystems,
 			*objSystems,
-			*sceneSystems
+			*sceneSystems,
+			*inputSystems
 		);
 		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 		std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
@@ -30430,8 +30456,6 @@ void SceneBehavior::UpdateTransform()
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
 #include "../../../LowerLayer/Platform/InputContext/InputContext.h"
-class Model;
-struct CameraDesc;
 class SceneBehavior
 {
 	//おおざっぱだが必要な情報のみ開示したいのでフレンド登録
@@ -30814,22 +30838,35 @@ struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
 #include "../../../Runtime/FrontlineSystems/SceneFrontlineSystems.h"
 //外部
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+namespace
+{
+	auto const fileName = "SceneRuntimeInterface.cpp";
+}
 SceneRuntimeInterface::SceneRuntimeInterface
 (
 	CameraContext::FrontlineSystems& cameraSystems_,
 	GameObjectContext::FrontlineSystems& gameObjSystems_,
-	SceneContext::FrontlineSystems& sceneSystems_
+	SceneContext::FrontlineSystems& sceneSystems_,
+	InputContext::FrontlineSystems& inputSystems_
 )
 {
 	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
 		std::make_unique<GameObject>(gameObjSystems_);
-	Logger::Log("Instantiate: GameObjectRuntimeInterface", "SceneRuntimeInterface.cpp");
+	Logger::Log("Instantiate: GameObjectRuntimeInterface", fileName);
 	std::get<std::unique_ptr<SceneRuntimeInterface::Camera>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Camera>(cameraSystems_);
-	Logger::Log("Instantiate: CameraRuntimeInterface", "SceneRuntimeInterface.cpp");
+	Logger::Log("Instantiate: CameraRuntimeInterface", fileName);
 	std::get<std::unique_ptr<SceneRuntimeInterface::Scene>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Scene>(sceneSystems_);
-	Logger::Log("Instantiate: SceneRuntimeInterface", "SceneRuntimeInterface.cpp");
+	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
+	std::get<std::unique_ptr<SceneRuntimeInterface::Input>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Input>(inputSystems_);
+	Logger::Log("Instantiate: InputRuntimeInterface", fileName);
+}
+SceneRuntimeInterface::Input::Input(InputContext::FrontlineSystems& inputSystems_)
+	:inputSystems(inputSystems_)
+{
 }
 SceneRuntimeInterface::Scene::Scene(SceneContext::FrontlineSystems& sceneSystems_)
 	:sceneFrontlineSystems(sceneSystems_)
@@ -30856,6 +30893,28 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 {
 	return gameObjSystems.FindObjects(objName_);
 }
+bool SceneRuntimeInterface::Input::HasActionActivated(std::string const& action_, UINT padIndex_)const
+{
+	return inputSystems.HasActionActivated(action_, padIndex_);
+}
+template<InputTag::Dir dir>
+Vector2 SceneRuntimeInterface::Input::PadStick(UINT padIndex_)const
+{
+	return inputSystems.PadStick<dir>(padIndex_);
+}
+template<InputTag::Dir dir>
+float SceneRuntimeInterface::Input::PadTrigger(UINT padIndex_)const
+{
+	return inputSystems.PadTrigger<dir>(padIndex_);
+}
+template
+Vector2 SceneRuntimeInterface::Input::PadStick<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+Vector2 SceneRuntimeInterface::Input::PadStick<InputTag::Dir::kRight>(UINT padIndex_)const;
+template
+float SceneRuntimeInterface::Input::PadTrigger<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+float SceneRuntimeInterface::Input::PadTrigger<InputTag::Dir::kRight>(UINT padIndex_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.h ===
@@ -30865,6 +30924,9 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 //外部
 #include "../../../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 #include "../../../../GameObject/GameObjectContext.h"
+#include "../../../../../LowerLayer/Platform/InputContext/InputContext.h"
+#include "../../../../../LowerLayer/Platform/InputContext/Runtime/InputInterface/GamePad/PadButton.h"
+#include "../../../../../Math/Vector/Vector2.h"
 class GameObjectBehavior;
 class SceneRuntimeInterface
 {
@@ -30873,13 +30935,15 @@ public:
 	{
 		kGameObject,
 		kCamera,
-		kScene
+		kScene,
+		kInput
 	};
 	SceneRuntimeInterface
 	(
 		CameraContext::FrontlineSystems& cameraSystems_,
 		GameObjectContext::FrontlineSystems& gameObjSystems_,
-		SceneContext::FrontlineSystems& sceneSystems_
+		SceneContext::FrontlineSystems& sceneSystems_,
+		InputContext::FrontlineSystems& inputSystems_
 	);
 	template<SystemTag tag>
 	auto& RefSystem()
@@ -30887,6 +30951,21 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
+	class Input
+	{
+	public:
+		Input(InputContext::FrontlineSystems& inputSystems_);
+		//アクションでマッピングされた入力の検知結果を返す
+		bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
+		//パッドスティックの倒し込み具合を返す
+		template<InputTag::Dir dir>
+		Vector2 PadStick(UINT padIndex_ = 0)const;
+		//パッドトリガーボタンの押し込みを返す
+		template<InputTag::Dir dir>
+		float PadTrigger(UINT padIndex_ = 0)const;
+	private:
+		InputContext::FrontlineSystems& inputSystems;
+	};
 	class Scene
 	{
 	public:
@@ -30927,7 +31006,8 @@ private:
 	<
 		std::unique_ptr<Camera>,
 		std::unique_ptr<GameObject>,
-		std::unique_ptr<Scene>
+		std::unique_ptr<Scene>,
+		std::unique_ptr<Input>
 	> systems;
 };
 template<>
@@ -30944,6 +31024,11 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kScene>
 {
 	using ClassType = Scene;
+};
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kInput>
+{
+	using ClassType = Input;
 };
 
 ========================================
@@ -32856,4 +32941,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 662
-Effective Lines  : 24399
+Effective Lines  : 24474

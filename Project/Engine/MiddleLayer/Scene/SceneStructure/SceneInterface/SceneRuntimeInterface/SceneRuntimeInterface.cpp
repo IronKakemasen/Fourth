@@ -5,25 +5,42 @@
 //外部
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
+#include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+
+namespace
+{
+	auto const fileName = "SceneRuntimeInterface.cpp";
+}
 
 SceneRuntimeInterface::SceneRuntimeInterface
 (
 	CameraContext::FrontlineSystems& cameraSystems_,
 	GameObjectContext::FrontlineSystems& gameObjSystems_,
-	SceneContext::FrontlineSystems& sceneSystems_
+	SceneContext::FrontlineSystems& sceneSystems_,
+	InputContext::FrontlineSystems& inputSystems_
 )
 {
 	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
 		std::make_unique<GameObject>(gameObjSystems_);
-	Logger::Log("Instantiate: GameObjectRuntimeInterface", "SceneRuntimeInterface.cpp");
+	Logger::Log("Instantiate: GameObjectRuntimeInterface", fileName);
 
 	std::get<std::unique_ptr<SceneRuntimeInterface::Camera>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Camera>(cameraSystems_);
-	Logger::Log("Instantiate: CameraRuntimeInterface", "SceneRuntimeInterface.cpp");
+	Logger::Log("Instantiate: CameraRuntimeInterface", fileName);
 
 	std::get<std::unique_ptr<SceneRuntimeInterface::Scene>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Scene>(sceneSystems_);
-	Logger::Log("Instantiate: SceneRuntimeInterface", "SceneRuntimeInterface.cpp");
+	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
+
+	std::get<std::unique_ptr<SceneRuntimeInterface::Input>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Input>(inputSystems_);
+	Logger::Log("Instantiate: InputRuntimeInterface", fileName);
+
+}
+
+SceneRuntimeInterface::Input::Input(InputContext::FrontlineSystems& inputSystems_)
+	:inputSystems(inputSystems_)
+{
 
 }
 
@@ -59,4 +76,34 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 {
 	return gameObjSystems.FindObjects(objName_);
 }
+
+
+bool SceneRuntimeInterface::Input::HasActionActivated(std::string const& action_, UINT padIndex_)const
+{
+	return inputSystems.HasActionActivated(action_, padIndex_);
+}
+
+template<InputTag::Dir dir>
+Vector2 SceneRuntimeInterface::Input::PadStick(UINT padIndex_)const
+{
+	return inputSystems.PadStick<dir>(padIndex_);
+}
+
+template<InputTag::Dir dir>
+float SceneRuntimeInterface::Input::PadTrigger(UINT padIndex_)const
+{
+	return inputSystems.PadTrigger<dir>(padIndex_);
+}
+
+
+template
+Vector2 SceneRuntimeInterface::Input::PadStick<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+Vector2 SceneRuntimeInterface::Input::PadStick<InputTag::Dir::kRight>(UINT padIndex_)const;
+
+
+template
+float SceneRuntimeInterface::Input::PadTrigger<InputTag::Dir::kLeft>(UINT padIndex_)const;
+template
+float SceneRuntimeInterface::Input::PadTrigger<InputTag::Dir::kRight>(UINT padIndex_)const;
 
