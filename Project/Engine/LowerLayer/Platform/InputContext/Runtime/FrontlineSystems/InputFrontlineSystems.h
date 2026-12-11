@@ -1,5 +1,7 @@
 #pragma once
 #include "../../InputContext.h"
+#include "../InputInterface/InputInterface.h"
+#include "../MappedAction/MappedAction.h"
 
 
 class InputContext::FrontlineSystems
@@ -9,7 +11,6 @@ class InputContext::FrontlineSystems
 	class InputMappingManager;
 	//そのシーンでマッピングするインプットの情報を所持する
 	class MappedInput;
-
 
 public:
 
@@ -23,12 +24,35 @@ public:
 
 	void Update();
 
+	//InputInterfaceとMappedInputでアクション名から入力の検知を行うメソッド
+	bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
 
 private:
+
+	//アクションとキー入力を照会する
+	bool InquiryWithKeyBoard(std::string const& action_)const;
+	bool InquiryWithGamePad(std::string const& action_,UINT padIndex_)const;
+
+
+	//アクションでマッピングした入力群を返す
+	template<typename InputType>
+	typename MappedAction<InputType>::ActionToInputsMap const& WatchActionToInputsMap()const;
+
+	//作成されたアクションを見る
+	std::vector<std::string> const& WatchCreatedActions()const;
 
 	InputInterface& inputInterface;
 	std::unique_ptr<InputMappingManager> inputMappingManager;
 	std::unique_ptr<MappedInput> mappedInput;
 
 };
+
+
+
+template<>
+InputContext::MappedAction<InputTag::PadButton>::ActionToInputsMap const& 
+InputContext::FrontlineSystems::WatchActionToInputsMap<InputTag::PadButton>()const;
+template<>
+InputContext::MappedAction<InputTag::KeyType>::ActionToInputsMap const& 
+InputContext::FrontlineSystems::WatchActionToInputsMap<InputTag::KeyType>()const;
 

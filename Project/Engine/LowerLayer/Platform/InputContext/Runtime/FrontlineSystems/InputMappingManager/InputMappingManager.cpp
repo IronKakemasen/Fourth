@@ -172,12 +172,10 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 		}
 	}
 
-	auto const detection = static_cast<InputDetection>(selectedDetection);
-
 	ImGuiInterface::Separator();
 
 	//キーボード
-	if (selectedDevice == 0)
+	if (selectedDevice == kKeyBoard)
 	{
 		auto const& keyTypes = WatchAllKeyTypes();
 
@@ -190,7 +188,7 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 
 			if (ImGuiInterface::Button((name + "##Key").c_str()))
 			{
-				mappedInput_.MapInput(key, detection, selectedAction);
+				mappedInput_.MapInput(key, selectedDetection, selectedAction);
 			}
 		}
 	}
@@ -210,7 +208,7 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 
 			if (ImGuiInterface::Button((name + "##Pad").c_str()))
 			{
-				mappedInput_.MapInput(button, detection, selectedAction);
+				mappedInput_.MapInput(button, selectedDetection, selectedAction);
 			}
 		}
 	}
@@ -223,7 +221,7 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 
 	if (allActions.empty())
 	{
-		ImGuiInterface::TextDisabled("no Actions have Cretaed yet");
+		ImGuiInterface::TextDisabled("No Actions have been Created yet");
 		return;
 	}
 
@@ -245,7 +243,7 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 
 	for (auto const& actionName : allActions)
 	{
-		ImGuiInterface::BeginColumns(("actionsColum##" + actionName).c_str(), 3);
+		ImGuiInterface::BeginColumns("##actionsColum", 3);
 
 		std::string actionNameCnv = "\"" + actionName + "\"";
 
@@ -277,7 +275,7 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 				ImGuiInterface::SameLine();
 
 				//UnMapボタンの処理
-				std::string const buttonID = "UnMap##Key" + name + std::to_string(static_cast<int>(input.second));
+				std::string const buttonID = "UnMap##Key" + name + std::to_string(int(input.second));
 
 				if (ImGuiInterface::Button(buttonID.c_str()))
 				{
@@ -310,11 +308,11 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 
 				ImGuiInterface::SameLine();
 
-				std::string const buttonID = "UnMap##Pad" + name + std::to_string(static_cast<int>(input.second));
+				std::string const buttonID = "UnMap##Pad" + name + std::to_string(int(input.second));
 
 				if (ImGuiInterface::Button(buttonID.c_str()))
 				{
-					mappedInput_.UnMapInput(input.first, input.second, selectedAction);
+					mappedInput_.UnMapInput(input.first, input.second, actionName);
 					break;
 				}
 			}
@@ -326,7 +324,6 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 
 	}
 	
-
 }
 
 std::string const& InputContext::FrontlineSystems::InputMappingManager::InputDeviceName(InputDeviceType type_)const

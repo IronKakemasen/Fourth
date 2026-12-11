@@ -919,6 +919,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\MappedAction\MappedAction.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

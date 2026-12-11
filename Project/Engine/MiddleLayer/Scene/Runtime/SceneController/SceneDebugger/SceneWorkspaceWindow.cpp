@@ -22,16 +22,27 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
 	{
 		if (ImGuiInterface::BeginTabItemBool("Scene"))
 		{
-            //シーン切り替え
-            ToolChangeScene
-            (
-                sceneController_,
-                sceneLib_,
-                curScene_
-            );
+            if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+            {
+                if (ImGuiInterface::BeginTabItemBool("AllScene"))
+                {
+                    //シーン切り替え
+                    ToolChangeScene
+                    (
+                        sceneController_,
+                        sceneLib_,
+                        curScene_
+                    );
 
-			ImGuiInterface::EndTabItem();
+                    ImGuiInterface::EndTabItem();
 
+                }
+
+                ImGuiInterface::EndTabBar();
+
+            }
+            
+            ImGuiInterface::EndTabItem();
 		}
 
 		ImGuiInterface::EndTabBar();

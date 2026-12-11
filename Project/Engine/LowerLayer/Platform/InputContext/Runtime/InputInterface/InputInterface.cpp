@@ -5,6 +5,7 @@
 #include "InputSetupper/InputSetupper.h"
 
 
+using namespace InputTag;
 
 namespace
 {
@@ -41,3 +42,105 @@ void InputContext::InputInterface::Update(NexusFieldProof proof_, AgentKey key_)
 
 }
 
+
+template<>
+bool InputContext::InputInterface::DetectKey<InputDetection::kTrigger>(KeyType type_)const
+{
+	return keyBoard->Detect<InputDetection::kTrigger>(type_);
+}
+
+template<>
+bool InputContext::InputInterface::DetectKey<InputDetection::kPress>(KeyType type_)const
+{
+	return keyBoard->Detect<InputDetection::kPress>(type_);
+}
+
+template<>
+bool InputContext::InputInterface::DetectKey<InputDetection::kRelease>(KeyType type_)const
+{
+	return keyBoard->Detect<InputDetection::kRelease>(type_);
+}
+
+
+
+template<>
+float InputContext::InputInterface::PadTrigger<Dir::kRight>(UINT padIndex_)const
+{
+	auto* dstPad = AccessPad(padIndex_);
+	if (!dstPad) return {};
+
+	return dstPad->GetTrigger<Dir::kRight>();
+}
+
+template<>
+float InputContext::InputInterface::PadTrigger<InputTag::Dir::kLeft>(UINT padIndex_)const
+{
+	auto* dstPad = AccessPad(padIndex_);
+	if (!dstPad) return {};
+
+	return dstPad->GetTrigger<Dir::kLeft>();
+}
+
+
+
+template<>
+Vector2 InputContext::InputInterface::PadStick<Dir::kLeft>(UINT padIndex_)const
+{
+	auto* dstPad = AccessPad(padIndex_);
+	if (!dstPad) return {};
+
+	return dstPad->GetStick<Dir::kLeft>();
+}
+
+template<>
+Vector2 InputContext::InputInterface::PadStick<Dir::kRight>(UINT padIndex_)const
+{
+	auto* dstPad = AccessPad(padIndex_);
+	if (!dstPad) return {};
+
+	return dstPad->GetStick<Dir::kRight>();
+}
+
+
+template<>
+bool InputContext::InputInterface::DetectPad<InputDetection::kTrigger>(PadButton button_, UINT padIndex_)const
+{
+	auto* dstPad = AccessPad(padIndex_);
+	if (!dstPad) return {};
+
+	return dstPad->DetectButton<InputDetection::kTrigger>(button_);
+}
+
+template<>
+bool InputContext::InputInterface::DetectPad<InputDetection::kPress>(PadButton button_, UINT padIndex_)const
+{
+	auto* dstPad = AccessPad(padIndex_);
+	if (!dstPad) return {};
+
+	return dstPad->DetectButton<InputDetection::kPress>(button_);
+}
+
+template<>
+bool InputContext::InputInterface::DetectPad<InputDetection::kRelease>(PadButton button_, UINT padIndex_)const
+{
+	auto* dstPad = AccessPad(padIndex_);
+	if (!dstPad) return {};
+
+	return dstPad->DetectButton<InputDetection::kRelease>(button_);
+}
+
+InputContext::InputInterface::GamePad const* InputContext::InputInterface::AccessPad(UINT padIndex_)const
+{
+	ErrorMessageOutput::Abort::DetectError
+	(
+		padIndex_ < numPadInstantiated,
+		"パッド添え字ーオーバー検知",
+		fileName
+	);
+
+
+	if (!gamePads[padIndex_]->IsConnected()) return nullptr;
+
+	return gamePads[padIndex_].get();
+
+}

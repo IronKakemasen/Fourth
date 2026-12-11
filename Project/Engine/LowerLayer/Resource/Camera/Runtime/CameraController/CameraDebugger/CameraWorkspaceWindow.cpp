@@ -35,8 +35,19 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Workspac
 	{
 		if (ImGuiInterface::BeginTabItemBool("Camera"))
 		{
-			//カメラ切り替え
-			ChangeCamera(socketedCameraMap_, cameraLibrary_);
+			if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+			{
+				if (ImGuiInterface::BeginTabItemBool("SocketEditor"))
+				{
+					//カメラ切り替え
+					ChangeCamera(socketedCameraMap_, cameraLibrary_);
+
+					ImGuiInterface::EndTabItem();
+				}
+
+				ImGuiInterface::EndTabBar();
+
+			}
 
 			ImGuiInterface::EndTabItem();
 
@@ -44,8 +55,6 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Workspac
 
 		ImGuiInterface::EndTabBar();
 	}
-
-
 
 }
 
