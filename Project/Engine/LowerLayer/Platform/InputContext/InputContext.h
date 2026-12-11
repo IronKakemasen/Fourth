@@ -8,6 +8,9 @@ class InputContext
 {
 	//FrontlineSystemsをシーンに割り当てる
 	class FrontlineSystemsDispatcher;
+	//アクションと入力を紐づけるクラス
+	template<typename T>
+	class MappedAction;
 
 public:
 

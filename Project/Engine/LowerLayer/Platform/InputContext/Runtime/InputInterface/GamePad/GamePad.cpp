@@ -135,13 +135,13 @@ bool InputContext::InputInterface::GamePad::IsConnected()const
 	return isConnected; 
 }
 
-template<InputContext::InputInterface::GamePad::Dir dir>
+template<Dir dir>
 Vector2 const& InputContext::InputInterface::GamePad::GetStick()const
 {
 	return sticks[UINT(dir)];
 }
 
-template<InputContext::InputInterface::GamePad::Dir dir>
+template<Dir dir>
 float const& InputContext::InputInterface::GamePad::GetTrigger()const
 {
 	return triggers[UINT(dir)];
@@ -178,11 +178,11 @@ bool InputContext::InputInterface::GamePad::DetectButton<InputDetection::kReleas
 
 
 template
-Vector2 const& InputContext::InputInterface::GamePad::GetStick <InputContext::InputInterface::GamePad::Dir::kLeft>()const;
+Vector2 const& InputContext::InputInterface::GamePad::GetStick <Dir::kLeft>()const;
 template
-Vector2 const& InputContext::InputInterface::GamePad::GetStick <InputContext::InputInterface::GamePad::Dir::kRight>()const;
+Vector2 const& InputContext::InputInterface::GamePad::GetStick <Dir::kRight>()const;
 
 template
-float const& InputContext::InputInterface::GamePad::GetTrigger<InputContext::InputInterface::GamePad::Dir::kLeft>()const;
+float const& InputContext::InputInterface::GamePad::GetTrigger<Dir::kLeft>()const;
 template
-float const& InputContext::InputInterface::GamePad::GetTrigger<InputContext::InputInterface::GamePad::Dir::kRight>()const;
+float const& InputContext::InputInterface::GamePad::GetTrigger<Dir::kRight>()const;

@@ -2198,6 +2198,9 @@
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputAgentLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\MappedAction\MappedAction.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

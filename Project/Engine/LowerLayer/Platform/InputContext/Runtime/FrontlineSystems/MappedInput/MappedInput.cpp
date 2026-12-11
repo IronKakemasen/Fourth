@@ -6,7 +6,15 @@ using namespace InputTag;
 
 InputContext::FrontlineSystems::MappedInput::MappedInput(NexusFieldProof proof_)
 {
-	
+	std::get<std::unique_ptr<MappedAction<PadButton>>>(mappedActions) =
+		std::make_unique<MappedAction<PadButton>>(proof_);
+	Logger::Log("Instantiate: MappedAction<PadButton>", "MappedInput.cpp");
+
+
+	std::get<std::unique_ptr<MappedAction<KeyType>>>(mappedActions) =
+		std::make_unique<MappedAction<KeyType>>(proof_);
+	Logger::Log("Instantiate: MappedAction<KeyType>", "MappedInput.cpp");
+
 }
 
 
@@ -58,8 +66,8 @@ void InputContext::FrontlineSystems::MappedInput::DeleteAction(std::string const
 	//actionName_が存在してなくて何も削除していないならリターン
 	if (numDeleted == 0) return;
 
-	std::get<MappedAction<PadButton>>(mappedActions).UnMapAll(actionName_);
-	std::get<MappedAction<KeyType>>(mappedActions).UnMapAll(actionName_);
+	std::get<std::unique_ptr<MappedAction<PadButton>>>(mappedActions)->UnMapAll(actionName_);
+	std::get<std::unique_ptr<MappedAction<KeyType>>>(mappedActions)->UnMapAll(actionName_);
 }
 
 std::vector<std::string> const& InputContext::FrontlineSystems::MappedInput::WatchAllCreatedActions()const

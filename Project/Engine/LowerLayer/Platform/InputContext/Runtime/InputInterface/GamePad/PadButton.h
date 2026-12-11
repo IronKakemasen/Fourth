@@ -25,6 +25,11 @@ namespace InputTag
 		kNone = 0xffff
 	};
 
+	enum class Dir
+	{
+		kLeft,
+		kRight
+	};
 
 	inline std::string const& PadButtonNameTable(PadButton type_)
 	{

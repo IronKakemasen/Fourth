@@ -27,7 +27,7 @@ private:
 	void CreateAction(MappedInput& mappedInput_);
 	//"MapAction"タブ: 選択中のアクションへの入力の割り当て
 	void MapAction(MappedInput& mappedInput_);
-	//"Actions"タブ: 選択中のアクションに割り当て済みの入力の表示と解除
+	//"Actions"タブ: 作成した全アクションの表示。アンマッピング
 	void ShowMappedActions(MappedInput& mappedInput_);
 
 	std::string const& InputDeviceName(InputDeviceType type_)const;
@@ -39,7 +39,7 @@ private:
 	//InputDetectionの番号
 	InputTag::InputDetection selectedDetection = InputTag::InputDetection::kTrigger;
 
-	//キー、ボタンの一覧を、1行に並べる数
+	//MapAction（）で使う、キー、ボタンの一覧を、1行に並べる数
 	static constexpr UINT kNumColumns = 8;
 
 };

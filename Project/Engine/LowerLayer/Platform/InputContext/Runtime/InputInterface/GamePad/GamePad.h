@@ -11,11 +11,6 @@ class InputContext::InputInterface::GamePad
 {
 public:
 
-	enum Dir
-	{
-		kLeft,
-		kRight
-	};
 
 	GamePad
 	(
@@ -33,10 +28,10 @@ public:
 	template<InputTag::InputDetection type>
 	bool DetectButton(InputTag::PadButton button_)const;
 	//スティック編
-	template<Dir dir>
+	template<InputTag::Dir dir>
 	Vector2 const& GetStick()const;
 	//トリガーボタン偏
-	template<Dir dir>
+	template<InputTag::Dir dir>
 	float const& GetTrigger()const;
 
 	//パッドが接続されているか
