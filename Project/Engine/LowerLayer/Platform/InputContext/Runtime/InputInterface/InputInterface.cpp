@@ -138,7 +138,6 @@ InputContext::InputInterface::GamePad const* InputContext::InputInterface::Acces
 		fileName
 	);
 
-
 	if (!gamePads[padIndex_]->IsConnected()) return nullptr;
 
 	return gamePads[padIndex_].get();

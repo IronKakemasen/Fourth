@@ -14,9 +14,6 @@
 
 #include "../../../LowerLayer/Platform/InputContext/InputContext.h"
 
-class Model;
-struct CameraDesc;
-
 class SceneBehavior
 {
 	//おおざっぱだが必要な情報のみ開示したいのでフレンド登録

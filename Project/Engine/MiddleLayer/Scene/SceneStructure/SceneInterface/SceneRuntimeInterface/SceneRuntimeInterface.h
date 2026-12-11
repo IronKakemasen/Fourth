@@ -7,6 +7,12 @@
 
 #include "../../../../GameObject/GameObjectContext.h"
 
+#include "../../../../../LowerLayer/Platform/InputContext/InputContext.h"
+#include "../../../../../LowerLayer/Platform/InputContext/Runtime/InputInterface/GamePad/PadButton.h"
+
+
+#include "../../../../../Math/Vector/Vector2.h"
+
 class GameObjectBehavior;
 
 class SceneRuntimeInterface
@@ -17,14 +23,16 @@ public:
 	{
 		kGameObject,
 		kCamera,
-		kScene
+		kScene,
+		kInput
 	};
 
 	SceneRuntimeInterface
 	(
 		CameraContext::FrontlineSystems& cameraSystems_,
 		GameObjectContext::FrontlineSystems& gameObjSystems_,
-		SceneContext::FrontlineSystems& sceneSystems_
+		SceneContext::FrontlineSystems& sceneSystems_,
+		InputContext::FrontlineSystems& inputSystems_
 	);
 
 	template<SystemTag tag>
@@ -34,6 +42,27 @@ public:
 	}
 
 private:
+
+	class Input
+	{
+	public:
+
+		Input(InputContext::FrontlineSystems& inputSystems_);
+
+		//アクションでマッピングされた入力の検知結果を返す
+		bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
+		//パッドスティックの倒し込み具合を返す
+		template<InputTag::Dir dir>
+		Vector2 PadStick(UINT padIndex_ = 0)const;
+		//パッドトリガーボタンの押し込みを返す
+		template<InputTag::Dir dir>
+		float PadTrigger(UINT padIndex_ = 0)const;
+
+	private:
+
+		InputContext::FrontlineSystems& inputSystems;
+
+	};
 
 	class Scene
 	{
@@ -90,7 +119,8 @@ private:
 	<
 		std::unique_ptr<Camera>,
 		std::unique_ptr<GameObject>,
-		std::unique_ptr<Scene>
+		std::unique_ptr<Scene>,
+		std::unique_ptr<Input>
 	> systems;
 
 };
@@ -111,4 +141,10 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kScene>
 {
 	using ClassType = Scene;
+};
+
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kInput>
+{
+	using ClassType = Input;
 };

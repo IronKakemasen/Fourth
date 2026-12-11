@@ -1,8 +1,9 @@
 #pragma once
 #include "../../InputContext.h"
-#include "../InputInterface/InputInterface.h"
 #include "../MappedAction/MappedAction.h"
 
+
+#include "../../../../../Math/Vector/Vector2.h"
 
 class InputContext::FrontlineSystems
 {
@@ -26,6 +27,15 @@ public:
 
 	//InputInterfaceとMappedInputでアクション名から入力の検知を行うメソッド
 	bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
+
+	//ゲームパッドのスティックの押し込みを返す
+	template<InputTag::Dir dir>
+	Vector2 PadStick(UINT padIndex_)const;
+
+	//ゲームパッドのトリガーボタンの押し込みを返す
+	template<InputTag::Dir dir>
+	float PadTrigger(UINT padIndex_)const;
+
 
 private:
 
