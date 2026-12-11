@@ -11924,6 +11924,9 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameContext.h"
+#include "Runtime/FrameController/FrameController.h"
+#include "Diplomat/FrameContextDiplomat.h"
+#include "Diplomat/ExecutionAgent/FrameExecutionAgent.h"
 namespace
 {
 	auto const fileName = "FrameContext.cpp";
@@ -11931,6 +11934,15 @@ namespace
 FrameContext::FrameContext(NexusFieldProof proof_)
 {
 	Logger::Entry("FrameContext: Constructor");
+	frameController = std::make_unique<FrameController>(proof_);
+	Logger::Log("Instantiate: frameController ", fileName);
+	diplomat = std::make_unique<FrameContextDiplomat>
+	(
+		proof_,
+		std::make_unique<ExecutionAgent>(proof_, *frameController)
+	);
+	Logger::Log("Instantiate: FrameContextDiplomat ", fileName);
+	Logger::Log("Instantiate: ExecutionAgent ", fileName);
 	Logger::End("FrameContext: Constructor");
 }
 FrameContext::~FrameContext()
@@ -11942,19 +11954,227 @@ FrameContext::~FrameContext()
 ========================================
 #pragma once
 class Nexus;
+class FrameContextDiplomat;
 class FrameContext
 {
+	class FrameController;
 public:
+	class FrontlineSystems;
+	class FSDispatcher;
+	class ExecutionAgent;
 	struct NexusFieldProof;
+	struct AgentKey;
 	FrameContext(NexusFieldProof proof_);
 	~FrameContext();
+	auto& RefDiplomat() { return *diplomat; }
 private:
+	std::unique_ptr<FrameController> frameController;
+	std::unique_ptr<FrameContextDiplomat> diplomat;
 };
 struct FrameContext::NexusFieldProof
 {
 private:
 	friend class Nexus;
 	explicit NexusFieldProof() = default;
+};
+struct FrameContext::AgentKey
+{
+private:
+	friend class ExecutionAgent;
+	explicit AgentKey() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\FrameContextDiplomat.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrameContextDiplomat.h"
+#include "ExecutionAgent/FrameExecutionAgent.h"
+FrameContextDiplomat::FrameContextDiplomat
+(
+	FrameContext::NexusFieldProof proof_,
+	std::unique_ptr<FrameContext::ExecutionAgent>&& agent_
+)
+{
+	std::get<std::unique_ptr<FrameContext::ExecutionAgent>>(tools) = std::move(agent_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\FrameContextDiplomat.h ===
+========================================
+#pragma once
+#include "../FrameContext.h"
+class FrameContextDiplomat
+{
+public:
+	FrameContextDiplomat
+	(
+		FrameContext::NexusFieldProof proof_,
+		std::unique_ptr<FrameContext::ExecutionAgent>&& agent_
+	);
+	template<typename ToolType>
+	auto& Access()
+	{
+		return *std::get<std::unique_ptr<ToolType>>(tools);
+	}
+private:
+	std::tuple
+	<
+		std::unique_ptr<FrameContext::ExecutionAgent>
+	>tools;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrameExecutionAgent.h"
+#include "../../Runtime/FrameController/FrameController.h"
+FrameContext::ExecutionAgent::ExecutionAgent
+(
+	NexusFieldProof proof_,
+	FrameController& frameController_
+):frameController(frameController_)
+{
+}
+void FrameContext::ExecutionAgent::ControlFrameRate(NexusFieldProof proof_)
+{
+	frameController.ControlFrameRate(proof_, AgentKey{});
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.h ===
+========================================
+#pragma once
+#include "../../FrameContext.h"
+class FrameContext::ExecutionAgent
+{
+public:
+	ExecutionAgent
+	(
+		NexusFieldProof proof_,
+		FrameController& frameController_
+	);
+	//フレームレートの制限をする
+	void ControlFrameRate(NexusFieldProof proof_);
+private:
+	FrameController& frameController;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrameController\FrameController.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrameController.h"
+#include <timeapi.h>
+namespace
+{
+	auto const fileName = "FrameController.cpp";
+}
+FrameContext::FrameController::FrameController(NexusFieldProof proof_)
+{
+	LARGE_INTEGER freq;
+	ErrorMessageOutput::Abort::DetectError
+	(
+		QueryPerformanceFrequency(&freq) != 0,
+		"QueryPerformanceFrequency()でエラー",
+		fileName
+	);
+	frequency = freq.QuadPart;
+	//Sleepの精度を上げる
+	timeBeginPeriod(kTimerResolutionMs);
+	//1フレームに使える時間
+	SetTargetFPS(kDefaultTargetFPS);
+	lastFrameCounter = QueryCounter();
+}
+FrameContext::FrameController::~FrameController()
+{
+	timeEndPeriod(kTimerResolutionMs);
+}
+void FrameContext::FrameController::ControlFrameRate(NexusFieldProof proof_, AgentKey key_)
+{
+	if (frameTicks > 0)
+	{
+		int64_t const target = lastFrameCounter + frameTicks;
+		//目標時刻までの残り時間
+		double const remainMs = double(target - QueryCounter()) * 1000.0 / double(frequency);
+		//残りが長ければ最後の数msを残してSleepで待つ
+		if (remainMs > kSpinMarginMs)
+		{
+			Sleep(DWORD(remainMs - kSpinMarginMs));
+		}
+		//残りは空回しで待つ
+		while (QueryCounter() < target)
+		{
+			YieldProcessor();
+		}
+	}
+	int64_t now = QueryCounter();
+	rawDeltaTime = float(double(now - lastFrameCounter) / double(frequency));
+	deltaTime = rawDeltaTime < kMaxDeltaTime ? rawDeltaTime : kMaxDeltaTime;
+	lastFrameCounter = now;
+}
+void FrameContext::FrameController::SetTargetFPS(UINT fps_)
+{
+	frameTicks = fps_ == 0 ? 0 : frequency / fps_;
+}
+UINT FrameContext::FrameController::WatchTargetFPS()const
+{
+	return kDefaultTargetFPS;
+}
+float FrameContext::FrameController::WatchDeltaTime()const
+{
+	return deltaTime;
+}
+float FrameContext::FrameController::WatchRawDeltaTime()const
+{
+	return rawDeltaTime;
+}
+int64_t FrameContext::FrameController::QueryCounter()
+{
+	LARGE_INTEGER counter;
+	QueryPerformanceCounter(&counter);
+	return counter.QuadPart;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrameController\FrameController.h ===
+========================================
+#pragma once
+#include "../../FrameContext.h"
+class FrameContext::FrameController
+{
+public:
+	FrameController(NexusFieldProof proof_);
+	~FrameController();
+	//1フレームに1回呼ぶ
+	//FPS上限に達するまで待ち、デルタタイムを更新する
+	void ControlFrameRate(NexusFieldProof proof_,AgentKey key_);
+	//fps上限を設定する(0で上限なし)
+	void SetTargetFPS(UINT fps_);
+	UINT WatchTargetFPS()const;
+	//上限でクランプ済みデルタタイム
+	float WatchDeltaTime()const;
+	//クランプしていないバージョン
+	float WatchRawDeltaTime()const;
+private:
+	int64_t QueryCounter();
+	//QueryPerformanceCounterの周波数
+	int64_t frequency{};
+	//前フレームの先頭のカウンタ値
+	int64_t lastFrameCounter{};
+	//1フレームのカウンタ数
+	int64_t frameTicks{};
+	float deltaTime{};
+	float rawDeltaTime{};
+	//OSのタイマーが時間を進める最小の刻み幅
+	static constexpr UINT kTimerResolutionMs = 1;
+	//Sleepの誤差を吸収するために待機の最後を空回しで待つ時間
+	static constexpr double kSpinMarginMs = 2.0;
+	//デルタタイムの上限。ブレークポイントとかで停止した後の飛びを防ぐため
+	static constexpr float kMaxDeltaTime = 0.1f;
+	//リフレッシュレートを上限にするなら0
+	static constexpr UINT kDefaultTargetFPS = 0;
 };
 
 ========================================
@@ -31853,6 +32073,9 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>()
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
 #include "../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
+#include "../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
 void Nexus::Run(aFourthProof proof_)
 {
 	//SwapChainContextの代行クラス
@@ -31869,6 +32092,10 @@ void Nexus::Run(aFourthProof proof_)
 	auto& debug_ExecutionAgent = debug_Diplomat.Access<DebugContext::ExecutionAgent>();
 	//InputContextの代行クラス
 	auto& input_ExecutionAgent = inputContext->RefDiplomat().Access<InputContext::ExecutionAgent>();
+	//frameContextの代行クラス
+	auto& frame_ExecutionAgent = frameContext->RefDiplomat().Access<FrameContext::ExecutionAgent>();
+	//フレームレートの制御を行う
+	frame_ExecutionAgent.ControlFrameRate(FrameContext::NexusFieldProof{});
 	//ImGuiのフレーム開始関数を呼ぶ
 	debug_ExecutionAgent.BeginImGuiNewFrame(DebugContext::NexusFieldProof{});
 	//デバイスからの入力を取得する
@@ -32940,5 +33167,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 662
-Effective Lines  : 24474
+Total Files      : 668
+Effective Lines  : 24636

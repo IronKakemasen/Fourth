@@ -22,6 +22,10 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
 #include "../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
+#include "../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+
 
 
 
@@ -41,7 +45,11 @@ void Nexus::Run(aFourthProof proof_)
 	auto& debug_ExecutionAgent = debug_Diplomat.Access<DebugContext::ExecutionAgent>();
 	//InputContextの代行クラス
 	auto& input_ExecutionAgent = inputContext->RefDiplomat().Access<InputContext::ExecutionAgent>();
+	//frameContextの代行クラス
+	auto& frame_ExecutionAgent = frameContext->RefDiplomat().Access<FrameContext::ExecutionAgent>();
 
+	//フレームレートの制御を行う
+	frame_ExecutionAgent.ControlFrameRate(FrameContext::NexusFieldProof{});
 
 	//ImGuiのフレーム開始関数を呼ぶ
 	debug_ExecutionAgent.BeginImGuiNewFrame(DebugContext::NexusFieldProof{});
