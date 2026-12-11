@@ -6,7 +6,7 @@ class RenderContext::StaticRenderGraph::PassSetUpper
 	friend class StaticRenderGraph;
 
 
-	static [[nodiscard]] BuildOutput::PassSetUpper Setup
+	static BuildOutput::PassSetUpper Setup
 	(
 		NexusFieldProof proof_,
 		RenderPassCreator& renderPassCreator_,

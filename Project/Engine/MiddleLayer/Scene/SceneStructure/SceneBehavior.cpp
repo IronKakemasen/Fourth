@@ -40,7 +40,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	ResetAllTransformFrameFlags();
 
 	//ゲームオブジェクトの更新
-	objSystems->UpdateObjController
+	GetSystem<GameObjectContext::FrontlineSystems>()->UpdateObjController
 	(
 		runtimeInterface,
 		debugInterface,
@@ -48,7 +48,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	);
 	
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = cameraSystems->RunCameraController
+	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->RunCameraController
 	(
 		runtimeInterface, 
 		debugInterface,
@@ -60,7 +60,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 
 
 	//入力システムの更新処理
-	inputSystems->Update();
+	GetSystem<InputContext::FrontlineSystems>()->Update();
 
 
 	//Staticののこりバッチング回数を1減らす
@@ -81,12 +81,12 @@ void SceneBehavior::DeleteInitInterface()
 
 void SceneBehavior::SeparateModels()
 {
-	modelSystems->SeparateModels();
+	GetSystem<ModelContext::FrontlineSystems>()->SeparateModels();
 }
 
 void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 {
-	objSystems->InitAllGameObj
+	GetSystem<GameObjectContext::FrontlineSystems>()->InitAllGameObj
 	(
 		sceneName_,
 		std::make_tuple
@@ -101,105 +101,104 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 	DeleteInitInterface();
 }
 
-void SceneBehavior::SetSystems
-(
-	CameraContext::FrontlineSystems* cameraSystems_,
-	ModelContext::FrontlineSystems* modelSystems_,
-	GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-	MaterialContext::FrontlineSystems* materialSystems_,
-	SceneContext::FrontlineSystems* sceneSystems_,
-	InputContext::FrontlineSystems* inputSystems_
-)
+void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 {
+	auto* cameraSystems		= GetSystem<CameraContext::FrontlineSystems>();
+	auto* objSystems		= GetSystem<GameObjectContext::FrontlineSystems>();
+	auto* modelSystems		= GetSystem<ModelContext::FrontlineSystems>();
+	auto* materialSystems	= GetSystem<MaterialContext::FrontlineSystems>();
+	auto* inputSystems		= GetSystem<InputContext::FrontlineSystems>();
+	auto* sceneFrontlineSystems		= GetSystem<SceneContext::FrontlineSystems>();
+	auto* frameSystems		= GetSystem<FrameContext::FrontlineSystems>();
+
+
 #ifdef _DEBUG
 
 	ErrorMessageOutput::Assert::DetectError
 	(
-		cameraSystems_ ,
+		cameraSystems,
 		"カメラシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 
 	ErrorMessageOutput::Assert::DetectError
 	(
-		modelSystems_,
+		modelSystems,
 		"モデルシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 
 	ErrorMessageOutput::Assert::DetectError
 	(
-		objFrontlineSystems_,
+		objSystems,
 		"オブジェシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 
 	ErrorMessageOutput::Assert::DetectError
 	(
-		materialSystems_,
+		materialSystems,
 		"マテリアルシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 
 	ErrorMessageOutput::Assert::DetectError
 	(
-		sceneSystems_,
+		sceneFrontlineSystems,
 		"シーンシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 
 	ErrorMessageOutput::Assert::DetectError
 	(
-		inputSystems_,
+		inputSystems,
 		"インプットシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		frameSystems,
+		"フレームシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 
 #endif // _DEBUG
 
-	cameraSystems = cameraSystems_;
-	modelSystems = modelSystems_;
-	objSystems = objFrontlineSystems_;
-	materialSystems = materialSystems_;
 	sceneSystems = sceneSystems_;
-	inputSystems = inputSystems_;
-
-	//ヌルチェック重複は偽りの注意のせい
 
 	//シーン出力ようにモデルコンテナのアドレスを格納
-	if(modelSystems) output->modelContainer = modelSystems->WatchModelContainer();
+	output->modelContainer = GetSystem<ModelContext::FrontlineSystems>()->WatchModelContainer();
 
 	//初期化用のインターフェースの作成
-	if (cameraSystems && modelSystems && objSystems && materialSystems)
-	{
-		std::get<std::unique_ptr<SceneInitInterface>>(interfaces) = 
-		std::make_unique<SceneInitInterface>
-		(
-			*cameraSystems, 
-			*modelSystems,
-			*objSystems,
-			*materialSystems
-		);
-		Logger::Log("Instantiate: SceneInitInterface", fileName);
+	std::get<std::unique_ptr<SceneInitInterface>>(interfaces) =
+	std::make_unique<SceneInitInterface>
+	(
+		*cameraSystems,
+		*modelSystems,
+		*objSystems,
+		*materialSystems
+	);
+	Logger::Log("Instantiate: SceneInitInterface", fileName);
 
-		std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
-		std::make_unique<SceneRuntimeInterface>
-		(
-			*cameraSystems,
-			*objSystems,
-			*sceneSystems,
-			*inputSystems
-		);
-		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
+	std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
+	std::make_unique<SceneRuntimeInterface>
+	(
+		*cameraSystems,
+		*objSystems,
+		*sceneFrontlineSystems,
+		*inputSystems
+	);
+	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 
-		std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
-			std::make_unique<SceneDebugInterface>();
-		Logger::Log("Instantiate: SceneDebugInterface", fileName);
+	std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
+		std::make_unique<SceneDebugInterface>();
+	Logger::Log("Instantiate: SceneDebugInterface", fileName);
 
 
-		//全描画対象のマテリアルバッチング用データのアドレスを渡す
-		output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
-	}
+	//全描画対象のマテリアルバッチング用データのアドレスを渡す
+	output->materialBatchFormatsPtr = 
+		&GetSystem<MaterialContext::FrontlineSystems>()->RefMaterialBatchFormatsArr();
 }
 
 void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
@@ -226,7 +225,9 @@ void SceneBehavior::ResetAllTransformFrameFlags()
 	
 	//まずはdynamicに分類されている者どもから
 	//ゲームオブジェクトはそもそもDynamic_Static存在しない
-	objSystems->ResetObjTransformFrameFlag();
+	GetSystem<GameObjectContext::FrontlineSystems>()->ResetObjTransformFrameFlag();
+	
+	auto* modelSystems = GetSystem<ModelContext::FrontlineSystems>();
 	modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kDynamic>();
 
 	//オブジェ配置シーンのように静的オブジェクトを常に更新したい場合があるので分岐
@@ -245,6 +246,8 @@ void SceneBehavior::ResetAllTransformFrameFlags()
 
 void SceneBehavior::UpdateTransform()
 {
+	auto* modelSystems = GetSystem<ModelContext::FrontlineSystems>();
+
 	//ダイナミックに分類されているものたちの更新処理を呼ぶ
 	modelSystems->UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
 
@@ -260,6 +263,5 @@ void SceneBehavior::UpdateTransform()
 	{
 		modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
 	}
-
 }
 

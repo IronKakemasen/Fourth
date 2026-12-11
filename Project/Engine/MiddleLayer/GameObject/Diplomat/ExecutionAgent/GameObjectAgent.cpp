@@ -4,13 +4,13 @@
 #include "GameObjectAgentLicences.h"
 
 
-GameObjectContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, ObjFSDispatcher& objFSDispatcher_)
-	:objFSDispatcher(objFSDispatcher_)
+GameObjectContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, FrontlineSystemsDispatcher& frontlineSystemsDispatcher_)
+	:frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
 {
 
 }
 
 GameObjectContext::FrontlineSystems* GameObjectContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return objFSDispatcher.Dispatch(AgentKey{});
+	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
 }

@@ -3,7 +3,7 @@
 #include "../Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
 
-GameObjectContext::ObjFSDispatcher::ObjFSDispatcher
+GameObjectContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 (
 	NexusFieldProof proof_,
 	GameObjectCreator& gameObjectCreator_,
@@ -14,7 +14,7 @@ GameObjectContext::ObjFSDispatcher::ObjFSDispatcher
 	auto* miyajison = Miyajison::Get();
 	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
 
-	simpleFreeList.Resize(numScene, "ModelSys");
+	simpleFreeList.Resize(numScene, "GameSys");
 	frontlineSystems.reserve(numScene);
 
 	UINT i{};
@@ -27,13 +27,13 @@ GameObjectContext::ObjFSDispatcher::ObjFSDispatcher
 
 }
 
-GameObjectContext::ObjFSDispatcher::~ObjFSDispatcher()
+GameObjectContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
 {
 
 }
 
 
-GameObjectContext::FrontlineSystems* GameObjectContext::ObjFSDispatcher::Dispatch(AgentKey key_)
+GameObjectContext::FrontlineSystems* GameObjectContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystems[simpleFreeList.Distribute()].get();
 }

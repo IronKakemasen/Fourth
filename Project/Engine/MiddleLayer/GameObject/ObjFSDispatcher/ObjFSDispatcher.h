@@ -7,18 +7,18 @@
 
 
 
-class GameObjectContext::ObjFSDispatcher
+class GameObjectContext::FrontlineSystemsDispatcher
 {
 public:
 
-	ObjFSDispatcher
+	FrontlineSystemsDispatcher
 	(
 		NexusFieldProof proof_, 
 		GameObjectCreator& gameObjectCreator_,
 		GameObjSetupper& gameObjSetupper_
 	);
 
-	~ObjFSDispatcher();
+	~FrontlineSystemsDispatcher();
 
 
 	FrontlineSystems* Dispatch(AgentKey key_);

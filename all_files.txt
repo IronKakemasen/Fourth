@@ -1424,7 +1424,7 @@ class BufferContext::BufferAssembler::BufferMaterializer
 {
 	friend class BufferContext::BufferAssembler;
 	template<typename BufferType>
-	static [[nodiscard]] std::unique_ptr<BufferType> Materialize
+	static std::unique_ptr<BufferType> Materialize
 	(
 		ResourceContainer resourceContainer_,
 		const BufferDescriptionBehavior& desc_,
@@ -1432,49 +1432,49 @@ class BufferContext::BufferAssembler::BufferMaterializer
 	);
 };
 template<>
-[[nodiscard]] std::unique_ptr<ColorBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
+std::unique_ptr<ColorBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
 (
 	ResourceContainer resourceContainer_,
 	const BufferDescriptionBehavior& desc_,
 	std::string const& nameCnv_
 );
 template<>
-[[nodiscard]] std::unique_ptr<DepthStencilBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
+std::unique_ptr<DepthStencilBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
 (
 	ResourceContainer resourceContainer_,
 	const BufferDescriptionBehavior& desc_,
 	std::string const& nameCnv_
 );
 template<>
-[[nodiscard]] std::unique_ptr<StaticStructuredBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
+std::unique_ptr<StaticStructuredBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
 (
 	ResourceContainer resourceContainer_,
 	const BufferDescriptionBehavior& desc_,
 	std::string const& nameCnv_
 );
 template<>
-[[nodiscard]] std::unique_ptr<UploadStructuredBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
+std::unique_ptr<UploadStructuredBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
 (
 	ResourceContainer resourceContainer_,
 	const BufferDescriptionBehavior& desc_,
 	std::string const& nameCnv_
 );
 template<>
-[[nodiscard]] std::unique_ptr<ComputeBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
+std::unique_ptr<ComputeBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
 (
 	ResourceContainer resourceContainer_,
 	const BufferDescriptionBehavior& desc_,
 	std::string const& nameCnv_
 );
 template<>
-[[nodiscard]] std::unique_ptr<ConstantBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
+std::unique_ptr<ConstantBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
 (
 	ResourceContainer resourceContainer_,
 	const BufferDescriptionBehavior& desc_,
 	std::string const& nameCnv_
 );
 template<>
-[[nodiscard]] std::unique_ptr<Texture2DBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
+std::unique_ptr<Texture2DBuffer> BufferContext::BufferAssembler::BufferMaterializer::Materialize
 (
 	ResourceContainer resourceContainer_,
 	const BufferDescriptionBehavior& desc_,
@@ -2559,7 +2559,7 @@ class BufferContext::BufferUploader::BarrierExtractor
 	//Copy->ShaderResource
 	//Common->Copy
 	template<D3D12_RESOURCE_STATES state>
-	static [[nodiscard]]D3D12_RESOURCE_BARRIER ExtractBarrier(GPUBufferBehavior* dstBuffer_);
+	static D3D12_RESOURCE_BARRIER ExtractBarrier(GPUBufferBehavior* dstBuffer_);
 };
 
 ========================================
@@ -2589,7 +2589,7 @@ class GPUBufferBehavior;
 class BufferContext::BufferUploader::BufferAndResourcePicker
 {
 	friend class BufferContext::BufferUploader;
-	static [[nodiscard]]std::tuple<GPUBufferBehavior*, ID3D12Resource*> PickBufferAndResource
+	static std::tuple<GPUBufferBehavior*, ID3D12Resource*> PickBufferAndResource
 	(
 		BufferContext::BufferDispatcher* dispatcher_,
 		BufferUniqueID id_
@@ -2655,7 +2655,7 @@ class BufferContext::BufferUploader::IntermediateResourceCreator
 	friend class BufferContext::BufferUploader;
 	//生成数。命名に使うだけ
 	static inline int createNum{};
-	static [[nodiscard]] Microsoft::WRL::ComPtr<ID3D12Resource> CreateInterMediateResource
+	static Microsoft::WRL::ComPtr<ID3D12Resource> CreateInterMediateResource
 	(
 		BufferContext::ResourceCreator* resourceCreator_,
 		UINT resourceSize_
@@ -12116,11 +12116,12 @@ void FrameContext::FrameController::ControlFrameRate(NexusFieldProof proof_, Age
 }
 void FrameContext::FrameController::SetTargetFPS(UINT fps_)
 {
+	targetFPS = fps_;
 	frameTicks = fps_ == 0 ? 0 : frequency / fps_;
 }
 UINT FrameContext::FrameController::WatchTargetFPS()const
 {
-	return kDefaultTargetFPS;
+	return targetFPS;
 }
 float FrameContext::FrameController::WatchDeltaTime()const
 {
@@ -12165,6 +12166,7 @@ private:
 	int64_t lastFrameCounter{};
 	//1フレームのカウンタ数
 	int64_t frameTicks{};
+	UINT targetFPS = kDefaultTargetFPS;
 	float deltaTime{};
 	float rawDeltaTime{};
 	//OSのタイマーが時間を進める最小の刻み幅
@@ -14269,6 +14271,7 @@ void CameraBehavior::Init(std::optional<CameraDesc> const& desc_)
 {
 	trans->SetDesc(desc_);
 }
+CameraBehavior::~CameraBehavior() = default;
 CameraBehavior::CameraTransform& CameraBehavior::RefTransform()
 {
 	return *trans;
@@ -14341,7 +14344,7 @@ public:
 	//生成できる者を制限する
 	struct InstantiateLicence;
 	CameraBehavior(InstantiateLicence licence_);
-	virtual ~CameraBehavior() = default;
+	virtual ~CameraBehavior();
 	//クリア
 	void Clear();
 	//ペアレント化
@@ -26940,7 +26943,7 @@ std::string RenderContext::RenderPassCreator::PassSettingsLoader::ParseWriteShar
 class RenderContext::RenderPassCreator::PassSettingsLoader
 {
 	friend class RenderPassCreator;
-	static [[nodiscard]] std::unique_ptr<PassDesc> Load(std::string const& passName_);
+	static std::unique_ptr<PassDesc> Load(std::string const& passName_);
 	//以下ヘルパー
 private:
 	//自前のカラーバッファの情報
@@ -28590,7 +28593,7 @@ class RenderContext::StaticRenderGraph::RootSigBuilder
 {
 	friend class StaticRenderGraph;
 	//グラフィックス用のルートシグの生成
-	static [[nodiscard]] BuildOutput::RootSigBuilder Build
+	static BuildOutput::RootSigBuilder Build
 	(
 		NexusFieldProof proof_,
 		RootSignatureContextDiplomat& rootSignatureContextDiplomat_
@@ -28866,7 +28869,7 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 class RenderContext::StaticRenderGraph::PassSetUpper
 {
 	friend class StaticRenderGraph;
-	static [[nodiscard]] BuildOutput::PassSetUpper Setup
+	static BuildOutput::PassSetUpper Setup
 	(
 		NexusFieldProof proof_,
 		RenderPassCreator& renderPassCreator_,
@@ -29003,7 +29006,7 @@ class RenderContext::StaticRenderGraph::PathBuilder
 	//以下ヘルパー
 private:
 	//全てのPathを生成
-	static [[nodiscard]] BuildOutput::PathBuilder Build
+	static BuildOutput::PathBuilder Build
 	(
 		NexusFieldProof proof_,
 		RenderPathAssembler& pathAssembler_,
@@ -33168,4 +33171,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 668
-Effective Lines  : 24636
+Effective Lines  : 24639

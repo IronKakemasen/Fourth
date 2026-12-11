@@ -10,6 +10,6 @@ class BufferContext::BufferUploader::BarrierExtractor
 	//Copy->ShaderResource
 	//Common->Copy
 	template<D3D12_RESOURCE_STATES state>
-	static [[nodiscard]]D3D12_RESOURCE_BARRIER ExtractBarrier(GPUBufferBehavior* dstBuffer_);
+	static D3D12_RESOURCE_BARRIER ExtractBarrier(GPUBufferBehavior* dstBuffer_);
 
 };

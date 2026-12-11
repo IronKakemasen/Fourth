@@ -10,7 +10,7 @@ class GameObjectContext
 	//ゲームオブジェクトのセットアップを行う
 	class GameObjSetupper;
 	//FrontlineSystemsをシーンに渡す
-	class ObjFSDispatcher;
+	class FrontlineSystemsDispatcher;
 
 public:
 
@@ -32,7 +32,7 @@ private:
 	std::unique_ptr<GameObjectContextDiplomat> diplomat;
 	std::unique_ptr<GameObjectCreator> gameObjectCreator;
 	std::unique_ptr<GameObjSetupper> gameObjSetupper;
-	std::unique_ptr<ObjFSDispatcher> objFSDispatcher;
+	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
 };
 
 

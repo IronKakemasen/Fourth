@@ -14,6 +14,7 @@ void CameraBehavior::Init(std::optional<CameraDesc> const& desc_)
 	trans->SetDesc(desc_);
 }
 
+CameraBehavior::~CameraBehavior() = default;
 
 CameraBehavior::CameraTransform& CameraBehavior::RefTransform()
 {

@@ -21,13 +21,13 @@ GameObjectContext::GameObjectContext(NexusFieldProof proof_)
 	gameObjSetupper = std::make_unique<GameObjSetupper>(proof_);
 	Logger::Log("Instantiate: GameObjSetupper", fileName);
 
-	objFSDispatcher = std::make_unique<ObjFSDispatcher>(proof_,*gameObjectCreator,*gameObjSetupper);
+	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>(proof_,*gameObjectCreator,*gameObjSetupper);
 	Logger::Log("Instantiate: ObjFSDispatcher", fileName);
 
 	diplomat = std::make_unique<GameObjectContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *objFSDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *frontlineSystemsDispatcher)
 	);
 	Logger::Log("Instantiate: GameObjectContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);

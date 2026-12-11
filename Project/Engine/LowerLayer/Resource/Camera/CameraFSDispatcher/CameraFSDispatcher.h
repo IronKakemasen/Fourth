@@ -13,7 +13,7 @@ public:
 
 private:
 
-	std::vector<std::unique_ptr<FrontlineSystems>> cameraFrontlineSystemsContainer;
+	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
 	SimpleFreeList simpleFreeList;
 };
 
