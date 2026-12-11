@@ -174,6 +174,7 @@ private:
 		auto& gameObjContext = nexus->AccessContext<GameObjectContext>(aFourthProof);
 		auto& materialContext = nexus->AccessContext<MaterialContext>(aFourthProof);
 		auto& inputContext = nexus->AccessContext<InputContext>(aFourthProof);
+		auto& frameContext = nexus->AccessContext<FrameContext>(aFourthProof);
 
 
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
@@ -200,7 +201,8 @@ private:
 				modelContext.RefDiplomat(),
 				gameObjContext.RefDiplomat(),
 				materialContext.RefDiplomat(),
-				inputContext.RefDiplomat()
+				inputContext.RefDiplomat(),
+				frameContext.RefDiplomat()
 			), 
 			...
 		);	

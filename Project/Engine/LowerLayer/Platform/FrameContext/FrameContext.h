@@ -6,13 +6,16 @@ class FrameContextDiplomat;
 
 class FrameContext
 {
+	//フレームレートの制御を行う
 	class FrameController;
 
 
 public:
 
+	//シーンに１つ存在する前線システム群
 	class FrontlineSystems;
-	class FSDispatcher;
+	//FrontlineSystemsをシーンに割り当てる
+	class FrontlineSystemsDispatcher;
 	class ExecutionAgent;
 
 	struct NexusFieldProof;
@@ -26,8 +29,8 @@ public:
 private:
 
 	std::unique_ptr<FrameController> frameController;
-	std::unique_ptr<FrameContextDiplomat> diplomat;
-
+	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FrameContextDiplomat> diplomat;	
 };
 
 struct FrameContext::NexusFieldProof

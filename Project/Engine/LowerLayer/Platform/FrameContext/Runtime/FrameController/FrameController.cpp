@@ -62,12 +62,13 @@ void FrameContext::FrameController::ControlFrameRate(NexusFieldProof proof_, Age
 }
 void FrameContext::FrameController::SetTargetFPS(UINT fps_)
 {
+	targetFPS = fps_;
 	frameTicks = fps_ == 0 ? 0 : frequency / fps_;
 }
 
 UINT FrameContext::FrameController::WatchTargetFPS()const
 {
-	return kDefaultTargetFPS;
+	return targetFPS;
 }
 
 float FrameContext::FrameController::WatchDeltaTime()const

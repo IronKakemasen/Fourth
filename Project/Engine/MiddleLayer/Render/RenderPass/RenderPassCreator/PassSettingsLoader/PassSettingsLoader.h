@@ -6,7 +6,7 @@ class RenderContext::RenderPassCreator::PassSettingsLoader
 {
 	friend class RenderPassCreator;
 
-	static [[nodiscard]] std::unique_ptr<PassDesc> Load(std::string const& passName_);
+	static std::unique_ptr<PassDesc> Load(std::string const& passName_);
 
 
 	//以下ヘルパー

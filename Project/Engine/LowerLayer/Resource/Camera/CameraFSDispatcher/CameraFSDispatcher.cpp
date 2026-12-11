@@ -15,12 +15,12 @@ CameraContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusField
 	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
 
 	simpleFreeList.Resize(numScene,"CameraSys");
-	cameraFrontlineSystemsContainer.reserve(numScene);
+	frontlineSystemsContainer.reserve(numScene);
 
 	UINT i{};
 	for (;i < numScene;++i)
 	{
-		cameraFrontlineSystemsContainer.emplace_back
+		frontlineSystemsContainer.emplace_back
 		(
 			std::make_unique<FrontlineSystems>(proof_, cameraCreator_)
 		);
@@ -37,6 +37,6 @@ CameraContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
 
 CameraContext::FrontlineSystems* CameraContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
 {
-	return cameraFrontlineSystemsContainer[simpleFreeList.Distribute()].get();
+	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }
 

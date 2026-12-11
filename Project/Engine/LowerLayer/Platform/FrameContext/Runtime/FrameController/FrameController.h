@@ -31,7 +31,8 @@ private:
 	int64_t lastFrameCounter{};
 	//1フレームのカウンタ数
 	int64_t frameTicks{};
-	
+	UINT targetFPS = kDefaultTargetFPS;
+
 	float deltaTime{};
 	float rawDeltaTime{};
 

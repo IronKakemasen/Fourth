@@ -27,7 +27,7 @@ public:
 	struct InstantiateLicence;
 
 	CameraBehavior(InstantiateLicence licence_);
-	virtual ~CameraBehavior() = default;
+	virtual ~CameraBehavior();
 	
 	//クリア
 	void Clear();

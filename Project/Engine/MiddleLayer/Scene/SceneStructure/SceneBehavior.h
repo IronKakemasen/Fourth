@@ -1,18 +1,13 @@
 #pragma once
+#include "SceneSystems.h"
 #include "AllSceneInterfaceFwd.h"
 #include "../SceneContext.h"
-
 
 //外部
 #include "../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
 #include "../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 
-#include "../../../LowerLayer/Resource/Model/ModelContext.h"
-
-#include "../../../LowerLayer/Resource/Material/MaterialContext.h"
-
-#include "../../../LowerLayer/Platform/InputContext/InputContext.h"
 
 class SceneBehavior
 {
@@ -40,7 +35,7 @@ protected:
 	template<typename ObjType>
 	ObjType* CreateObj(std::string const& name_)
 	{
-		return objSystems->CreateObj<ObjType>(name_);
+		return GetSystem<GameObjectContext::FrontlineSystems>()->CreateObj<ObjType>(name_);
 	}
 
 	//カメラの作成＆登録。同じくアドレスを返す
@@ -51,7 +46,7 @@ protected:
 		std::string const& name_
 	)
 	{
-		return cameraSystems->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
+		return GetSystem<CameraContext::FrontlineSystems>()->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
 	}
 
 private:
@@ -63,15 +58,7 @@ private:
 	void SeparateModels();
 
 	//シーンクリエイターがインスタンス化後に呼び出す
-	void SetSystems
-	(
-		CameraContext::FrontlineSystems* cameraSystems_,
-		ModelContext::FrontlineSystems* modelSystems_,
-		GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-		MaterialContext::FrontlineSystems* materialSystems_,
-		SceneContext::FrontlineSystems* sceneSystems_,
-		InputContext::FrontlineSystems* inputSystems_
-	);
+	void SetSystems(SceneSystems sceneSystems_);
 
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
 	void InitAllGameObj(std::string const& sceneName_);
@@ -97,13 +84,14 @@ private:
 	//ゲームオブジェクト以外のトランスフォームの更新をする
 	void UpdateTransform();
 
-	//他コンテキストのシステム
-	CameraContext::FrontlineSystems* cameraSystems = nullptr;
-	ModelContext::FrontlineSystems* modelSystems = nullptr;
-	GameObjectContext::FrontlineSystems* objSystems = nullptr;
-	MaterialContext::FrontlineSystems* materialSystems = nullptr;
-	SceneContext::FrontlineSystems* sceneSystems = nullptr;
-	InputContext::FrontlineSystems* inputSystems = nullptr;
+	template<typename T>
+	auto* GetSystem()
+	{
+		return std::get<T*>(sceneSystems);
+	}
+
+	//他コンテキストのシステム群
+	SceneSystems sceneSystems;
 
 	//シーンの出力物
 	std::unique_ptr<Output> output;
