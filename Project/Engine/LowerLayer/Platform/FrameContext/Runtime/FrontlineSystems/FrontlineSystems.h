@@ -1,6 +1,8 @@
 #pragma once
 #include "../../FrameContext.h"
 
+
+
 class FrameContext::FrontlineSystems
 {
 	//ワークスペースウィンドウでパフォーマンスの表示、スタート、コマ送りなど

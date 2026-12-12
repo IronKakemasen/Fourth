@@ -10,6 +10,7 @@
 #include "../../../../../LowerLayer/Platform/InputContext/InputContext.h"
 #include "../../../../../LowerLayer/Platform/InputContext/Runtime/InputInterface/GamePad/PadButton.h"
 
+#include "../../../../../LowerLayer/Platform/FrameContext/FrameContext.h"
 
 #include "../../../../../Math/Vector/Vector2.h"
 
@@ -24,7 +25,8 @@ public:
 		kGameObject,
 		kCamera,
 		kScene,
-		kInput
+		kInput,
+		kFrame
 	};
 
 	SceneRuntimeInterface
@@ -32,7 +34,8 @@ public:
 		CameraContext::FrontlineSystems& cameraSystems_,
 		GameObjectContext::FrontlineSystems& gameObjSystems_,
 		SceneContext::FrontlineSystems& sceneSystems_,
-		InputContext::FrontlineSystems& inputSystems_
+		InputContext::FrontlineSystems& inputSystems_,
+		FrameContext::FrontlineSystems& frameSystems_
 	);
 
 	template<SystemTag tag>
@@ -42,6 +45,17 @@ public:
 	}
 
 private:
+
+	class Frame
+	{
+	public:
+
+		Frame(FrameContext::FrontlineSystems& frameSystems_);
+
+	private:
+
+		FrameContext::FrontlineSystems& frameSystems;
+	};
 
 	class Input
 	{
@@ -120,7 +134,8 @@ private:
 		std::unique_ptr<Camera>,
 		std::unique_ptr<GameObject>,
 		std::unique_ptr<Scene>,
-		std::unique_ptr<Input>
+		std::unique_ptr<Input>,
+		std::unique_ptr<Frame>
 	> systems;
 
 };
@@ -147,4 +162,10 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kInput>
 {
 	using ClassType = Input;
+};
+
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kFrame>
+{
+	using ClassType = Frame;
 };

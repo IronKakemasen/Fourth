@@ -48,6 +48,8 @@ private:
 
 	//お好きにどうぞな更新処理。一括で誰かが呼びます
 	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
+	//継承先カメラの固有のデバッグ表記
+	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
 
 	//一括で誰かが呼びます
 	void UpdateMatrices();
@@ -58,12 +60,8 @@ private:
 	//バッチング処理のため
 	StructuredBufferCameraData::CameraDataCPUGPU OutCameraData()const;
 
-	//継承先カメラの固有のデバッグ表記
-	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
-
 	//カメラ専用のトランスフォームのデバッグ表示
 	void DebugCameraTransform();
-
 
 };
 

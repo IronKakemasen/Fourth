@@ -1,8 +1,116 @@
 #include "PreCompileHeader.h"
 #include "FrameRateScaler.h"
+#include "../../FrameController/FrameController.h"
 
 
-FrameContext::FrontlineSystems::FrameRateScaler::FrameRateScaler(NexusFieldProof proof_)
+#include "Counter/Counter.h"
+
+namespace
+{
+	auto const fileName = "FrameRateScaler.cpp";
+}
+
+FrameContext::FrontlineSystems::FrameRateScaler::FrameRateScaler
+(
+	NexusFieldProof proof_,
+	FrameController& frameController_
+) :frameController(frameController_)
+{
+	timedScalingCounter = std::make_unique<Counter>(Counter::Type::kSubstract,false);
+}
+
+FrameContext::FrontlineSystems::FrameRateScaler::~FrameRateScaler()
 {
 
+}
+
+
+void FrameContext::FrontlineSystems::FrameRateScaler::Update(NexusFieldProof proof_, AgentKey key_)
+{
+	float realDeltaTime = frameController.WatchDeltaTime();
+	
+	if (status == Status::kPause)
+	{
+		//コマ送りの要求があれば、1フレームだけ進める
+		scaledDeltaTime = stepRequested ? kStepDeltaTime : 0.0f;
+		stepRequested = false;
+
+		return;
+	}
+
+	//ポーズ中でなければコマ送りの要求は無効にしておく
+	stepRequested = false;
+
+	//スケーリングの時間をデルタタイムで減らしていく
+	timedScalingCounter->Count(realDeltaTime);
+
+	scaledDeltaTime = realDeltaTime * WatchTimeScale();
+}
+
+void FrameContext::FrontlineSystems::FrameRateScaler::SetTimeScale(float scale_)
+{
+	ErrorMessageOutput::Assert::DetectError
+	(
+		scale_ >= 0.0f,
+		"タイムスケールに負の値は設定できない",
+		fileName
+	);
+
+	timeScale = scale_;
+}
+
+void FrameContext::FrontlineSystems::FrameRateScaler::SetTimeScaleForDuration(float scale_, float seconds_)
+{
+	ErrorMessageOutput::Assert::DetectError
+	(
+		scale_ >= 0.0f,
+		"タイムスケールに負の値は設定できない",
+		fileName
+	);
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		seconds_ > 0.0f,
+		"seconds_は0より大きくする必要がある",
+		fileName
+	);
+
+	timedScalingCounter->SetTime(seconds_);
+	timedScalingCounter->Restart();
+	timedScale = scale_;
+}
+
+template< >
+void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
+<FrameContext::FrontlineSystems::FrameRateScaler::Status::kResume>()
+{
+	status = Status::kResume;
+	stepRequested = false;
+}
+
+template< >
+void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
+<FrameContext::FrontlineSystems::FrameRateScaler::Status::kPause>()
+{
+	status = Status::kPause;
+}
+
+void FrameContext::FrontlineSystems::FrameRateScaler::Step()
+{
+	stepRequested = true;
+}
+
+float FrameContext::FrontlineSystems::FrameRateScaler::WatchScaledDeltaTime()const
+{
+	return scaledDeltaTime;
+}
+
+float FrameContext::FrontlineSystems::FrameRateScaler::WatchTimeScale()const
+{
+	return !timedScalingCounter->IsEnd() ? timedScale : timeScale;
+}
+
+bool FrameContext::FrontlineSystems::FrameRateScaler::IsPaused()const
+{
+	return status == Status::kPause;
 }

@@ -174,6 +174,7 @@ private:
 		auto& gameObjContext = nexus->AccessContext<GameObjectContext>(aFourthProof);
 		auto& materialContext = nexus->AccessContext<MaterialContext>(aFourthProof);
 		auto& inputContext = nexus->AccessContext<InputContext>(aFourthProof);
+		auto& frameContext = nexus->AccessContext<FrameContext>(aFourthProof);
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
 		auto& agent = sceneContext.RefDiplomat().Access<SceneContext::ExecutionAgent>();
 		//シーンの数とシーンネームの数が一致しているかチェック
@@ -195,7 +196,8 @@ private:
 				modelContext.RefDiplomat(),
 				gameObjContext.RefDiplomat(),
 				materialContext.RefDiplomat(),
-				inputContext.RefDiplomat()
+				inputContext.RefDiplomat(),
+				frameContext.RefDiplomat()
 			), 
 			...
 		);	
@@ -11927,6 +11929,7 @@ private:
 #include "Runtime/FrameController/FrameController.h"
 #include "Diplomat/FrameContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+#include "FSDispatcher/FrameFSDispatcher.h"
 namespace
 {
 	auto const fileName = "FrameContext.cpp";
@@ -11936,10 +11939,16 @@ FrameContext::FrameContext(NexusFieldProof proof_)
 	Logger::Entry("FrameContext: Constructor");
 	frameController = std::make_unique<FrameController>(proof_);
 	Logger::Log("Instantiate: frameController ", fileName);
+	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>
+	(
+		proof_,
+		*frameController
+	);
+	Logger::Log("Instantiate: FrontlineSystemsDispatcher ", fileName);
 	diplomat = std::make_unique<FrameContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *frameController)
+		std::make_unique<ExecutionAgent>(proof_, *frameController,*frontlineSystemsDispatcher)
 	);
 	Logger::Log("Instantiate: FrameContextDiplomat ", fileName);
 	Logger::Log("Instantiate: ExecutionAgent ", fileName);
@@ -11957,10 +11966,13 @@ class Nexus;
 class FrameContextDiplomat;
 class FrameContext
 {
+	//フレームレートの制御を行う
 	class FrameController;
 public:
+	//シーンに１つ存在する前線システム群
 	class FrontlineSystems;
-	class FSDispatcher;
+	//FrontlineSystemsをシーンに割り当てる
+	class FrontlineSystemsDispatcher;
 	class ExecutionAgent;
 	struct NexusFieldProof;
 	struct AgentKey;
@@ -11969,7 +11981,8 @@ public:
 	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<FrameController> frameController;
-	std::unique_ptr<FrameContextDiplomat> diplomat;
+	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FrameContextDiplomat> diplomat;	
 };
 struct FrameContext::NexusFieldProof
 {
@@ -12029,17 +12042,24 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameExecutionAgent.h"
+#include "FrameExecutionAgentLicences.h"
 #include "../../Runtime/FrameController/FrameController.h"
+#include "../../FSDispatcher/FrameFSDispatcher.h"
 FrameContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
-	FrameController& frameController_
-):frameController(frameController_)
+	FrameController& frameController_,
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+):frameController(frameController_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
 {
 }
 void FrameContext::ExecutionAgent::ControlFrameRate(NexusFieldProof proof_)
 {
 	frameController.ControlFrameRate(proof_, AgentKey{});
+}
+FrameContext::FrontlineSystems* FrameContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
+{
+	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
 }
 
 ========================================
@@ -12050,15 +12070,85 @@ void FrameContext::ExecutionAgent::ControlFrameRate(NexusFieldProof proof_)
 class FrameContext::ExecutionAgent
 {
 public:
+	struct SceneContextProof;
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
-		FrameController& frameController_
+		FrameController& frameController_,
+		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
 	);
 	//フレームレートの制限をする
 	void ControlFrameRate(NexusFieldProof proof_);
+	//シーンに前線システムを割り当てる
+	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
 	FrameController& frameController;
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgentLicences.h ===
+========================================
+#pragma once
+#include "FrameExecutionAgent.h"
+class SceneContext;
+struct FrameContext::ExecutionAgent::SceneContextProof
+{
+private:
+	friend class SceneContext;
+	explicit SceneContextProof() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrameFSDispatcher.h"
+#include "../Runtime/FrontlineSystems/FrontlineSystems.h"
+namespace
+{
+	std::string const fileName = "FrameFSDispatcher.cpp";
+}
+FrameContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldProof proof_, FrameController& frameController_)
+{
+	//シーンの総数をロード
+	auto* miyajison = Miyajison::Get();
+	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
+	simpleFreeList.Resize(numScene, "FrameSys");
+	frontlineSystemsContainer.reserve(numScene);
+	UINT i{};
+	for (;i < numScene;++i)
+	{
+		frontlineSystemsContainer.emplace_back
+		(
+			std::make_unique<FrontlineSystems>(proof_, frameController_)
+		);
+	}
+	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
+}
+FrameContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+{
+}
+FrameContext::FrontlineSystems* FrameContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+{
+	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.h ===
+========================================
+#pragma once
+#include "../FrameContext.h"
+#include "SimpleFreeList/SimpleFreeList.h"
+class FrameContext::FrontlineSystemsDispatcher
+{
+public:
+	FrontlineSystemsDispatcher(NexusFieldProof proof_, FrameController& frameController_);
+	~FrontlineSystemsDispatcher();
+	FrontlineSystems* Dispatch(AgentKey key_);
+private:
+	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
+	SimpleFreeList simpleFreeList;
 };
 
 ========================================
@@ -12178,6 +12268,225 @@ private:
 	//リフレッシュレートを上限にするなら0
 	static constexpr UINT kDefaultTargetFPS = 0;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrontlineSystems.h"
+#include "FrameDebugger/FrameDebugger.h"
+#include "FrameRateScaler/FrameRateScaler.h"
+FrameContext::FrontlineSystems::FrontlineSystems
+(
+	NexusFieldProof proof_,
+	FrameController& frameController_
+):frameController(frameController_)
+{
+}
+FrameContext::FrontlineSystems::~FrontlineSystems()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.h ===
+========================================
+#pragma once
+#include "../../FrameContext.h"
+class FrameContext::FrontlineSystems
+{
+	//ワークスペースウィンドウでパフォーマンスの表示、スタート、コマ送りなど
+	class FrameDebugger;
+	//フレームレートをスケーリングしてヒットストップやスローの演出をする
+	class FrameRateScaler;
+public:
+	FrontlineSystems
+	(
+		NexusFieldProof proof_,
+		FrameController& frameController_
+	);
+	~FrontlineSystems();
+private:
+	std::unique_ptr<FrameDebugger> frameDebugger;
+	std::unique_ptr<FrameRateScaler> frameRateScaler;
+	FrameController& frameController;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrameDebugger.h"
+FrameContext::FrontlineSystems::FrameDebugger::FrameDebugger(NexusFieldProof proof_)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h ===
+========================================
+#pragma once
+#include "../FrontlineSystems.h"
+class FrameContext::FrontlineSystems::FrameDebugger
+{
+public:
+	FrameDebugger(NexusFieldProof proof_);
+private:
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "FrameRateScaler.h"
+#include "../../FrameController/FrameController.h"
+#include "Counter/Counter.h"
+namespace
+{
+	auto const fileName = "FrameRateScaler.cpp";
+}
+FrameContext::FrontlineSystems::FrameRateScaler::FrameRateScaler
+(
+	NexusFieldProof proof_,
+	FrameController& frameController_
+) :frameController(frameController_)
+{
+	timedScalingCounter = std::make_unique<Counter>(Counter::Type::kSubstract,false);
+}
+FrameContext::FrontlineSystems::FrameRateScaler::~FrameRateScaler()
+{
+}
+void FrameContext::FrontlineSystems::FrameRateScaler::Update(NexusFieldProof proof_, AgentKey key_)
+{
+	float realDeltaTime = frameController.WatchDeltaTime();
+	if (status == Status::kPause)
+	{
+		//コマ送りの要求があれば、1フレームだけ進める
+		scaledDeltaTime = stepRequested ? kStepDeltaTime : 0.0f;
+		stepRequested = false;
+		return;
+	}
+	//ポーズ中でなければコマ送りの要求は無効にしておく
+	stepRequested = false;
+	//スケーリングの時間をデルタタイムで減らしていく
+	timedScalingCounter->Count(realDeltaTime);
+	scaledDeltaTime = realDeltaTime * WatchTimeScale();
+}
+void FrameContext::FrontlineSystems::FrameRateScaler::SetTimeScale(float scale_)
+{
+	ErrorMessageOutput::Assert::DetectError
+	(
+		scale_ >= 0.0f,
+		"タイムスケールに負の値は設定できない",
+		fileName
+	);
+	timeScale = scale_;
+}
+void FrameContext::FrontlineSystems::FrameRateScaler::SetTimeScaleForDuration(float scale_, float seconds_)
+{
+	ErrorMessageOutput::Assert::DetectError
+	(
+		scale_ >= 0.0f,
+		"タイムスケールに負の値は設定できない",
+		fileName
+	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		seconds_ > 0.0f,
+		"seconds_は0より大きくする必要がある",
+		fileName
+	);
+	timedScalingCounter->SetTime(seconds_);
+	timedScalingCounter->Fill();
+	timedScale = scale_;
+}
+template< >
+void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
+<FrameContext::FrontlineSystems::FrameRateScaler::Status::kResume>()
+{
+	status = Status::kResume;
+	stepRequested = false;
+}
+template< >
+void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
+<FrameContext::FrontlineSystems::FrameRateScaler::Status::kPause>()
+{
+	status = Status::kPause;
+}
+void FrameContext::FrontlineSystems::FrameRateScaler::Step()
+{
+	stepRequested = true;
+}
+float FrameContext::FrontlineSystems::FrameRateScaler::WatchScaledDeltaTime()const
+{
+	return scaledDeltaTime;
+}
+float FrameContext::FrontlineSystems::FrameRateScaler::WatchTimeScale()const
+{
+	return !timedScalingCounter->IsEnd() ? timedScale : timeScale;
+}
+bool FrameContext::FrontlineSystems::FrameRateScaler::IsPaused()const
+{
+	return status == Status::kPause;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h ===
+========================================
+#pragma once
+#include "../FrontlineSystems.h"
+class Counter;
+//シーンごとに1つ持つ
+//実デルタタイムにタイムスケールを掛けて、そのシーンで使う時間を作る
+class FrameContext::FrontlineSystems::FrameRateScaler
+{
+public:
+	enum class Status
+	{
+		kResume,
+		kPause
+	};
+	FrameRateScaler
+	(
+		NexusFieldProof proof_,
+		FrameController& frameController_
+	);
+	~FrameRateScaler();
+	void Update(NexusFieldProof proof_, AgentKey key_);
+	//タイムスケール(1.0で通常、0.5で半分の速さ)を設定する。0以上で
+	void SetTimeScale(float scale_);
+	//一定時間だけタイムスケールを切り替える
+	void SetTimeScaleForDuration(float scale_, float seconds_);
+	//ポーズする。ポーズ中のスケール済みデルタは0
+	template<Status status>
+	void ToggleStatus();
+	//ポーズ中に1フレームだけ進める(コマ送り)
+	void Step();
+	//スケール済みデルタタイム
+	float WatchScaledDeltaTime()const;
+	//タイムスケール
+	float WatchTimeScale()const;
+	//停止中かどうか
+	bool IsPaused()const;
+private:
+	//コマ送りのときに進める1フレームの時間(秒)
+	static constexpr float kStepDeltaTime = 1.0f / 60.0f;
+	//通常時のタイムスケール
+	float timeScale = 1.0f;
+	Status status = Status::kPause;
+	//コマ送りするかどうか
+	bool stepRequested = false;
+	//スケールかかったデルタタイム
+	float scaledDeltaTime{};
+	//時限付きタイムスケールと残り時間
+	float timedScale{};
+	std::unique_ptr<Counter> timedScalingCounter;
+	FrameController& frameController;
+};
+template<>
+void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
+<FrameContext::FrontlineSystems::FrameRateScaler::Status::kPause>();
+template<>
+void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
+<FrameContext::FrontlineSystems::FrameRateScaler::Status::kResume>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContext.cpp ===
@@ -14210,11 +14519,11 @@ CameraContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusField
 	auto* miyajison = Miyajison::Get();
 	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
 	simpleFreeList.Resize(numScene,"CameraSys");
-	cameraFrontlineSystemsContainer.reserve(numScene);
+	frontlineSystemsContainer.reserve(numScene);
 	UINT i{};
 	for (;i < numScene;++i)
 	{
-		cameraFrontlineSystemsContainer.emplace_back
+		frontlineSystemsContainer.emplace_back
 		(
 			std::make_unique<FrontlineSystems>(proof_, cameraCreator_)
 		);
@@ -14226,7 +14535,7 @@ CameraContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
 }
 CameraContext::FrontlineSystems* CameraContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
 {
-	return cameraFrontlineSystemsContainer[simpleFreeList.Distribute()].get();
+	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }
 
 ========================================
@@ -14242,7 +14551,7 @@ public:
 	~FrontlineSystemsDispatcher();
 	FrontlineSystems* Dispatch(AgentKey key_);
 private:
-	std::vector<std::unique_ptr<FrontlineSystems>> cameraFrontlineSystemsContainer;
+	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
 	SimpleFreeList simpleFreeList;
 };
 
@@ -14358,14 +14667,14 @@ private:
 	std::unique_ptr<CameraTransform> trans;
 	//お好きにどうぞな更新処理。一括で誰かが呼びます
 	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
+	//継承先カメラの固有のデバッグ表記
+	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
 	//一括で誰かが呼びます
 	void UpdateMatrices();
 	//カメラクラスを作成できる者を制限するための初期化関数
 	void Init(std::optional<CameraDesc> const& desc_);
 	//バッチング処理のため
 	StructuredBufferCameraData::CameraDataCPUGPU OutCameraData()const;
-	//継承先カメラの固有のデバッグ表記
-	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
 	//カメラ専用のトランスフォームのデバッグ表示
 	void DebugCameraTransform();
 };
@@ -24158,12 +24467,12 @@ GameObjectContext::GameObjectContext(NexusFieldProof proof_)
 	Logger::Log("Instantiate: GameObjectCreator", fileName);
 	gameObjSetupper = std::make_unique<GameObjSetupper>(proof_);
 	Logger::Log("Instantiate: GameObjSetupper", fileName);
-	objFSDispatcher = std::make_unique<ObjFSDispatcher>(proof_,*gameObjectCreator,*gameObjSetupper);
+	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>(proof_,*gameObjectCreator,*gameObjSetupper);
 	Logger::Log("Instantiate: ObjFSDispatcher", fileName);
 	diplomat = std::make_unique<GameObjectContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *objFSDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *frontlineSystemsDispatcher)
 	);
 	Logger::Log("Instantiate: GameObjectContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
@@ -24186,7 +24495,7 @@ class GameObjectContext
 	//ゲームオブジェクトのセットアップを行う
 	class GameObjSetupper;
 	//FrontlineSystemsをシーンに渡す
-	class ObjFSDispatcher;
+	class FrontlineSystemsDispatcher;
 public:
 	//1シーンが一つ持つ、前線システム群
 	class FrontlineSystems;
@@ -24200,7 +24509,7 @@ private:
 	std::unique_ptr<GameObjectContextDiplomat> diplomat;
 	std::unique_ptr<GameObjectCreator> gameObjectCreator;
 	std::unique_ptr<GameObjSetupper> gameObjSetupper;
-	std::unique_ptr<ObjFSDispatcher> objFSDispatcher;
+	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
 };
 struct GameObjectContext::NexusFieldProof
 {
@@ -24262,13 +24571,13 @@ private:
 #include "GameObjectAgent.h"
 #include "../../ObjFSDispatcher/ObjFSDispatcher.h"
 #include "GameObjectAgentLicences.h"
-GameObjectContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, ObjFSDispatcher& objFSDispatcher_)
-	:objFSDispatcher(objFSDispatcher_)
+GameObjectContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, FrontlineSystemsDispatcher& frontlineSystemsDispatcher_)
+	:frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
 {
 }
 GameObjectContext::FrontlineSystems* GameObjectContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return objFSDispatcher.Dispatch(AgentKey{});
+	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
 }
 
 ========================================
@@ -24280,11 +24589,11 @@ class GameObjectContext::ExecutionAgent
 {
 public:
 	struct SceneContextProof;
-	ExecutionAgent(NexusFieldProof proof_, ObjFSDispatcher& objFSDispatcher_);
+	ExecutionAgent(NexusFieldProof proof_, FrontlineSystemsDispatcher& frontlineSystemsDispatcher_);
 	//シーンにゲームオブジェクトの前線システムを渡す
 	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
-	ObjFSDispatcher& objFSDispatcher;
+	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
 };
 
 ========================================
@@ -24531,7 +24840,7 @@ private:
 #include "PreCompileHeader.h"
 #include "ObjFSDispatcher.h"
 #include "../Runtime/FrontSystems/GameObjFrontlineSystems.h"
-GameObjectContext::ObjFSDispatcher::ObjFSDispatcher
+GameObjectContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 (
 	NexusFieldProof proof_,
 	GameObjectCreator& gameObjectCreator_,
@@ -24541,7 +24850,7 @@ GameObjectContext::ObjFSDispatcher::ObjFSDispatcher
 	//シーンの総数をロード
 	auto* miyajison = Miyajison::Get();
 	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
-	simpleFreeList.Resize(numScene, "ModelSys");
+	simpleFreeList.Resize(numScene, "GameSys");
 	frontlineSystems.reserve(numScene);
 	UINT i{};
 	for (;i < numScene;++i)
@@ -24550,10 +24859,10 @@ GameObjectContext::ObjFSDispatcher::ObjFSDispatcher
 	}
 	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", "ObjFSDispatcher.cpp");
 }
-GameObjectContext::ObjFSDispatcher::~ObjFSDispatcher()
+GameObjectContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
 {
 }
-GameObjectContext::FrontlineSystems* GameObjectContext::ObjFSDispatcher::Dispatch(AgentKey key_)
+GameObjectContext::FrontlineSystems* GameObjectContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystems[simpleFreeList.Distribute()].get();
 }
@@ -24565,16 +24874,16 @@ GameObjectContext::FrontlineSystems* GameObjectContext::ObjFSDispatcher::Dispatc
 #include "../GameObjectContext.h"
 //外部
 #include "SimpleFreeList/SimpleFreeList.h"
-class GameObjectContext::ObjFSDispatcher
+class GameObjectContext::FrontlineSystemsDispatcher
 {
 public:
-	ObjFSDispatcher
+	FrontlineSystemsDispatcher
 	(
 		NexusFieldProof proof_, 
 		GameObjectCreator& gameObjectCreator_,
 		GameObjSetupper& gameObjSetupper_
 	);
-	~ObjFSDispatcher();
+	~FrontlineSystemsDispatcher();
 	FrontlineSystems* Dispatch(AgentKey key_);
 private:
 	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystems;
@@ -29607,7 +29916,8 @@ public:
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
-		InputContextDiplomat& inputContextDiplomat_
+		InputContextDiplomat& inputContextDiplomat_,
+		FrameContextDiplomat& frameContextDiplomat_
 	)
 	{
 		scenePipeline.CreateScene<SceneType>
@@ -29618,7 +29928,8 @@ public:
 			modelContextDiplomat_,
 			gameObjectContextDiplomat_,
 			materialContextDiplomat_,
-			inputContextDiplomat_
+			inputContextDiplomat_,
+			frameContextDiplomat_
 		);
 	}
 private:
@@ -29773,7 +30084,8 @@ public:
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
-		InputContextDiplomat& inputContextDiplomat_
+		InputContextDiplomat& inputContextDiplomat_,
+		FrameContextDiplomat& frameContextDiplomat_
 	)
 	{
 		SceneCreator sceneCreator;
@@ -29786,7 +30098,8 @@ public:
 			modelContextDiplomat_,
 			gameObjectContextDiplomat_,
 			materialContextDiplomat_,
-			inputContextDiplomat_
+			inputContextDiplomat_,
+			frameContextDiplomat_
 		);
 		ImportScene(std::move(scene), sceneName_);
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
@@ -30230,6 +30543,9 @@ private:
 #include "../../../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
 #include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
 #include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputAgentLicences.h"
+#include "../../../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
+#include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+#include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgentLicences.h"
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {
 	return SceneConfigLoder::Load(sceneName_);
@@ -30264,6 +30580,12 @@ InputContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Input
 	auto& agent = diplomat_.Access<InputContext::ExecutionAgent>();
 	return agent.DispatchFrontlineSystems(InputContext::ExecutionAgent::SceneContextProof{});
 }
+template<>
+FrameContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(FrameContextDiplomat& diplomat_)
+{
+	auto& agent = diplomat_.Access<FrameContext::ExecutionAgent>();
+	return agent.DispatchFrontlineSystems(FrameContext::ExecutionAgent::SceneContextProof{});
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.h ===
@@ -30288,19 +30610,24 @@ public:
 		ModelContextDiplomat& modelContextDiplomat_,
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
-		InputContextDiplomat& inputContextDiplomat_
+		InputContextDiplomat& inputContextDiplomat_,
+		FrameContextDiplomat& frameContextDiplomat_
 	)
 	{
 		auto sceneUnique = std::make_unique<SceneType>(SceneBehavior::InstancingLicense{});
 		//他コンテキストのシステムをセット
 		sceneUnique->SetSystems
 		(
-			ReceiveSystems<CameraContext::FrontlineSystems>(cameraContextDiplomat_),
-			ReceiveSystems<ModelContext::FrontlineSystems>(modelContextDiplomat_),
-			ReceiveSystems<GameObjectContext::FrontlineSystems>(gameObjectContextDiplomat_),
-			ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_),
-			sceneFrontlineSystems_,
-			ReceiveSystems<InputContext::FrontlineSystems>(inputContextDiplomat_)
+			std::make_tuple
+			(
+				ReceiveSystems<CameraContext::FrontlineSystems>(cameraContextDiplomat_),
+				ReceiveSystems<ModelContext::FrontlineSystems>(modelContextDiplomat_),
+				ReceiveSystems<GameObjectContext::FrontlineSystems>(gameObjectContextDiplomat_),
+				ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_),
+				sceneFrontlineSystems_,
+				ReceiveSystems<InputContext::FrontlineSystems>(inputContextDiplomat_),
+				ReceiveSystems<FrameContext::FrontlineSystems>(frameContextDiplomat_)
+			)
 		);
 		//プリセットカメラを備え付ける
 		sceneUnique->CreatePresetCamera();
@@ -30332,6 +30659,8 @@ template<>
 MaterialContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(MaterialContextDiplomat& diplomat_);
 template<>
 InputContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(InputContextDiplomat& diplomat_);
+template<>
+FrameContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(FrameContextDiplomat& diplomat_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.cpp ===
@@ -30483,14 +30812,14 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	//まずは全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 	//ゲームオブジェクトの更新
-	objSystems->UpdateObjController
+	GetSystem<GameObjectContext::FrontlineSystems>()->UpdateObjController
 	(
 		runtimeInterface,
 		debugInterface,
 		debugContextDiplomat_
 	);
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = cameraSystems->RunCameraController
+	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->RunCameraController
 	(
 		runtimeInterface, 
 		debugInterface,
@@ -30499,7 +30828,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();
 	//入力システムの更新処理
-	inputSystems->Update();
+	GetSystem<InputContext::FrontlineSystems>()->Update();
 	//Staticののこりバッチング回数を1減らす
 	output->leftStaticBatchingCnt--;
 }
@@ -30514,11 +30843,11 @@ void SceneBehavior::DeleteInitInterface()
 }
 void SceneBehavior::SeparateModels()
 {
-	modelSystems->SeparateModels();
+	GetSystem<ModelContext::FrontlineSystems>()->SeparateModels();
 }
 void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 {
-	objSystems->InitAllGameObj
+	GetSystem<GameObjectContext::FrontlineSystems>()->InitAllGameObj
 	(
 		sceneName_,
 		std::make_tuple
@@ -30530,90 +30859,87 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 	);
 	DeleteInitInterface();
 }
-void SceneBehavior::SetSystems
-(
-	CameraContext::FrontlineSystems* cameraSystems_,
-	ModelContext::FrontlineSystems* modelSystems_,
-	GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-	MaterialContext::FrontlineSystems* materialSystems_,
-	SceneContext::FrontlineSystems* sceneSystems_,
-	InputContext::FrontlineSystems* inputSystems_
-)
+void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 {
+	sceneSystems = sceneSystems_; 
+	auto* cameraSystems		= GetSystem<CameraContext::FrontlineSystems>();
+	auto* objSystems		= GetSystem<GameObjectContext::FrontlineSystems>();
+	auto* modelSystems		= GetSystem<ModelContext::FrontlineSystems>();
+	auto* materialSystems	= GetSystem<MaterialContext::FrontlineSystems>();
+	auto* inputSystems		= GetSystem<InputContext::FrontlineSystems>();
+	auto* sceneFrontlineSystems		= GetSystem<SceneContext::FrontlineSystems>();
+	auto* frameSystems		= GetSystem<FrameContext::FrontlineSystems>();
 #ifdef _DEBUG
 	ErrorMessageOutput::Assert::DetectError
 	(
-		cameraSystems_ ,
+		cameraSystems,
 		"カメラシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 	ErrorMessageOutput::Assert::DetectError
 	(
-		modelSystems_,
+		modelSystems,
 		"モデルシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 	ErrorMessageOutput::Assert::DetectError
 	(
-		objFrontlineSystems_,
+		objSystems,
 		"オブジェシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 	ErrorMessageOutput::Assert::DetectError
 	(
-		materialSystems_,
+		materialSystems,
 		"マテリアルシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 	ErrorMessageOutput::Assert::DetectError
 	(
-		sceneSystems_,
+		sceneFrontlineSystems,
 		"シーンシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 	ErrorMessageOutput::Assert::DetectError
 	(
-		inputSystems_,
+		inputSystems,
 		"インプットシステムがぬるです(エンジンのせい)",
 		fileName
 	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		frameSystems,
+		"フレームシステムがぬるです(エンジンのせい)",
+		fileName
+	);
 #endif // _DEBUG
-	cameraSystems = cameraSystems_;
-	modelSystems = modelSystems_;
-	objSystems = objFrontlineSystems_;
-	materialSystems = materialSystems_;
-	sceneSystems = sceneSystems_;
-	inputSystems = inputSystems_;
-	//ヌルチェック重複は偽りの注意のせい
 	//シーン出力ようにモデルコンテナのアドレスを格納
-	if(modelSystems) output->modelContainer = modelSystems->WatchModelContainer();
+	output->modelContainer = modelSystems->WatchModelContainer();
 	//初期化用のインターフェースの作成
-	if (cameraSystems && modelSystems && objSystems && materialSystems)
-	{
-		std::get<std::unique_ptr<SceneInitInterface>>(interfaces) = 
-		std::make_unique<SceneInitInterface>
-		(
-			*cameraSystems, 
-			*modelSystems,
-			*objSystems,
-			*materialSystems
-		);
-		Logger::Log("Instantiate: SceneInitInterface", fileName);
-		std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
-		std::make_unique<SceneRuntimeInterface>
-		(
-			*cameraSystems,
-			*objSystems,
-			*sceneSystems,
-			*inputSystems
-		);
-		Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
-		std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
-			std::make_unique<SceneDebugInterface>();
-		Logger::Log("Instantiate: SceneDebugInterface", fileName);
-		//全描画対象のマテリアルバッチング用データのアドレスを渡す
-		output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
-	}
+	std::get<std::unique_ptr<SceneInitInterface>>(interfaces) =
+	std::make_unique<SceneInitInterface>
+	(
+		*cameraSystems,
+		*modelSystems,
+		*objSystems,
+		*materialSystems
+	);
+	Logger::Log("Instantiate: SceneInitInterface", fileName);
+	std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
+	std::make_unique<SceneRuntimeInterface>
+	(
+		*cameraSystems,
+		*objSystems,
+		*sceneFrontlineSystems,
+		*inputSystems,
+		*frameSystems
+	);
+	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
+	std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
+		std::make_unique<SceneDebugInterface>();
+	Logger::Log("Instantiate: SceneDebugInterface", fileName);
+	//全描画対象のマテリアルバッチング用データのアドレスを渡す
+	output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
 }
 void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 {
@@ -30634,7 +30960,8 @@ void SceneBehavior::ResetAllTransformFrameFlags()
 	//トランスフォームの更新フラグをリセットする
 	//まずはdynamicに分類されている者どもから
 	//ゲームオブジェクトはそもそもDynamic_Static存在しない
-	objSystems->ResetObjTransformFrameFlag();
+	GetSystem<GameObjectContext::FrontlineSystems>()->ResetObjTransformFrameFlag();
+	auto* modelSystems = GetSystem<ModelContext::FrontlineSystems>();
 	modelSystems->ResetModelTransformFrameFlag<Model::MeshUpdateType::kDynamic>();
 	//オブジェ配置シーンのように静的オブジェクトを常に更新したい場合があるので分岐
 	if (!sceneConfig->alwaysUpdateStatic)
@@ -30651,6 +30978,7 @@ void SceneBehavior::ResetAllTransformFrameFlags()
 }
 void SceneBehavior::UpdateTransform()
 {
+	auto* modelSystems = GetSystem<ModelContext::FrontlineSystems>();
 	//ダイナミックに分類されているものたちの更新処理を呼ぶ
 	modelSystems->UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
 	//スタティックに分類されている者たちの更新処理
@@ -30671,14 +30999,12 @@ void SceneBehavior::UpdateTransform()
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneBehavior.h ===
 ========================================
 #pragma once
+#include "SceneSystems.h"
 #include "AllSceneInterfaceFwd.h"
 #include "../SceneContext.h"
 //外部
 #include "../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
-#include "../../../LowerLayer/Resource/Model/ModelContext.h"
-#include "../../../LowerLayer/Resource/Material/MaterialContext.h"
-#include "../../../LowerLayer/Platform/InputContext/InputContext.h"
 class SceneBehavior
 {
 	//おおざっぱだが必要な情報のみ開示したいのでフレンド登録
@@ -30697,7 +31023,7 @@ protected:
 	template<typename ObjType>
 	ObjType* CreateObj(std::string const& name_)
 	{
-		return objSystems->CreateObj<ObjType>(name_);
+		return GetSystem<GameObjectContext::FrontlineSystems>()->CreateObj<ObjType>(name_);
 	}
 	//カメラの作成＆登録。同じくアドレスを返す
 	template<StructuredBufferCameraData::SocketTag dstSocket, typename CameraType>
@@ -30707,7 +31033,7 @@ protected:
 		std::string const& name_
 	)
 	{
-		return cameraSystems->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
+		return GetSystem<CameraContext::FrontlineSystems>()->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
 	}
 private:
 	//ここの中でゲームオブジェクトの生成などの処理を書く。シーンが切り替わっても一発しか呼びません。
@@ -30715,15 +31041,7 @@ private:
 	//シーンのInit()の後に一括で一度だけ呼ばれる
 	void SeparateModels();
 	//シーンクリエイターがインスタンス化後に呼び出す
-	void SetSystems
-	(
-		CameraContext::FrontlineSystems* cameraSystems_,
-		ModelContext::FrontlineSystems* modelSystems_,
-		GameObjectContext::FrontlineSystems* objFrontlineSystems_,
-		MaterialContext::FrontlineSystems* materialSystems_,
-		SceneContext::FrontlineSystems* sceneSystems_,
-		InputContext::FrontlineSystems* inputSystems_
-	);
+	void SetSystems(SceneSystems sceneSystems_);
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
 	void InitAllGameObj(std::string const& sceneName_);
 	//シーンクリエイターがプリセットカメラを備え付ける
@@ -30740,13 +31058,13 @@ private:
 	void ResetAllTransformFrameFlags();
 	//ゲームオブジェクト以外のトランスフォームの更新をする
 	void UpdateTransform();
-	//他コンテキストのシステム
-	CameraContext::FrontlineSystems* cameraSystems = nullptr;
-	ModelContext::FrontlineSystems* modelSystems = nullptr;
-	GameObjectContext::FrontlineSystems* objSystems = nullptr;
-	MaterialContext::FrontlineSystems* materialSystems = nullptr;
-	SceneContext::FrontlineSystems* sceneSystems = nullptr;
-	InputContext::FrontlineSystems* inputSystems = nullptr;
+	template<typename T>
+	auto* GetSystem()
+	{
+		return std::get<T*>(sceneSystems);
+	}
+	//他コンテキストのシステム群
+	SceneSystems sceneSystems;
 	//シーンの出力物
 	std::unique_ptr<Output> output;
 	//シーンの設定
@@ -30760,6 +31078,30 @@ private:
 	friend class SceneContext::SceneCreator;
 	explicit InstancingLicense() = default;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneSystems.h ===
+========================================
+#pragma once
+#include "../SceneContext.h"
+//外部
+#include "../../GameObject/GameObjectContext.h"
+#include "../../../LowerLayer/Resource/Camera/CameraContext.h"
+#include "../../../LowerLayer/Resource/Model/ModelContext.h"
+#include "../../../LowerLayer/Resource/Material/MaterialContext.h"
+#include "../../../LowerLayer/Platform/InputContext/InputContext.h"
+#include "../../../LowerLayer/Platform/FrameContext/FrameContext.h"
+//シーンで使用する、他コンテキスの機能で構成されるシステム群
+using SceneSystems = std::tuple
+<
+	CameraContext::FrontlineSystems*,
+	ModelContext::FrontlineSystems*,
+	GameObjectContext::FrontlineSystems*,
+	MaterialContext::FrontlineSystems*,
+	SceneContext::FrontlineSystems*,
+	InputContext::FrontlineSystems*,
+	FrameContext::FrontlineSystems*
+>;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneConfig\SceneConfig.h ===
@@ -31062,6 +31404,7 @@ struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
 //外部
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 #include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
 namespace
 {
 	auto const fileName = "SceneRuntimeInterface.cpp";
@@ -31071,7 +31414,8 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	CameraContext::FrontlineSystems& cameraSystems_,
 	GameObjectContext::FrontlineSystems& gameObjSystems_,
 	SceneContext::FrontlineSystems& sceneSystems_,
-	InputContext::FrontlineSystems& inputSystems_
+	InputContext::FrontlineSystems& inputSystems_,
+	FrameContext::FrontlineSystems& frameSystems_
 )
 {
 	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
@@ -31086,6 +31430,13 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	std::get<std::unique_ptr<SceneRuntimeInterface::Input>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Input>(inputSystems_);
 	Logger::Log("Instantiate: InputRuntimeInterface", fileName);
+	std::get<std::unique_ptr<SceneRuntimeInterface::Frame>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Frame>(frameSystems_);
+	Logger::Log("Instantiate: FrameRuntimeInterface", fileName);
+}
+SceneRuntimeInterface::Frame::Frame(FrameContext::FrontlineSystems& frameSystems_)
+	:frameSystems(frameSystems_)
+{
 }
 SceneRuntimeInterface::Input::Input(InputContext::FrontlineSystems& inputSystems_)
 	:inputSystems(inputSystems_)
@@ -31149,6 +31500,7 @@ float SceneRuntimeInterface::Input::PadTrigger<InputTag::Dir::kRight>(UINT padIn
 #include "../../../../GameObject/GameObjectContext.h"
 #include "../../../../../LowerLayer/Platform/InputContext/InputContext.h"
 #include "../../../../../LowerLayer/Platform/InputContext/Runtime/InputInterface/GamePad/PadButton.h"
+#include "../../../../../LowerLayer/Platform/FrameContext/FrameContext.h"
 #include "../../../../../Math/Vector/Vector2.h"
 class GameObjectBehavior;
 class SceneRuntimeInterface
@@ -31159,14 +31511,16 @@ public:
 		kGameObject,
 		kCamera,
 		kScene,
-		kInput
+		kInput,
+		kFrame
 	};
 	SceneRuntimeInterface
 	(
 		CameraContext::FrontlineSystems& cameraSystems_,
 		GameObjectContext::FrontlineSystems& gameObjSystems_,
 		SceneContext::FrontlineSystems& sceneSystems_,
-		InputContext::FrontlineSystems& inputSystems_
+		InputContext::FrontlineSystems& inputSystems_,
+		FrameContext::FrontlineSystems& frameSystems_
 	);
 	template<SystemTag tag>
 	auto& RefSystem()
@@ -31174,6 +31528,13 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
+	class Frame
+	{
+	public:
+		Frame(FrameContext::FrontlineSystems& frameSystems_);
+	private:
+		FrameContext::FrontlineSystems& frameSystems;
+	};
 	class Input
 	{
 	public:
@@ -31230,7 +31591,8 @@ private:
 		std::unique_ptr<Camera>,
 		std::unique_ptr<GameObject>,
 		std::unique_ptr<Scene>,
-		std::unique_ptr<Input>
+		std::unique_ptr<Input>,
+		std::unique_ptr<Frame>
 	> systems;
 };
 template<>
@@ -31252,6 +31614,11 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kInput>
 {
 	using ClassType = Input;
+};
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kFrame>
+{
+	using ClassType = Frame;
 };
 
 ========================================
@@ -31430,6 +31797,7 @@ public:
 		else if constexpr (std::is_same_v<ContextType, GameObjectContext>)	return *gameObjectContext;
 		else if constexpr (std::is_same_v<ContextType, MaterialContext>)	return *materialContext;
 		else if constexpr (std::is_same_v<ContextType, InputContext>)		return *inputContext;
+		else if constexpr (std::is_same_v<ContextType, FrameContext>)		return *frameContext;
 	}
 private:
 	//初期化・生成順序
@@ -32502,6 +32870,118 @@ namespace Comparison
 }
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Counter\Counter.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "Counter.h"
+Counter::Counter(Type type_,bool doRestart_)
+	:type(type_)
+{
+	doRestart_ ? Restart() : Finish();
+}
+void Counter::SetTime(float time_)
+{
+	ErrorMessageOutput::Assert::DetectError
+	(
+		time_ > 0.0f,
+		"time_を0より大きくしてくれ",
+		"Counter.cpp"
+	);
+	inv_Time = 1.0f / time_;
+}
+void Counter::Finish()
+{
+	counter = type == Type::kAdd ? 1.0f : 0.0f;
+}
+void Counter::Restart()
+{
+	//カウント値をリセットする
+	counter = float(type);
+}
+void Counter::Add(float deltaTime_)
+{
+	if (counter < 1.0f)
+	{
+		counter += inv_Time * deltaTime_ * counterScale;
+		counter = Comparison::Min(counter, 1.0f);
+	}
+}
+void Counter::Substract(float deltaTime_)
+{
+	if (counter > 0.0f)
+	{
+		counter -= inv_Time * deltaTime_ * counterScale;
+		counter = Comparison::Max(counter, 0.0f);
+	}
+}
+void Counter::Count(float deltaTime_)
+{
+	if (type == Type::kAdd) Add(deltaTime_);
+	else Substract(deltaTime_);
+}
+void Counter::ScaleCounter(float scale_)
+{
+#ifdef _DEBUG
+	ErrorMessageOutput::Assert::DetectError
+	(
+		scale_ >= 0.0f,
+		"scale_をマイナスにしないでくれ",
+		"Counter.cpp"
+	);
+#endif // _DEBUG
+	counterScale = scale_;
+}
+bool Counter::IsEnd()const
+{
+	if (type == Type::kAdd)
+	{
+		if (counter >= 1.0f)
+		{
+			return true;
+		}
+	}
+	else
+	{
+		if (counter <= 0.0f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Counter\Counter.h ===
+========================================
+#pragma once
+class Counter
+{
+public:
+	enum class Type
+	{
+		kAdd,
+		kSubstract
+	};
+	Counter(Type type_, bool doRestart_);
+	void Count(float deltaTime_);
+	//カウントのスケール値を変える
+	void ScaleCounter(float scale_);
+	//終わりを告げる
+	bool IsEnd()const;
+	void Restart();
+	void Finish();
+	void SetTime(float time_);
+private:
+	void Add(float deltaTime_);
+	void Substract(float deltaTime_);
+	float inv_Time = 1.0f;
+	float counter = 0.0f;
+	//通常のカウントをスケーリングしたいとき
+	float counterScale = 1.0f;
+	Type type = Type::kAdd;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\KeyPackager\KeyPackager.h ===
 ========================================
 #pragma once
@@ -33170,5 +33650,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 668
-Effective Lines  : 24639
+Total Files      : 680
+Effective Lines  : 24999

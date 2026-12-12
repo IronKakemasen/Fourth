@@ -7,6 +7,8 @@
 
 #include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
 
+#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
+
 namespace
 {
 	auto const fileName = "SceneRuntimeInterface.cpp";
@@ -17,7 +19,8 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	CameraContext::FrontlineSystems& cameraSystems_,
 	GameObjectContext::FrontlineSystems& gameObjSystems_,
 	SceneContext::FrontlineSystems& sceneSystems_,
-	InputContext::FrontlineSystems& inputSystems_
+	InputContext::FrontlineSystems& inputSystems_,
+	FrameContext::FrontlineSystems& frameSystems_
 )
 {
 	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
@@ -36,7 +39,18 @@ SceneRuntimeInterface::SceneRuntimeInterface
 		std::make_unique<SceneRuntimeInterface::Input>(inputSystems_);
 	Logger::Log("Instantiate: InputRuntimeInterface", fileName);
 
+	std::get<std::unique_ptr<SceneRuntimeInterface::Frame>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Frame>(frameSystems_);
+	Logger::Log("Instantiate: FrameRuntimeInterface", fileName);
+
 }
+
+SceneRuntimeInterface::Frame::Frame(FrameContext::FrontlineSystems& frameSystems_)
+	:frameSystems(frameSystems_)
+{
+
+}
+
 
 SceneRuntimeInterface::Input::Input(InputContext::FrontlineSystems& inputSystems_)
 	:inputSystems(inputSystems_)

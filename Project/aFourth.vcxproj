@@ -104,6 +104,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\Utility\Counter\Counter.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\GamePad.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneDebugger.cpp" />
@@ -522,6 +523,7 @@
     <ClInclude Include="Assets\Shared\StructuredBufferCameraData.h" />
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
+    <ClInclude Include="Engine\Utility\Counter\Counter.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgentLicences.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputAgentLicences.h" />

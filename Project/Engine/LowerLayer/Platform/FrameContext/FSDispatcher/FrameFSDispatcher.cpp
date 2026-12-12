@@ -4,7 +4,7 @@
 
 namespace
 {
-	std::string const fileName = "CameraFSDispatcher.cpp";
+	std::string const fileName = "FrameFSDispatcher.cpp";
 }
 
 FrameContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldProof proof_, FrameController& frameController_)
