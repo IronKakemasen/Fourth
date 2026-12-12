@@ -103,6 +103,9 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 
 void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 {
+
+	sceneSystems = sceneSystems_; 
+
 	auto* cameraSystems		= GetSystem<CameraContext::FrontlineSystems>();
 	auto* objSystems		= GetSystem<GameObjectContext::FrontlineSystems>();
 	auto* modelSystems		= GetSystem<ModelContext::FrontlineSystems>();
@@ -165,10 +168,9 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 
 #endif // _DEBUG
 
-	sceneSystems = sceneSystems_;
 
 	//シーン出力ようにモデルコンテナのアドレスを格納
-	output->modelContainer = GetSystem<ModelContext::FrontlineSystems>()->WatchModelContainer();
+	output->modelContainer = modelSystems->WatchModelContainer();
 
 	//初期化用のインターフェースの作成
 	std::get<std::unique_ptr<SceneInitInterface>>(interfaces) =
@@ -187,7 +189,8 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 		*cameraSystems,
 		*objSystems,
 		*sceneFrontlineSystems,
-		*inputSystems
+		*inputSystems,
+		*frameSystems
 	);
 	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 
@@ -197,8 +200,7 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 
 
 	//全描画対象のマテリアルバッチング用データのアドレスを渡す
-	output->materialBatchFormatsPtr = 
-		&GetSystem<MaterialContext::FrontlineSystems>()->RefMaterialBatchFormatsArr();
+	output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
 }
 
 void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)

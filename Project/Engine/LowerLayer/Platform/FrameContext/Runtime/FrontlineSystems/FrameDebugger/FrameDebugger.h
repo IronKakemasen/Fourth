@@ -9,6 +9,7 @@ public:
 
 	FrameDebugger(NexusFieldProof proof_);
 
+	
 
 private:
 
