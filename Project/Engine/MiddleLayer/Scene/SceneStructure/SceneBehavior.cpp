@@ -215,6 +215,9 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 
 void SceneBehavior::CreatePresetCamera()
 {
+	//リリース以外はデバッグカメラを生成しておく
+#ifndef NDEBUG
+
 	CameraDesc desc;
 	desc.pos = { 0,5,-3 };
 	desc.lookDir = { 0.0f,-0.75f,1.0f };
@@ -222,6 +225,9 @@ void SceneBehavior::CreatePresetCamera()
 	//各シーンに1つは存在するデバッグカメラを作成
 	//Mainソケットに接続しておく
 	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
+
+#endif // !NDEBUG
+
 }
 
 void SceneBehavior::ResetAllTransformFrameFlags()
@@ -281,9 +287,12 @@ void SceneBehavior::Reset()
 	);
 
 	//全てのカメラのリセットを呼ぶ
-
 	GetSystem<CameraContext::FrontlineSystems>()->ResetAllCamera
 	(
 		runtimeInterface
 	);
+
+	//frameContext側のリセットを呼ぶ
+	GetSystem<FrameContext::FrontlineSystems>()->Reset();
+
 }

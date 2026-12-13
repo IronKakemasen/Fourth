@@ -39,6 +39,8 @@ public:
 
 	//デバッグ用
 	void Debug();
+	//リセットボタンが押されたら
+	void Reset();
 
 private:
 

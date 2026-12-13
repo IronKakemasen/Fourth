@@ -12302,6 +12302,11 @@ void FrameContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDi
 	//パフォーマンスの表示など
 	frameDebugger->Update(*frameRateScaler, frameController, debugContextDiplomat_);
 }
+void FrameContext::FrontlineSystems::Reset()
+{
+	frameRateScaler->Reset();
+	Logger::ConsoleLog<Logger::kInfo>("Reset FrameRateScaler");
+}
 void FrameContext::FrontlineSystems::SetTimeScale(float scale_)
 {
 	frameRateScaler->SetTimeScale(scale_);
@@ -12365,6 +12370,7 @@ public:
 	);
 	~FrontlineSystems();
 	void Update(DebugContextDiplomat& debugContextDiplomat_);
+	void Reset();
 	template<Status status>
 	void ToggleStatus();
 	void SetTimeScale(float scale_);
@@ -12722,6 +12728,15 @@ void FrameContext::FrontlineSystems::FrameRateScaler::Debug()
 {
 	ImGuiInterface::Slider("##timeScale", timeScale, 0.0f, 1.0f);
 }
+void FrameContext::FrontlineSystems::FrameRateScaler::Reset()
+{
+	timeScale = 1.0f;
+	timedScalingCounter->Finish();
+	stepRequested = false;
+#ifndef NDEBUG
+	status = Status::kPause;
+#endif // !NDEBUG
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h ===
@@ -12754,6 +12769,8 @@ public:
 	bool IsPaused()const;
 	//デバッグ用
 	void Debug();
+	//リセットボタンが押されたら
+	void Reset();
 private:
 	//コマ送りのときに進める1フレームの時間(秒)
 	static constexpr float kStepDeltaTime = 1.0f / 60.0f;
@@ -14960,6 +14977,8 @@ private:
 	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
 	//継承先カメラの固有のデバッグ表記
 	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
+	//カメラのリセット。シーン切り替えの時などに呼ばれます
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
 	//一括で誰かが呼びます
 	void UpdateMatrices();
 	//カメラクラスを作成できる者を制限するための初期化関数
@@ -15451,6 +15470,9 @@ void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
 	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 }
+void DefaultDebugCamera::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\PresetCameras\DefaultDebugCamera\DefaultDebugCamera.h ===
@@ -15465,6 +15487,8 @@ public:
 	virtual void Update(SceneRuntimeInterface& runtimeInterface_)override;
 	//ここで書いたデバッグUIはインスペクターウィンドウで表示される
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
+	//カメラのリセット。シーン切り替えの時などに呼ばれます
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_)override;
 };
 
 ========================================
@@ -15494,14 +15518,14 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::UpdateCameraController
 (
 	SceneRuntimeInterface& runtimeInterface_,
 	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	return cameraController->Update(*cameraLibrary, runtimeInterface_, debugInterface_,debugContextDiplomat_);
+	return cameraController->RunSockedCamera(*cameraLibrary, runtimeInterface_, debugInterface_,debugContextDiplomat_);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -15519,6 +15543,10 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 	);
 #endif // _DEBUG
 	cameraController->Connect<socket>(dstCamera);
+}
+void CameraContext::FrontlineSystems::ResetAllCamera(SceneRuntimeInterface& runtimeInterface_)
+{
+	cameraController->ResetAllCamera(*cameraLibrary, runtimeInterface_);
 }
 template
 void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>(std::string const& name_);
@@ -15576,12 +15604,14 @@ public:
 	}
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* RunCameraController
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* UpdateCameraController
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
+	//全てのカメラのリセットを呼ぶ
+	void ResetAllCamera(SceneRuntimeInterface& runtimeInterface_);
 private:
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
 	//明示的実体化必要
@@ -15598,6 +15628,7 @@ private:
 #include "PreCompileHeader.h"
 #include "CameraController.h"
 #include "CameraDebugger/CameraDebugger.h"
+#include "../CameraLibrary/CameraLibrary.h"
 CameraContext::FrontlineSystems::CameraController::CameraController(NexusFieldProof proof_)
 {
 	cameraDebugger = std::make_unique<CameraDebugger>(proof_);
@@ -15606,7 +15637,7 @@ CameraContext::FrontlineSystems::CameraController::CameraController(NexusFieldPr
 CameraContext::FrontlineSystems::CameraController::~CameraController()
 {
 }
-std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunSockedCamera
 (
 	CameraLibrary& cameraLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
@@ -15618,6 +15649,19 @@ std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Came
 	cameraDebugger->Update(socketedCameraMap, cameraLibrary_, debugInterface_,debugContextDiplomat_);
 	//カメラの更新処理を呼び、接続中のカメラのポインタ群を返す
 	return RunAllCamera(runtimeInterface_);
+}
+void CameraContext::FrontlineSystems::CameraController::ResetAllCamera
+(
+	CameraLibrary& cameraLibrary_,
+	SceneRuntimeInterface& runtimeInterface_
+)
+{
+	auto& cameraMap = cameraLibrary_.RefCameraLibrary();
+	for (auto& [name, camera] : cameraMap)
+	{
+		camera->Reset(runtimeInterface_);
+	}
+	Logger::ConsoleLog<Logger::kInfo>("Reset All Camera");
 }
 std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera
 (
@@ -15646,12 +15690,19 @@ public:
 	~CameraController();
 	//主に、カメラソケットに接続されているカメラの更新処理を呼ぶ。
 	//カメラソケットに接続されているカメラ群を返す
-	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Update
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* RunSockedCamera
 	(
 		CameraLibrary& cameraLibrary_,
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
+	);
+	//全てのカメラのリセットを呼ぶ
+	//シーン切り替えの時に
+	void ResetAllCamera
+	(
+		CameraLibrary& cameraLibrary_,
+		SceneRuntimeInterface& runtimeInterface_
 	);
 	//ソケットに接続するカメラを接続する
 	template<StructuredBufferCameraData::SocketTag dstSocket>
@@ -30462,6 +30513,10 @@ private:
 #include "SceneController.h"
 #include "../SceneLibrary/SceneLibrary.h"
 #include "SceneDebugger/SceneDebugger.h"
+namespace
+{
+	auto const fileName = "SceneController.cpp";
+}
 SceneContext::ScenePipeline::SceneController::SceneController
 (
 	NexusFieldProof proof_,
@@ -30469,7 +30524,7 @@ SceneContext::ScenePipeline::SceneController::SceneController
 ):sceneLib(sceneLib_)
 {
 	sceneDebugger = std::make_unique<SceneDebugger>(proof_);
-	Logger::Log("Instantiate: SceneDebugger", "SceneController.cpp");
+	Logger::Log("Instantiate: SceneDebugger", fileName);
 }
 SceneContext::ScenePipeline::SceneController::~SceneController()
 {
@@ -30496,6 +30551,12 @@ void SceneContext::ScenePipeline::SceneController::ChangeScene()
 	//移行するシーン名が空ならリターン
 	if (nextSceneName.size() == 0) return;
 	curScene = sceneLib.Export(nextSceneName);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		curScene,
+		nextSceneName + "で検索したシーンがぬるです",
+		fileName
+	);
 	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + nextSceneName);
 	//切り替えた先のシーンのリセットを呼ぶ
 	curScene->Reset();
@@ -31182,7 +31243,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 		debugContextDiplomat_
 	);
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->RunCameraController
+	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->UpdateCameraController
 	(
 		runtimeInterface, 
 		debugInterface,
@@ -31312,12 +31373,15 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 }
 void SceneBehavior::CreatePresetCamera()
 {
+	//リリース以外はデバッグカメラを生成しておく
+#ifndef NDEBUG
 	CameraDesc desc;
 	desc.pos = { 0,5,-3 };
 	desc.lookDir = { 0.0f,-0.75f,1.0f };
 	//各シーンに1つは存在するデバッグカメラを作成
 	//Mainソケットに接続しておく
 	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
+#endif // !NDEBUG
 }
 void SceneBehavior::ResetAllTransformFrameFlags()
 {
@@ -31360,11 +31424,19 @@ void SceneBehavior::UpdateTransform()
 }
 void SceneBehavior::Reset()
 {
+	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
 	//全てのゲームオブジェクトのリセットを呼ぶ
 	GetSystem<GameObjectContext::FrontlineSystems>()->ResetObjController
 	(
-		*std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces)
+		runtimeInterface
 	);
+	//全てのカメラのリセットを呼ぶ
+	GetSystem<CameraContext::FrontlineSystems>()->ResetAllCamera
+	(
+		runtimeInterface
+	);
+	//frameContext側のリセットを呼ぶ
+	GetSystem<FrameContext::FrontlineSystems>()->Reset();
 }
 
 ========================================
@@ -34056,4 +34128,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 685
-Effective Lines  : 25312
+Effective Lines  : 25370

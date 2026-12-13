@@ -27,6 +27,7 @@ public:
 	~FrontlineSystems();
 
 	void Update(DebugContextDiplomat& debugContextDiplomat_);
+	void Reset();
 
 	template<Status status>
 	void ToggleStatus();

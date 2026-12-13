@@ -267,9 +267,10 @@ void FrameButtons::Render()
     // -------------------------
     if (Button("##Play", 0, state == State::Playing))
     {
+        if (state != State::Playing) Logger::ConsoleLog<Logger::kSystemLike>("Start");
+
         state = State::Playing;
         stepRequested = false;
-        Logger::ConsoleLog<Logger::kSystemLike>("Startin!!!");
     }
 
     ImGui::SameLine();
@@ -279,8 +280,9 @@ void FrameButtons::Render()
     // -------------------------
     if (Button("##Pause", 1, state == State::Paused))
     {
+        if(state != State::Paused) Logger::ConsoleLog<Logger::kSystemLike>("Paused");
+
         state = State::Paused;
-        Logger::ConsoleLog<Logger::kSystemLike>("Paused");
     }
 
     // -------------------------

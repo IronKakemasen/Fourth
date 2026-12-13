@@ -32,8 +32,14 @@ void FrameContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDi
 
 	//パフォーマンスの表示など
 	frameDebugger->Update(*frameRateScaler, frameController, debugContextDiplomat_);
-
 }
+
+void FrameContext::FrontlineSystems::Reset()
+{
+	frameRateScaler->Reset();
+	Logger::ConsoleLog<Logger::kInfo>("Reset FrameRateScaler");
+}
+
 
 void FrameContext::FrontlineSystems::SetTimeScale(float scale_)
 {
