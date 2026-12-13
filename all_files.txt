@@ -10813,10 +10813,13 @@ int ImGuiInterface::ConvertAttachFlagsToImGuiStyle(WindowAttach flags_)
 {
 #ifndef NDEBUG
 	ImGuiWindowFlags flags{};
-	if ((int)flags_ & (int)WindowAttach::kAddMenuBar)	flags	|= ImGuiWindowFlags_MenuBar;
-	if ((int)flags_ & (int)WindowAttach::kNoMove)		flags	|= ImGuiWindowFlags_NoMove;
-	if ((int)flags_ & (int)WindowAttach::kNoCollapse)	flags	|= ImGuiWindowFlags_NoCollapse;
-	if ((int)flags_ & (int)WindowAttach::kNoResize)		flags	|= ImGuiWindowFlags_NoResize;
+	if ((int)flags_ & (int)WindowAttach::kAddMenuBar)	flags |= ImGuiWindowFlags_MenuBar;
+	if ((int)flags_ & (int)WindowAttach::kNoMove)		flags |= ImGuiWindowFlags_NoMove;
+	if ((int)flags_ & (int)WindowAttach::kNoCollapse)	flags |= ImGuiWindowFlags_NoCollapse;
+	if ((int)flags_ & (int)WindowAttach::kNoResize)		flags |= ImGuiWindowFlags_NoResize;
+	if ((int)flags_ & (int)WindowAttach::kNoTitleBar)	flags |= ImGuiWindowFlags_NoTitleBar;
+	if ((int)flags_ & (int)WindowAttach::kNoScrollbar)	flags |= ImGuiWindowFlags_NoScrollbar;
+	if ((int)flags_ & (int)WindowAttach::kAutoResize)	flags |= ImGuiWindowFlags_AlwaysAutoResize;
 	return flags;
 #else
 	return 0;
@@ -11339,11 +11342,14 @@ public:
 	ImGuiInterface() = delete;
 	enum class WindowAttach:UINT
 	{
-		kNone		= 0,
-		kAddMenuBar = 1 << 0,  
-		kNoCollapse = 1 << 1,  
-		kNoMove		= 1 << 2,  
-		kNoResize	= 1 << 3
+		kNone		 = 0,
+		kAddMenuBar  = 1 << 0,  
+		kNoCollapse  = 1 << 1,  
+		kNoMove		 = 1 << 2,  
+		kNoResize	 = 1 << 3,
+		kNoTitleBar  = 1 << 4,
+		kNoScrollbar = 1 << 5,
+		kAutoResize  = 1 << 6,
 	};
 	friend constexpr WindowAttach operator|(WindowAttach left_, WindowAttach right_)
 	{
@@ -11665,25 +11671,34 @@ struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBe
 ========================================
 #include "PreCompileHeader.h"
 #include "MiniWindow.h"
+//外部
+#include "../../../../../../External/AI/ImGui/FrameButtons.h"
+using namespace ProjectConfig::Debug;
 DebugContext::ImGuiDebugger::MiniWindow::MiniWindow(NexusFieldProof proof_)
+{
+	frameButtons = std::make_unique<FrameButtons>();
+	Logger::Log("Instantiate: frameButtons", "MiniWindow.cpp");
+}
+DebugContext::ImGuiDebugger::MiniWindow::~MiniWindow()
 {
 }
 bool DebugContext::ImGuiDebugger::MiniWindow::IsPlaying() const
 {
-	return frameButtons.IsPlaying();
+	return frameButtons->IsPlaying();
 }
 bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeStepRequest()
 {
-	return frameButtons.ConsumeStepRequest();
+	return frameButtons->ConsumeStepRequest();
 }
 bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeResetRequest()
 {
-	return frameButtons.ConsumeResetRequest();
+	return frameButtons->ConsumeResetRequest();
 }
 void DebugContext::ImGuiDebugger::MiniWindow::Show()
 {
 #ifndef NDEBUG
-	frameButtons.Render();
+    ImGuiInterface::Window window(kWindowName, kWindowAttach);
+	frameButtons->Render();
 #endif // !NDEBUG
 }
 
@@ -11692,12 +11707,13 @@ void DebugContext::ImGuiDebugger::MiniWindow::Show()
 ========================================
 #pragma once
 #include "../ImGuiDebugger.h"
-//外部
-#include "../../../../../../External/AI/ImGui/FrameButtons.h"
+#include "ImGuiInterface.h"
+class FrameButtons;
 class DebugContext::ImGuiDebugger::MiniWindow
 {
 public:
 	MiniWindow(NexusFieldProof proof_);
+	~MiniWindow();
 	void Show();
 	//再生中か
 	bool IsPlaying() const;
@@ -11705,9 +11721,15 @@ public:
 	bool ConsumeStepRequest();
 	//リセットボタンを押したかどうか
 	bool ConsumeResetRequest();
-private:
-	FrameButtons frameButtons;
+	//他クラスでミニウィンドウ設定の共有のため
 	static inline char const* kWindowName = "##MiniWindow";
+	static constexpr ImGuiInterface::WindowAttach kWindowAttach =
+		ImGuiInterface::WindowAttach::kNoResize   | 
+		ImGuiInterface::WindowAttach::kAutoResize | 
+		ImGuiInterface::WindowAttach::kNoTitleBar | 
+		ImGuiInterface::WindowAttach::kAutoResize;
+private:
+	std::unique_ptr<FrameButtons> frameButtons;
 };
 
 ========================================
@@ -12450,14 +12472,40 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp ===
 ========================================
 #include "FrameDebugger.h"
+#include "../FrameRateScaler/FrameRateScaler.h"
 //外部
 #include "../../../../../DebugSystem/DebugContextDiplomats.h"
+//外部
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/MiniWindow/MiniWindow.h"
 void FrameContext::FrontlineSystems::FrameDebugger::MiniWindow::ManuplateFPS
 (
 	FrameRateScaler& frameRateScaler_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	DebugContext::ExecutionAgent::RelatedMiniWindowProof proof;
+	//ミニウィンドウを開く
+	ImGuiInterface::Window window
+	(
+		DebugContext::ImGuiDebugger::MiniWindow::kWindowName,
+		DebugContext::ImGuiDebugger::MiniWindow::kWindowAttach
+	);
+	//再生・ストップを同期させる
+	if (debugAgent.IsPlaying(proof))
+	{
+		frameRateScaler_.ToggleStatus<FrameContext::FrontlineSystems::Status::kResume>();
+	}
+	else
+	{
+		frameRateScaler_.ToggleStatus<FrameContext::FrontlineSystems::Status::kPause>();
+		//ポーズ中にコマ送りボタンが押されたらそれも同期
+		if (debugAgent.ConsumeStepRequest(proof))
+		{
+			frameRateScaler_.Step();
+		}
+	}
+	frameRateScaler_.Debug();
 }
 
 ========================================
@@ -12583,6 +12631,8 @@ void FrameContext::FrontlineSystems::FrameDebugger::WorkspaceWindow::FPSMonitor:
 #include "PreCompileHeader.h"
 #include "FrameRateScaler.h"
 #include "../../FrameController/FrameController.h"
+//外部
+#include "ImGuiInterface.h"
 #include "Counter/Counter.h"
 namespace
 {
@@ -12668,6 +12718,10 @@ bool FrameContext::FrontlineSystems::FrameRateScaler::IsPaused()const
 {
 	return status == Status::kPause;
 }
+void FrameContext::FrontlineSystems::FrameRateScaler::Debug()
+{
+	ImGuiInterface::Slider("##timeScale", timeScale, 0.0f, 1.0f);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h ===
@@ -12698,6 +12752,8 @@ public:
 	float WatchTimeScale()const;
 	//停止中かどうか
 	bool IsPaused()const;
+	//デバッグ用
+	void Debug();
 private:
 	//コマ送りのときに進める1フレームの時間(秒)
 	static constexpr float kStepDeltaTime = 1.0f / 60.0f;
@@ -33878,4 +33934,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 684
-Effective Lines  : 25171
+Effective Lines  : 25216

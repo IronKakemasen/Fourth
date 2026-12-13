@@ -68,9 +68,7 @@ private:
 			DebugContextDiplomat& debugContextDiplomat_
 		);
 
-
 	private:
-
 
 	};
 

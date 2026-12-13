@@ -3,6 +3,9 @@
 #include "../../FrameController/FrameController.h"
 
 
+//外部
+#include "ImGuiInterface.h"
+
 #include "Counter/Counter.h"
 
 namespace
@@ -94,6 +97,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
 void FrameContext::FrontlineSystems::FrameRateScaler::Step()
 {
 	stepRequested = true;
+
 }
 
 float FrameContext::FrontlineSystems::FrameRateScaler::WatchScaledDeltaTime()const
@@ -109,4 +113,9 @@ float FrameContext::FrontlineSystems::FrameRateScaler::WatchTimeScale()const
 bool FrameContext::FrontlineSystems::FrameRateScaler::IsPaused()const
 {
 	return status == Status::kPause;
+}
+
+void FrameContext::FrontlineSystems::FrameRateScaler::Debug()
+{
+	ImGuiInterface::Slider("##timeScale", timeScale, 0.0f, 1.0f);
 }

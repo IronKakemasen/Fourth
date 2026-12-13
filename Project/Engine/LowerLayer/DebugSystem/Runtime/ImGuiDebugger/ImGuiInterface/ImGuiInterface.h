@@ -29,11 +29,14 @@ public:
 
 	enum class WindowAttach:UINT
 	{
-		kNone		= 0,
-		kAddMenuBar = 1 << 0,  
-		kNoCollapse = 1 << 1,  
-		kNoMove		= 1 << 2,  
-		kNoResize	= 1 << 3
+		kNone		 = 0,
+		kAddMenuBar  = 1 << 0,  
+		kNoCollapse  = 1 << 1,  
+		kNoMove		 = 1 << 2,  
+		kNoResize	 = 1 << 3,
+		kNoTitleBar  = 1 << 4,
+		kNoScrollbar = 1 << 5,
+		kAutoResize  = 1 << 6,
 
 	};
 

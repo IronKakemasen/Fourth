@@ -24,14 +24,14 @@ bool FrameButtons::Button(const char* id, int type, bool active)
     if (pressed)
         bg = IM_COL32(165, 165, 165, 255);
     else if (active)
-        bg = IM_COL32(150, 150, 150, 255);
+        bg = IM_COL32(100, 100, 100, 255);
     else if (hovered)
         bg = IM_COL32(205, 205, 205, 255);
     else
         bg = IM_COL32(192, 192, 192, 255);
 
     ImU32 light = IM_COL32(255, 255, 255, 255);
-    ImU32 dark = IM_COL32(30, 30, 30, 255);
+    ImU32 dark = IM_COL32(125, 125, 255, 255);
 
     // 背景描画
     draw->AddRectFilled(
@@ -239,14 +239,7 @@ bool FrameButtons::Button(const char* id, int type, bool active)
 
 void FrameButtons::Render()
 {
-    ImGui::Begin(
-        "##FrameButtons",
-        nullptr,
-        ImGuiWindowFlags_NoTitleBar |
-        ImGuiWindowFlags_NoResize |
-        ImGuiWindowFlags_NoScrollbar |
-        ImGuiWindowFlags_AlwaysAutoResize
-    );
+    ImGui::SameLine();
 
     // ImGui内で最前面に表示
     ImGui::BringWindowToDisplayFront(
@@ -265,6 +258,7 @@ void FrameButtons::Render()
     {
         state = State::Playing;
         stepRequested = false;
+        Logger::ConsoleLog<Logger::kSystemLike>("Startin!!!");
     }
 
     ImGui::SameLine();
@@ -275,6 +269,7 @@ void FrameButtons::Render()
     if (Button("##Pause", 1, state == State::Paused))
     {
         state = State::Paused;
+        Logger::ConsoleLog<Logger::kSystemLike>("Paused");
     }
 
     // -------------------------
@@ -287,6 +282,7 @@ void FrameButtons::Render()
         if (Button("##Step", 2, false))
         {
             stepRequested = true;
+            Logger::ConsoleLog<Logger::kSystemLike>("1 Frame Stepped");
         }
     }
 
@@ -301,11 +297,13 @@ void FrameButtons::Render()
 
         stepRequested = false;
         resetRequested = true;
+
+        Logger::ConsoleLog<Logger::kSystemLike>("Scene Reset");
+
     }
 
     ImGui::PopStyleVar();
 
-    ImGui::End();
 }
 
 
