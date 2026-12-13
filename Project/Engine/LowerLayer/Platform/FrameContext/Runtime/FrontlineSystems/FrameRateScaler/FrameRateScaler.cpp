@@ -119,3 +119,20 @@ void FrameContext::FrontlineSystems::FrameRateScaler::Debug()
 {
 	ImGuiInterface::Slider("##timeScale", timeScale, 0.0f, 1.0f);
 }
+
+void FrameContext::FrontlineSystems::FrameRateScaler::Reset()
+{
+	timeScale = 1.0f;
+	timedScalingCounter->Finish();
+	stepRequested = false;
+
+		
+
+#ifndef NDEBUG
+
+	status = Status::kPause;
+
+#endif // !NDEBUG
+
+}
+

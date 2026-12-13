@@ -4,6 +4,11 @@
 #include "SceneDebugger/SceneDebugger.h"
 
 
+namespace
+{
+	auto const fileName = "SceneController.cpp";
+}
+
 SceneContext::ScenePipeline::SceneController::SceneController
 (
 	NexusFieldProof proof_,
@@ -11,7 +16,7 @@ SceneContext::ScenePipeline::SceneController::SceneController
 ):sceneLib(sceneLib_)
 {
 	sceneDebugger = std::make_unique<SceneDebugger>(proof_);
-	Logger::Log("Instantiate: SceneDebugger", "SceneController.cpp");
+	Logger::Log("Instantiate: SceneDebugger", fileName);
 
 
 }
@@ -52,6 +57,13 @@ void SceneContext::ScenePipeline::SceneController::ChangeScene()
 	if (nextSceneName.size() == 0) return;
 
 	curScene = sceneLib.Export(nextSceneName);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		curScene,
+		nextSceneName + "で検索したシーンがぬるです",
+		fileName
+	);
+
 	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + nextSceneName);
 
 	//切り替えた先のシーンのリセットを呼ぶ
