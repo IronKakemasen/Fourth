@@ -52,6 +52,17 @@ private:
 
 		Frame(FrameContext::FrontlineSystems& frameSystems_);
 
+		//タイムスケールを設定する(1.0で通常、0.5で半分の速さ)。0以上で
+		void SetTimeScale(float scale_);
+		//一定時間(実時間)だけタイムスケールを切り替える。ヒットストップやスローの演出用
+		void SetTimeScaleForDuration(float scale_, float seconds_);
+		//現在有効なタイムスケールを返す
+		float WatchTimeScale()const;
+		//スケーリングされたデルタタイムを返す。基本はこっち
+		float WatchScaledDeltaTime()const;
+		//スケーリングされていないデルタタイムを返す。スローやストップの影響を受けたくなければこれを
+		float WatchDeltaTime()const;
+
 	private:
 
 		FrameContext::FrontlineSystems& frameSystems;

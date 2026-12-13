@@ -2,10 +2,12 @@
 #include "PreCompileHeader.h"
 #include "FrameButtons.h"
 
-#ifndef NDEBUG
 
 bool FrameButtons::Button(const char* id, int type, bool active)
 {
+
+#ifndef NDEBUG
+
     const float scale = 0.75f;
 
     ImVec2 size(38.0f * scale, 32.0f * scale);
@@ -123,7 +125,7 @@ bool FrameButtons::Button(const char* id, int type, bool active)
     {
         // Pause
         icon = ImGui::ColorConvertFloat4ToU32(
-            ImVec4(1.0f, 0.25f, 0.15f, 1.0f)
+            ImVec4(1.0f, 0.175f, 0.15f, 1.0f)
         );
     }
     else
@@ -193,7 +195,7 @@ bool FrameButtons::Button(const char* id, int type, bool active)
         float s = scale;
         float thickness = 3.0f * s;
 
-        icon = IM_COL32(0, 120, 215, 255); // Reset：青
+        icon = IM_COL32(0, 120, 130, 225); // Reset：青
 
         // 四角いループ部分
         draw->AddLine(
@@ -234,11 +236,20 @@ bool FrameButtons::Button(const char* id, int type, bool active)
     }
 
     return clicked;
+
+#else
+
+return false;
+
+#endif
+
 }
 
 
 void FrameButtons::Render()
 {
+#ifndef NDEBUG
+
     ImGui::SameLine();
 
     // ImGui内で最前面に表示
@@ -304,6 +315,8 @@ void FrameButtons::Render()
 
     ImGui::PopStyleVar();
 
+#endif
+
 }
 
 
@@ -332,4 +345,3 @@ bool FrameButtons::ConsumeResetRequest()
     return requested;
 }
 
-#endif // !NDEBUG

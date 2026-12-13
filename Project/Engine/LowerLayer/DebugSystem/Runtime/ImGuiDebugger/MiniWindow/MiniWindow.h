@@ -26,7 +26,7 @@ public:
 	ImGuiInterface::WindowAttach::kNoResize   | 
 	ImGuiInterface::WindowAttach::kAutoResize | 
 	ImGuiInterface::WindowAttach::kNoTitleBar | 
-	ImGuiInterface::WindowAttach::kAutoResize;
+	ImGuiInterface::WindowAttach::kNoCollapse;
 
 
 private:

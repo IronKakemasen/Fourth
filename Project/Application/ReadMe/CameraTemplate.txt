@@ -1,15 +1,18 @@
 #include "CameraBehavior.h"
 
-class DefaultDebugCamera :public CameraBehavior
+class Template :public CameraBehavior
 {
 public:
 
-	DefaultDebugCamera(InstantiateLicence licence_) :CameraBehavior(licence_) {}
+	Template(InstantiateLicence licence_) :CameraBehavior(licence_) {}
 
 	//お好きなように更新処理をどうぞ
 	virtual void Update(SceneRuntimeInterface& runtimeInterface_)override;
 	//ここで書いたデバッグUIはインスペクターウィンドウで表示される
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
+	//カメラのリセット。シーン切り替えの時などに呼ばれます
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -20,12 +23,18 @@ public:
 #include "CameraSpecification.h"
 
 
-void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
+void Template::Update(SceneRuntimeInterface& runtimeInterface_)
 {
 
 }
 
-void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
+void Template::Debug(SceneDebugInterface& debugInterface_)
 {
 	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 }
+
+void Template::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+
+}
+

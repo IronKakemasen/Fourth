@@ -14,7 +14,7 @@ private:
 	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_)override;
 	
 	//ゲームオブジェクトのリセットに使用。シーンが切り替わった時に呼ばれる
-	virtual void Reset()override;
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_)override;
 	
 	//実質、コンストラクタの代わり
 	virtual void Awake(SceneInitInterface* sceneInitInterface_)override;
@@ -42,7 +42,7 @@ void Template::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 
 }
 
-void Template::Reset()
+void Template::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 
 }

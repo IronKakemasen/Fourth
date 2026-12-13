@@ -47,7 +47,15 @@ private:
 
 	//通常時のタイムスケール
 	float timeScale = 1.0f;
+
+#ifndef NDEBUG
 	Status status = Status::kPause;
+
+#else
+	Status status = Status::kResume;
+
+#endif // !NDEBUG
+
 	
 	//コマ送りするかどうか
 	bool stepRequested = false;

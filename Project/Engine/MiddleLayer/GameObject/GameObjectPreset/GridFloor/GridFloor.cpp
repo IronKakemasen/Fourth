@@ -11,7 +11,7 @@ void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 }
 
 //ゲームオブジェクトのリセットに使用。シーンが切り替わった時に呼ばれる
-void GridFloor::Reset()
+void GridFloor::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 
 }

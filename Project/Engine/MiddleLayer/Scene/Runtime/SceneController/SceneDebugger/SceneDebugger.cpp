@@ -15,7 +15,9 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
 (
 	[[maybe_unused]] SceneController& sceneController_,
 	[[maybe_unused]] SceneLibrary& sceneLib_,
-	[[maybe_unused]] SceneBehavior* curScene_
+	[[maybe_unused]] SceneBehavior* curScene_,
+	[[maybe_unused]] DebugContextDiplomat& debugContextDiplomat_
+
 )
 {
 #ifndef NDEBUG
@@ -23,6 +25,8 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
 	//ワークスペースウィンドウにツールを展開
 	workspaceWindow.ExpandDebugToolsInWindow(sceneController_, sceneLib_, curScene_);
 
+	//ミニウィンドウでの操作を反映(リセット)
+	miniWindow.ResetCurScene(sceneController_, sceneLib_, curScene_, debugContextDiplomat_);
 
 #endif // !NDEBUG
 

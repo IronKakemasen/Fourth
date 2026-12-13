@@ -50,6 +50,9 @@ private:
 	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
 	//継承先カメラの固有のデバッグ表記
 	virtual void Debug(SceneDebugInterface& debugInterface_) = 0;
+	//カメラのリセット。シーン切り替えの時などに呼ばれます
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_) = 0;
+
 
 	//一括で誰かが呼びます
 	void UpdateMatrices();

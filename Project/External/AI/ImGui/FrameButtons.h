@@ -8,7 +8,6 @@
 
 class FrameButtons
 {
-#ifndef NDEBUG
 
 public:
 
@@ -37,6 +36,5 @@ private:
 
     bool Button(const char* id, int type, bool active);
 
-#endif // !NDEBUG
 
 };

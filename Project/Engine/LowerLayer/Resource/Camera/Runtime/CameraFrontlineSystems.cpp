@@ -27,14 +27,14 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::RunCameraController
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::UpdateCameraController
 (
 	SceneRuntimeInterface& runtimeInterface_,
 	SceneDebugInterface& debugInterface_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-	return cameraController->Update(*cameraLibrary, runtimeInterface_, debugInterface_,debugContextDiplomat_);
+	return cameraController->RunSockedCamera(*cameraLibrary, runtimeInterface_, debugInterface_,debugContextDiplomat_);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -57,6 +57,11 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 #endif // _DEBUG
 
 	cameraController->Connect<socket>(dstCamera);
+}
+
+void CameraContext::FrontlineSystems::ResetAllCamera(SceneRuntimeInterface& runtimeInterface_)
+{
+	cameraController->ResetAllCamera(*cameraLibrary, runtimeInterface_);
 }
 
 
