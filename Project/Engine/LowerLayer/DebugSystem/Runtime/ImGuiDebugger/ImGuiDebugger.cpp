@@ -147,9 +147,13 @@ DebugContext::ImGuiDebugger::InspectorWindow& DebugContext::ImGuiDebugger::RefIn
 	return *inspectorWindow;
 }
 
-
 DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHierarchyWindow(AgentKey key_)
 {
 	return *hierarchyWindow;
+}
+
+DebugContext::ImGuiDebugger::MiniWindow& DebugContext::ImGuiDebugger::RefMiniWindow(AgentKey key_)
+{
+	return *miniWindow;
 }
 

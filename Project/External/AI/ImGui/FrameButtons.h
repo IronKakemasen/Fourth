@@ -1,9 +1,10 @@
 
 #pragma once
 
-#ifndef NDEBUG
 #include "../../../Engine/LowerLayer/DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
-#endif
+
+//2026/12/13 AIに作成してもらったImGuiを用いたスタートストップボタンの描画
+//https://chatgpt.com/share/6b1ebb30-c80c-83ee-8193-40d22eec2176
 
 class FrameButtons
 {
@@ -12,26 +13,29 @@ class FrameButtons
 public:
     enum class State
     {
-        Stopped,
         Playing,
         Paused
     };
 
     void Render();
 
-    State GetState() const { return state; }
-    bool IsPlaying() const { return state == State::Playing; }
-    bool IsPaused() const { return state == State::Paused; }
-    bool IsStopped() const { return state == State::Stopped; }
+    bool IsPlaying() const;
 
-    // Stepボタンが押されたか取得する（一度取得するとfalseに戻る）
+    // Step要求を取得（一度取得するとfalseに戻る）
     bool ConsumeStepRequest();
 
+    // Reset要求を取得（一度取得するとfalseに戻る）
+    bool ConsumeResetRequest();
+
 private:
-    State state = State::Stopped;
+    // 初期状態はPaused
+    State state = State::Paused;
+
     bool stepRequested = false;
+    bool resetRequested = false;
 
     bool Button(const char* id, int type, bool active);
 
-#endif
+#endif // !NDEBUG
+
 };

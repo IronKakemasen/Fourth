@@ -1,24 +1,33 @@
 #include "PreCompileHeader.h"
 #include "MiniWindow.h"
 
-#include "../../../../../../External/AI/ImGui/FrameButtons.h"
-
 
 DebugContext::ImGuiDebugger::MiniWindow::MiniWindow(NexusFieldProof proof_)
 {
 
 }
 
+bool DebugContext::ImGuiDebugger::MiniWindow::IsPlaying() const
+{
+	return frameButtons.IsPlaying();
+}
+
+bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeStepRequest()
+{
+	return frameButtons.ConsumeStepRequest();
+}
+
+bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeResetRequest()
+{
+	return frameButtons.ConsumeResetRequest();
+}
 
 void DebugContext::ImGuiDebugger::MiniWindow::Show()
 {
-	static FrameButtons frameButtons;
+#ifndef NDEBUG
 
 	frameButtons.Render();
 
-	if (frameButtons.IsPlaying())
-	{
-		
-	}
+#endif // !NDEBUG
 
 }

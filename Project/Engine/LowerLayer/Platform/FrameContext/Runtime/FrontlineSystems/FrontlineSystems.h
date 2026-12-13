@@ -1,6 +1,8 @@
 #pragma once
 #include "../../FrameContext.h"
 
+class DebugContextDiplomat;
+
 class FrameContext::FrontlineSystems
 {
 	//ワークスペースウィンドウでパフォーマンスの表示、スタート、コマ送りなど
@@ -24,7 +26,7 @@ public:
 
 	~FrontlineSystems();
 
-	void Update();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 
 	template<Status status>
 	void ToggleStatus();

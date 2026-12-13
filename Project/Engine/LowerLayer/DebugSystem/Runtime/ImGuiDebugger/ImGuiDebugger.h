@@ -24,7 +24,6 @@ private:
 
 	class SetUpper;
 	class SceneViewWindow;
-	class MiniWindow;
 
 	enum class HierarchyDealClasses
 	{
@@ -40,6 +39,7 @@ public:
 	class HierarchyWindow;
 	class InspectorWindow;
 	class WorkspaceWindow;
+	class MiniWindow;
 
 	ImGuiDebugger
 	(
@@ -66,6 +66,7 @@ public:
 
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 	InspectorWindow& RefInspectorWindow(AgentKey key_);
+	MiniWindow& RefMiniWindow(AgentKey key_);
 
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
 	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;

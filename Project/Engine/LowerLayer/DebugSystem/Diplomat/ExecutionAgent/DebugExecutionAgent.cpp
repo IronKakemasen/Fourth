@@ -1,6 +1,7 @@
 #include "PreCompileHeader.h"
 #include "DebugExecutionAgent.h"
 #include "DebugAgentLicences.h"
+#include "../../Runtime/ImGuiDebugger/MiniWindow/MiniWindow.h"
 
 
 
@@ -58,6 +59,20 @@ void DebugContext::ExecutionAgent::RenderImGui
 	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
 }
 
+bool DebugContext::ExecutionAgent::IsPlaying(RelatedMiniWindowProof proof_) const
+{
+	return imGuiDebugger->RefMiniWindow(AgentKey{}).IsPlaying();
+}
 
+//1フレーム進むボタンを押したかどうか
+bool DebugContext::ExecutionAgent::ConsumeStepRequest(RelatedMiniWindowProof proof_)
+{
+	return imGuiDebugger->RefMiniWindow(AgentKey{}).ConsumeStepRequest();
+}
 
+//リセットボタンを押したかどうか
+bool DebugContext::ExecutionAgent::ConsumeResetRequest(RelatedMiniWindowProof proof_)
+{
+	return imGuiDebugger->RefMiniWindow(AgentKey{}).ConsumeResetRequest();
+}
 

@@ -4,7 +4,8 @@
 class RenderContext;
 class GameObjectContext;
 class CameraContext;
-
+class SceneContext;
+class FrameContext;
 
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
@@ -24,6 +25,13 @@ private:
 	explicit InspectorWindowWriterLicence() = default;
 };
 
+struct DebugContext::ExecutionAgent::RelatedMiniWindowProof
+{
+private:
 
+	friend class SceneContext;
+	friend class FrameContext;
 
+	explicit RelatedMiniWindowProof() = default;
+};
 

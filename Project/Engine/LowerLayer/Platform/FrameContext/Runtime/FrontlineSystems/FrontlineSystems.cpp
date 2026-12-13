@@ -25,13 +25,13 @@ FrameContext::FrontlineSystems::~FrontlineSystems()
 
 }
 
-void FrameContext::FrontlineSystems::Update()
+void FrameContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
 	//フレームレートのスケーリングなど
 	frameRateScaler->Update(frameController);
 
 	//パフォーマンスの表示など
-	frameDebugger->Update(*frameRateScaler, frameController);
+	frameDebugger->Update(*frameRateScaler, frameController, debugContextDiplomat_);
 
 }
 
