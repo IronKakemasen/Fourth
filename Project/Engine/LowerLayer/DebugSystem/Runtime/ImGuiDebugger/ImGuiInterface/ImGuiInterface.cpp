@@ -44,13 +44,13 @@ int ImGuiInterface::ConvertAttachFlagsToImGuiStyle(WindowAttach flags_)
 
 	ImGuiWindowFlags flags{};
 
-	if ((int)flags_ & (int)WindowAttach::kAddMenuBar)	flags	|= ImGuiWindowFlags_MenuBar;
-
-	if ((int)flags_ & (int)WindowAttach::kNoMove)		flags	|= ImGuiWindowFlags_NoMove;
-
-	if ((int)flags_ & (int)WindowAttach::kNoCollapse)	flags	|= ImGuiWindowFlags_NoCollapse;
-
-	if ((int)flags_ & (int)WindowAttach::kNoResize)		flags	|= ImGuiWindowFlags_NoResize;
+	if ((int)flags_ & (int)WindowAttach::kAddMenuBar)	flags |= ImGuiWindowFlags_MenuBar;
+	if ((int)flags_ & (int)WindowAttach::kNoMove)		flags |= ImGuiWindowFlags_NoMove;
+	if ((int)flags_ & (int)WindowAttach::kNoCollapse)	flags |= ImGuiWindowFlags_NoCollapse;
+	if ((int)flags_ & (int)WindowAttach::kNoResize)		flags |= ImGuiWindowFlags_NoResize;
+	if ((int)flags_ & (int)WindowAttach::kNoTitleBar)	flags |= ImGuiWindowFlags_NoTitleBar;
+	if ((int)flags_ & (int)WindowAttach::kNoScrollbar)	flags |= ImGuiWindowFlags_NoScrollbar;
+	if ((int)flags_ & (int)WindowAttach::kAutoResize)	flags |= ImGuiWindowFlags_AlwaysAutoResize;
 
 	return flags;
 

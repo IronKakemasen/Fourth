@@ -9,8 +9,6 @@ class FrameContext::FrontlineSystems::FrameRateScaler
 {
 public:
 
-
-
 	FrameRateScaler(NexusFieldProof proof_);
 
 	~FrameRateScaler();
@@ -38,6 +36,9 @@ public:
 	
 	//停止中かどうか
 	bool IsPaused()const;
+
+	//デバッグ用
+	void Debug();
 
 private:
 

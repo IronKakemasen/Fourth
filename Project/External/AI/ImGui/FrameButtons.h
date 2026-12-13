@@ -11,6 +11,7 @@ class FrameButtons
 #ifndef NDEBUG
 
 public:
+
     enum class State
     {
         Playing,

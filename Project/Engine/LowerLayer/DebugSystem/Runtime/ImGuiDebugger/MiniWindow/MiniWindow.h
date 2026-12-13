@@ -1,15 +1,15 @@
 #pragma once
 #include "../ImGuiDebugger.h"
+#include "ImGuiInterface.h"
 
-
-//外部
-#include "../../../../../../External/AI/ImGui/FrameButtons.h"
+class FrameButtons;
 
 class DebugContext::ImGuiDebugger::MiniWindow
 {
 public:
 
 	MiniWindow(NexusFieldProof proof_);
+	~MiniWindow();
 
 	void Show();
 
@@ -20,10 +20,18 @@ public:
 	//リセットボタンを押したかどうか
 	bool ConsumeResetRequest();
 
+	//他クラスでミニウィンドウ設定の共有のため
+	static inline char const* kWindowName = "##MiniWindow";
+	static constexpr ImGuiInterface::WindowAttach kWindowAttach =
+	ImGuiInterface::WindowAttach::kNoResize   | 
+	ImGuiInterface::WindowAttach::kAutoResize | 
+	ImGuiInterface::WindowAttach::kNoTitleBar | 
+	ImGuiInterface::WindowAttach::kAutoResize;
+
+
 private:
 
-	FrameButtons frameButtons;
-	static inline char const* kWindowName = "##MiniWindow";
+	std::unique_ptr<FrameButtons> frameButtons;
 
 };
 
