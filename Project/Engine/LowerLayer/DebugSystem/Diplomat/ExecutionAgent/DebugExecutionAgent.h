@@ -11,7 +11,8 @@ public:
 	struct RenderContextProof;
 	//インスペクターウィンドウに書き込む者の証
 	struct InspectorWindowWriterLicence;
-
+	//ミニウィンドウのUIボタンのリアクション結果を受け取れるものの証
+	struct RelatedMiniWindowProof;
 
 	ExecutionAgent
 	(
@@ -72,6 +73,14 @@ public:
 		ImGuiDebugger* imGuiDebugger_
 	);
 
+	//再生中か
+	bool IsPlaying(RelatedMiniWindowProof proof_) const;
+
+	//1フレーム進むボタンを押したかどうか
+	bool ConsumeStepRequest(RelatedMiniWindowProof proof_);
+
+	//リセットボタンを押したかどうか
+	bool ConsumeResetRequest(RelatedMiniWindowProof proof_);
 
 private:
 

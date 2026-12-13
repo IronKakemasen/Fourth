@@ -34,12 +34,12 @@ SceneBehavior::~SceneBehavior() = default;
 
 void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	//シーンのインターフェースたち
+	//シーンのインターフェースたち。ゲームオブジェクトやカメラの更新処理に渡す
 	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
 	auto& debugInterface = *std::get<std::unique_ptr<SceneDebugInterface>>(interfaces);
 
 	//フレームのスケーリング、再生・ストップを行う
-	GetSystem<FrameContext::FrontlineSystems>()->Update();
+	GetSystem<FrameContext::FrontlineSystems>()->Update(debugContextDiplomat_);
 
 	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();

@@ -210,9 +210,7 @@ void CameraBehavior::CameraTransform::Debug()
 
 	if (ImGuiInterface::TreeNodeBool("Transform"))
 	{
-		ImGuiInterface::Text("Transform Parameters");
-
-		ImGuiInterface::DragVector3("Position", base.pos, 0.01f);
+		ImGuiInterface::DragVector3("Position", base.pos, 0.025f);
 		ImGuiInterface::DragVector3("LookDirection", base.lookDir, 0.01f);
 
 		float rotationZ = base.rotationZ * MathConstants::kRadian;
@@ -221,13 +219,9 @@ void CameraBehavior::CameraTransform::Debug()
 
 		base.rotationZ = rotationZ * MathConstants::kInv_Radian;
 
-		ImGuiInterface::Separator();
-
-		ImGuiInterface::Text("Rotation Settings");
-
 		ImGuiInterface::Slider
 		(
-			"Rotation Interpolation",
+			"RotationCoe",
 			base.rotationInterpolationCoe,
 			0.0f,
 			1.0f

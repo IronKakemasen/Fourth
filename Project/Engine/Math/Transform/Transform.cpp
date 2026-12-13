@@ -6,17 +6,10 @@ void Transform::Debug()
 {
     if (ImGuiInterface::TreeNodeBool("Transform"))
     {
-        ImGuiInterface::Text("Transform Parameters");
-        ImGuiInterface::Separator();
-
-        ImGuiInterface::DragVector3("Position", pos);
+        ImGuiInterface::DragVector3("Position", pos, 0.025f);
         ImGuiInterface::DragVector3("LookDirection", lookDir);
         ImGuiInterface::DragVector3("Rotation", rotation);
         ImGuiInterface::DragVector3("Scale", scale);
-
-        ImGuiInterface::Separator();
-
-        ImGuiInterface::Text("Rotation Settings");
 
         ImGuiInterface::Slider
         (

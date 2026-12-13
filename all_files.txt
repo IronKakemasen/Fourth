@@ -9706,6 +9706,8 @@ private:
 class RenderContext;
 class GameObjectContext;
 class CameraContext;
+class SceneContext;
+class FrameContext;
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
 private:
@@ -9719,6 +9721,13 @@ private:
 	friend class CameraContext;
 	explicit InspectorWindowWriterLicence() = default;
 };
+struct DebugContext::ExecutionAgent::RelatedMiniWindowProof
+{
+private:
+	friend class SceneContext;
+	friend class FrameContext;
+	explicit RelatedMiniWindowProof() = default;
+};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Diplomat\ExecutionAgent\DebugExecutionAgent.cpp ===
@@ -9726,6 +9735,7 @@ private:
 #include "PreCompileHeader.h"
 #include "DebugExecutionAgent.h"
 #include "DebugAgentLicences.h"
+#include "../../Runtime/ImGuiDebugger/MiniWindow/MiniWindow.h"
 DebugContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_, 
@@ -9774,6 +9784,20 @@ void DebugContext::ExecutionAgent::RenderImGui
 {
 	imGuiDebugger->Render(AgentKey{}, finalRefBufferGpuHandle_,commandContextDiplomat_);
 }
+bool DebugContext::ExecutionAgent::IsPlaying(RelatedMiniWindowProof proof_) const
+{
+	return imGuiDebugger->RefMiniWindow(AgentKey{}).IsPlaying();
+}
+//1フレーム進むボタンを押したかどうか
+bool DebugContext::ExecutionAgent::ConsumeStepRequest(RelatedMiniWindowProof proof_)
+{
+	return imGuiDebugger->RefMiniWindow(AgentKey{}).ConsumeStepRequest();
+}
+//リセットボタンを押したかどうか
+bool DebugContext::ExecutionAgent::ConsumeResetRequest(RelatedMiniWindowProof proof_)
+{
+	return imGuiDebugger->RefMiniWindow(AgentKey{}).ConsumeResetRequest();
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Diplomat\ExecutionAgent\DebugExecutionAgent.h ===
@@ -9787,6 +9811,8 @@ public:
 	struct RenderContextProof;
 	//インスペクターウィンドウに書き込む者の証
 	struct InspectorWindowWriterLicence;
+	//ミニウィンドウのUIボタンのリアクション結果を受け取れるものの証
+	struct RelatedMiniWindowProof;
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
@@ -9836,6 +9862,12 @@ public:
 		NexusFieldProof proof_,
 		ImGuiDebugger* imGuiDebugger_
 	);
+	//再生中か
+	bool IsPlaying(RelatedMiniWindowProof proof_) const;
+	//1フレーム進むボタンを押したかどうか
+	bool ConsumeStepRequest(RelatedMiniWindowProof proof_);
+	//リセットボタンを押したかどうか
+	bool ConsumeResetRequest(RelatedMiniWindowProof proof_);
 private:
 	DebugContext& debugContext;
 	ImGuiDebugger* imGuiDebugger = nullptr;
@@ -10238,6 +10270,7 @@ public:
 #include "SceneViewWindow/SceneViewWindow.h"
 #include "InspectorWindow/InspectorWindow.h"
 #include "WorkspaceWindow/WorkspaceWindow.h"
+#include "MiniWindow/MiniWindow.h"
 //外部
 #include "../../../Core/Command/CommandContextDiplomats.h"
 namespace
@@ -10268,6 +10301,8 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	Logger::Log("Instantiate: WorkspaceWindow", fileName);
 	inspectorWindow = std::make_unique<InspectorWindow>(proof_);
 	Logger::Log("Instantiate: InspectorWindow", fileName);
+	miniWindow = std::make_unique<MiniWindow>(proof_);
+	Logger::Log("Instantiate: miniWindow", fileName);
 #endif // !NDEBUG
 }
 DebugContext::ImGuiDebugger::~ImGuiDebugger() {}
@@ -10301,6 +10336,7 @@ void DebugContext::ImGuiDebugger::Render
 {
 	//シーンビューウィンドウの表示
 	sceneViewWindow->Show(finalRefBufferGpuHandle_);
+	miniWindow->Show();
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
 }
@@ -10337,6 +10373,10 @@ DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHi
 {
 	return *hierarchyWindow;
 }
+DebugContext::ImGuiDebugger::MiniWindow& DebugContext::ImGuiDebugger::RefMiniWindow(AgentKey key_)
+{
+	return *miniWindow;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiDebugger.h ===
@@ -10369,6 +10409,7 @@ public:
 	class HierarchyWindow;
 	class InspectorWindow;
 	class WorkspaceWindow;
+	class MiniWindow;
 	ImGuiDebugger
 	(
 		NexusFieldProof proof_,
@@ -10390,6 +10431,7 @@ public:
 	);
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 	InspectorWindow& RefInspectorWindow(AgentKey key_);
+	MiniWindow& RefMiniWindow(AgentKey key_);
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
 	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;
 private:
@@ -10405,6 +10447,7 @@ private:
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
 	std::unique_ptr<WorkspaceWindow> workspaceWindow;
 	std::unique_ptr<InspectorWindow> inspectorWindow;
+	std::unique_ptr<MiniWindow>		 miniWindow;
 };
 
 ========================================
@@ -10417,6 +10460,7 @@ private:
 #include "../../../../../External/imgui/imgui_impl_dx12.h"
 #include "../../../../../External/imgui/imgui_impl_win32.h"
 #include "../../../../../External/imgui/imgui_stdlib.h"
+#include "../../../../../External/imgui/imgui_internal.h"
 #endif
 
 ========================================
@@ -11617,6 +11661,56 @@ struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBe
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "MiniWindow.h"
+DebugContext::ImGuiDebugger::MiniWindow::MiniWindow(NexusFieldProof proof_)
+{
+}
+bool DebugContext::ImGuiDebugger::MiniWindow::IsPlaying() const
+{
+	return frameButtons.IsPlaying();
+}
+bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeStepRequest()
+{
+	return frameButtons.ConsumeStepRequest();
+}
+bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeResetRequest()
+{
+	return frameButtons.ConsumeResetRequest();
+}
+void DebugContext::ImGuiDebugger::MiniWindow::Show()
+{
+#ifndef NDEBUG
+	frameButtons.Render();
+#endif // !NDEBUG
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+//外部
+#include "../../../../../../External/AI/ImGui/FrameButtons.h"
+class DebugContext::ImGuiDebugger::MiniWindow
+{
+public:
+	MiniWindow(NexusFieldProof proof_);
+	void Show();
+	//再生中か
+	bool IsPlaying() const;
+	//1フレーム進むボタンを押したかどうか
+	bool ConsumeStepRequest();
+	//リセットボタンを押したかどうか
+	bool ConsumeResetRequest();
+private:
+	FrameButtons frameButtons;
+	static inline char const* kWindowName = "##MiniWindow";
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp ===
 ========================================
 #include "PreCompileHeader.h"
@@ -12164,6 +12258,7 @@ private:
 #include "FrontlineSystems.h"
 #include "FrameDebugger/FrameDebugger.h"
 #include "FrameRateScaler/FrameRateScaler.h"
+#include "../FrameController/FrameController.h"
 FrameContext::FrontlineSystems::FrontlineSystems
 (
 	NexusFieldProof proof_,
@@ -12178,12 +12273,12 @@ FrameContext::FrontlineSystems::FrontlineSystems
 FrameContext::FrontlineSystems::~FrontlineSystems()
 {
 }
-void FrameContext::FrontlineSystems::Update()
+void FrameContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
 	//フレームレートのスケーリングなど
 	frameRateScaler->Update(frameController);
 	//パフォーマンスの表示など
-	frameDebugger->Update(*frameRateScaler, frameController);
+	frameDebugger->Update(*frameRateScaler, frameController, debugContextDiplomat_);
 }
 void FrameContext::FrontlineSystems::SetTimeScale(float scale_)
 {
@@ -12200,6 +12295,10 @@ void FrameContext::FrontlineSystems::Step()
 float FrameContext::FrontlineSystems::WatchScaledDeltaTime()const
 {
 	return frameRateScaler->WatchScaledDeltaTime();
+}
+float FrameContext::FrontlineSystems::WatchDeltaTime()const
+{
+	return frameController.WatchDeltaTime();
 }
 float FrameContext::FrontlineSystems::WatchTimeScale()const
 {
@@ -12224,6 +12323,7 @@ void FrameContext::FrontlineSystems::ToggleStatus<FrameContext::FrontlineSystems
 ========================================
 #pragma once
 #include "../../FrameContext.h"
+class DebugContextDiplomat;
 class FrameContext::FrontlineSystems
 {
 	//ワークスペースウィンドウでパフォーマンスの表示、スタート、コマ送りなど
@@ -12242,15 +12342,18 @@ public:
 		FrameController& frameController_
 	);
 	~FrontlineSystems();
-	void Update();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 	template<Status status>
 	void ToggleStatus();
 	void SetTimeScale(float scale_);
 	void SetTimeScaleForDuration(float scale_, float seconds_);
 	void Step();
-	float WatchScaledDeltaTime()const;
 	float WatchTimeScale()const;
 	bool IsPaused()const;
+	//スケーリングされたデルタタイムを返す。基本はこっち
+	float WatchScaledDeltaTime()const;
+	//スケーリングされていないデルタタイムを返す。スローやストップの影響を受けたくなければこれを
+	float WatchDeltaTime()const;
 private:
 	std::unique_ptr<FrameDebugger> frameDebugger;
 	std::unique_ptr<FrameRateScaler> frameRateScaler;
@@ -12262,30 +12365,116 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameDebugger.h"
-#include "../../FrameController/FrameController.h"
-//外部
-#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 FrameContext::FrontlineSystems::FrameDebugger::FrameDebugger(NexusFieldProof proof_)
 {
 }
 void FrameContext::FrontlineSystems::FrameDebugger::Update
 (
 	[[maybe_unused]] FrameRateScaler& frameRateScaler_,
-	[[maybe_unused]] FrameController& frameController_
+	[[maybe_unused]] FrameController& frameController_,
+	[[maybe_unused]] DebugContextDiplomat& debugContextDiplomat_
 )
 {
 #ifndef NDEBUG
-	//フレームの計測を行う
-	fpsMonitor.Measure(frameController_.WatchRawDeltaTime());
-	ExpandDebugToolsInWorkspaceWindow(frameRateScaler_, frameController_);
+	//ミニウィンドウの反応をもとに、FPS制御を行う
+	miniWindow.ManuplateFPS(frameRateScaler_, debugContextDiplomat_);
+	//ワークスペースウィンドウにFPSモニタリングなどのツールを展開する
+	workspaceWindow.ExpandDebugToolsInWorkspaceWindow(frameRateScaler_, frameController_);
 #endif // !NDEBUG
 }
-void FrameContext::FrontlineSystems::FrameDebugger::ExpandDebugToolsInWorkspaceWindow
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h ===
+========================================
+#pragma once
+#include "../FrontlineSystems.h"
+class FrameContext::FrontlineSystems::FrameDebugger
+{
+public:
+	FrameDebugger(NexusFieldProof proof_);
+	void Update
+	(
+		FrameRateScaler& frameRateScaler_,
+		FrameController& frameController_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
+private:
+	class WorkspaceWindow
+	{
+	public:
+		//ワークスペースウィンドウにツールを展開する
+		void ExpandDebugToolsInWorkspaceWindow
+		(
+			FrameRateScaler& frameRateScaler_,
+			FrameController& frameController_
+		);
+	private:
+		//FPSの計測と表示
+		class FPSMonitor
+		{
+		public:
+			//実デルタタイムからFPSを計測する
+			void Measure(float deltaTime_);
+			void Show();
+		private:
+			//保存するサンプリング数
+			static constexpr UINT kHistorySize = 120;
+			float history[kHistorySize] = {};
+			int historyOffset{};
+			float fps{};
+			float updateTimer{};
+			float averageFPS{};
+			float minFPS{};
+			std::vector<float> samples;
+			//最初のフレームは初期化の時間を含むので計測しない
+			bool isFirstFrame = true;
+		};
+		FPSMonitor fpsMonitor;
+	};
+	class MiniWindow
+	{
+	public:
+		//ミニウィンドウにあるボタンの反応をもとにfpsを操作する
+		void ManuplateFPS
+		(
+			FrameRateScaler& frameRateScaler_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+	private:
+	};
+	WorkspaceWindow workspaceWindow;
+	MiniWindow miniWindow;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp ===
+========================================
+#include "FrameDebugger.h"
+//外部
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+void FrameContext::FrontlineSystems::FrameDebugger::MiniWindow::ManuplateFPS
+(
+	FrameRateScaler& frameRateScaler_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp ===
+========================================
+#include "FrameDebugger.h"
+#include "../../FrameController/FrameController.h"
+//外部
+#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+void FrameContext::FrontlineSystems::FrameDebugger::WorkspaceWindow::ExpandDebugToolsInWorkspaceWindow
 (
 	FrameRateScaler& frameRateScaler_,
 	FrameController& frameController_
 )
 {
+	//フレームの計測を行う
+	fpsMonitor.Measure(frameController_.WatchRawDeltaTime());
 	ImGuiInterface::Window workspaceWindow
 	(
 		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
@@ -12310,13 +12499,15 @@ void FrameContext::FrontlineSystems::FrameDebugger::ExpandDebugToolsInWorkspaceW
 		ImGuiInterface::EndTabBar();
 	}
 }
-void FrameContext::FrontlineSystems::FrameDebugger::FPSMonitor::Measure(float deltaTime_)
+void FrameContext::FrontlineSystems::FrameDebugger::WorkspaceWindow::FPSMonitor::Measure(float deltaTime_)
 {
+	//最初のフレームはスキップする
 	if (isFirstFrame)
 	{
 		isFirstFrame = false;
 		return;
 	}
+	//０割になるのでリターン
 	if (deltaTime_ == 0.0f) return;
 	fps = 1.0f / deltaTime_;
 	history[historyOffset] = fps;
@@ -12343,7 +12534,7 @@ void FrameContext::FrontlineSystems::FrameDebugger::FPSMonitor::Measure(float de
 		updateTimer = 0.0f;
 	}
 }
-void FrameContext::FrontlineSystems::FrameDebugger::FPSMonitor::Show()
+void FrameContext::FrontlineSystems::FrameDebugger::WorkspaceWindow::FPSMonitor::Show()
 {
 	ImGuiInterface::BeginColumns(nullptr, 3, false);
 	//現在FPS 
@@ -12385,47 +12576,6 @@ void FrameContext::FrontlineSystems::FrameDebugger::FPSMonitor::Show()
 		85.0f
 	);
 }
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h ===
-========================================
-#pragma once
-#include "../FrontlineSystems.h"
-class FrameContext::FrontlineSystems::FrameDebugger
-{
-public:
-	FrameDebugger(NexusFieldProof proof_);
-	void Update
-	(
-		FrameRateScaler& frameRateScaler_,
-		FrameController& frameController_
-	);
-private:
-	//FPSの計測と表示
-	struct FPSMonitor
-	{
-		//実デルタタイムからFPSを計測する
-		void Measure(float deltaTime_);
-		void Show();
-		static constexpr UINT kHistorySize = 120;
-		float history[kHistorySize] = {};
-		int historyOffset{};
-		float fps{};
-		float updateTimer{};
-		float averageFPS{};
-		float minFPS{};
-		std::vector<float> samples;
-		//最初のフレームは初期化の時間を含むので計測しない
-		bool isFirstFrame = true;
-	};
-	FPSMonitor fpsMonitor;
-	//ワークスペースウィンドウにツールを展開する
-	void ExpandDebugToolsInWorkspaceWindow
-	(
-		FrameRateScaler& frameRateScaler_,
-		FrameController& frameController_
-	);
-};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.cpp ===
@@ -14956,17 +15106,14 @@ void CameraBehavior::CameraTransform::Debug()
 	ImGuiInterface::Separator();
 	if (ImGuiInterface::TreeNodeBool("Transform"))
 	{
-		ImGuiInterface::Text("Transform Parameters");
-		ImGuiInterface::DragVector3("Position", base.pos, 0.01f);
+		ImGuiInterface::DragVector3("Position", base.pos, 0.025f);
 		ImGuiInterface::DragVector3("LookDirection", base.lookDir, 0.01f);
 		float rotationZ = base.rotationZ * MathConstants::kRadian;
 		ImGuiInterface::Slider("Rotation Z", rotationZ, -180.0f, 180.0f);
 		base.rotationZ = rotationZ * MathConstants::kInv_Radian;
-		ImGuiInterface::Separator();
-		ImGuiInterface::Text("Rotation Settings");
 		ImGuiInterface::Slider
 		(
-			"Rotation Interpolation",
+			"RotationCoe",
 			base.rotationInterpolationCoe,
 			0.0f,
 			1.0f
@@ -15510,7 +15657,7 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Update
 ========================================
 #pragma once
 #include "../CameraController.h"
-class CameraNodeEditor;
+class CameraNodeEditorAI;
 class CameraContext::FrontlineSystems::CameraController::CameraDebugger
 {
 public:
@@ -15541,7 +15688,7 @@ private:
 			std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
 			CameraLibrary& cameraLibrary_
 		);
-		std::unique_ptr<CameraNodeEditor> cameraNodeEditor;
+		std::unique_ptr<CameraNodeEditorAI> cameraNodeEditor;
 	};
 	class HierarchyWindow
 	{
@@ -15729,8 +15876,8 @@ std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::I
 #include "../../../../../../../External/AI/ImGui/CameraNodeEditor.h"
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::WorkspaceWindow()
 {
-	cameraNodeEditor = std::make_unique<CameraNodeEditor>();
-	Logger::Log("Instantiate: cameraNodeEditor ", "CameraWorkspaceWindow.cpp");
+	cameraNodeEditor = std::make_unique<CameraNodeEditorAI>();
+	Logger::Log("Instantiate: CameraNodeEditorAI ", "CameraWorkspaceWindow.cpp");
 }
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::~WorkspaceWindow()
 {
@@ -23880,14 +24027,10 @@ void Transform::Debug()
 {
     if (ImGuiInterface::TreeNodeBool("Transform"))
     {
-        ImGuiInterface::Text("Transform Parameters");
-        ImGuiInterface::Separator();
-        ImGuiInterface::DragVector3("Position", pos);
+        ImGuiInterface::DragVector3("Position", pos, 0.025f);
         ImGuiInterface::DragVector3("LookDirection", lookDir);
         ImGuiInterface::DragVector3("Rotation", rotation);
         ImGuiInterface::DragVector3("Scale", scale);
-        ImGuiInterface::Separator();
-        ImGuiInterface::Text("Rotation Settings");
         ImGuiInterface::Slider
         (
             "RotationCoe",
@@ -30888,11 +31031,11 @@ SceneBehavior::SceneBehavior(InstancingLicense license_)
 SceneBehavior::~SceneBehavior() = default;
 void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	//シーンのインターフェースたち
+	//シーンのインターフェースたち。ゲームオブジェクトやカメラの更新処理に渡す
 	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
 	auto& debugInterface = *std::get<std::unique_ptr<SceneDebugInterface>>(interfaces);
 	//フレームのスケーリング、再生・ストップを行う
-	GetSystem<FrameContext::FrontlineSystems>()->Update();
+	GetSystem<FrameContext::FrontlineSystems>()->Update(debugContextDiplomat_);
 	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 	//ゲームオブジェクトの更新
@@ -33734,5 +33877,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 680
-Effective Lines  : 25077
+Total Files      : 684
+Effective Lines  : 25171
