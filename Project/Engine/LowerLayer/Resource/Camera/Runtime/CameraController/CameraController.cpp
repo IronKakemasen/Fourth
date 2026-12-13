@@ -1,6 +1,9 @@
 #include "PreCompileHeader.h"
 #include "CameraController.h"
 #include "CameraDebugger/CameraDebugger.h"
+#include "../CameraLibrary/CameraLibrary.h"
+
+
 
 
 CameraContext::FrontlineSystems::CameraController::CameraController(NexusFieldProof proof_)
@@ -15,7 +18,7 @@ CameraContext::FrontlineSystems::CameraController::~CameraController()
 
 }
 
-std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::Update
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunSockedCamera
 (
 	CameraLibrary& cameraLibrary_,
 	SceneRuntimeInterface& runtimeInterface_,
@@ -28,6 +31,22 @@ std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Came
 
 	//カメラの更新処理を呼び、接続中のカメラのポインタ群を返す
 	return RunAllCamera(runtimeInterface_);
+}
+
+void CameraContext::FrontlineSystems::CameraController::ResetAllCamera
+(
+	CameraLibrary& cameraLibrary_,
+	SceneRuntimeInterface& runtimeInterface_
+)
+{
+	auto& cameraMap = cameraLibrary_.RefCameraLibrary();
+
+	for (auto& [name, camera] : cameraMap)
+	{
+		camera->Reset(runtimeInterface_);
+	}
+
+	Logger::ConsoleLog<Logger::kInfo>("Reset All Camera");
 }
 
 

@@ -8,7 +8,7 @@ public:
 	//パブリックで
 	Template(InstancingLicense license_):SceneBehavior(license_){}
 
-	//ここの中でゲームオブジェクトの生成などの処理を書く。一発しか呼びません。
+	//ここの中でゲームオブジェクトの生成、カメラの生成などの処理を書く。一発しか呼びません。
 	//アクセス修飾子はどれでも
 	virtual void Init()override;
 

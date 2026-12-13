@@ -39,7 +39,6 @@ private:
 	//切り替える先のシーン名のキャッシュ。シーンの実際の切り替えを、フレームの先頭で行いたいので
 	std::string nextSceneName{};
 
-
 	std::unique_ptr<SceneDebugger> sceneDebugger;
 };
 

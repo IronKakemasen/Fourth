@@ -53,7 +53,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	);
 	
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->RunCameraController
+	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->UpdateCameraController
 	(
 		runtimeInterface, 
 		debugInterface,
@@ -63,10 +63,8 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	//ゲームオブジェクトとカメラ以外のトランスフォームのアップデートを呼ぶ
 	UpdateTransform();
 
-
 	//入力システムの更新処理
 	GetSystem<InputContext::FrontlineSystems>()->Update();
-
 
 	//Staticののこりバッチング回数を1減らす
 	output->leftStaticBatchingCnt--;
@@ -103,6 +101,7 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 		)
 	);
 
+	//初期化用インターフェースは不要になるので削除
 	DeleteInitInterface();
 }
 
@@ -271,3 +270,20 @@ void SceneBehavior::UpdateTransform()
 	}
 }
 
+void SceneBehavior::Reset()
+{
+	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
+
+	//全てのゲームオブジェクトのリセットを呼ぶ
+	GetSystem<GameObjectContext::FrontlineSystems>()->ResetObjController
+	(
+		runtimeInterface
+	);
+
+	//全てのカメラのリセットを呼ぶ
+
+	GetSystem<CameraContext::FrontlineSystems>()->ResetAllCamera
+	(
+		runtimeInterface
+	);
+}

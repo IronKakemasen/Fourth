@@ -54,6 +54,13 @@ private:
 	//ここの中でゲームオブジェクトの生成などの処理を書く。シーンが切り替わっても一発しか呼びません。
 	virtual void Init() = 0;
 
+	//SceneContext::SceneControllerのみ呼べる
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
+
+	//シーンの切り替え、デバッグUIによるリセットボタンを押されたときに通る
+	//ゲームオブジェクトのリセット、カメラのリセットメソッドを呼ぶ
+	void Reset();
+
 	//シーンのInit()の後に一括で一度だけ呼ばれる
 	void SeparateModels();
 
@@ -68,9 +75,6 @@ private:
 
 	//jsonファイルから設定を読み込み書き込まれたデータを取り込む
 	void SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_);
-
-	//SceneContext::SceneControllerのみ呼べる
-	void Update(DebugContextDiplomat& debugContextDiplomat_);
 
 	//SceneControllerにこのシーンで使われているリソース伝えるため
 	Output const& WatchSceneOutput()const;

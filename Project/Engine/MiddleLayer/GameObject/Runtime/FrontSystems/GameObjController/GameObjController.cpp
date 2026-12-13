@@ -149,5 +149,21 @@ void GameObjectContext::FrontlineSystems::GameObjController::ResetObjTransformFr
 		//冒頭の減算でカウンタが2になるのは、今フレームで再計算されたときだけにする
 		trans->DecrementNeedOverrideBufferCnt();
 	}
-
 }
+
+void GameObjectContext::FrontlineSystems::GameObjController::Reset
+(
+	ObjLibrary& objLibrary_,
+	SceneRuntimeInterface& runtimeInterface_
+)
+{
+	auto& sortedObjContainer = objLibrary_.RefSortedObjContainer();
+
+	for (auto* obj : sortedObjContainer)
+	{
+		obj->Reset(runtimeInterface_);
+	}
+
+	Logger::ConsoleLog<Logger::kInfo>("Reset All GameObj");
+}
+

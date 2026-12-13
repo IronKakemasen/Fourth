@@ -51,13 +51,17 @@ public:
 		SceneInterfacesPtr sceneInterfacesPtr_
 	);
 
-	//ゲームオブジェクトコントローラーの更新
+	//ゲームオブジェクトコントローラーの更新を呼ぶ
 	void UpdateObjController
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
+
+	//ゲームオブジェクトコントローラーのリセットを呼ぶ
+	void ResetObjController(SceneRuntimeInterface& runtimeInterface_);
+
 
 	//オブジェを名前から検索する
 	std::vector<GameObjectBehavior*>& FindObjects(std::string const& objName_);

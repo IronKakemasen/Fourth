@@ -35,6 +35,13 @@ public:
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 
+	//全てのゲームオブジェクトのリセットを呼ぶ
+	void Reset
+	(
+		ObjLibrary& objLibrary_,
+		SceneRuntimeInterface& runtimeInterface_
+	);
+
 	//ゲームオブジェクトのトランスフォームの更新フラグをリセットする
 	//一律で同じ場所でトランスフォームのリセット呼びたいので別の場所で呼び出す
 	void ResetObjTransformFrameFlag(ObjLibrary& objLibrary_);

@@ -27,6 +27,22 @@ class SceneContext::ScenePipeline::SceneController::SceneDebugger
 		);
 	};
 
+	class MiniWindow
+	{
+	public:
+
+		void ResetCurScene
+		(
+			SceneController& sceneController_,
+			SceneLibrary& sceneLib_,
+			SceneBehavior* curScene_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+		
+	private:
+
+	};
+
 public:
 
 	SceneDebugger(NexusFieldProof proof_);
@@ -35,13 +51,14 @@ public:
 	(
 		SceneController& sceneController_,
 		SceneLibrary& sceneLib_,
-		SceneBehavior* curScene_
-
+		SceneBehavior* curScene_,
+		DebugContextDiplomat& debugContextDiplomat_
 	);
 
 
 private:
 
 	WorkspaceWindow workspaceWindow;
+	MiniWindow miniWindow;
 };
 

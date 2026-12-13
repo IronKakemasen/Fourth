@@ -11,5 +11,8 @@ public:
 	virtual void Update(SceneRuntimeInterface& runtimeInterface_)override;
 	//ここで書いたデバッグUIはインスペクターウィンドウで表示される
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
+	//カメラのリセット。シーン切り替えの時などに呼ばれます
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+
 };
 

@@ -59,14 +59,17 @@ void GameObjectContext::FrontlineSystems::UpdateObjController
 	gameObjController->Update(*objLibrary, runtimeInterface_, debugInterface_, debugContextDiplomat_);
 }
 
+void GameObjectContext::FrontlineSystems::ResetObjController(SceneRuntimeInterface& runtimeInterface_)
+{
+	gameObjController->Reset(*objLibrary,runtimeInterface_);
+}
+
 
 std::vector<GameObjectBehavior*>& GameObjectContext::FrontlineSystems::FindObjects(std::string const& objName_)
 {
 	return objLibrary->FindGameObj(objName_);
 }
 
-
-//ゲームオブジェクトのトランスフォームの更新フラグをリセットする
 void GameObjectContext::FrontlineSystems::ResetObjTransformFrameFlag()
 {
 	gameObjController->ResetObjTransformFrameFlag(*objLibrary);

@@ -29,7 +29,7 @@ void SceneContext::ScenePipeline::SceneController::Update(DebugContextDiplomat& 
 
 
 	//シーンのデバッグ
-	sceneDebugger->Update(*this, sceneLib, curScene);
+	sceneDebugger->Update(*this, sceneLib, curScene, debugContextDiplomat_);
 
 	//シーンの更新処理を呼ぶ
 	RunScene(debugContextDiplomat_);
@@ -53,6 +53,9 @@ void SceneContext::ScenePipeline::SceneController::ChangeScene()
 
 	curScene = sceneLib.Export(nextSceneName);
 	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + nextSceneName);
+
+	//切り替えた先のシーンのリセットを呼ぶ
+	curScene->Reset();
 
 	nextSceneName.clear();
 }

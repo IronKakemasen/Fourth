@@ -76,6 +76,32 @@ SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSys
 
 }
 
+
+void SceneRuntimeInterface::Frame::SetTimeScale(float scale_)
+{
+	frameSystems.SetTimeScale(scale_);
+}
+
+void SceneRuntimeInterface::Frame::SetTimeScaleForDuration(float scale_, float seconds_)
+{
+	frameSystems.SetTimeScaleForDuration(scale_, seconds_);
+}
+
+float SceneRuntimeInterface::Frame::WatchTimeScale()const
+{
+	return frameSystems.WatchTimeScale();
+}
+
+float SceneRuntimeInterface::Frame::WatchScaledDeltaTime()const
+{
+	return frameSystems.WatchScaledDeltaTime();
+}
+
+float SceneRuntimeInterface::Frame::WatchDeltaTime()const
+{
+	return frameSystems.WatchDeltaTime();
+}
+
 void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 {
 	sceneFrontlineSystems.ChangeScene(sceneName_);

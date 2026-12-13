@@ -106,6 +106,7 @@
   <ItemGroup>
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
     <ClCompile Include="Engine\Utility\Counter\Counter.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\GamePad.cpp" />

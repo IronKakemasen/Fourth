@@ -64,12 +64,15 @@ public:
 
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* RunCameraController
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* UpdateCameraController
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
+
+	//全てのカメラのリセットを呼ぶ
+	void ResetAllCamera(SceneRuntimeInterface& runtimeInterface_);
 
 private:
 
