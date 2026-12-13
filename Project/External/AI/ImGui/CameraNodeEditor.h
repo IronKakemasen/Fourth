@@ -18,7 +18,7 @@
 
 class CameraBehavior;
     
-class CameraNodeEditor
+class CameraNodeEditorAI
 {
 #ifndef NDEBUG
 

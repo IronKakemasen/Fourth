@@ -4,7 +4,7 @@
 
 //外部
 #include "ImGuiInterface.h"
-#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
 
 
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchy

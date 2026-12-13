@@ -745,32 +745,6 @@ void ImGuiInterface::EndTabItem()
 #endif
 }
 
-float ImGuiInterface::GetFPS()
-{
-#ifndef NDEBUG
-
-	return ImGui::GetIO().Framerate;
-
-#else
-
-	return 1.0f;
-
-#endif
-}
-
-float ImGuiInterface::GetDeltaTime()
-{
-#ifndef NDEBUG
-
-	return ImGui::GetIO().DeltaTime;
-
-#else
-
-	return 1.0f;
-
-#endif
-}
-
 void ImGuiInterface::InputText(char const* label_, std::string& dst_)
 {
 #ifndef NDEBUG

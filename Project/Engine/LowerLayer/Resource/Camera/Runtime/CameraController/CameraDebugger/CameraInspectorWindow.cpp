@@ -3,8 +3,8 @@
 
 
 //外部
-#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
-#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::ShowCameraInfoInInWindow
 (

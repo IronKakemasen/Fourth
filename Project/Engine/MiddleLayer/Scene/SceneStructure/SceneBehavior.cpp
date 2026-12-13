@@ -16,6 +16,8 @@
 
 #include "../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
 
+#include "../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
+
 using namespace ProjectConfig::Render;
 
 namespace
@@ -36,7 +38,10 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
 	auto& debugInterface = *std::get<std::unique_ptr<SceneDebugInterface>>(interfaces);
 
-	//まずは全トランスフォームのフレームフラグをリセットする
+	//フレームのスケーリング、再生・ストップを行う
+	GetSystem<FrameContext::FrontlineSystems>()->Update();
+
+	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 
 	//ゲームオブジェクトの更新
@@ -103,7 +108,6 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 
 void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 {
-
 	sceneSystems = sceneSystems_; 
 
 	auto* cameraSystems		= GetSystem<CameraContext::FrontlineSystems>();

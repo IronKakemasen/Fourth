@@ -359,6 +359,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.cpp" />
+    <ClCompile Include="External\AI\ImGui\FrameButtons.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -514,6 +515,7 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp" />
+    <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
@@ -938,6 +940,8 @@
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.h" />
+    <ClInclude Include="External\AI\ImGui\FrameButtons.h" />
+    <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

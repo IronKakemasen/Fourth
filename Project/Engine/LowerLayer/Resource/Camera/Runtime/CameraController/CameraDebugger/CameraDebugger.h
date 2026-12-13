@@ -1,7 +1,7 @@
 #pragma once
 #include "../CameraController.h"
 
-class CameraNodeEditor;
+class CameraNodeEditorAI;
 
 class CameraContext::FrontlineSystems::CameraController::CameraDebugger
 {
@@ -42,7 +42,7 @@ private:
 			CameraLibrary& cameraLibrary_
 		);
 
-		std::unique_ptr<CameraNodeEditor> cameraNodeEditor;
+		std::unique_ptr<CameraNodeEditorAI> cameraNodeEditor;
 	};
 
 	class HierarchyWindow

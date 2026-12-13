@@ -10,11 +10,7 @@ namespace
 	auto const fileName = "FrameRateScaler.cpp";
 }
 
-FrameContext::FrontlineSystems::FrameRateScaler::FrameRateScaler
-(
-	NexusFieldProof proof_,
-	FrameController& frameController_
-) :frameController(frameController_)
+FrameContext::FrontlineSystems::FrameRateScaler::FrameRateScaler(NexusFieldProof proof_) 
 {
 	timedScalingCounter = std::make_unique<Counter>(Counter::Type::kSubstract,false);
 }
@@ -25,9 +21,9 @@ FrameContext::FrontlineSystems::FrameRateScaler::~FrameRateScaler()
 }
 
 
-void FrameContext::FrontlineSystems::FrameRateScaler::Update(NexusFieldProof proof_, AgentKey key_)
+void FrameContext::FrontlineSystems::FrameRateScaler::Update(FrameController& frameController_)
 {
-	float realDeltaTime = frameController.WatchDeltaTime();
+	float realDeltaTime = frameController_.WatchDeltaTime();
 	
 	if (status == Status::kPause)
 	{
@@ -82,7 +78,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::SetTimeScaleForDuration(fl
 
 template< >
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kResume>()
+<FrameContext::FrontlineSystems::Status::kResume>()
 {
 	status = Status::kResume;
 	stepRequested = false;
@@ -90,7 +86,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
 
 template< >
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kPause>()
+<FrameContext::FrontlineSystems::Status::kPause>()
 {
 	status = Status::kPause;
 }

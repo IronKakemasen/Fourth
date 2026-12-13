@@ -3,14 +3,14 @@
 
 
 //外部
-#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 
 #include "../../../../../../../External/AI/ImGui/CameraNodeEditor.h"
 
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::WorkspaceWindow()
 {
-	cameraNodeEditor = std::make_unique<CameraNodeEditor>();
-	Logger::Log("Instantiate: cameraNodeEditor ", "CameraWorkspaceWindow.cpp");
+	cameraNodeEditor = std::make_unique<CameraNodeEditorAI>();
+	Logger::Log("Instantiate: CameraNodeEditorAI ", "CameraWorkspaceWindow.cpp");
 }
 
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::~WorkspaceWindow()

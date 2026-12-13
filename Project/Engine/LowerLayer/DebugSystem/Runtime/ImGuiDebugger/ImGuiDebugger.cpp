@@ -6,7 +6,7 @@
 #include "SceneViewWindow/SceneViewWindow.h"
 #include "InspectorWindow/InspectorWindow.h"
 #include "WorkspaceWindow/WorkspaceWindow.h"
-
+#include "MiniWindow/MiniWindow.h"
 
 
 //外部
@@ -48,6 +48,11 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 
 	inspectorWindow = std::make_unique<InspectorWindow>(proof_);
 	Logger::Log("Instantiate: InspectorWindow", fileName);
+
+	miniWindow = std::make_unique<MiniWindow>(proof_);
+	Logger::Log("Instantiate: miniWindow", fileName);
+
+	
 
 #endif // !NDEBUG
 
@@ -93,6 +98,8 @@ void DebugContext::ImGuiDebugger::Render
 {
 	//シーンビューウィンドウの表示
 	sceneViewWindow->Show(finalRefBufferGpuHandle_);
+
+	miniWindow->Show();
 
 	//commandListにImguiの描画コマンドを積む
 	RenderDrawData(commandContextDiplomat_);
