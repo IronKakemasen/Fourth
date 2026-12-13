@@ -22,27 +22,7 @@ public:
 
 private:
 
-    struct FPSMonitor
-    {
-        void Show();
-        void MeasureFPS();
-
-        static constexpr UINT kHistorySize = 120;
-
-        float history[kHistorySize] = {};
-        int historyOffset{};
-
-        float fps{};
-        float updateTimer{};
-        float averageFPS{};
-        float minFPS{};
-
-        std::vector<float> samples;
-    };
-
-    FPSMonitor fpsMonitor;
-
-	//このクラスで制御するログコンソールの描画、フレーム時間の描画などを行う
+	//このクラスで制御するログコンソールの描画を行う
 	void DefaultTabs();
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);

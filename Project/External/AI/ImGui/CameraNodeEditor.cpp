@@ -131,7 +131,7 @@ namespace
 }
 
 
-void CameraNodeEditor::Draw(
+void CameraNodeEditorAI::Draw(
     CameraMap& cameras,
     SocketMap& socketedCameraMap)
 {
@@ -483,7 +483,7 @@ void CameraNodeEditor::Draw(
     ImGui::PopStyleVar(6);
 }
 
-void CameraNodeEditor::DrawConnections(
+void CameraNodeEditorAI::DrawConnections(
     const CameraMap& cameras,
     SocketMap& socketedCameraMap)
 {
@@ -591,7 +591,7 @@ void CameraNodeEditor::DrawConnections(
         kLineThickness);
 }
 
-void CameraNodeEditor::DrawBezier(
+void CameraNodeEditorAI::DrawBezier(
     ImDrawList* drawList,
     const ImVec2& start,
     const ImVec2& end,
@@ -634,7 +634,7 @@ void CameraNodeEditor::DrawBezier(
     }
 }
 
-bool CameraNodeEditor::IsMouseOnBezier(
+bool CameraNodeEditorAI::IsMouseOnBezier(
     const ImVec2& start,
     const ImVec2& end,
     const ImVec2& mousePos,

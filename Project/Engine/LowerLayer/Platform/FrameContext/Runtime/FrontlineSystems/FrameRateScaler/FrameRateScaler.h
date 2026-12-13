@@ -9,22 +9,13 @@ class FrameContext::FrontlineSystems::FrameRateScaler
 {
 public:
 
-	enum class Status
-	{
-		kResume,
-		kPause
-	};
 
 
-	FrameRateScaler
-	(
-		NexusFieldProof proof_,
-		FrameController& frameController_
-	);
+	FrameRateScaler(NexusFieldProof proof_);
 
 	~FrameRateScaler();
 
-	void Update(NexusFieldProof proof_, AgentKey key_);
+	void Update(FrameController& frameController_);
 	
 	//タイムスケール(1.0で通常、0.5で半分の速さ)を設定する。0以上で
 	void SetTimeScale(float scale_);
@@ -67,15 +58,12 @@ private:
 	float timedScale{};
 	std::unique_ptr<Counter> timedScalingCounter;
 
-	FrameController& frameController;
-
-
 };
 
 template<>
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kPause>();
+<FrameContext::FrontlineSystems::Status::kPause>();
 
 template<>
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kResume>();
+<FrameContext::FrontlineSystems::Status::kResume>();

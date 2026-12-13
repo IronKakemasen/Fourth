@@ -4,6 +4,7 @@
 
 class FrameContext::FrameController
 {
+
 public:
 	FrameController(NexusFieldProof proof_);
 	~FrameController();

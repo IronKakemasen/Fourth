@@ -1,8 +1,6 @@
 #pragma once
 #include "../../FrameContext.h"
 
-
-
 class FrameContext::FrontlineSystems
 {
 	//ワークスペースウィンドウでパフォーマンスの表示、スタート、コマ送りなど
@@ -12,6 +10,12 @@ class FrameContext::FrontlineSystems
 
 public:
 
+	enum class Status
+	{
+		kResume,
+		kPause
+	};
+
 	FrontlineSystems
 	(
 		NexusFieldProof proof_,
@@ -19,6 +23,22 @@ public:
 	);
 
 	~FrontlineSystems();
+
+	void Update();
+
+	template<Status status>
+	void ToggleStatus();
+	void SetTimeScale(float scale_);
+	void SetTimeScaleForDuration(float scale_, float seconds_);
+	void Step();
+	float WatchTimeScale()const;
+	bool IsPaused()const;
+
+	//スケーリングされたデルタタイムを返す。基本はこっち
+	float WatchScaledDeltaTime()const;
+	//スケーリングされていないデルタタイムを返す。スローやストップの影響を受けたくなければこれを
+	float WatchDeltaTime()const;
+
 
 private:
 

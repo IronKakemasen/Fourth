@@ -11264,22 +11264,6 @@ void ImGuiInterface::EndTabItem()
 	ImGui::EndTabItem();
 #endif
 }
-float ImGuiInterface::GetFPS()
-{
-#ifndef NDEBUG
-	return ImGui::GetIO().Framerate;
-#else
-	return 1.0f;
-#endif
-}
-float ImGuiInterface::GetDeltaTime()
-{
-#ifndef NDEBUG
-	return ImGui::GetIO().DeltaTime;
-#else
-	return 1.0f;
-#endif
-}
 void ImGuiInterface::InputText(char const* label_, std::string& dst_)
 {
 #ifndef NDEBUG
@@ -11405,9 +11389,6 @@ public:
 	//タブ項目。必ずタブバーの中で呼ぶ
 	static bool BeginTabItemBool(char const* label_);
 	static void EndTabItem();
-	//ImGuiIOから取得できるデータ
-	static float GetFPS();
-	static float GetDeltaTime();
 	//文字列入力
 	static void InputText(char const* label_, std::string& dst_);
 	//折れ線グラフを描画する
@@ -11705,8 +11686,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
         ImGuiInterface::WindowAttach::kNoCollapse |
         ImGuiInterface::WindowAttach::kNoResize
     );
-    //フレームの計測を行う
-    fpsMonitor.MeasureFPS();
     //こちら側で制御するタブの表示
     DefaultTabs();
 #endif // !NDEBUG
@@ -11718,12 +11697,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
         if (ImGuiInterface::BeginTabItemBool("Log"))
         {
             ShowConsoleLog();
-            ImGuiInterface::EndTabItem();
-        }
-        if (ImGuiInterface::BeginTabItemBool("Performance"))
-        {
-            //フレーム時間の描画
-            fpsMonitor.Show();
             ImGuiInterface::EndTabItem();
         }
         ImGuiInterface::EndTabBar();
@@ -11761,77 +11734,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
     }
     ImGuiInterface::EndChild();
 }
-void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::MeasureFPS()
-{
-    float dt = ImGuiInterface::GetDeltaTime();
-    if (dt == 0.0f) return;
-    fps = 1.0f / dt;
-    history[historyOffset] = fps;
-    historyOffset = (historyOffset + 1) % kHistorySize;
-    updateTimer += dt;
-    samples.push_back(fps);
-    if (updateTimer >= 1.0f)
-    {
-        if (!samples.empty())
-        {
-            averageFPS = std::accumulate
-            (
-                samples.begin(),
-                samples.end(),
-                0.0f
-            ) / samples.size();
-            minFPS = *std::min_element
-            (
-                samples.begin(),
-                samples.end()
-            );
-        }
-        samples.clear();
-        updateTimer = 0.0f;
-    }
-}
-void DebugContext::ImGuiDebugger::WorkspaceWindow::FPSMonitor::Show()
-{
-    ImGuiInterface::BeginColumns(nullptr, 3, false);
-    //現在FPS 
-    ImGuiInterface::TextDisabled("Current");
-    ImGuiInterface::TextColoredFormatable
-    (
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
-        "%.1f FPS",
-        fps
-    );
-    ImGuiInterface::NextColumn();
-    ImGuiInterface::TextDisabled("Average");
-    ImGuiInterface::TextColoredFormatable
-    (
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
-        "%.1f",
-        averageFPS
-    );
-    ImGuiInterface::NextColumn();
-    ImGuiInterface::TextDisabled("Min");
-    ImGuiInterface::TextColoredFormatable
-    (
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
-        "%.1f",
-        minFPS
-    );
-    ImGuiInterface::EndColumns();
-    //グラフ
-    ImGuiInterface::PlotLines
-    (
-        "##fpsGraph",
-        history,
-        kHistorySize,
-        historyOffset,
-        nullptr,
-        0.0f,
-        240.0f,
-        -1.0f,
-        85.0f
-    );
-}
 Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
 {
     static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
@@ -11861,21 +11763,7 @@ public:
 	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
     static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
 private:
-    struct FPSMonitor
-    {
-        void Show();
-        void MeasureFPS();
-        static constexpr UINT kHistorySize = 120;
-        float history[kHistorySize] = {};
-        int historyOffset{};
-        float fps{};
-        float updateTimer{};
-        float averageFPS{};
-        float minFPS{};
-        std::vector<float> samples;
-    };
-    FPSMonitor fpsMonitor;
-	//このクラスで制御するログコンソールの描画、フレーム時間の描画などを行う
+	//このクラスで制御するログコンソールの描画を行う
 	void DefaultTabs();
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);
@@ -12282,10 +12170,54 @@ FrameContext::FrontlineSystems::FrontlineSystems
 	FrameController& frameController_
 ):frameController(frameController_)
 {
+	frameRateScaler = std::make_unique<FrameRateScaler>(proof_);
+	Logger::Log("Instantiate: FrameRateScaler", "FrameFrontlineSystems");
+	frameDebugger = std::make_unique<FrameDebugger>(proof_);
+	Logger::Log("Instantiate: FrameDebugger", "FrameFrontlineSystems");
 }
 FrameContext::FrontlineSystems::~FrontlineSystems()
 {
 }
+void FrameContext::FrontlineSystems::Update()
+{
+	//フレームレートのスケーリングなど
+	frameRateScaler->Update(frameController);
+	//パフォーマンスの表示など
+	frameDebugger->Update(*frameRateScaler, frameController);
+}
+void FrameContext::FrontlineSystems::SetTimeScale(float scale_)
+{
+	frameRateScaler->SetTimeScale(scale_);
+}
+void FrameContext::FrontlineSystems::SetTimeScaleForDuration(float scale_, float seconds_)
+{
+	frameRateScaler->SetTimeScaleForDuration(scale_, seconds_);
+}
+void FrameContext::FrontlineSystems::Step()
+{
+	frameRateScaler->Step();
+}
+float FrameContext::FrontlineSystems::WatchScaledDeltaTime()const
+{
+	return frameRateScaler->WatchScaledDeltaTime();
+}
+float FrameContext::FrontlineSystems::WatchTimeScale()const
+{
+	return frameRateScaler->WatchTimeScale();
+}
+bool FrameContext::FrontlineSystems::IsPaused()const
+{
+	return frameRateScaler->IsPaused();
+}
+template<FrameContext::FrontlineSystems::Status status>
+void FrameContext::FrontlineSystems::ToggleStatus()
+{
+	frameRateScaler->ToggleStatus<status>();
+}
+template
+void FrameContext::FrontlineSystems::ToggleStatus<FrameContext::FrontlineSystems::Status::kPause>();
+template
+void FrameContext::FrontlineSystems::ToggleStatus<FrameContext::FrontlineSystems::Status::kResume>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.h ===
@@ -12299,12 +12231,26 @@ class FrameContext::FrontlineSystems
 	//フレームレートをスケーリングしてヒットストップやスローの演出をする
 	class FrameRateScaler;
 public:
+	enum class Status
+	{
+		kResume,
+		kPause
+	};
 	FrontlineSystems
 	(
 		NexusFieldProof proof_,
 		FrameController& frameController_
 	);
 	~FrontlineSystems();
+	void Update();
+	template<Status status>
+	void ToggleStatus();
+	void SetTimeScale(float scale_);
+	void SetTimeScaleForDuration(float scale_, float seconds_);
+	void Step();
+	float WatchScaledDeltaTime()const;
+	float WatchTimeScale()const;
+	bool IsPaused()const;
 private:
 	std::unique_ptr<FrameDebugger> frameDebugger;
 	std::unique_ptr<FrameRateScaler> frameRateScaler;
@@ -12316,8 +12262,128 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameDebugger.h"
+#include "../../FrameController/FrameController.h"
+//外部
+#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 FrameContext::FrontlineSystems::FrameDebugger::FrameDebugger(NexusFieldProof proof_)
 {
+}
+void FrameContext::FrontlineSystems::FrameDebugger::Update
+(
+	[[maybe_unused]] FrameRateScaler& frameRateScaler_,
+	[[maybe_unused]] FrameController& frameController_
+)
+{
+#ifndef NDEBUG
+	//フレームの計測を行う
+	fpsMonitor.Measure(frameController_.WatchRawDeltaTime());
+	ExpandDebugToolsInWorkspaceWindow(frameRateScaler_, frameController_);
+#endif // !NDEBUG
+}
+void FrameContext::FrontlineSystems::FrameDebugger::ExpandDebugToolsInWorkspaceWindow
+(
+	FrameRateScaler& frameRateScaler_,
+	FrameController& frameController_
+)
+{
+	ImGuiInterface::Window workspaceWindow
+	(
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
+	);
+	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+	{
+		if (ImGuiInterface::BeginTabItemBool("Frame"))
+		{
+			if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+			{
+				if (ImGuiInterface::BeginTabItemBool("Performance"))
+				{
+					//フレーム時間の描画
+					fpsMonitor.Show();
+					ImGuiInterface::EndTabItem();
+				}
+				ImGuiInterface::EndTabBar();
+			}
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+}
+void FrameContext::FrontlineSystems::FrameDebugger::FPSMonitor::Measure(float deltaTime_)
+{
+	if (isFirstFrame)
+	{
+		isFirstFrame = false;
+		return;
+	}
+	if (deltaTime_ == 0.0f) return;
+	fps = 1.0f / deltaTime_;
+	history[historyOffset] = fps;
+	historyOffset = (historyOffset + 1) % kHistorySize;
+	updateTimer += deltaTime_;
+	samples.push_back(fps);
+	if (updateTimer >= 1.0f)
+	{
+		if (!samples.empty())
+		{
+			averageFPS = std::accumulate
+			(
+				samples.begin(),
+				samples.end(),
+				0.0f
+			) / samples.size();
+			minFPS = *std::min_element
+			(
+				samples.begin(),
+				samples.end()
+			);
+		}
+		samples.clear();
+		updateTimer = 0.0f;
+	}
+}
+void FrameContext::FrontlineSystems::FrameDebugger::FPSMonitor::Show()
+{
+	ImGuiInterface::BeginColumns(nullptr, 3, false);
+	//現在FPS 
+	ImGuiInterface::TextDisabled("Current");
+	ImGuiInterface::TextColoredFormatable
+	(
+		ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
+		"%.1f FPS",
+		fps
+	);
+	ImGuiInterface::NextColumn();
+	ImGuiInterface::TextDisabled("Average");
+	ImGuiInterface::TextColoredFormatable
+	(
+		ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kWhite>(),
+		"%.1f",
+		averageFPS
+	);
+	ImGuiInterface::NextColumn();
+	ImGuiInterface::TextDisabled("Min");
+	ImGuiInterface::TextColoredFormatable
+	(
+		ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
+		"%.1f",
+		minFPS
+	);
+	ImGuiInterface::EndColumns();
+	//グラフ
+	ImGuiInterface::PlotLines
+	(
+		"##fpsGraph",
+		history,
+		kHistorySize,
+		historyOffset,
+		nullptr,
+		0.0f,
+		240.0f,
+		-1.0f,
+		85.0f
+	);
 }
 
 ========================================
@@ -12329,7 +12395,36 @@ class FrameContext::FrontlineSystems::FrameDebugger
 {
 public:
 	FrameDebugger(NexusFieldProof proof_);
+	void Update
+	(
+		FrameRateScaler& frameRateScaler_,
+		FrameController& frameController_
+	);
 private:
+	//FPSの計測と表示
+	struct FPSMonitor
+	{
+		//実デルタタイムからFPSを計測する
+		void Measure(float deltaTime_);
+		void Show();
+		static constexpr UINT kHistorySize = 120;
+		float history[kHistorySize] = {};
+		int historyOffset{};
+		float fps{};
+		float updateTimer{};
+		float averageFPS{};
+		float minFPS{};
+		std::vector<float> samples;
+		//最初のフレームは初期化の時間を含むので計測しない
+		bool isFirstFrame = true;
+	};
+	FPSMonitor fpsMonitor;
+	//ワークスペースウィンドウにツールを展開する
+	void ExpandDebugToolsInWorkspaceWindow
+	(
+		FrameRateScaler& frameRateScaler_,
+		FrameController& frameController_
+	);
 };
 
 ========================================
@@ -12343,20 +12438,16 @@ namespace
 {
 	auto const fileName = "FrameRateScaler.cpp";
 }
-FrameContext::FrontlineSystems::FrameRateScaler::FrameRateScaler
-(
-	NexusFieldProof proof_,
-	FrameController& frameController_
-) :frameController(frameController_)
+FrameContext::FrontlineSystems::FrameRateScaler::FrameRateScaler(NexusFieldProof proof_) 
 {
 	timedScalingCounter = std::make_unique<Counter>(Counter::Type::kSubstract,false);
 }
 FrameContext::FrontlineSystems::FrameRateScaler::~FrameRateScaler()
 {
 }
-void FrameContext::FrontlineSystems::FrameRateScaler::Update(NexusFieldProof proof_, AgentKey key_)
+void FrameContext::FrontlineSystems::FrameRateScaler::Update(FrameController& frameController_)
 {
-	float realDeltaTime = frameController.WatchDeltaTime();
+	float realDeltaTime = frameController_.WatchDeltaTime();
 	if (status == Status::kPause)
 	{
 		//コマ送りの要求があれば、1フレームだけ進める
@@ -12395,19 +12486,19 @@ void FrameContext::FrontlineSystems::FrameRateScaler::SetTimeScaleForDuration(fl
 		fileName
 	);
 	timedScalingCounter->SetTime(seconds_);
-	timedScalingCounter->Fill();
+	timedScalingCounter->Restart();
 	timedScale = scale_;
 }
 template< >
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kResume>()
+<FrameContext::FrontlineSystems::Status::kResume>()
 {
 	status = Status::kResume;
 	stepRequested = false;
 }
 template< >
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kPause>()
+<FrameContext::FrontlineSystems::Status::kPause>()
 {
 	status = Status::kPause;
 }
@@ -12439,18 +12530,9 @@ class Counter;
 class FrameContext::FrontlineSystems::FrameRateScaler
 {
 public:
-	enum class Status
-	{
-		kResume,
-		kPause
-	};
-	FrameRateScaler
-	(
-		NexusFieldProof proof_,
-		FrameController& frameController_
-	);
+	FrameRateScaler(NexusFieldProof proof_);
 	~FrameRateScaler();
-	void Update(NexusFieldProof proof_, AgentKey key_);
+	void Update(FrameController& frameController_);
 	//タイムスケール(1.0で通常、0.5で半分の速さ)を設定する。0以上で
 	void SetTimeScale(float scale_);
 	//一定時間だけタイムスケールを切り替える
@@ -12479,14 +12561,13 @@ private:
 	//時限付きタイムスケールと残り時間
 	float timedScale{};
 	std::unique_ptr<Counter> timedScalingCounter;
-	FrameController& frameController;
 };
 template<>
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kPause>();
+<FrameContext::FrontlineSystems::Status::kPause>();
 template<>
 void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
-<FrameContext::FrontlineSystems::FrameRateScaler::Status::kResume>();
+<FrameContext::FrontlineSystems::Status::kResume>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContext.cpp ===
@@ -15515,7 +15596,7 @@ private:
 #include "../../CameraLibrary/CameraLibrary.h"
 //外部
 #include "ImGuiInterface.h"
-#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchy
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
@@ -15551,8 +15632,8 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Hierarch
 #include "CameraDebugger.h"
 #include "../../CameraLibrary/CameraLibrary.h"
 //外部
-#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
-#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::ShowCameraInfoInInWindow
 (
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>& socketedCameraMap_,
@@ -15644,7 +15725,7 @@ std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::I
 #include "CameraDebugger.h"
 #include "../../CameraLibrary/CameraLibrary.h"
 //外部
-#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 #include "../../../../../../../External/AI/ImGui/CameraNodeEditor.h"
 CameraContext::FrontlineSystems::CameraController::CameraDebugger::WorkspaceWindow::WorkspaceWindow()
 {
@@ -30794,6 +30875,7 @@ using SceneInterfacesUnique = std::tuple
 #include "../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Material/Runtime/FrontSystems/MaterialFrontlineSystems.h"
 #include "../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+#include "../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
 using namespace ProjectConfig::Render;
 namespace
 {
@@ -30809,7 +30891,9 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	//シーンのインターフェースたち
 	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
 	auto& debugInterface = *std::get<std::unique_ptr<SceneDebugInterface>>(interfaces);
-	//まずは全トランスフォームのフレームフラグをリセットする
+	//フレームのスケーリング、再生・ストップを行う
+	GetSystem<FrameContext::FrontlineSystems>()->Update();
+	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 	//ゲームオブジェクトの更新
 	GetSystem<GameObjectContext::FrontlineSystems>()->UpdateObjController
@@ -33651,4 +33735,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 680
-Effective Lines  : 24999
+Effective Lines  : 25077

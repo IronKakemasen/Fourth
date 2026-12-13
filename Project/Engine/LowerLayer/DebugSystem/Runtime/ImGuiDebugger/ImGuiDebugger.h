@@ -24,6 +24,7 @@ private:
 
 	class SetUpper;
 	class SceneViewWindow;
+	class MiniWindow;
 
 	enum class HierarchyDealClasses
 	{
@@ -85,6 +86,7 @@ private:
 	std::unique_ptr<SceneViewWindow> sceneViewWindow;
 	std::unique_ptr<WorkspaceWindow> workspaceWindow;
 	std::unique_ptr<InspectorWindow> inspectorWindow;
+	std::unique_ptr<MiniWindow>		 miniWindow;
 
 };
 

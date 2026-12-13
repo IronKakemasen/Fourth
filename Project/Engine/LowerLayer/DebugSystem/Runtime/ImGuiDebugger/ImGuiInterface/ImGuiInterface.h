@@ -155,11 +155,6 @@ public:
 	static void EndTabItem();
 
 
-	//ImGuiIOから取得できるデータ
-	static float GetFPS();
-	static float GetDeltaTime();
-
-
 	//文字列入力
 	static void InputText(char const* label_, std::string& dst_);
 

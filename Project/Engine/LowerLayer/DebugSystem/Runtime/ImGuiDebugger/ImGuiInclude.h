@@ -8,5 +8,6 @@
 #include "../../../../../External/imgui/imgui_impl_dx12.h"
 #include "../../../../../External/imgui/imgui_impl_win32.h"
 #include "../../../../../External/imgui/imgui_stdlib.h"
+#include "../../../../../External/imgui/imgui_internal.h"
 
 #endif
