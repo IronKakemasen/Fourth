@@ -11993,11 +11993,12 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 			);
 		}
 	}
+	//中身をログでチェック
+	soundLibrary_.Log();
 	Logger::Log("Complete Load All Sound Files", fileName);
 }
 SoundType AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
 {
-	auto a = StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE);
 	//レジストリーに登録するときに、末尾にbgmかseがついているはずなのでそれで判別する
 	if (StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE) == "se")
 	{
@@ -12050,9 +12051,9 @@ void AudioContext::SoundLibrary::Import(std::string const& name_, SoundDataAI da
 	dstMap[name_] = std::move(data_);
 }
 template<SoundType type>
-SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)
+SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)const
 {
-	auto& dstMap = soundMaps[(UINT)type];
+	auto& dstMap = soundMaps.at((UINT)type);
 #ifdef _DEBUG
 	ErrorMessageOutput::Assert::DetectError
 	(
@@ -12061,16 +12062,36 @@ SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)
 		fileName
 	);
 #endif // _DEBUG
-	return dstMap[name_];
+	return dstMap.at(name_);
+}
+void AudioContext::SoundLibrary::Log()const
+{
+#ifdef _DEBUG
+	Logger::Log("===-- Lists of Loaded Sounds Files --===", fileName);
+	for (UINT i{};i < kNumSoundTypes;++i)
+	{
+		auto const& dstMap = soundMaps.at(i);
+		if (i == (UINT)SoundType::kBGM)Logger::Log("< BGM >");
+		else Logger::Log("< SE >");
+		std::string names{};
+		UINT cnt{};
+		for(auto const& [name,data]: dstMap)
+		{
+			names += name + ",";
+			if (++cnt == 3)names += "\n";
+		}
+		Logger::Log(names);
+	}
+#endif // _DEBUG
 }
 template
 void AudioContext::SoundLibrary::Import<SoundType::kBGM>(std::string const& name_, SoundDataAI data_);
 template
 void AudioContext::SoundLibrary::Import<SoundType::kSE>(std::string const& name_, SoundDataAI data_);
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_);
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_)const;
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_);
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_)const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.h ===
@@ -12086,9 +12107,11 @@ public:
 	template<SoundType type>
 	void Import(std::string const& name_, SoundDataAI data_);
 	template<SoundType type>
-	SoundDataAI const& Export(std::string const& name_);
+	SoundDataAI const& Export(std::string const& name_)const;
+	void Log()const;
 private:
-	std::array<std::unordered_map<std::string, SoundDataAI> , 2> soundMaps;
+	static constexpr UINT kNumSoundTypes = 2;
+	std::array<std::unordered_map<std::string, SoundDataAI> , kNumSoundTypes> soundMaps;
 };
 
 ========================================
@@ -34310,4 +34333,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 690
-Effective Lines  : 25502
+Effective Lines  : 25522
