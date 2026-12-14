@@ -8,6 +8,9 @@ class AudioContext
 	class SoundLibrary;
 	//ローダーとSoundLibraryを使って、Registryに存在する全てのサウンドファイルを読み込む
 	class SoundDataCreator;
+	//音の再生、ストップなど操作全般
+	class Audio;
+
 
 public:
 
@@ -21,6 +24,7 @@ public:
 private:
 
 	std::unique_ptr<SoundLibrary> soundLibrary;
+	std::unique_ptr<Audio> audio;
 
 };
 

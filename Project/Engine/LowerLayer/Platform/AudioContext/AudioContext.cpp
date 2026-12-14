@@ -2,7 +2,7 @@
 #include "AudioContext.h"
 #include "SoundLibrary/SoundLibrary.h"
 #include "SoundDataCreator/SoundDataCreator.h"
-
+#include "Runtime/Audio/Audio.h"
 
 
 namespace
@@ -22,7 +22,8 @@ AudioContext::AudioContext(NexusFieldProof proof_)
 	SoundDataCreator soundDataCreator;
 	soundDataCreator.LoadAllSoundFile(proof_, *soundLibrary);
 
-
+	audio = std::make_unique<Audio>(proof_, *soundLibrary);
+	Logger::Log("Instantiate: Audio", fileName);
 
 
 	Logger::End("AudioContext: Constructor");

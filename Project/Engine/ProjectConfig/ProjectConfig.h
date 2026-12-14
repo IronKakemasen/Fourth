@@ -6,6 +6,9 @@ using BufferUniqueID = uint32_t;
 using SRVHeapIndex = uint32_t;
 //メッシュデータのID
 using MeshDataID = uint32_t;
+//ソースボイスに対するハンドル
+using PlaybackId = std::uint64_t;
+
 static constexpr UINT kInvalid = 0xffffffff;
 
 
