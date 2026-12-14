@@ -519,6 +519,10 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp" />
+    <ClCompile Include="External\AI\Audio\SoundLoader.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.cpp" />
+    <ClCompile Include="External\AI\Audio\SoundData.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
@@ -945,6 +949,10 @@
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.h" />
     <ClInclude Include="External\AI\ImGui\FrameButtons.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.h" />
+    <ClInclude Include="External\AI\Audio\SoundLoader.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.h" />
+    <ClInclude Include="External\AI\Audio\SoundData.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
