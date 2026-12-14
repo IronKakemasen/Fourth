@@ -521,7 +521,6 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp" />
     <ClCompile Include="External\AI\Audio\SoundLoader.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.cpp" />
-    <ClCompile Include="External\AI\Audio\SoundData.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.cpp" />
   </ItemGroup>
   <ItemGroup>

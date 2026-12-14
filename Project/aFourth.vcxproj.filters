@@ -1008,9 +1008,6 @@
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="External\AI\Audio\SoundData.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>

@@ -28,9 +28,9 @@ void AudioContext::SoundLibrary::Import(std::string const& name_, SoundDataAI da
 }
 
 template<SoundType type>
-SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)
+SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)const
 {
-	auto& dstMap = soundMaps[(UINT)type];
+	auto& dstMap = soundMaps.at((UINT)type);
 
 #ifdef _DEBUG
 
@@ -43,10 +43,38 @@ SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)
 
 #endif // _DEBUG
 
-	return dstMap[name_];
+	return dstMap.at(name_);
 }
 
+void AudioContext::SoundLibrary::Log()const
+{
+#ifdef _DEBUG
 
+	Logger::Log("===-- Lists of Loaded Sounds Files --===", fileName);
+
+	for (UINT i{};i < kNumSoundTypes;++i)
+	{
+		auto const& dstMap = soundMaps.at(i);
+
+		if (i == (UINT)SoundType::kBGM)Logger::Log("< BGM >");
+		else Logger::Log("< SE >");
+
+		std::string names{};
+		UINT cnt{};
+		for(auto const& [name,data]: dstMap)
+		{
+			names += name + ",";
+			if (++cnt % 3 == 0)names += "\n";
+		}
+
+		Logger::Log(names);
+	}
+
+
+#endif // _DEBUG
+
+
+}
 
 
 
@@ -56,7 +84,7 @@ template
 void AudioContext::SoundLibrary::Import<SoundType::kSE>(std::string const& name_, SoundDataAI data_);
 
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_);
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_)const;
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_);
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_)const;
 

@@ -22,6 +22,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 	SoundLibrary& soundLibrary_
 )
 {
+	SoundLoaderAI::MediaFoundationSession mediaFoundationSession;
 
 	//ジェーソンファイル一覧を取得
 	std::unordered_map<std::string, std::string> soundRegistry =
@@ -49,13 +50,14 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 		}
 	}
 
+	//中身をログでチェック
+	soundLibrary_.Log();
+
 	Logger::Log("Complete Load All Sound Files", fileName);
 }
 
 SoundType AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
 {
-	auto a = StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE);
-
 	//レジストリーに登録するときに、末尾にbgmかseがついているはずなのでそれで判別する
 	if (StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE) == "se")
 	{

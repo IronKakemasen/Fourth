@@ -16,29 +16,23 @@
 namespace
 {
 	auto const fileName = "SoundLoaderAI.cpp";
-	//MFStartupとMFShutdownを対で呼ぶ(内部で参照カウントされている)
-	//Load内でMFのインターフェースより先に宣言し、最後に破棄されるようにする
-	class MediaFoundationScope
-	{
-	public:
-		MediaFoundationScope()
-		{
-			started = SUCCEEDED(MFStartup(MF_VERSION));
-		}
-		~MediaFoundationScope()
-		{
-			if (started) MFShutdown();
-		}
-		bool IsStarted()const { return started; }
-	private:
-		bool started = false;
-	};
+}
+
+SoundLoaderAI::MediaFoundationSession::MediaFoundationSession()
+{
+	started = SUCCEEDED(MFStartup(MF_VERSION));
+}
+
+SoundLoaderAI::MediaFoundationSession::~MediaFoundationSession()
+{
+	if (started) MFShutdown();
 }
 
 SoundDataAI SoundLoaderAI::Load(std::string const& filePath_)
 {
 	CheckExtension(filePath_);
-	MediaFoundationScope mediaFoundationScope;
+	//すでにセッションが生きていれば、ここは参照カウントが増減するだけ
+	MediaFoundationSession mediaFoundationScope;
 	ErrorMessageOutput::Assert::DetectError
 	(
 		mediaFoundationScope.IsStarted(),

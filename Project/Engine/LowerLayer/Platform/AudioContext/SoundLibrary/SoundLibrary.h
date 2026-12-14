@@ -14,12 +14,14 @@ public:
 	void Import(std::string const& name_, SoundDataAI data_);
 
 	template<SoundType type>
-	SoundDataAI const& Export(std::string const& name_);
+	SoundDataAI const& Export(std::string const& name_)const;
 
+	void Log()const;
 
 private:
 
-	std::array<std::unordered_map<std::string, SoundDataAI> , 2> soundMaps;
+	static constexpr UINT kNumSoundTypes = 2;
+	std::array<std::unordered_map<std::string, SoundDataAI> , kNumSoundTypes> soundMaps;
 
 };
 
