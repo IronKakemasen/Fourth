@@ -13,7 +13,29 @@ ModelManuplater::ModelManuplater()
 
 }
 
-void ModelManuplater::SetModel(Model* model_)
+void ModelManuplater::AddModel(Model* model_)
+{
+    targets.emplace_back(model_);
+}
+
+
+ModelManuplater::Target& ModelManuplater::RefTarget(UINT index_)
+{
+#ifdef _DEBUG
+
+    ErrorMessageOutput::Assert::DetectError
+    (
+        index_ < targets.size(),
+        "ModelManuplater::RefTarget()で添え字オーバー",
+        "ModelManuplater.cpp"
+    );
+
+#endif // _DEBUG
+
+    return targets[index_];
+}
+
+void ModelManuplater::Target::SetModel(Model* model_)
 {
 	assert(model_);
 
@@ -21,56 +43,56 @@ void ModelManuplater::SetModel(Model* model_)
 }
 
 
-void ModelManuplater::FindParent(Transform& parent_)
+void ModelManuplater::Target::FindParent(Transform& parent_)
 {
 	auto& refTransforms = RefTransform(0);
 
 	parent_.BeParent(&refTransforms);
 }
 
-void ModelManuplater::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+void ModelManuplater::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
 	assert(model);
 
 	model->ChangeBlendMode(dst_);
 }
 
-void ModelManuplater::ChangeMaterialType(Material::Type dst_)
+void ModelManuplater::Target::ChangeMaterialType(Material::Type dst_)
 {
 	assert(model);
 
 	model->ChangeMaterialType(dst_);
 }
 
-void ModelManuplater::ChangeVisible(bool dst_)
+void ModelManuplater::Target::ChangeVisible(bool dst_)
 {
 	assert(model);
 
 	model->ChangeVisible(dst_);
 }
 
-Materials& ModelManuplater::RefMaterials(size_t index_)
+Materials& ModelManuplater::Target::RefMaterials(size_t index_)
 {
 	assert(model);
 
 	return model->RefMaterials(index_);
 }
 
-std::span<Materials> ModelManuplater::RefMaterialsContainer()
+std::span<Materials> ModelManuplater::Target::RefMaterialsContainer()
 {
 	assert(model);
 
 	return model->RefMaterialsContainer();
 }
 
-Transform& ModelManuplater::RefTransform(size_t index_)
+Transform& ModelManuplater::Target::RefTransform(size_t index_)
 {
 	assert(model);
 
 	return model->RefTransform(index_);
 }
 
-std::span<Transform> ModelManuplater::RefTransforms()
+std::span<Transform> ModelManuplater::Target::RefTransforms()
 {
 	assert(model);
 
@@ -83,7 +105,7 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
 	if (ImGuiInterface::TreeNodeBool("ModelManuplater"))
 	{
 		//操作対象のモデルを所持していなかったらリターン
-		if (!model)
+		if (targets.empty())
 		{
 			ImGuiInterface::Text("No Model Have been Set");
 
@@ -92,25 +114,41 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
 			return;
 		}
 
-		//共通パラメーターのデバッグ
-		DebugCommons();
-		
-		//サブメッシュ分含むマテリアルのコンテナ
-		auto materialsContainer = RefMaterialsContainer();
+        UINT targetCnt{};
+        for (auto& target : targets)
+        {
+            std::string treeName = ("Target[" + std::to_string(targetCnt++) + "]").c_str();
 
-		UINT cnt{};
-		for (auto& materials : materialsContainer)
-		{
-			std::string treeName = "ModelIndex." + std::to_string(cnt++);
+            if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+            {
+                //共通パラメーターのデバッグ
+                DebugCommons(target.model);
 
-			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
-			{
-				DebugParams<Material::Type::kStandard>(materials);
-				DebugParams<Material::Type::kGridLine>(materials);
+                //サブメッシュ分含むマテリアルのコンテナ
+                auto materialsContainer = target.model->RefMaterialsContainer();
 
-				ImGuiInterface::TreePop();
-			}
-		}
+                UINT cnt{};
+                for (auto& materials : materialsContainer)
+                {
+                    std::string treeName{};
+
+                    if (cnt == 0)treeName = "Main";
+                    else treeName = "Sub." + std::to_string(cnt);
+
+                    cnt++;
+
+                    if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+                    {
+                        DebugParams<Material::Type::kStandard>(materials);
+                        DebugParams<Material::Type::kGridLine>(materials);
+
+                        ImGuiInterface::TreePop();
+                    }
+                }
+
+                ImGuiInterface::TreePop();
+            }
+        }
 
 		ImGuiInterface::TreePop();
 	}
@@ -119,14 +157,14 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
 
 
 
-void ModelManuplater::DebugCommons()
+void ModelManuplater::DebugCommons(Model* dst_)
 {
-    auto const& renderStates = model->modelDesc.WatchRenderStates();
+    auto const& renderStates = dst_->modelDesc.WatchRenderStates();
 
     ImGuiInterface::Checkbox
     (
         "IsVisible",
-        model->changeableParams.isVisible
+        dst_->changeableParams.isVisible
     );
 
     ImGuiInterface::Text("Related Render Passes");
@@ -180,12 +218,12 @@ void ModelManuplater::DebugCommons()
                 ImGuiInterface::RadioButtonBool
                 (
                     blendModeName.c_str(),
-                    (int)model->changeableParams.blendMode,
+                    (int)dst_->changeableParams.blendMode,
                      (int)blendMode
                 )
             )
             {
-                model->ChangeBlendMode(blendMode);
+                dst_->ChangeBlendMode(blendMode);
             }
         }
 
@@ -214,12 +252,12 @@ void ModelManuplater::DebugCommons()
                 ImGuiInterface::RadioButtonBool
                 (
                     materialName.c_str(),
-                    (int)model->changeableParams.materialType,
+                    (int)dst_->changeableParams.materialType,
                     (int)materialType
                 )
             )
             {
-                model->ChangeMaterialType(materialType);
+                dst_->ChangeMaterialType(materialType);
             }
         }
 

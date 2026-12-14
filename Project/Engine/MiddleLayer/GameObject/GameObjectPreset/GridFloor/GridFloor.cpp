@@ -39,10 +39,10 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	//CubeGltf
 
 	auto& modelManuplater = gameObjInterface.AttachSystem<ModelManuplater>(*this);
-	modelManuplater.SetModel(plane);
+	modelManuplater.AddModel(plane);
 
 	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
-	modelManuplater.FindParent(trans);
+	modelManuplater.RefTarget(0).FindParent(trans);
 
 }
 

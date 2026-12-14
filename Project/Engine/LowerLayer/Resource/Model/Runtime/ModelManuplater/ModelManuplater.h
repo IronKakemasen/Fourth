@@ -15,38 +15,52 @@ public:
 
 	struct GameObjectContextProof;
 
+	struct Target
+	{
+		Target(Model* model_):model(model_){}
+
+		friend class ModelManuplater;
+
+		//操作するモデルをセットする
+		void SetModel(Model* model_);
+
+		//トランスフォーム(親)とモデルをペアリングする
+		void FindParent(Transform& parent_);
+
+		//上位レイヤーでモデルのパラメーターを弄るときに
+		void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
+		void ChangeMaterialType(Material::Type dst_);
+		void ChangeVisible(bool dst_);
+
+		Materials& RefMaterials(size_t index_);
+		std::span<Materials> RefMaterialsContainer();
+
+		Transform& RefTransform(size_t index_);
+		std::span<Transform> RefTransforms();
+
+	private:
+
+		Model* model = nullptr;
+	};
+
 	ModelManuplater();
 	
-	//操作するモデルをセットする
-	void SetModel(Model* model_);
-
-	//トランスフォーム(親)とモデルをペアリングする
-	void FindParent(Transform& parent_);
-
-	//上位レイヤーでモデルのパラメーターを弄るときに
-	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
-	void ChangeMaterialType(Material::Type dst_);
-	void ChangeVisible(bool dst_);
-
-	Materials& RefMaterials(size_t index_);
-	std::span<Materials> RefMaterialsContainer();
-	
-	Transform& RefTransform(size_t index_);
-	std::span<Transform> RefTransforms();
-
+	void AddModel(Model* model_);
+	Target& RefTarget(UINT index_);
 
 	//デバッグ用
 	void Debug(GameObjectContextProof proof_);
 
 private:
 
-	Model* model = nullptr;
+	//操作対象たち
+	std::vector<Target> targets;
 
 	//デバッグ用
 	template<Material::Type type>
 	void DebugParams(Materials& materials_);
 
-	void DebugCommons();
+	void DebugCommons(Model* dst_);
 };
 
 struct ModelManuplater::GameObjectContextProof
