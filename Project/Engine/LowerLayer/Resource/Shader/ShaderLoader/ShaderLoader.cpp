@@ -39,7 +39,7 @@ void ShaderContext::ShaderLoader::CompileAllShaderFiles(NexusFieldProof proof_, 
     for (const auto& [key, value] : shaderRegistryMS)
     {
         //MSやPSなどの文字列は本来のファイルネームには存在しないのでカットしている
-        std::string const actualFileName = StringProcessing::Cut(key, 2);
+        std::string const actualFileName = StringProcessing::CutFromEnd(key, 2);
 
         shaderLibrary_->Import(proof_, key, compiler.CompileShader(value, actualFileName, msProfile, shaderFileNameToArgs[key]));
     }
@@ -47,7 +47,7 @@ void ShaderContext::ShaderLoader::CompileAllShaderFiles(NexusFieldProof proof_, 
     for (const auto& [key, value] : shaderRegistryPS)
     {
         //MSやPSなどの文字列は本来のファイルネームには存在しないのでカットしている
-        std::string const actualFileName = StringProcessing::Cut(key, 2);
+        std::string const actualFileName = StringProcessing::CutFromEnd(key, 2);
 
         shaderLibrary_->Import(proof_, key, compiler.CompileShader(value, actualFileName, psProfile, shaderFileNameToArgs[key]));
     }

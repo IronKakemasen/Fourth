@@ -15,7 +15,7 @@
 
 namespace
 {
-	auto const fileName = "SoundFileLoaderAI.cpp";
+	auto const fileName = "SoundLoaderAI.cpp";
 	//MFStartupとMFShutdownを対で呼ぶ(内部で参照カウントされている)
 	//Load内でMFのインターフェースより先に宣言し、最後に破棄されるようにする
 	class MediaFoundationScope
@@ -35,7 +35,7 @@ namespace
 	};
 }
 
-SoundDataAI SoundFileLoaderAI::Load(std::string const& filePath_)
+SoundDataAI SoundLoaderAI::Load(std::string const& filePath_)
 {
 	CheckExtension(filePath_);
 	MediaFoundationScope mediaFoundationScope;
@@ -166,7 +166,7 @@ SoundDataAI SoundFileLoaderAI::Load(std::string const& filePath_)
 	return soundDataAI;
 }
 
-void SoundFileLoaderAI::CheckExtension(std::string const& filePath_)
+void SoundLoaderAI::CheckExtension(std::string const& filePath_)
 {
 #ifdef _DEBUG
 

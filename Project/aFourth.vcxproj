@@ -532,6 +532,7 @@
     <ClInclude Include="Assets\Shared\StructuredBufferCameraData.h" />
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundType.h" />
     <ClInclude Include="Engine\Utility\Counter\Counter.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\AudioContext.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgentLicences.h" />

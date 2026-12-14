@@ -11,7 +11,8 @@ public:
         kCSFiles,
         kModelFiles,
         kJsonFiles,
-        kTextureFiles
+        kTextureFiles,
+        kSoundFiles
 
         , kCount
     };
@@ -219,5 +220,14 @@ struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::
 {
     static inline std::string const kFilePath = "Assets/Registry/TextureFiles.txt";
 };
+
+template<>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kSoundFiles>
+{
+    static inline std::string const kFilePath = "Assets/Registry/SoundFiles.txt";
+};
+
+
+
 
 

@@ -3,19 +3,19 @@
 namespace StringProcessing
 {
 	///文字列の中の特定の文字の後ろの文字列を返す
-    inline std::string SkipFetch(std::string const& dstString_ , char const signalChar_)
+    inline std::string SkipFetch(std::string const& srcString_, char const signalChar_)
     {
-        auto pos = dstString_.find(signalChar_);
+        auto pos = srcString_.find(signalChar_);
 
         ErrorMessageOutput::Assert::DetectError
         (
             pos != std::string::npos,
-            dstString_ + "の中に" + signalChar_ + "という文字なくね？",
+            srcString_ + "の中に" + signalChar_ + "という文字なくね？",
             "StringProcessing.h"
         );
 
         //シグナルの文字から隣の文字を返す
-        return dstString_.substr(pos + 1);
+        return srcString_.substr(pos + 1);
     }
 
 	///引数のファイル指定子かどうかをチェック
@@ -48,12 +48,24 @@ namespace StringProcessing
         return path_.substr(0, dotPos);
     }
 
-    ///けつからn番目の文字をカットする
-    inline std::string Cut(std::string const& dstString_, size_t const removeStartPos_)
+    ///指定した位置以降を削除する
+    inline std::string CutFrom(std::string const& srcString_, size_t removeStartPos_)
     {
-        auto const stringEndPos = dstString_.size() - removeStartPos_;
+        return srcString_.substr(0, removeStartPos_);
+    }
 
-        return dstString_.substr(0, stringEndPos);
+    ///指定した位置までを削除する
+    inline std::string CutTillDst(std::string const& srcString_, size_t removeEndPos_)
+    {
+        return srcString_.substr(removeEndPos_);
+    }
+
+    ///けつからn番目の文字をカットする
+    inline std::string CutFromEnd(std::string const& srcString_, size_t const removeStartPos_)
+    {
+        auto const stringEndPos = srcString_.size() - removeStartPos_;
+
+        return srcString_.substr(0, stringEndPos);
     }
 
 }
