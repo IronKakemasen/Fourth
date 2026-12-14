@@ -4,9 +4,16 @@
 #include "../../../../../External/AI/Audio/SoundLoader.h"
 
 
+#include "RegistryLoader/RegistryLoader.h"
+#include "StringProcessing/StringProcessing.h"
+
+
 namespace
 {
 	auto const fileName = "SoundDataCreator.cpp";
+	static constexpr size_t kNumCharactersSE = 2;
+	static constexpr size_t kNumCharactersBGM = 3;
+	static constexpr size_t kNeedLessHyphen = 1;
 }
 
 void AudioContext::SoundDataCreator::LoadAllSoundFile
@@ -16,6 +23,44 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 )
 {
 
+	//ジェーソンファイル一覧を取得
+	std::unordered_map<std::string, std::string> soundRegistry =
+		RegistryLoader::Load<RegistryLoader::RegistryFileType::kSoundFiles>();
+
+	//レジストリーに登録してあるサウンドファイル名からbgmなのかseなのかを解析する
+	//そのファイルパスをもとにSoundDataAIを作成してライブラリーにぶっこむ
+	for(auto const& [name, path]: soundRegistry)
+	{
+		if (ParseSoundType(name) == SoundType::kSE)
+		{
+			soundLibrary_.Import<SoundType::kSE>
+			(
+				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedLessHyphen),
+				SoundLoaderAI::Load(path)
+			);
+		}
+		else
+		{
+			soundLibrary_.Import<SoundType::kBGM>
+			(
+				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedLessHyphen),
+				SoundLoaderAI::Load(path)
+			);
+		}
+	}
 
 	Logger::Log("Complete Load All Sound Files", fileName);
+}
+
+SoundType AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
+{
+	auto a = StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE);
+
+	//レジストリーに登録するときに、末尾にbgmかseがついているはずなのでそれで判別する
+	if (StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE) == "se")
+	{
+		return SoundType::kSE;
+	}
+
+	return SoundType::kBGM;
 }

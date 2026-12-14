@@ -2300,6 +2300,9 @@
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundType.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

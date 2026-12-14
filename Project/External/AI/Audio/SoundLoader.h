@@ -4,7 +4,7 @@
 //12/14 AIに作成してもらったサウンドファイルのローダー
 
 //wav, mp3 をPCMにデコードして読み込む(MediaFoundation使用)
-class SoundFileLoaderAI
+class SoundLoaderAI
 {
 
 public:

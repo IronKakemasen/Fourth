@@ -11892,6 +11892,8 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioContext.h"
+#include "SoundLibrary/SoundLibrary.h"
+#include "SoundDataCreator/SoundDataCreator.h"
 namespace
 {
 	auto const fileName = "AudioContext.cpp";
@@ -11899,6 +11901,11 @@ namespace
 AudioContext::AudioContext(NexusFieldProof proof_)
 {
 	Logger::Entry("AudioContext: Constructor");
+	soundLibrary = std::make_unique<SoundLibrary>(proof_);
+	Logger::Log("Instantiate: SoundLibrary", fileName);
+	//ここですべでのサウンドファイルを読み込む
+	SoundDataCreator soundDataCreator;
+	soundDataCreator.LoadAllSoundFile(proof_, *soundLibrary);
 	Logger::End("AudioContext: Constructor");
 }
 AudioContext::~AudioContext()
@@ -11912,17 +11919,176 @@ AudioContext::~AudioContext()
 class Nexus;
 class AudioContext
 {
+	//読み込んだサウンドファイルのライブラリ
+	class SoundLibrary;
+	//ローダーとSoundLibraryを使って、Registryに存在する全てのサウンドファイルを読み込む
+	class SoundDataCreator;
 public:
 	struct NexusFieldProof;
 	AudioContext(NexusFieldProof proof_);
 	~AudioContext();
 private:
+	std::unique_ptr<SoundLibrary> soundLibrary;
 };
 struct AudioContext::NexusFieldProof
 {
 private:
 	friend class Nexus;
 	explicit NexusFieldProof() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundType.h ===
+========================================
+#pragma once
+enum class SoundType
+{
+	kBGM,
+	kSE
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SoundDataCreator.h"
+#include "../SoundLibrary/SoundLibrary.h"
+#include "../../../../../External/AI/Audio/SoundLoader.h"
+#include "RegistryLoader/RegistryLoader.h"
+#include "StringProcessing/StringProcessing.h"
+namespace
+{
+	auto const fileName = "SoundDataCreator.cpp";
+	static constexpr size_t kNumCharactersSE = 2;
+	static constexpr size_t kNumCharactersBGM = 3;
+	static constexpr size_t kNeedLessHyphen = 1;
+}
+void AudioContext::SoundDataCreator::LoadAllSoundFile
+(
+	NexusFieldProof proof_,
+	SoundLibrary& soundLibrary_
+)
+{
+	//ジェーソンファイル一覧を取得
+	std::unordered_map<std::string, std::string> soundRegistry =
+		RegistryLoader::Load<RegistryLoader::RegistryFileType::kSoundFiles>();
+	//レジストリーに登録してあるサウンドファイル名からbgmなのかseなのかを解析する
+	//そのファイルパスをもとにSoundDataAIを作成してライブラリーにぶっこむ
+	for(auto const& [name, path]: soundRegistry)
+	{
+		if (ParseSoundType(name) == SoundType::kSE)
+		{
+			soundLibrary_.Import<SoundType::kSE>
+			(
+				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedLessHyphen),
+				SoundLoaderAI::Load(path)
+			);
+		}
+		else
+		{
+			soundLibrary_.Import<SoundType::kBGM>
+			(
+				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedLessHyphen),
+				SoundLoaderAI::Load(path)
+			);
+		}
+	}
+	Logger::Log("Complete Load All Sound Files", fileName);
+}
+SoundType AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
+{
+	auto a = StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE);
+	//レジストリーに登録するときに、末尾にbgmかseがついているはずなのでそれで判別する
+	if (StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE) == "se")
+	{
+		return SoundType::kSE;
+	}
+	return SoundType::kBGM;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.h ===
+========================================
+#pragma once
+#include "../AudioContext.h"
+#include "../SoundType.h"
+class AudioContext::SoundDataCreator
+{
+public:
+	void LoadAllSoundFile
+	(
+		NexusFieldProof proof_,
+		SoundLibrary& soundLibrary_
+	);
+private:
+	//ファイル名から、bgmなのかseなのかを解析する
+	SoundType ParseSoundType(std::string const& src_)const;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SoundLibrary.h"
+namespace
+{
+	auto const fileName = "SoundLibrary.cpp";
+}
+AudioContext::SoundLibrary::SoundLibrary(NexusFieldProof proof_)
+{
+}
+template<SoundType type>
+void AudioContext::SoundLibrary::Import(std::string const& name_, SoundDataAI data_)
+{
+	auto& dstMap = soundMaps[(UINT)type];
+	ErrorMessageOutput::Assert::DetectError
+	(
+		dstMap.find(name_) == dstMap.end(),
+		"サウンドファイル：" + name_ + "が名前被りしている",
+		fileName
+	);
+	dstMap[name_] = std::move(data_);
+}
+template<SoundType type>
+SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)
+{
+	auto& dstMap = soundMaps[(UINT)type];
+#ifdef _DEBUG
+	ErrorMessageOutput::Assert::DetectError
+	(
+		dstMap.find(name_) != dstMap.end(),
+		"サウンドファイル：" + name_ + "がない",
+		fileName
+	);
+#endif // _DEBUG
+	return dstMap[name_];
+}
+template
+void AudioContext::SoundLibrary::Import<SoundType::kBGM>(std::string const& name_, SoundDataAI data_);
+template
+void AudioContext::SoundLibrary::Import<SoundType::kSE>(std::string const& name_, SoundDataAI data_);
+template
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_);
+template
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_);
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.h ===
+========================================
+#pragma once
+#include "../AudioContext.h"
+#include "../SoundType.h"
+#include "../../../../../External/AI/Audio/SoundData.h"
+class AudioContext::SoundLibrary
+{
+public:
+	SoundLibrary(NexusFieldProof proof_);
+	template<SoundType type>
+	void Import(std::string const& name_, SoundDataAI data_);
+	template<SoundType type>
+	SoundDataAI const& Export(std::string const& name_);
+private:
+	std::array<std::unordered_map<std::string, SoundDataAI> , 2> soundMaps;
 };
 
 ========================================
@@ -22954,13 +23120,13 @@ void ShaderContext::ShaderLoader::CompileAllShaderFiles(NexusFieldProof proof_, 
     for (const auto& [key, value] : shaderRegistryMS)
     {
         //MSやPSなどの文字列は本来のファイルネームには存在しないのでカットしている
-        std::string const actualFileName = StringProcessing::Cut(key, 2);
+        std::string const actualFileName = StringProcessing::CutFromEnd(key, 2);
         shaderLibrary_->Import(proof_, key, compiler.CompileShader(value, actualFileName, msProfile, shaderFileNameToArgs[key]));
     }
     for (const auto& [key, value] : shaderRegistryPS)
     {
         //MSやPSなどの文字列は本来のファイルネームには存在しないのでカットしている
-        std::string const actualFileName = StringProcessing::Cut(key, 2);
+        std::string const actualFileName = StringProcessing::CutFromEnd(key, 2);
         shaderLibrary_->Import(proof_, key, compiler.CompileShader(value, actualFileName, psProfile, shaderFileNameToArgs[key]));
     }
     Logger::Log("Complete Load All Shaders", "ShaderLoader.cpp");
@@ -33822,7 +33988,8 @@ public:
         kCSFiles,
         kModelFiles,
         kJsonFiles,
-        kTextureFiles
+        kTextureFiles,
+        kSoundFiles
         , kCount
     };
     template<RegistryFileType type>
@@ -33982,6 +34149,11 @@ struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::
 {
     static inline std::string const kFilePath = "Assets/Registry/TextureFiles.txt";
 };
+template<>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kSoundFiles>
+{
+    static inline std::string const kFilePath = "Assets/Registry/SoundFiles.txt";
+};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\SimpleFreeList\SimpleFreeList.h ===
@@ -34081,17 +34253,17 @@ namespace StringConverter
 namespace StringProcessing
 {
 	///文字列の中の特定の文字の後ろの文字列を返す
-    inline std::string SkipFetch(std::string const& dstString_ , char const signalChar_)
+    inline std::string SkipFetch(std::string const& srcString_, char const signalChar_)
     {
-        auto pos = dstString_.find(signalChar_);
+        auto pos = srcString_.find(signalChar_);
         ErrorMessageOutput::Assert::DetectError
         (
             pos != std::string::npos,
-            dstString_ + "の中に" + signalChar_ + "という文字なくね？",
+            srcString_ + "の中に" + signalChar_ + "という文字なくね？",
             "StringProcessing.h"
         );
         //シグナルの文字から隣の文字を返す
-        return dstString_.substr(pos + 1);
+        return srcString_.substr(pos + 1);
     }
 	///引数のファイル指定子かどうかをチェック
     inline bool CheckFileExtension(std::string const& path_, std::string const& extension_)
@@ -34116,16 +34288,26 @@ namespace StringProcessing
         }
         return path_.substr(0, dotPos);
     }
-    ///けつからn番目の文字をカットする
-    inline std::string Cut(std::string const& dstString_, size_t const removeStartPos_)
+    ///指定した位置以降を削除する
+    inline std::string CutFrom(std::string const& srcString_, size_t removeStartPos_)
     {
-        auto const stringEndPos = dstString_.size() - removeStartPos_;
-        return dstString_.substr(0, stringEndPos);
+        return srcString_.substr(0, removeStartPos_);
+    }
+    ///指定した位置までを削除する
+    inline std::string CutTillDst(std::string const& srcString_, size_t removeEndPos_)
+    {
+        return srcString_.substr(removeEndPos_);
+    }
+    ///けつからn番目の文字をカットする
+    inline std::string CutFromEnd(std::string const& srcString_, size_t const removeStartPos_)
+    {
+        auto const stringEndPos = srcString_.size() - removeStartPos_;
+        return srcString_.substr(0, stringEndPos);
     }
 }
 
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 685
-Effective Lines  : 25370
+Total Files      : 690
+Effective Lines  : 25502

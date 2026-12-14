@@ -1,5 +1,7 @@
 #pragma once
 #include "../AudioContext.h"
+#include "../SoundType.h"
+
 
 class AudioContext::SoundDataCreator
 {
@@ -14,6 +16,8 @@ public:
 
 private:
 
+	//ファイル名から、bgmなのかseなのかを解析する
+	SoundType ParseSoundType(std::string const& src_)const;
 
 
 };
