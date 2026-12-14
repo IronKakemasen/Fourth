@@ -6,7 +6,7 @@
 bool FrameButtons::Button(const char* id, int type, bool active)
 {
 
-#ifndef NDEBUG
+#ifndef NDEBUG\
 
     const float scale = 0.75f;
 

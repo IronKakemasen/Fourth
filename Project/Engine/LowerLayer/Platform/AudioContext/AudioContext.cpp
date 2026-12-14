@@ -1,5 +1,9 @@
 #include "PreCompileHeader.h"
 #include "AudioContext.h"
+#include "SoundLibrary/SoundLibrary.h"
+#include "SoundDataCreator/SoundDataCreator.h"
+
+
 
 namespace
 {
@@ -10,6 +14,13 @@ namespace
 AudioContext::AudioContext(NexusFieldProof proof_)
 {
 	Logger::Entry("AudioContext: Constructor");
+
+	soundLibrary = std::make_unique<SoundLibrary>(proof_);
+	Logger::Log("Instantiate: SoundLibrary", fileName);
+
+	//ここですべでのサウンドファイルを読み込む
+	SoundDataCreator soundDataCreator;
+	soundDataCreator.LoadAllSoundFile(proof_, *soundLibrary);
 
 
 
