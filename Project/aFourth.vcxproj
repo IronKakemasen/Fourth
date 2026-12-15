@@ -104,7 +104,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playback\AudioPlayback.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
@@ -526,6 +526,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
@@ -535,7 +536,7 @@
     <ClInclude Include="Assets\Shared\StructuredBufferCameraData.h" />
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
-    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playback\AudioPlayback.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundType.h" />
@@ -961,6 +962,7 @@
     <ClInclude Include="External\AI\Audio\SoundData.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

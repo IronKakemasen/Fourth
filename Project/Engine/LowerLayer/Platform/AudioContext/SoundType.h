@@ -3,6 +3,7 @@
 enum class SoundType
 {
 	kBGM,
-	kSE
+	kSE,
+	kCount
 };
 

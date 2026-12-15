@@ -9,6 +9,7 @@ class AudioContext::Audio::VoiceCallback: public IXAudio2VoiceCallback
 public:
 
     bool IsFinished()const;
+    void ResetFlag();
 
 private:
 
