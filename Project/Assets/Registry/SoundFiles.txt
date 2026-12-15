@@ -1,2 +1,1 @@
-key: "You_and_Me_bgm" , value: "Assets/Sound/bgm/You_and_Me.mp3"
-key: "You_and_Me_se" , value: "Assets/Sound/se/You_and_Me.mp3"
+key: "440_BPM180_bgm" , value: "Assets/Sound/bgm/440_BPM180.mp3"

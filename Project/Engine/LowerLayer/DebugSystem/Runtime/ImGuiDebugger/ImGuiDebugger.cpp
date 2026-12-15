@@ -80,7 +80,8 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
 
 	//インスペクターウィンドウに渡す選択中クラスを決定する
-	std::pair<InspectorDealClasses, std::string>  curSelectTagName = DecideCurrentSelectTagName(hierarchySelect);
+	std::pair<InspectorDealClasses, std::string> curSelectTagName = 
+		DecideCurrentSelectTagName(hierarchySelect);
 
 	//インスペクターウィンドウの表示
 	inspectorWindow->Show(curSelectTagName);
@@ -113,11 +114,21 @@ DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
 )
 {
 	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
+	auto workspaceSelection = workspaceWindow->PassFocuedTagName();
 
+	//複数個所で同時にフォーカスされることはないはずなので競合は起きないと思う
+
+	//ヒエラルキーウィンドウでフォーカスしたものがあれば
 	if (hierarchySelection_.second)
 	{
 		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
 		currentSelectTagName.second = *hierarchySelection_.second;
+	}
+	//ワークスペースウィンドウでフォーカスしたものがあれば
+	else if (!workspaceSelection.second.empty())
+	{
+		currentSelectTagName.first = (InspectorDealClasses)UINT(workspaceSelection.first);
+		currentSelectTagName.second = workspaceSelection.second;
 	}
 
 	return currentSelectTagName;
@@ -155,5 +166,10 @@ DebugContext::ImGuiDebugger::HierarchyWindow& DebugContext::ImGuiDebugger::RefHi
 DebugContext::ImGuiDebugger::MiniWindow& DebugContext::ImGuiDebugger::RefMiniWindow(AgentKey key_)
 {
 	return *miniWindow;
+}
+
+DebugContext::ImGuiDebugger::WorkspaceWindow& DebugContext::ImGuiDebugger::RefWorkspaceWindow(AgentKey key_)
+{
+	return *workspaceWindow;
 }
 

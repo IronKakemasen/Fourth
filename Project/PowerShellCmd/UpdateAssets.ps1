@@ -44,6 +44,25 @@ if (-not (Test-Path -LiteralPath $RegistryFolder)) {
     New-Item -ItemType Directory -Path $RegistryFolder -Force | Out-Null
 }
 
+# ------------------------------------------------------------------------------
+# Registry ファイルを先にすべて作成（対象リソースがなくても必ず存在させる）
+# ------------------------------------------------------------------------------
+
+$RegistryFiles = @(
+    "PSFiles.txt",
+    "MSFiles.txt",
+    "CSFiles.txt",
+    "ModelFiles.txt",
+    "JsonFiles.txt",
+    "TextureFiles.txt",
+    "SoundFiles.txt"
+)
+
+foreach ($registryFile in $RegistryFiles) {
+    $registryPath = Join-Path $RegistryFolder $registryFile
+    [System.IO.File]::WriteAllText($registryPath, "")
+}
+
 # ==============================================================================
 # Shader Registry
 # ==============================================================================
@@ -191,10 +210,6 @@ if ($isUpdated -or -not (Test-Path -LiteralPath $ShaderSettingsPath)) {
 
 $OutputFileModel = Join-Path $RegistryFolder "ModelFiles.txt"
 
-if (Test-Path -LiteralPath $OutputFileModel) {
-    Remove-Item -LiteralPath $OutputFileModel -Force
-}
-
 if (Test-Path -LiteralPath $ModelFolder) {
     Get-ChildItem -Path $ModelFolder -Recurse -File |
         Where-Object {
@@ -223,10 +238,6 @@ if (Test-Path -LiteralPath $ModelFolder) {
 # ==============================================================================
 
 $OutputFileJson = Join-Path $RegistryFolder "JsonFiles.txt"
-
-if (Test-Path -LiteralPath $OutputFileJson) {
-    Remove-Item -LiteralPath $OutputFileJson -Force
-}
 
 if (Test-Path -LiteralPath $JsonFolder) {
     Get-ChildItem -Path $JsonFolder -Recurse -File |
@@ -406,10 +417,6 @@ foreach ($item in $targets) {
 $OutputFileTexture = Join-Path $RegistryFolder "TextureFiles.txt"
 $TextureFolder = Join-Path $projectFolder "Assets\Texture\Compiled"
 
-if (Test-Path -LiteralPath $OutputFileTexture) {
-    Remove-Item -LiteralPath $OutputFileTexture -Force
-}
-
 if (Test-Path -LiteralPath $TextureFolder) {
     Get-ChildItem -Path $TextureFolder -Recurse -File |
         Where-Object {
@@ -433,10 +440,6 @@ if (Test-Path -LiteralPath $TextureFolder) {
 # ==============================================================================
 
 $OutputFileSound = Join-Path $RegistryFolder "SoundFiles.txt"
-
-if (Test-Path -LiteralPath $OutputFileSound) {
-    Remove-Item -LiteralPath $OutputFileSound -Force
-}
 
 if (Test-Path -LiteralPath $SoundFolder) {
     Get-ChildItem -Path $SoundFolder -Recurse -File |

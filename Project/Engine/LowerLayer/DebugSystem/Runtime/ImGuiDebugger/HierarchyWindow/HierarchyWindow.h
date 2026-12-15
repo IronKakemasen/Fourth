@@ -2,10 +2,17 @@
 #include "../ImGuiDebugger.h"
 
 
+
 //ヒエラルキーウィンドウに表示できるクラスたち
 class GameObjectBehavior;
 class CameraBehavior;
 
+
+//ヒエラルキーウィンドウに表示できるクラスのコンセプト
+template<typename T>
+concept DisplayableClass =
+std::same_as<T, GameObjectBehavior> ||
+std::same_as<T, CameraBehavior>;
 
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
@@ -17,20 +24,18 @@ public:
 	std::pair<HierarchyDealClasses,std::string const*> Show();
 	
 	//アクティブリストへの追加
-	template<typename DisplayClass>
+	template<DisplayableClass T>
 	void AddToActiveList(AgentKey key_, std::string const& name_)
 	{
 		//このライセンスが作れないのなら、許可が無いということ
-		DisplayLicence<DisplayClass>{};
-		activeListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
+		activeListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 
 	//非アクティブリストへの追加
-	template<typename DisplayClass>
+	template<DisplayableClass T>
 	void AddToInActiveList(AgentKey key_, std::string const& name_)
 	{
-		DisplayLicence<DisplayClass>{};
-		inActiveListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
+		inActiveListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 
 private:
@@ -41,15 +46,6 @@ private:
 	//ヒエラルキーウィンドウに表示したいクラスからタグへ
 	template<typename DisplayClass>
 	struct DisplayClassTraits;
-
-	//指定できるクラスを制限する。
-	template<typename T>
-	requires 
-	(
-		std::same_as<T, GameObjectBehavior> ||
-		std::same_as<T, CameraBehavior> 
-	)
-	struct DisplayLicence{};
 
 	//サイズ確保
 	template<HierarchyDealClasses tag>

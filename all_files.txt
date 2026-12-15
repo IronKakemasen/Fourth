@@ -11895,6 +11895,8 @@ private:
 #include "SoundLibrary/SoundLibrary.h"
 #include "SoundDataCreator/SoundDataCreator.h"
 #include "Runtime/Audio/Audio.h"
+#include "Diplomat/AudioContextDiplomat.h"
+#include "Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 namespace
 {
 	auto const fileName = "AudioContext.cpp";
@@ -11909,6 +11911,13 @@ AudioContext::AudioContext(NexusFieldProof proof_)
 	soundDataCreator.LoadAllSoundFile(proof_, *soundLibrary);
 	audio = std::make_unique<Audio>(proof_, *soundLibrary);
 	Logger::Log("Instantiate: Audio", fileName);
+	diplomat = std::make_unique<AudioContextDiplomat>
+	(
+			proof_,
+			std::make_unique<ExecutionAgent>(proof_, *audio)
+	);
+	Logger::Log("Instantiate: Diplomat", fileName);
+	Logger::Log("Instantiate: ExecutionAgent", fileName);
 	Logger::End("AudioContext: Constructor");
 }
 AudioContext::~AudioContext()
@@ -11920,6 +11929,7 @@ AudioContext::~AudioContext()
 ========================================
 #pragma once
 class Nexus;
+class AudioContextDiplomat;
 class AudioContext
 {
 	//読み込んだサウンドファイルのライブラリ
@@ -11934,9 +11944,11 @@ public:
 	struct AgentKey;
 	AudioContext(NexusFieldProof proof_);
 	~AudioContext();
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<SoundLibrary> soundLibrary;
 	std::unique_ptr<Audio> audio;
+	std::unique_ptr<AudioContextDiplomat> diplomat;
 };
 struct AudioContext::NexusFieldProof
 {
@@ -11963,6 +11975,80 @@ enum class SoundType
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "AudioContextDiplomat.h"
+#include "ExecutionAgent/AudioExecutionAgent.h"
+AudioContextDiplomat::AudioContextDiplomat
+(
+	AudioContext::NexusFieldProof proof_,
+	std::unique_ptr<AudioContext::ExecutionAgent>&& agent_
+)
+{
+	std::get<std::unique_ptr<AudioContext::ExecutionAgent>>(tools) = std::move(agent_);
+}
+AudioContextDiplomat::~AudioContextDiplomat()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.h ===
+========================================
+#pragma once
+#include "../AudioContext.h"
+class AudioContextDiplomat
+{
+public:
+	AudioContextDiplomat
+	(
+		AudioContext::NexusFieldProof proof_,
+		std::unique_ptr<AudioContext::ExecutionAgent>&& agent_
+	);
+	~AudioContextDiplomat();
+	template<typename ToolType>
+	auto& Access()
+	{
+		return *std::get<std::unique_ptr<ToolType>>(tools);
+	}
+private:
+	std::tuple
+	<
+		std::unique_ptr<AudioContext::ExecutionAgent>
+	>tools;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "AudioExecutionAgent.h"
+#include "../../Runtime/Audio/Audio.h"
+AudioContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, Audio& audio_)
+	:audio(audio_)
+{
+}
+void AudioContext::ExecutionAgent::UpdateAudio(NexusFieldProof proof_)
+{
+	audio.Update(proof_, AgentKey{});
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.h ===
+========================================
+#pragma once
+#include "../../AudioContext.h"
+class AudioContext::ExecutionAgent
+{
+public:
+	ExecutionAgent(NexusFieldProof proof_, Audio& audio_);
+	//Audioクラスの更新処理を呼ぶ
+	void UpdateAudio(NexusFieldProof proof_);
+private:
+	Audio& audio;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.cpp ===
 ========================================
 #include "PreCompileHeader.h"
@@ -11971,10 +12057,19 @@ enum class SoundType
 #include "Core/AudioCore.h"
 #include "Playbacker/AudioPlaybacker.h"
 #include "SoundDebugger/SoundDebugger.h"
+namespace
+{
+	auto const fileName = "Audio.cpp";
+}
 AudioContext::Audio::Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_)
 	:soundLibrary(soundLibrary_)
 {
 	core = std::make_unique<Core>(proof_);
+	Logger::Log("INstantiate: Core", fileName);
+#ifndef NDEBUG
+	soundDebugger = std::make_unique<SoundDebugger>(proof_, *core ,soundLibrary_);
+	Logger::Log("INstantiate: SoundDebugger", fileName);
+#endif // !NDEBUG
 }
 AudioContext::Audio::~Audio()
 {
@@ -11984,8 +12079,22 @@ AudioContext::Audio::~Audio()
 	{
 		Playbacker.reset();
 	}
+	soundDebugger.reset();
 	//コアパーツの開放、マスターボイスの破棄
 	core.reset();
+}
+void AudioContext::Audio::Update(NexusFieldProof proof_, AgentKey key_)
+{
+	//なり終わったSEを止めて破棄する
+	StopFinishedSoundEffects();
+	//サウンドのデバッグ
+	Debug();
+}
+void AudioContext::Audio::Debug()
+{
+#ifndef NDEBUG
+	soundDebugger->Update();
+#endif // !NDEBUG
 }
 void AudioContext::Audio::PlaySE(PlaybackId id_)
 {
@@ -12042,7 +12151,7 @@ void AudioContext::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, f
 	playbackersBGM->ChangeVolume(volume_);
 	playbackersBGM->Play();
 }
-void AudioContext::Audio::StopFinishedSoundEffects(NexusFieldProof proof_, AgentKey key_)
+void AudioContext::Audio::StopFinishedSoundEffects()
 {
 	for (auto it = playbackersSE.begin(); it != playbackersSE.end();)
 	{
@@ -12077,8 +12186,6 @@ class AudioContext::Audio
 public:
 	Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_);
 	~Audio();
-	//なり終わったSEを止めて破棄する
-	void StopFinishedSoundEffects(NexusFieldProof proof_, AgentKey key_);
 	PlaybackId PlaySE(std::string const& soundName_, float volume_ = 0.5f);
 	void PlaySE(PlaybackId id_);
 	void StopSE(PlaybackId id_);
@@ -12087,8 +12194,13 @@ public:
 	void PlayBGM();
 	void StopBGM();
 	void ChangeVolumeBGM(float volume_);
+	void Update(NexusFieldProof proof_, AgentKey key_);
 private:
 	Playbacker* FindPlaybackSE(PlaybackId id_);
+	//なり終わったSEを止めて破棄する
+	void StopFinishedSoundEffects();
+	//サウンドのデバッグを行う
+	void Debug();
 	SoundLibrary& soundLibrary;
 	std::unique_ptr<Core> core;
 	//デバッグ用
@@ -12142,7 +12254,7 @@ std::unique_ptr<AudioContext::Audio::Playbacker> AudioContext::Audio::Core::Crea
     ErrorMessageOutput::Abort::DetectError
     (
         SUCCEEDED(hr),
-        "ソースボイスのバッファの作成失敗",
+        "ソースボイスの作成失敗",
         fileName
     );
     return std::make_unique<Playbacker>
@@ -12366,6 +12478,29 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp ===
+========================================
+#include "SoundDebugger.h"
+//外部
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ExpandToolsInWindow()
+{
+	ImGuiInterface::Window workspaceWindow
+	(
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
+	);
+	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+	{
+		if (ImGuiInterface::BeginTabItemBool("Sound"))
+		{
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+}
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.cpp ===
 ========================================
 #include "PreCompileHeader.h"
@@ -12380,9 +12515,15 @@ AudioContext::Audio::SoundDebugger::SoundDebugger
 	SoundLibrary& soundLibrary_
 )
 {
+	//視聴用サウンドプレイバッカを作る
+	CreateAllSoundPlaybackers(core_, soundLibrary_);
 }
 AudioContext::Audio::SoundDebugger::~SoundDebugger()
 {
+}
+void AudioContext::Audio::SoundDebugger::Update()
+{
+	workspaceWindow.ExpandToolsInWindow();
 }
 void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 (
@@ -12412,6 +12553,18 @@ void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 #include "../../../SoundType.h"
 class AudioContext::Audio::SoundDebugger
 {
+	class WorkspaceWindow
+	{
+	public:
+		//ワークスペースウィンドウにツールを展開する
+		void ExpandToolsInWindow();
+	private:
+	};
+	class HierarchyWindow
+	{
+	public:
+	private:
+	};
 public:
 	SoundDebugger
 	(
@@ -12420,6 +12573,7 @@ public:
 		SoundLibrary& soundLibrary_
 	);
 	~SoundDebugger();
+	void Update();
 private:
 	//全サウンドの視聴ができるようにするので、全てのサウンドデータをもとにPlaybackerを作成する
 	void CreateAllSoundPlaybackers
@@ -12427,6 +12581,8 @@ private:
 		Core& core_,
 		SoundLibrary& soundLibrary_
 	);
+	WorkspaceWindow workspaceWindow;
+	HierarchyWindow hierarchyWindow;
 	std::array<std::map<std::string, std::unique_ptr<Playbacker>>, (UINT)SoundType::kCount> sounds;
 };
 
@@ -33686,24 +33842,29 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>()
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
 #include "../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/AudioContext/Diplomat/AudioContextDiplomat.h"
+#include "../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 void Nexus::Run(aFourthProof proof_)
 {
 	//SwapChainContextの代行クラス
-	auto& swap_ExecutionAgent = swapChainContext->RefDiplomat().Access<SwapChainContext::ExecutionAgent>();
+	auto& swap_ExecutionAgent	= swapChainContext->RefDiplomat().Access<SwapChainContext::ExecutionAgent>();
 	//CommandContextの代行クラス
-	auto& cmd_Diplomat = commandContext->RefDiplomat();
-	auto& cmd_ExecutionAgent = cmd_Diplomat.Access<CommandContext::ExecutionAgent>();
+	auto& cmd_Diplomat			= commandContext->RefDiplomat();
+	auto& cmd_ExecutionAgent	= cmd_Diplomat.Access<CommandContext::ExecutionAgent>();
 	//SceneContextの代行クラス
-	auto& scene_ExecutionAgent = sceneContext->RefDiplomat().Access<SceneContext::ExecutionAgent>();
+	auto& scene_ExecutionAgent	= sceneContext->RefDiplomat().Access<SceneContext::ExecutionAgent>();
 	//RenderContextの代行クラス
 	auto& render_ExecutionAgent = renderContext->RefDiplomat().Access<RenderContext::ExecutionAgent>();
 	//DebugContextの代行クラス
-	auto& debug_Diplomat = debugContext->RefDiplomat();
-	auto& debug_ExecutionAgent = debug_Diplomat.Access<DebugContext::ExecutionAgent>();
+	auto& debug_Diplomat		= debugContext->RefDiplomat();
+	auto& debug_ExecutionAgent  = debug_Diplomat.Access<DebugContext::ExecutionAgent>();
 	//InputContextの代行クラス
-	auto& input_ExecutionAgent = inputContext->RefDiplomat().Access<InputContext::ExecutionAgent>();
-	//frameContextの代行クラス
-	auto& frame_ExecutionAgent = frameContext->RefDiplomat().Access<FrameContext::ExecutionAgent>();
+	auto& input_ExecutionAgent  = inputContext->RefDiplomat().Access<InputContext::ExecutionAgent>();
+	//FrameContextの代行クラス
+	auto& frame_ExecutionAgent  = frameContext->RefDiplomat().Access<FrameContext::ExecutionAgent>();
+	//AudioContextの代行クラス
+	auto& audio_ExecutionAgent  = audioContext->RefDiplomat().Access<AudioContext::ExecutionAgent>();
 	//フレームレートの制御を行う
 	frame_ExecutionAgent.ControlFrameRate(FrameContext::NexusFieldProof{});
 	//ImGuiのフレーム開始関数を呼ぶ
@@ -33712,6 +33873,8 @@ void Nexus::Run(aFourthProof proof_)
 	input_ExecutionAgent.RunInputInterface(InputContext::NexusFieldProof{});
 	//シーンの更新処理
 	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{}, debug_Diplomat);
+	//サウンドのデバッグ、鳴り終わった効果音の削除など
+	audio_ExecutionAgent.UpdateAudio(AudioContext::NexusFieldProof{});
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});
 	//　↑GPUと関係ない処理↑
@@ -34907,5 +35070,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 700
-Effective Lines  : 25982
+Total Files      : 705
+Effective Lines  : 26095
