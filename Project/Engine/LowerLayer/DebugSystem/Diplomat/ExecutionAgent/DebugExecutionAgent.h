@@ -2,6 +2,7 @@
 
 #include "../../Runtime/ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
 #include "../../Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 
 
 class DebugContext::ExecutionAgent
@@ -35,6 +36,15 @@ public:
 		AgentKey key;
 
 		imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DisplayClass>(key, name_);
+	}
+
+	//ワークスペースウィンドウでフォーカスするものとして登録する
+	template<typename FocusableClass>
+	void FocusInWorkspaceWindow(std::string const& name_)
+	{
+		AgentKey key;
+
+		imGuiDebugger->RefWorkspaceWindow(key).Focus<FocusableClass>(name_);
 	}
 
 	//インスペクターウィンドウでフォーカスしている名前を返す

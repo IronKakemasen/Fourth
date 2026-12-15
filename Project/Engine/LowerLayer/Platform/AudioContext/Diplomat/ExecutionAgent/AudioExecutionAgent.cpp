@@ -9,7 +9,11 @@ AudioContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, Audio& audi
 
 }
 
-void AudioContext::ExecutionAgent::UpdateAudio(NexusFieldProof proof_)
+void AudioContext::ExecutionAgent::UpdateAudio
+(
+	NexusFieldProof proof_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
-	audio.Update(proof_, AgentKey{});
+	audio.Update(proof_, AgentKey{}, debugContextDiplomat_);
 }

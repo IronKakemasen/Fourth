@@ -90,7 +90,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
     ImGuiInterface::InputText("##File Name", consoleLogFileName);
 
 
-
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
 
     //ログコンソールの描画

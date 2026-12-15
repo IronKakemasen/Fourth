@@ -4,8 +4,7 @@
 
 class GameObjectBehavior;
 class CameraBehavior;
-
-
+class SoundDataAI;
 
 class DebugContext::ImGuiDebugger::InspectorWindow
 {
@@ -56,4 +55,13 @@ struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBe
 {
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kCamera;
 };
+
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<SoundDataAI>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kSound;
+};
+
+
+
 

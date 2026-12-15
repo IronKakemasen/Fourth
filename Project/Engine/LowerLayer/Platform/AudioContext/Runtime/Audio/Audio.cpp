@@ -42,27 +42,23 @@ AudioContext::Audio::~Audio()
 	core.reset();
 }
 
-void AudioContext::Audio::Update(NexusFieldProof proof_, AgentKey key_)
+void AudioContext::Audio::Update
+(
+	NexusFieldProof proof_, 
+	AgentKey key_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
 	//なり終わったSEを止めて破棄する
 	StopFinishedSoundEffects();
 
 	//サウンドのデバッグ
-	Debug();
-}
-
-void AudioContext::Audio::Debug()
-{
-
 #ifndef NDEBUG
 
-	soundDebugger->Update();
+	soundDebugger->Update(debugContextDiplomat_);
 
 #endif // !NDEBUG
-
-
 }
-
 
 void AudioContext::Audio::PlaySE(PlaybackId id_)
 {
