@@ -3,6 +3,8 @@
 
 //忘備録　https://chatgpt.com/s/cx_6b20de0f947c819188c8b1025f0c8d4f
 
+class DebugContextDiplomat;
+
 class AudioContext::Audio
 {
 	//ソースボイスの作成、マスバーボイスの所持
@@ -32,7 +34,12 @@ public:
 	void StopBGM();
 	void ChangeVolumeBGM(float volume_);
 
-	void Update(NexusFieldProof proof_, AgentKey key_);
+	void Update
+	(
+		NexusFieldProof proof_, 
+		AgentKey key_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 
 private:
 
@@ -40,9 +47,6 @@ private:
 	
 	//なり終わったSEを止めて破棄する
 	void StopFinishedSoundEffects();
-	//サウンドのデバッグを行う
-	void Debug();
-
 
 	SoundLibrary& soundLibrary;
 	std::unique_ptr<Core> core;

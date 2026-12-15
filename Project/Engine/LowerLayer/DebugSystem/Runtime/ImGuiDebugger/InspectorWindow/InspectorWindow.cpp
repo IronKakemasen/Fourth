@@ -47,7 +47,8 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 	static char const* nameTable[(UINT)InspectorDealClasses::kCount] =
 	{
 		"< GameObject >",
-		"< Camera >"
+		"< Camera >",
+		"< Sound >"
 	};
 
 	return nameTable[UINT(type_)];

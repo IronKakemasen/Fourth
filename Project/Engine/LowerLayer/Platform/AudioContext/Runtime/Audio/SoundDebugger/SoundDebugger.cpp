@@ -4,6 +4,8 @@
 #include "../Core/AudioCore.h"
 #include "../Playbacker/AudioPlaybacker.h"
 
+
+
 AudioContext::Audio::SoundDebugger::SoundDebugger
 (
 	NexusFieldProof prood_,
@@ -22,9 +24,9 @@ AudioContext::Audio::SoundDebugger::~SoundDebugger()
 
 }
 
-void AudioContext::Audio::SoundDebugger::Update()
+void AudioContext::Audio::SoundDebugger::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	workspaceWindow.ExpandToolsInWindow();
+	workspaceWindow.ExpandToolsInWindow(debugContextDiplomat_);
 }
 
 

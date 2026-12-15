@@ -67,7 +67,7 @@ void Nexus::Run(aFourthProof proof_)
 	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{}, debug_Diplomat);
 
 	//サウンドのデバッグ、鳴り終わった効果音の削除など
-	audio_ExecutionAgent.UpdateAudio(AudioContext::NexusFieldProof{});
+	audio_ExecutionAgent.UpdateAudio(AudioContext::NexusFieldProof{}, debug_Diplomat);
 
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});

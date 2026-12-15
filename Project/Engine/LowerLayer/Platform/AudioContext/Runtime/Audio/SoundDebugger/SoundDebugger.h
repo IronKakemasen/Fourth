@@ -10,10 +10,19 @@ class AudioContext::Audio::SoundDebugger
 	public:
 
 		//ワークスペースウィンドウにツールを展開する
-		void ExpandToolsInWindow();
+		void ExpandToolsInWindow(DebugContextDiplomat& debugContextDiplomat_);
 
 	private:
 
+		//サウンドファイルの一覧を表示する(選択できる)
+		void ShowSelectableFiles(DebugContextDiplomat& debugContextDiplomat_);
+
+		//ワークスペースウィンドウクラスに、こちら側でフォーカスしているサウンド名を知らせる
+		void NotifyFocusedName
+		(
+			DebugContextDiplomat& debugContextDiplomat_,
+			std::string const& name_
+		);
 	};
 
 	class HierarchyWindow
@@ -36,7 +45,7 @@ public:
 
 	~SoundDebugger();
 
-	void Update();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 
 private:
 

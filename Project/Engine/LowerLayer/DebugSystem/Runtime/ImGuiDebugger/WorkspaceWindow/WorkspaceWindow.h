@@ -56,5 +56,5 @@ private:
 template<>
 struct DebugContext::ImGuiDebugger::WorkspaceWindow::DealClassTraits<SoundDataAI>
 {
-	static constexpr WorkspaceDealClasses kType = WorkspaceDealClasses::kSound;
+	static constexpr WorkspaceDealClasses kTag = WorkspaceDealClasses::kSound;
 };

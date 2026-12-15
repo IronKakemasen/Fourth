@@ -9708,6 +9708,7 @@ class GameObjectContext;
 class CameraContext;
 class SceneContext;
 class FrameContext;
+class AudioContext;
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
 private:
@@ -9719,6 +9720,7 @@ struct DebugContext::ExecutionAgent::InspectorWindowWriterLicence
 private:
 	friend class GameObjectContext;
 	friend class CameraContext;
+	friend class AudioContext;
 	explicit InspectorWindowWriterLicence() = default;
 };
 struct DebugContext::ExecutionAgent::RelatedMiniWindowProof
@@ -9805,6 +9807,7 @@ bool DebugContext::ExecutionAgent::ConsumeResetRequest(RelatedMiniWindowProof pr
 #pragma once
 #include "../../Runtime/ImGuiDebugger/HierarchyWindow/HierarchyWindow.h"
 #include "../../Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 class DebugContext::ExecutionAgent
 {
 public:
@@ -9831,6 +9834,13 @@ public:
 	{
 		AgentKey key;
 		imGuiDebugger->RefHierarchyWindow(key).AddToInActiveList<DisplayClass>(key, name_);
+	}
+	//ワークスペースウィンドウでフォーカスするものとして登録する
+	template<typename FocusableClass>
+	void FocusInWorkspaceWindow(std::string const& name_)
+	{
+		AgentKey key;
+		imGuiDebugger->RefWorkspaceWindow(key).Focus<FocusableClass>(name_);
 	}
 	//インスペクターウィンドウでフォーカスしている名前を返す
 	template<typename ClassType>
@@ -10322,7 +10332,8 @@ void DebugContext::ImGuiDebugger::BeginNewFrame
 	//ヒエラルキーウィンドウの表示
 	std::pair<HierarchyDealClasses, std::string const*> hierarchySelect = hierarchyWindow->Show();
 	//インスペクターウィンドウに渡す選択中クラスを決定する
-	std::pair<InspectorDealClasses, std::string>  curSelectTagName = DecideCurrentSelectTagName(hierarchySelect);
+	std::pair<InspectorDealClasses, std::string> curSelectTagName = 
+		DecideCurrentSelectTagName(hierarchySelect);
 	//インスペクターウィンドウの表示
 	inspectorWindow->Show(curSelectTagName);
 #endif
@@ -10347,10 +10358,19 @@ DebugContext::ImGuiDebugger::DecideCurrentSelectTagName
 )
 {
 	std::pair<InspectorDealClasses, std::string> currentSelectTagName;
+	auto workspaceSelection = workspaceWindow->PassFocuedTagName();
+	//複数個所で同時にフォーカスされることはないはずなので競合は起きないと思う
+	//ヒエラルキーウィンドウでフォーカスしたものがあれば
 	if (hierarchySelection_.second)
 	{
 		currentSelectTagName.first = (InspectorDealClasses)UINT(hierarchySelection_.first);
 		currentSelectTagName.second = *hierarchySelection_.second;
+	}
+	//ワークスペースウィンドウでフォーカスしたものがあれば
+	else if (!workspaceSelection.second.empty())
+	{
+		currentSelectTagName.first = (InspectorDealClasses)UINT(workspaceSelection.first);
+		currentSelectTagName.second = workspaceSelection.second;
 	}
 	return currentSelectTagName;
 }
@@ -10377,6 +10397,10 @@ DebugContext::ImGuiDebugger::MiniWindow& DebugContext::ImGuiDebugger::RefMiniWin
 {
 	return *miniWindow;
 }
+DebugContext::ImGuiDebugger::WorkspaceWindow& DebugContext::ImGuiDebugger::RefWorkspaceWindow(AgentKey key_)
+{
+	return *workspaceWindow;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiDebugger.h ===
@@ -10385,7 +10409,9 @@ DebugContext::ImGuiDebugger::MiniWindow& DebugContext::ImGuiDebugger::RefMiniWin
 #include "../../DebugContext.h"
 class DebugContext::ImGuiDebugger
 {
-public:
+private:
+	class SetUpper;
+	class SceneViewWindow;
 	//各ウィンドウが取り扱うクラスのタグ。共有するのでここで定義
 	//新しく追加したら、Traitsと呼び出しの追加などなど。といってもそんな種類はないはず
 	//インスペクターウィンドウで取り扱えるクラスのタグ。
@@ -10394,15 +10420,18 @@ public:
 	{
 		kGameObject,
 		kCamera,
+		kSound,
 		kCount
 	};
-private:
-	class SetUpper;
-	class SceneViewWindow;
 	enum class HierarchyDealClasses
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
 		kCamera = InspectorDealClasses::kCamera,
+		kCount
+	};
+	enum class WorkspaceDealClasses
+	{
+		kSound = InspectorDealClasses::kSound,
 		kCount
 	};
 public:
@@ -10432,6 +10461,7 @@ public:
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 	InspectorWindow& RefInspectorWindow(AgentKey key_);
 	MiniWindow& RefMiniWindow(AgentKey key_);
+	WorkspaceWindow& RefWorkspaceWindow(AgentKey key_);
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
 	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;
 private:
@@ -10667,6 +10697,11 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContex
 //ヒエラルキーウィンドウに表示できるクラスたち
 class GameObjectBehavior;
 class CameraBehavior;
+//ヒエラルキーウィンドウに表示できるクラスのコンセプト
+template<typename T>
+concept DisplayableClass =
+std::same_as<T, GameObjectBehavior> ||
+std::same_as<T, CameraBehavior>;
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
 public:
@@ -10674,19 +10709,17 @@ public:
 	//ヒエラルキーウィンドウの表示。セレクトした対象のタグとその名前を返す
 	std::pair<HierarchyDealClasses,std::string const*> Show();
 	//アクティブリストへの追加
-	template<typename DisplayClass>
+	template<DisplayableClass T>
 	void AddToActiveList(AgentKey key_, std::string const& name_)
 	{
 		//このライセンスが作れないのなら、許可が無いということ
-		DisplayLicence<DisplayClass>{};
-		activeListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
+		activeListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 	//非アクティブリストへの追加
-	template<typename DisplayClass>
+	template<DisplayableClass T>
 	void AddToInActiveList(AgentKey key_, std::string const& name_)
 	{
-		DisplayLicence<DisplayClass>{};
-		inActiveListArr[UINT(DisplayClassTraits<DisplayClass>::kTag)].emplace_back(&name_);
+		inActiveListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 private:
 	template<HierarchyDealClasses tag>
@@ -10694,14 +10727,6 @@ private:
 	//ヒエラルキーウィンドウに表示したいクラスからタグへ
 	template<typename DisplayClass>
 	struct DisplayClassTraits;
-	//指定できるクラスを制限する。
-	template<typename T>
-	requires 
-	(
-		std::same_as<T, GameObjectBehavior> ||
-		std::same_as<T, CameraBehavior> 
-	)
-	struct DisplayLicence{};
 	//サイズ確保
 	template<HierarchyDealClasses tag>
 	void Reserve()
@@ -11616,7 +11641,8 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 	static char const* nameTable[(UINT)InspectorDealClasses::kCount] =
 	{
 		"< GameObject >",
-		"< Camera >"
+		"< Camera >",
+		"< Sound >"
 	};
 	return nameTable[UINT(type_)];
 }
@@ -11629,6 +11655,7 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 #include "../ImGuiInterface/ImGuiInterface.h"
 class GameObjectBehavior;
 class CameraBehavior;
+class SoundDataAI;
 class DebugContext::ImGuiDebugger::InspectorWindow
 {
 public:
@@ -11664,6 +11691,11 @@ template<>
 struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBehavior>
 {
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kCamera;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<SoundDataAI>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kSound;
 };
 
 ========================================
@@ -11806,6 +11838,13 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
     DefaultTabs();
 #endif // !NDEBUG
 }
+std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string>
+DebugContext::ImGuiDebugger::WorkspaceWindow::PassFocuedTagName()
+{
+    std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> tmp;
+    if (!focusedTagName.second.empty())tmp = focusedTagName;
+    return tmp;
+}
 void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 {
     if (ImGuiInterface::BeginTabBarBool(kTabBarName))
@@ -11868,23 +11907,44 @@ Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTabl
 #pragma once
 #include "../ImGuiDebugger.h"
 #include "../ImGuiInterface/ImGuiInterface.h"
-template<typename T> struct Vector4;
+class SoundDataAI;
+//ワークスペースウィンドウでフォーカスしてインスペクターウィンドウに表示できるクラスのコンセプト
+template<typename T>
+concept FocusableClass =
+std::same_as<T, SoundDataAI>;
 class DebugContext::ImGuiDebugger::WorkspaceWindow
 {
 public:
 	WorkspaceWindow(NexusFieldProof proof_);
 	void Show();
+	template<FocusableClass T>
+	void Focus(std::string const& name_)
+	{
+		focusedTagName = std::make_pair(DealClassTraits<T>::kTag, name_);
+	}
+	//現在フォーカスしている者の情報をパスする。呼び終わったら中身はクリアされる
+	std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> PassFocuedTagName();
 	//書き込む先のウィンドウを共有するためにパブリック
 	static inline char const* kWindowName = "--- Workspace ---";
 	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
     static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
 private:
+	//扱えるクラスとタグを結び付ける
+	template<typename DealClass>
+	struct DealClassTraits;
 	//このクラスで制御するログコンソールの描画を行う
 	void DefaultTabs();
 	void ShowConsoleLog();
 	Vector4<float> const& LogColorTable(Logger::Priority priority_);
     //保存するコンソールログファイル名の記録用
     std::string consoleLogFileName{};
+	//ワークスペースウィンドウで選択したものの名前を保管して、インスペクターウィンドウへ渡す
+	std::pair<WorkspaceDealClasses, std::string> focusedTagName;
+};
+template<>
+struct DebugContext::ImGuiDebugger::WorkspaceWindow::DealClassTraits<SoundDataAI>
+{
+	static constexpr WorkspaceDealClasses kTag = WorkspaceDealClasses::kSound;
 };
 
 ========================================
@@ -12028,9 +12088,13 @@ AudioContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, Audio& audi
 	:audio(audio_)
 {
 }
-void AudioContext::ExecutionAgent::UpdateAudio(NexusFieldProof proof_)
+void AudioContext::ExecutionAgent::UpdateAudio
+(
+	NexusFieldProof proof_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
-	audio.Update(proof_, AgentKey{});
+	audio.Update(proof_, AgentKey{}, debugContextDiplomat_);
 }
 
 ========================================
@@ -12038,12 +12102,13 @@ void AudioContext::ExecutionAgent::UpdateAudio(NexusFieldProof proof_)
 ========================================
 #pragma once
 #include "../../AudioContext.h"
+class DebugContextDiplomat;
 class AudioContext::ExecutionAgent
 {
 public:
 	ExecutionAgent(NexusFieldProof proof_, Audio& audio_);
 	//Audioクラスの更新処理を呼ぶ
-	void UpdateAudio(NexusFieldProof proof_);
+	void UpdateAudio(NexusFieldProof proof_, DebugContextDiplomat& debugContextDiplomat_);
 private:
 	Audio& audio;
 };
@@ -12083,17 +12148,18 @@ AudioContext::Audio::~Audio()
 	//コアパーツの開放、マスターボイスの破棄
 	core.reset();
 }
-void AudioContext::Audio::Update(NexusFieldProof proof_, AgentKey key_)
+void AudioContext::Audio::Update
+(
+	NexusFieldProof proof_, 
+	AgentKey key_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
 	//なり終わったSEを止めて破棄する
 	StopFinishedSoundEffects();
 	//サウンドのデバッグ
-	Debug();
-}
-void AudioContext::Audio::Debug()
-{
 #ifndef NDEBUG
-	soundDebugger->Update();
+	soundDebugger->Update(debugContextDiplomat_);
 #endif // !NDEBUG
 }
 void AudioContext::Audio::PlaySE(PlaybackId id_)
@@ -12173,6 +12239,7 @@ void AudioContext::Audio::StopFinishedSoundEffects()
 #pragma once
 #include "../../AudioContext.h"
 //忘備録　https://chatgpt.com/s/cx_6b20de0f947c819188c8b1025f0c8d4f
+class DebugContextDiplomat;
 class AudioContext::Audio
 {
 	//ソースボイスの作成、マスバーボイスの所持
@@ -12194,13 +12261,16 @@ public:
 	void PlayBGM();
 	void StopBGM();
 	void ChangeVolumeBGM(float volume_);
-	void Update(NexusFieldProof proof_, AgentKey key_);
+	void Update
+	(
+		NexusFieldProof proof_, 
+		AgentKey key_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 private:
 	Playbacker* FindPlaybackSE(PlaybackId id_);
 	//なり終わったSEを止めて破棄する
 	void StopFinishedSoundEffects();
-	//サウンドのデバッグを行う
-	void Debug();
 	SoundLibrary& soundLibrary;
 	std::unique_ptr<Core> core;
 	//デバッグ用
@@ -12483,7 +12553,13 @@ private:
 #include "SoundDebugger.h"
 //外部
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
-void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ExpandToolsInWindow()
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+	//デバッグエージェントでヒエラルキーウィンドウにカメラの名前を登録する
+//auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ExpandToolsInWindow
+(
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
 	ImGuiInterface::Window workspaceWindow
 	(
@@ -12498,6 +12574,19 @@ void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ExpandToolsInWindow()
 		}
 		ImGuiInterface::EndTabBar();
 	}
+}
+void AudioContext::Audio::SoundDebugger::WorkspaceWindow::NotifyFocusedName
+(
+	DebugContextDiplomat& debugContextDiplomat_,
+	std::string const& name_
+)
+{
+	//デバッグエージェントでワークスペースウィンドウに選択しているサウンド名を知らせる
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	debugAgent.FocusInWorkspaceWindow<SoundDataAI>(name_);
+}
+void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ShowSelectableFiles(DebugContextDiplomat& debugContextDiplomat_)
+{
 }
 
 ========================================
@@ -12521,9 +12610,9 @@ AudioContext::Audio::SoundDebugger::SoundDebugger
 AudioContext::Audio::SoundDebugger::~SoundDebugger()
 {
 }
-void AudioContext::Audio::SoundDebugger::Update()
+void AudioContext::Audio::SoundDebugger::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	workspaceWindow.ExpandToolsInWindow();
+	workspaceWindow.ExpandToolsInWindow(debugContextDiplomat_);
 }
 void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 (
@@ -12557,8 +12646,16 @@ class AudioContext::Audio::SoundDebugger
 	{
 	public:
 		//ワークスペースウィンドウにツールを展開する
-		void ExpandToolsInWindow();
+		void ExpandToolsInWindow(DebugContextDiplomat& debugContextDiplomat_);
 	private:
+		//サウンドファイルの一覧を表示する(選択できる)
+		void ShowSelectableFiles(DebugContextDiplomat& debugContextDiplomat_);
+		//ワークスペースウィンドウクラスに、こちら側でフォーカスしているサウンド名を知らせる
+		void NotifyFocusedName
+		(
+			DebugContextDiplomat& debugContextDiplomat_,
+			std::string const& name_
+		);
 	};
 	class HierarchyWindow
 	{
@@ -12573,7 +12670,7 @@ public:
 		SoundLibrary& soundLibrary_
 	);
 	~SoundDebugger();
-	void Update();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 private:
 	//全サウンドの視聴ができるようにするので、全てのサウンドデータをもとにPlaybackerを作成する
 	void CreateAllSoundPlaybackers
@@ -33874,7 +33971,7 @@ void Nexus::Run(aFourthProof proof_)
 	//シーンの更新処理
 	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{}, debug_Diplomat);
 	//サウンドのデバッグ、鳴り終わった効果音の削除など
-	audio_ExecutionAgent.UpdateAudio(AudioContext::NexusFieldProof{});
+	audio_ExecutionAgent.UpdateAudio(AudioContext::NexusFieldProof{}, debug_Diplomat);
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});
 	//　↑GPUと関係ない処理↑
@@ -35071,4 +35168,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 705
-Effective Lines  : 26095
+Effective Lines  : 26178
