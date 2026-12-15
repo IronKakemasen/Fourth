@@ -117,9 +117,9 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
         UINT targetCnt{};
         for (auto& target : targets)
         {
-            std::string treeName = ("Target[" + std::to_string(targetCnt++) + "]").c_str();
+            std::string treeNameTarget = ("Target[" + std::to_string(targetCnt++) + "]").c_str();
 
-            if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+            if (ImGuiInterface::TreeNodeBool(treeNameTarget.c_str()))
             {
                 //共通パラメーターのデバッグ
                 DebugCommons(target.model);
@@ -201,7 +201,6 @@ void ModelManuplater::DebugCommons(Model* dst_)
 
     if (ImGuiInterface::TreeNodeBool("Scene Rendering Blend Mode"))
     {
-
         for (UINT i = 0; i < (UINT)BlendMode::kDependsModel; ++i)
         {
             if (!availableBlendModes[i])
@@ -233,8 +232,6 @@ void ModelManuplater::DebugCommons(Model* dst_)
 
     if (ImGuiInterface::TreeNodeBool("Scene Rendering Material"))
     {
-
-
         for (UINT i = 0; i < Material::kNumParamExists; ++i)
         {
             if (!availableMaterials[i])

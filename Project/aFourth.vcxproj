@@ -525,6 +525,7 @@
     <ClCompile Include="External\AI\Audio\SoundLoader.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
@@ -959,6 +960,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.h" />
     <ClInclude Include="External\AI\Audio\SoundData.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

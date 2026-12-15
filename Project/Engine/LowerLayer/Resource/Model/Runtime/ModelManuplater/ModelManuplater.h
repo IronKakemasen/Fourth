@@ -17,7 +17,7 @@ public:
 
 	struct Target
 	{
-		Target(Model* model_):model(model_){}
+		Target(Model* model_){ SetModel(model_);}
 
 		friend class ModelManuplater;
 
@@ -54,7 +54,7 @@ public:
 private:
 
 	//操作対象たち
-	std::vector<Target> targets;
+	std::deque<Target> targets;
 
 	//デバッグ用
 	template<Material::Type type>
