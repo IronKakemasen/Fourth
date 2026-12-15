@@ -2,10 +2,17 @@
 #include "../Audio.h"
 #include <xaudio2.h>
 
-struct AudioContext::Audio::Core
+struct SoundDataAI;
+
+class AudioContext::Audio::Core
 {
+public:
+
 	Core(NexusFieldProof proof_);
 	~Core();
+
+	//ソースボイスの作成とそのバッファの作成。
+	std::unique_ptr<Playback> CreatePlayback(SoundDataAI const& soundData_);
 
 private:
 
