@@ -5,11 +5,25 @@
 #include "Playbacker/AudioPlaybacker.h"
 #include "SoundDebugger/SoundDebugger.h"
 
+namespace
+{
+	auto const fileName = "Audio.cpp";
+}
+
 
 AudioContext::Audio::Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_)
 	:soundLibrary(soundLibrary_)
 {
 	core = std::make_unique<Core>(proof_);
+	Logger::Log("INstantiate: Core", fileName);
+
+#ifndef NDEBUG
+
+	soundDebugger = std::make_unique<SoundDebugger>(proof_, *core ,soundLibrary_);
+	Logger::Log("INstantiate: SoundDebugger", fileName);
+
+#endif // !NDEBUG
+
 }
 
 AudioContext::Audio::~Audio()
@@ -21,9 +35,34 @@ AudioContext::Audio::~Audio()
 	{
 		Playbacker.reset();
 	}
+
+	soundDebugger.reset();
+
 	//コアパーツの開放、マスターボイスの破棄
 	core.reset();
 }
+
+void AudioContext::Audio::Update(NexusFieldProof proof_, AgentKey key_)
+{
+	//なり終わったSEを止めて破棄する
+	StopFinishedSoundEffects();
+
+	//サウンドのデバッグ
+	Debug();
+}
+
+void AudioContext::Audio::Debug()
+{
+
+#ifndef NDEBUG
+
+	soundDebugger->Update();
+
+#endif // !NDEBUG
+
+
+}
+
 
 void AudioContext::Audio::PlaySE(PlaybackId id_)
 {
@@ -99,7 +138,7 @@ void AudioContext::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, f
 	playbackersBGM->Play();
 }
 
-void AudioContext::Audio::StopFinishedSoundEffects(NexusFieldProof proof_, AgentKey key_)
+void AudioContext::Audio::StopFinishedSoundEffects()
 {
 	for (auto it = playbackersSE.begin(); it != playbackersSE.end();)
 	{

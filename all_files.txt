@@ -11958,7 +11958,8 @@ private:
 enum class SoundType
 {
 	kBGM,
-	kSE
+	kSE,
+	kCount
 };
 
 ========================================
@@ -11968,7 +11969,8 @@ enum class SoundType
 #include "Audio.h"
 #include "../../SoundLibrary/SoundLibrary.h"
 #include "Core/AudioCore.h"
-#include "Playback/AudioPlayback.h"
+#include "Playbacker/AudioPlaybacker.h"
+#include "SoundDebugger/SoundDebugger.h"
 AudioContext::Audio::Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_)
 	:soundLibrary(soundLibrary_)
 {
@@ -11977,77 +11979,77 @@ AudioContext::Audio::Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_)
 AudioContext::Audio::~Audio()
 {
 	//全てのソースボイスを削除する
-	playbackBGM.reset();
-	for (auto& [id, playback] : playbacksSE)
+	playbackersBGM.reset();
+	for (auto& [id, Playbacker] : playbackersSE)
 	{
-		playback.reset();
+		Playbacker.reset();
 	}
 	//コアパーツの開放、マスターボイスの破棄
 	core.reset();
 }
 void AudioContext::Audio::PlaySE(PlaybackId id_)
 {
-	Playback* dst = FindPlaybackSE(id_);
+	Playbacker* dst = FindPlaybackSE(id_);
 	if (!dst)return;
 	dst->Play();
 }
 void AudioContext::Audio::StopSE(PlaybackId id_)
 {
-	Playback* dst = FindPlaybackSE(id_);
+	Playbacker* dst = FindPlaybackSE(id_);
 	if (!dst)return;
 	dst->Stop();
 }
-AudioContext::Audio::Playback* AudioContext::Audio::FindPlaybackSE(PlaybackId id_)
+AudioContext::Audio::Playbacker* AudioContext::Audio::FindPlaybackSE(PlaybackId id_)
 {
-	auto itr = playbacksSE.find(id_);
-	if (itr == playbacksSE.end()) return nullptr;
+	auto itr = playbackersSE.find(id_);
+	if (itr == playbackersSE.end()) return nullptr;
 	return (*itr).second.get();
 }
 void AudioContext::Audio::ChangeVolumeSE(PlaybackId id_, float volume_)
 {
-	Playback* dst = FindPlaybackSE(id_);
+	Playbacker* dst = FindPlaybackSE(id_);
 	if (!dst)return;
 	dst->ChangeVolume(volume_);
 }
 void AudioContext::Audio::ChangeVolumeBGM(float volume_)
 {
-	if (playbackBGM) playbackBGM->ChangeVolume(volume_);
+	if (playbackersBGM) playbackersBGM->ChangeVolume(volume_);
 }
 void AudioContext::Audio::PlayBGM()
 {
-	if (playbackBGM) playbackBGM->Play();
+	if (playbackersBGM) playbackersBGM->Play();
 }
-void AudioContext::Audio::StopBGM(PlaybackId id_)
+void AudioContext::Audio::StopBGM()
 {
-	if (playbackBGM) playbackBGM->Stop();
+	if (playbackersBGM) playbackersBGM->Stop();
 }
 PlaybackId AudioContext::Audio::PlaySE(std::string const& soundName_, float volume_)
 {
 	//サウンド名からそのデータを検索
 	auto const& soundData = soundLibrary.Export<SoundType::kSE>(soundName_);
 	//そのサウンドデータをもとにソースボイスを作成
-	playbacksSE[seCnt] = core->CreatePlayback(soundData, false);
+	playbackersSE[seCnt] = core->CreatePlayback(soundData, false);
 	//再生
-	playbacksSE[seCnt]->ChangeVolume(volume_);
-	playbacksSE[seCnt]->Play();
+	playbackersSE[seCnt]->ChangeVolume(volume_);
+	playbackersSE[seCnt]->Play();
 	return seCnt++;
 }
 void AudioContext::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, float volume_)
 {
 	//サウンド名からそのデータを検索
 	auto const& soundData = soundLibrary.Export<SoundType::kBGM>(soundName_);
-	playbackBGM = core->CreatePlayback(soundData, isLoop_);
-	playbackBGM->ChangeVolume(volume_);
-	playbackBGM->Play();
+	playbackersBGM = core->CreatePlayback(soundData, isLoop_);
+	playbackersBGM->ChangeVolume(volume_);
+	playbackersBGM->Play();
 }
 void AudioContext::Audio::StopFinishedSoundEffects(NexusFieldProof proof_, AgentKey key_)
 {
-	for (auto it = playbacksSE.begin(); it != playbacksSE.end();)
+	for (auto it = playbackersSE.begin(); it != playbackersSE.end();)
 	{
 		if (it->second->IsFinished())
 		{
 			it->second->Stop();
-			it = playbacksSE.erase(it);
+			it = playbackersSE.erase(it);
 		}
 		else
 		{
@@ -12061,12 +12063,17 @@ void AudioContext::Audio::StopFinishedSoundEffects(NexusFieldProof proof_, Agent
 ========================================
 #pragma once
 #include "../../AudioContext.h"
-#include "../../SoundType.h"
+//忘備録　https://chatgpt.com/s/cx_6b20de0f947c819188c8b1025f0c8d4f
 class AudioContext::Audio
 {
+	//ソースボイスの作成、マスバーボイスの所持
 	class Core;
-	class Playback;
+	//サウンドデータをもとに操作をする
+	class Playbacker;
+	//サウンドの状態をコールバックで知らせる
 	class VoiceCallback;
+	//ワークスペースウィンドウでサウンド一覧を表示してサウンドを視聴する
+	class SoundDebugger;
 public:
 	Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_);
 	~Audio();
@@ -12078,15 +12085,17 @@ public:
 	void ChangeVolumeSE(PlaybackId id_ , float volume_);
 	void PlayBGM(std::string const& soundName_, bool isLoop_ = false, float volume_ = 0.5f);
 	void PlayBGM();
-	void StopBGM(PlaybackId id_);
+	void StopBGM();
 	void ChangeVolumeBGM(float volume_);
 private:
-	Playback* FindPlaybackSE(PlaybackId id_);
+	Playbacker* FindPlaybackSE(PlaybackId id_);
 	SoundLibrary& soundLibrary;
 	std::unique_ptr<Core> core;
+	//デバッグ用
+	std::unique_ptr<SoundDebugger> soundDebugger;
 	PlaybackId seCnt{};
-	std::unordered_map<PlaybackId, std::unique_ptr<Playback>> playbacksSE;
-	std::unique_ptr<Playback> playbackBGM;
+	std::unordered_map<PlaybackId, std::unique_ptr<Playbacker>> playbackersSE;
+	std::unique_ptr<Playbacker> playbackersBGM;
 };
 
 ========================================
@@ -12094,7 +12103,7 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioCore.h"
-#include "../Playback/AudioPlayback.h"
+#include "../Playbacker/AudioPlaybacker.h"
 #include "../VoiceCallback/VoiceCallback.h"
 #include "../../../../../../../External/AI/Audio/SoundData.h"
 #pragma comment(lib,"xaudio2.lib")
@@ -12113,7 +12122,7 @@ AudioContext::Audio::Core::~Core()
     masteringVoice = nullptr;
     xAudio2 = nullptr;
 }
-std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::CreatePlayback
+std::unique_ptr<AudioContext::Audio::Playbacker> AudioContext::Audio::Core::CreatePlayback
 (
     SoundDataAI const& soundData_,
     bool isLoop_
@@ -12133,23 +12142,10 @@ std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::Create
     ErrorMessageOutput::Abort::DetectError
     (
         SUCCEEDED(hr),
-        "ソースボイス作成の作成失敗",
-        fileName
-    );
-    //ソースボイスのバッファを作成
-    XAUDIO2_BUFFER buffer{};
-    buffer.Flags = XAUDIO2_END_OF_STREAM;
-    buffer.AudioBytes = UINT32(soundData_.pcm.size());
-    buffer.pAudioData = soundData_.pcm.data();
-    buffer.LoopCount = isLoop_ ? XAUDIO2_LOOP_INFINITE : 0;
-    hr = voice->SubmitSourceBuffer(&buffer);
-    ErrorMessageOutput::Abort::DetectError
-    (
-        SUCCEEDED(hr),
         "ソースボイスのバッファの作成失敗",
         fileName
     );
-    return std::make_unique<Playback>
+    return std::make_unique<Playbacker>
     (
         soundData_,
         voice,
@@ -12198,7 +12194,7 @@ public:
 	Core(NexusFieldProof proof_);
 	~Core();
 	//ソースボイスの作成とそのバッファの作成。
-	std::unique_ptr<Playback> CreatePlayback
+	std::unique_ptr<Playbacker> CreatePlayback
 	(
 		SoundDataAI const& soundData_,
 		bool isLoop_
@@ -12213,18 +12209,20 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playback\AudioPlayback.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.cpp ===
 ========================================
 #include "PreCompileHeader.h"
-#include "AudioPlayback.h"
+#include "AudioPlaybacker.h"
 #include "../VoiceCallback/VoiceCallback.h"
 #include <xaudio2.h>
 #include "../../../../../../../External/AI/Audio/SoundData.h"
+//外部
+#include "ImGuiInterface.h"
 namespace
 {
-    auto const fileName = "AudioPlayback.cpp";
+    auto const fileName = "AudioPlaybacker.cpp";
 }
-AudioContext::Audio::Playback::Playback
+AudioContext::Audio::Playbacker::Playbacker
 (
     SoundDataAI const& soundData_,
     IXAudio2SourceVoice* voice_,
@@ -12232,12 +12230,13 @@ AudioContext::Audio::Playback::Playback
     std::unique_ptr<VoiceCallback>&& callback_
 ) :soundData(soundData_), voice(voice_), isLoop(isLoop_), callback(std::move(callback_))
 {
+    CreateSourceBuffer();
 }
-AudioContext::Audio::Playback::~Playback()
+AudioContext::Audio::Playbacker::~Playbacker()
 {
 	if (voice) voice->DestroyVoice();
 }
-void AudioContext::Audio::Playback::Play()
+void AudioContext::Audio::Playbacker::Play()
 {
     HRESULT hr = voice->Start();
     isStopped = false;
@@ -12250,7 +12249,7 @@ void AudioContext::Audio::Playback::Play()
     );
 #endif // _DEBUG
 }
-void AudioContext::Audio::Playback::Stop()
+void AudioContext::Audio::Playbacker::Stop()
 {
     HRESULT hr = voice->Stop();
     isStopped = true;
@@ -12263,10 +12262,10 @@ void AudioContext::Audio::Playback::Stop()
     );
 #endif // _DEBUG
 }
-void AudioContext::Audio::Playback::ChangeVolume(float volume_)
+void AudioContext::Audio::Playbacker::ChangeVolume(float volume_)
 {
     curVolume = Comparison::Clamp(volume_, 0.0f, 1.0f);
-    HRESULT hr = voice->SetVolume(Comparison::Clamp(curVolume, 0.0f, 1.0f), XAUDIO2_COMMIT_NOW);
+    HRESULT hr = voice->SetVolume(curVolume, XAUDIO2_COMMIT_NOW);
 #ifdef _DEBUG
     ErrorMessageOutput::Abort::DetectError
     (
@@ -12276,44 +12275,87 @@ void AudioContext::Audio::Playback::ChangeVolume(float volume_)
     );
 #endif // _DEBUG
 }
-bool AudioContext::Audio::Playback::IsFinished()const
+bool AudioContext::Audio::Playbacker::IsFinished()const
 {
     return callback->IsFinished();
 }
-bool AudioContext::Audio::Playback::IsStopped()const
+bool AudioContext::Audio::Playbacker::IsStopped()const
 {
     return isStopped;
 }
-bool AudioContext::Audio::Playback::IsLoop()const
+bool AudioContext::Audio::Playbacker::IsLoop()const
 {
     return isLoop;
 }
+void AudioContext::Audio::Playbacker::CreateSourceBuffer()
+{
+    XAUDIO2_BUFFER buffer{};
+    buffer.Flags = XAUDIO2_END_OF_STREAM;
+    buffer.AudioBytes = UINT32(soundData.pcm.size());
+    buffer.pAudioData = soundData.pcm.data();
+    buffer.LoopCount = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
+    buffer.PlayBegin = 0;
+    HRESULT hr = voice->SubmitSourceBuffer(&buffer);
+    ErrorMessageOutput::Abort::DetectError
+    (
+        SUCCEEDED(hr),
+        "ソースボイスのバッファ作成失敗",
+        fileName
+    );
+    callback->ResetFlag();
+}
+void AudioContext::Audio::Playbacker::Debug()
+{
+    if (ImGuiInterface::Button("Play"))
+    {
+        if (IsFinished())CreateSourceBuffer();
+        Play();
+    }
+    ImGuiInterface::SameLine();
+    if (ImGuiInterface::Button("Stop"))
+    {
+        Stop();
+    }
+    ImGuiInterface::Slider("Volume", curVolume, 0.0f, 1.0f);
+    HRESULT hr = voice->SetVolume(curVolume, XAUDIO2_COMMIT_NOW);
+#ifdef _DEBUG
+    ErrorMessageOutput::Abort::DetectError
+    (
+        SUCCEEDED(hr),
+        "音の音量調節でエラー",
+        fileName
+    );
+#endif
+}
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playback\AudioPlayback.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.h ===
 ========================================
 #pragma once
 #include "../VoiceCallback/VoiceCallback.h"
 struct SoundDataAI; 
 struct IXAudio2SourceVoice;
-class AudioContext::Audio::Playback
+class AudioContext::Audio::Playbacker
 {
 public:
-    Playback
+    Playbacker
     (
         SoundDataAI const& soundData_,
         IXAudio2SourceVoice* voice_,
         bool isLoop_,
         std::unique_ptr<VoiceCallback>&& callback_
     );
-    ~Playback();
+    ~Playbacker();
     void Play();
     void Stop();
     void ChangeVolume(float volume_);
     bool IsFinished()const;
     bool IsStopped()const;
     bool IsLoop()const;
+    void Debug();
 private:
+    //ソースボイスのバッファを作成
+    void CreateSourceBuffer();
     IXAudio2SourceVoice* voice = nullptr;
     //巻き戻しなど、その音データの再参照が必要な時のために
     SoundDataAI const& soundData;
@@ -12321,6 +12363,71 @@ private:
     bool isStopped = false;
     float curVolume = 0.5f;
     std::unique_ptr<VoiceCallback> callback;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SoundDebugger.h"
+#include "../../../SoundLibrary/SoundLibrary.h"
+#include "../Core/AudioCore.h"
+#include "../Playbacker/AudioPlaybacker.h"
+AudioContext::Audio::SoundDebugger::SoundDebugger
+(
+	NexusFieldProof prood_,
+	Core& core_,
+	SoundLibrary& soundLibrary_
+)
+{
+}
+AudioContext::Audio::SoundDebugger::~SoundDebugger()
+{
+}
+void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
+(
+	Core& core_,
+	SoundLibrary& soundLibrary_
+)
+{
+	auto& bgmMap = sounds[(UINT)SoundType::kBGM];
+	auto& seMap = sounds[(UINT)SoundType::kSE];
+	auto const& bgmDataMap = soundLibrary_.WatchMap<SoundType::kBGM>();
+	auto const& seDataMap = soundLibrary_.WatchMap<SoundType::kSE>();
+	for (auto const& [name, data] : bgmDataMap)
+	{
+		bgmMap[name] = core_.CreatePlayback(data, false);
+	}
+	for (auto const& [name, data] : seDataMap)
+	{
+		seMap[name] = core_.CreatePlayback(data, false);
+	}
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.h ===
+========================================
+#pragma once
+#include "../Audio.h"
+#include "../../../SoundType.h"
+class AudioContext::Audio::SoundDebugger
+{
+public:
+	SoundDebugger
+	(
+		NexusFieldProof prood_,
+		Core& core_, 
+		SoundLibrary& soundLibrary_
+	);
+	~SoundDebugger();
+private:
+	//全サウンドの視聴ができるようにするので、全てのサウンドデータをもとにPlaybackerを作成する
+	void CreateAllSoundPlaybackers
+	(
+		Core& core_,
+		SoundLibrary& soundLibrary_
+	);
+	std::array<std::map<std::string, std::unique_ptr<Playbacker>>, (UINT)SoundType::kCount> sounds;
 };
 
 ========================================
@@ -12336,6 +12443,10 @@ bool AudioContext::Audio::VoiceCallback::IsFinished()const
 {
     return isFinished;
 }
+void AudioContext::Audio::VoiceCallback::ResetFlag()
+{
+    isFinished = false;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.h ===
@@ -12347,6 +12458,7 @@ class AudioContext::Audio::VoiceCallback: public IXAudio2VoiceCallback
 {
 public:
     bool IsFinished()const;
+    void ResetFlag();
 private:
     //再生の終了を知らせる
     virtual void STDMETHODCALLTYPE OnBufferEnd(void*) override;
@@ -12373,7 +12485,7 @@ namespace
 	auto const fileName = "SoundDataCreator.cpp";
 	static constexpr size_t kNumCharactersSE = 2;
 	static constexpr size_t kNumCharactersBGM = 3;
-	static constexpr size_t kNeedLessHyphen = 1;
+	static constexpr size_t kNeedlessHyphen = 1;
 }
 void AudioContext::SoundDataCreator::LoadAllSoundFile
 (
@@ -12393,7 +12505,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 		{
 			soundLibrary_.Import<SoundType::kSE>
 			(
-				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedLessHyphen),
+				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
 			);
 		}
@@ -12401,7 +12513,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 		{
 			soundLibrary_.Import<SoundType::kBGM>
 			(
-				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedLessHyphen),
+				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
 			);
 		}
@@ -12481,7 +12593,7 @@ void AudioContext::SoundLibrary::Log()const
 {
 #ifdef _DEBUG
 	Logger::Log("===-- Lists of Loaded Sounds Files --===", fileName);
-	for (UINT i{};i < kNumSoundTypes;++i)
+	for (UINT i{};i < (UINT)SoundType::kCount;++i)
 	{
 		auto const& dstMap = soundMaps.at(i);
 		if (i == (UINT)SoundType::kBGM)Logger::Log("< BGM >");
@@ -12497,6 +12609,11 @@ void AudioContext::SoundLibrary::Log()const
 	}
 #endif // _DEBUG
 }
+template<SoundType type>
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap()const
+{
+	return soundMaps[(UINT)type];
+}
 template
 void AudioContext::SoundLibrary::Import<SoundType::kBGM>(std::string const& name_, SoundDataAI data_);
 template
@@ -12505,6 +12622,10 @@ template
 SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_)const;
 template
 SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_)const;
+template
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kBGM>()const;
+template
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kSE>()const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.h ===
@@ -12522,9 +12643,10 @@ public:
 	template<SoundType type>
 	SoundDataAI const& Export(std::string const& name_)const;
 	void Log()const;
+	template<SoundType type>
+	std::unordered_map<std::string, SoundDataAI> const& WatchMap()const;
 private:
-	static constexpr UINT kNumSoundTypes = 2;
-	std::array<std::unordered_map<std::string, SoundDataAI> , kNumSoundTypes> soundMaps;
+	std::array<std::unordered_map<std::string, SoundDataAI> , (UINT)SoundType::kCount> soundMaps;
 };
 
 ========================================
@@ -34785,5 +34907,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 698
-Effective Lines  : 25887
+Total Files      : 700
+Effective Lines  : 25982

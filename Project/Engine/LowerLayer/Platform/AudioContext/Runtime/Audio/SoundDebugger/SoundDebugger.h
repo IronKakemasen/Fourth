@@ -5,6 +5,25 @@
 
 class AudioContext::Audio::SoundDebugger
 {
+	class WorkspaceWindow
+	{
+	public:
+
+		//ワークスペースウィンドウにツールを展開する
+		void ExpandToolsInWindow();
+
+	private:
+
+	};
+
+	class HierarchyWindow
+	{
+	public:
+
+
+	private:
+
+	};
 
 public:
 
@@ -17,6 +36,7 @@ public:
 
 	~SoundDebugger();
 
+	void Update();
 
 private:
 
@@ -26,6 +46,9 @@ private:
 		Core& core_,
 		SoundLibrary& soundLibrary_
 	);
+
+	WorkspaceWindow workspaceWindow;
+	HierarchyWindow hierarchyWindow;
 
 	std::array<std::map<std::string, std::unique_ptr<Playbacker>>, (UINT)SoundType::kCount> sounds;
 };

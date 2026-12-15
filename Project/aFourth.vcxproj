@@ -104,9 +104,12 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
@@ -536,6 +539,8 @@
     <ClInclude Include="Assets\Shared\StructuredBufferCameraData.h" />
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.h" />
