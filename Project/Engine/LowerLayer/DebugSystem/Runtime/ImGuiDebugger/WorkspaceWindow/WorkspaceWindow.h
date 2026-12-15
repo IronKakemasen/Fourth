@@ -3,7 +3,13 @@
 #include "../ImGuiDebugger.h"
 #include "../ImGuiInterface/ImGuiInterface.h"
 
-template<typename T> struct Vector4;
+
+class SoundDataAI;
+
+//ワークスペースウィンドウでフォーカスしてインスペクターウィンドウに表示できるクラスのコンセプト
+template<typename T>
+concept FocusableClass =
+std::same_as<T, SoundDataAI>;
 
 
 class DebugContext::ImGuiDebugger::WorkspaceWindow
@@ -14,6 +20,14 @@ public:
 
 	void Show();
 
+	template<FocusableClass T>
+	void Focus(std::string const& name_)
+	{
+		focusedTagName = std::make_pair(DealClassTraits<T>::kTag, name_);
+	}
+
+	//現在フォーカスしている者の情報をパスする。呼び終わったら中身はクリアされる
+	std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> PassFocuedTagName();
 
 	//書き込む先のウィンドウを共有するためにパブリック
 	static inline char const* kWindowName = "--- Workspace ---";
@@ -22,6 +36,10 @@ public:
 
 private:
 
+	//扱えるクラスとタグを結び付ける
+	template<typename DealClass>
+	struct DealClassTraits;
+
 	//このクラスで制御するログコンソールの描画を行う
 	void DefaultTabs();
 	void ShowConsoleLog();
@@ -29,6 +47,14 @@ private:
 
     //保存するコンソールログファイル名の記録用
     std::string consoleLogFileName{};
+	//ワークスペースウィンドウで選択したものの名前を保管して、インスペクターウィンドウへ渡す
+	std::pair<WorkspaceDealClasses, std::string> focusedTagName;
 
 };
 
+
+template<>
+struct DebugContext::ImGuiDebugger::WorkspaceWindow::DealClassTraits<SoundDataAI>
+{
+	static constexpr WorkspaceDealClasses kType = WorkspaceDealClasses::kSound;
+};

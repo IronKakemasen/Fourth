@@ -4,7 +4,10 @@
 
 class DebugContext::ImGuiDebugger
 {
-public:
+private:
+
+	class SetUpper;
+	class SceneViewWindow;
 
 	//各ウィンドウが取り扱うクラスのタグ。共有するのでここで定義
 	//新しく追加したら、Traitsと呼び出しの追加などなど。といってもそんな種類はないはず
@@ -15,20 +18,22 @@ public:
 	{
 		kGameObject,
 		kCamera,
-
+		kSound,
 
 		kCount
 	};
-
-private:
-
-	class SetUpper;
-	class SceneViewWindow;
 
 	enum class HierarchyDealClasses
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
 		kCamera = InspectorDealClasses::kCamera,
+
+		kCount
+	};
+
+	enum class WorkspaceDealClasses
+	{
+		kSound = InspectorDealClasses::kSound,
 
 		kCount
 	};
@@ -67,6 +72,7 @@ public:
 	HierarchyWindow& RefHierarchyWindow(AgentKey key_);
 	InspectorWindow& RefInspectorWindow(AgentKey key_);
 	MiniWindow& RefMiniWindow(AgentKey key_);
+	WorkspaceWindow& RefWorkspaceWindow(AgentKey key_);
 
 	//現在インスペクターウィンドウでフォーカスしているクラスのタグとその名前
 	std::pair<InspectorDealClasses, std::string> const& WatchCurrentSelectTagName(AgentKey key_) const;

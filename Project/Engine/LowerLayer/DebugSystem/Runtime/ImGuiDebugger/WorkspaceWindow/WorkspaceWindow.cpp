@@ -39,6 +39,16 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
 
 }
 
+std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string>
+DebugContext::ImGuiDebugger::WorkspaceWindow::PassFocuedTagName()
+{
+    std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> tmp;
+
+    if (!focusedTagName.second.empty())tmp = focusedTagName;
+
+    return tmp;
+}
+
 
 void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 {
