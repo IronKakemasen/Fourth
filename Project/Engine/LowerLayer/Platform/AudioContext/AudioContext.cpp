@@ -3,7 +3,8 @@
 #include "SoundLibrary/SoundLibrary.h"
 #include "SoundDataCreator/SoundDataCreator.h"
 #include "Runtime/Audio/Audio.h"
-
+#include "Diplomat/AudioContextDiplomat.h"
+#include "Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 
 namespace
 {
@@ -24,6 +25,15 @@ AudioContext::AudioContext(NexusFieldProof proof_)
 
 	audio = std::make_unique<Audio>(proof_, *soundLibrary);
 	Logger::Log("Instantiate: Audio", fileName);
+
+	diplomat = std::make_unique<AudioContextDiplomat>
+	(
+			proof_,
+			std::make_unique<ExecutionAgent>(proof_, *audio)
+	);
+	Logger::Log("Instantiate: Diplomat", fileName);
+	Logger::Log("Instantiate: ExecutionAgent", fileName);
+
 
 
 	Logger::End("AudioContext: Constructor");

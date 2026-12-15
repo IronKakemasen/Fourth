@@ -11,6 +11,9 @@ AudioContext::Audio::SoundDebugger::SoundDebugger
 	SoundLibrary& soundLibrary_
 )
 {
+	//視聴用サウンドプレイバッカを作る
+	CreateAllSoundPlaybackers(core_, soundLibrary_);
+
 
 }
 
@@ -18,6 +21,12 @@ AudioContext::Audio::SoundDebugger::~SoundDebugger()
 {
 
 }
+
+void AudioContext::Audio::SoundDebugger::Update()
+{
+	workspaceWindow.ExpandToolsInWindow();
+}
+
 
 void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 (

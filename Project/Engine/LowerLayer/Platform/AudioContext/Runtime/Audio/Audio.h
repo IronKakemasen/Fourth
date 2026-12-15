@@ -21,8 +21,6 @@ public:
 	Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_);
 	~Audio();
 
-	//なり終わったSEを止めて破棄する
-	void StopFinishedSoundEffects(NexusFieldProof proof_, AgentKey key_);
 
 	PlaybackId PlaySE(std::string const& soundName_, float volume_ = 0.5f);
 	void PlaySE(PlaybackId id_);
@@ -34,10 +32,17 @@ public:
 	void StopBGM();
 	void ChangeVolumeBGM(float volume_);
 
+	void Update(NexusFieldProof proof_, AgentKey key_);
 
 private:
 
 	Playbacker* FindPlaybackSE(PlaybackId id_);
+	
+	//なり終わったSEを止めて破棄する
+	void StopFinishedSoundEffects();
+	//サウンドのデバッグを行う
+	void Debug();
+
 
 	SoundLibrary& soundLibrary;
 	std::unique_ptr<Core> core;

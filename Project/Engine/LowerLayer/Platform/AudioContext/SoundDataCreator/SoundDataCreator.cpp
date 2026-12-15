@@ -13,7 +13,7 @@ namespace
 	auto const fileName = "SoundDataCreator.cpp";
 	static constexpr size_t kNumCharactersSE = 2;
 	static constexpr size_t kNumCharactersBGM = 3;
-	static constexpr size_t kNeedLessHyphen = 1;
+	static constexpr size_t kNeedlessHyphen = 1;
 }
 
 void AudioContext::SoundDataCreator::LoadAllSoundFile
@@ -36,7 +36,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 		{
 			soundLibrary_.Import<SoundType::kSE>
 			(
-				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedLessHyphen),
+				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
 			);
 		}
@@ -44,7 +44,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 		{
 			soundLibrary_.Import<SoundType::kBGM>
 			(
-				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedLessHyphen),
+				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
 			);
 		}

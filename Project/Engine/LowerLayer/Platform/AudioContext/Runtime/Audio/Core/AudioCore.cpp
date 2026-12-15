@@ -50,7 +50,7 @@ std::unique_ptr<AudioContext::Audio::Playbacker> AudioContext::Audio::Core::Crea
     ErrorMessageOutput::Abort::DetectError
     (
         SUCCEEDED(hr),
-        "ソースボイスのバッファの作成失敗",
+        "ソースボイスの作成失敗",
         fileName
     );
 

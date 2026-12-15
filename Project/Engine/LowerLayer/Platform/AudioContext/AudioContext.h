@@ -1,6 +1,7 @@
 #pragma once
 
 class Nexus;
+class AudioContextDiplomat;
 
 class AudioContext
 {
@@ -19,18 +20,16 @@ public:
 	struct NexusFieldProof;
 	struct AgentKey;
 
-
-
 	AudioContext(NexusFieldProof proof_);
 	~AudioContext();
 
-
+	auto& RefDiplomat() { return *diplomat; }
 
 private:
 
 	std::unique_ptr<SoundLibrary> soundLibrary;
 	std::unique_ptr<Audio> audio;
-
+	std::unique_ptr<AudioContextDiplomat> diplomat;
 };
 
 struct AudioContext::NexusFieldProof

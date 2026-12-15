@@ -25,6 +25,9 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
 #include "../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Platform/AudioContext/Diplomat/AudioContextDiplomat.h"
+#include "../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 
 
 
@@ -32,21 +35,24 @@
 void Nexus::Run(aFourthProof proof_)
 {
 	//SwapChainContextの代行クラス
-	auto& swap_ExecutionAgent = swapChainContext->RefDiplomat().Access<SwapChainContext::ExecutionAgent>();
+	auto& swap_ExecutionAgent	= swapChainContext->RefDiplomat().Access<SwapChainContext::ExecutionAgent>();
 	//CommandContextの代行クラス
-	auto& cmd_Diplomat = commandContext->RefDiplomat();
-	auto& cmd_ExecutionAgent = cmd_Diplomat.Access<CommandContext::ExecutionAgent>();
+	auto& cmd_Diplomat			= commandContext->RefDiplomat();
+	auto& cmd_ExecutionAgent	= cmd_Diplomat.Access<CommandContext::ExecutionAgent>();
 	//SceneContextの代行クラス
-	auto& scene_ExecutionAgent = sceneContext->RefDiplomat().Access<SceneContext::ExecutionAgent>();
+	auto& scene_ExecutionAgent	= sceneContext->RefDiplomat().Access<SceneContext::ExecutionAgent>();
 	//RenderContextの代行クラス
 	auto& render_ExecutionAgent = renderContext->RefDiplomat().Access<RenderContext::ExecutionAgent>();
 	//DebugContextの代行クラス
-	auto& debug_Diplomat = debugContext->RefDiplomat();
-	auto& debug_ExecutionAgent = debug_Diplomat.Access<DebugContext::ExecutionAgent>();
+	auto& debug_Diplomat		= debugContext->RefDiplomat();
+	auto& debug_ExecutionAgent  = debug_Diplomat.Access<DebugContext::ExecutionAgent>();
 	//InputContextの代行クラス
-	auto& input_ExecutionAgent = inputContext->RefDiplomat().Access<InputContext::ExecutionAgent>();
-	//frameContextの代行クラス
-	auto& frame_ExecutionAgent = frameContext->RefDiplomat().Access<FrameContext::ExecutionAgent>();
+	auto& input_ExecutionAgent  = inputContext->RefDiplomat().Access<InputContext::ExecutionAgent>();
+	//FrameContextの代行クラス
+	auto& frame_ExecutionAgent  = frameContext->RefDiplomat().Access<FrameContext::ExecutionAgent>();
+	//AudioContextの代行クラス
+	auto& audio_ExecutionAgent  = audioContext->RefDiplomat().Access<AudioContext::ExecutionAgent>();
+
 
 	//フレームレートの制御を行う
 	frame_ExecutionAgent.ControlFrameRate(FrameContext::NexusFieldProof{});
@@ -60,8 +66,14 @@ void Nexus::Run(aFourthProof proof_)
 	//シーンの更新処理
 	scene_ExecutionAgent.RunScenePipeline(SceneContext::NexusFieldProof{}, debug_Diplomat);
 
+	//サウンドのデバッグ、鳴り終わった効果音の削除など
+	audio_ExecutionAgent.UpdateAudio(AudioContext::NexusFieldProof{});
+
 	//フレームインデックスをスワップチェーンから取得
 	auto const frameIndex = swap_ExecutionAgent.GetFrameIndex(SwapChainContext::NexusFieldProof{});
+
+
+
 
 
 
@@ -70,6 +82,7 @@ void Nexus::Run(aFourthProof proof_)
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//　↓GPUと関係ある処理(バッチング、描画コマンドなど)↓
+
 
 
 
