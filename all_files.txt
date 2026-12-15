@@ -11929,7 +11929,9 @@ class AudioContext
 	//音の再生、ストップなど操作全般
 	class Audio;
 public:
+	class ExecutionAgent;
 	struct NexusFieldProof;
+	struct AgentKey;
 	AudioContext(NexusFieldProof proof_);
 	~AudioContext();
 private:
@@ -11941,6 +11943,12 @@ struct AudioContext::NexusFieldProof
 private:
 	friend class Nexus;
 	explicit NexusFieldProof() = default;
+};
+struct AudioContext::AgentKey
+{
+private:
+	friend class ExecutionAgent;
+	explicit AgentKey() = default;
 };
 
 ========================================
@@ -11969,7 +11977,7 @@ AudioContext::Audio::Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_)
 AudioContext::Audio::~Audio()
 {
 	//全てのソースボイスを削除する
-	playbackBGM.second.reset();
+	playbackBGM.reset();
 	for (auto& [id, playback] : playbacksSE)
 	{
 		playback.reset();
@@ -11977,27 +11985,75 @@ AudioContext::Audio::~Audio()
 	//コアパーツの開放、マスターボイスの破棄
 	core.reset();
 }
-void AudioContext::Audio::Play(PlaybackId id_)
+void AudioContext::Audio::PlaySE(PlaybackId id_)
+{
+	Playback* dst = FindPlaybackSE(id_);
+	if (!dst)return;
+	dst->Play();
+}
+void AudioContext::Audio::StopSE(PlaybackId id_)
+{
+	Playback* dst = FindPlaybackSE(id_);
+	if (!dst)return;
+	dst->Stop();
+}
+AudioContext::Audio::Playback* AudioContext::Audio::FindPlaybackSE(PlaybackId id_)
 {
 	auto itr = playbacksSE.find(id_);
-	if (itr == playbacksSE.end()) return;
-	(*itr).second->Play();
+	if (itr == playbacksSE.end()) return nullptr;
+	return (*itr).second.get();
 }
-template<>
-PlaybackId AudioContext::Audio::Play<SoundType::kSE>(std::string const& soundName_)
+void AudioContext::Audio::ChangeVolumeSE(PlaybackId id_, float volume_)
+{
+	Playback* dst = FindPlaybackSE(id_);
+	if (!dst)return;
+	dst->ChangeVolume(volume_);
+}
+void AudioContext::Audio::ChangeVolumeBGM(float volume_)
+{
+	if (playbackBGM) playbackBGM->ChangeVolume(volume_);
+}
+void AudioContext::Audio::PlayBGM()
+{
+	if (playbackBGM) playbackBGM->Play();
+}
+void AudioContext::Audio::StopBGM(PlaybackId id_)
+{
+	if (playbackBGM) playbackBGM->Stop();
+}
+PlaybackId AudioContext::Audio::PlaySE(std::string const& soundName_, float volume_)
 {
 	//サウンド名からそのデータを検索
 	auto const& soundData = soundLibrary.Export<SoundType::kSE>(soundName_);
 	//そのサウンドデータをもとにソースボイスを作成
-	playbacksSE[seCnt] = core->CreatePlayback(soundData);
+	playbacksSE[seCnt] = core->CreatePlayback(soundData, false);
 	//再生
-	Play(seCnt);
+	playbacksSE[seCnt]->ChangeVolume(volume_);
+	playbacksSE[seCnt]->Play();
 	return seCnt++;
 }
-template<>
-PlaybackId AudioContext::Audio::Play<SoundType::kBGM>(std::string const& soundName_)
+void AudioContext::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, float volume_)
 {
-	return {};
+	//サウンド名からそのデータを検索
+	auto const& soundData = soundLibrary.Export<SoundType::kBGM>(soundName_);
+	playbackBGM = core->CreatePlayback(soundData, isLoop_);
+	playbackBGM->ChangeVolume(volume_);
+	playbackBGM->Play();
+}
+void AudioContext::Audio::StopFinishedSoundEffects(NexusFieldProof proof_, AgentKey key_)
+{
+	for (auto it = playbacksSE.begin(); it != playbacksSE.end();)
+	{
+		if (it->second->IsFinished())
+		{
+			it->second->Stop();
+			it = playbacksSE.erase(it);
+		}
+		else
+		{
+			++it;
+		}
+	}
 }
 
 ========================================
@@ -12014,20 +12070,24 @@ class AudioContext::Audio
 public:
 	Audio(NexusFieldProof proof_, SoundLibrary& soundLibrary_);
 	~Audio();
-	template<SoundType type>
-	PlaybackId Play(std::string const& soundName_);
-	void Play(PlaybackId id_);
+	//なり終わったSEを止めて破棄する
+	void StopFinishedSoundEffects(NexusFieldProof proof_, AgentKey key_);
+	PlaybackId PlaySE(std::string const& soundName_, float volume_ = 0.5f);
+	void PlaySE(PlaybackId id_);
+	void StopSE(PlaybackId id_);
+	void ChangeVolumeSE(PlaybackId id_ , float volume_);
+	void PlayBGM(std::string const& soundName_, bool isLoop_ = false, float volume_ = 0.5f);
+	void PlayBGM();
+	void StopBGM(PlaybackId id_);
+	void ChangeVolumeBGM(float volume_);
 private:
+	Playback* FindPlaybackSE(PlaybackId id_);
 	SoundLibrary& soundLibrary;
 	std::unique_ptr<Core> core;
 	PlaybackId seCnt{};
 	std::unordered_map<PlaybackId, std::unique_ptr<Playback>> playbacksSE;
-	std::pair<PlaybackId, std::unique_ptr<Playback>> playbackBGM;
+	std::unique_ptr<Playback> playbackBGM;
 };
-template<>
-PlaybackId AudioContext::Audio::Play<SoundType::kSE>(std::string const& soundName_);
-template<>
-PlaybackId AudioContext::Audio::Play<SoundType::kBGM>(std::string const& soundName_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.cpp ===
@@ -12053,7 +12113,11 @@ AudioContext::Audio::Core::~Core()
     masteringVoice = nullptr;
     xAudio2 = nullptr;
 }
-std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::CreatePlayback(SoundDataAI const& soundData_)
+std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::CreatePlayback
+(
+    SoundDataAI const& soundData_,
+    bool isLoop_
+)
 {
     IXAudio2SourceVoice* voice = nullptr;
     std::unique_ptr<VoiceCallback> voiceCallback = std::make_unique<VoiceCallback>();
@@ -12077,6 +12141,7 @@ std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::Create
     buffer.Flags = XAUDIO2_END_OF_STREAM;
     buffer.AudioBytes = UINT32(soundData_.pcm.size());
     buffer.pAudioData = soundData_.pcm.data();
+    buffer.LoopCount = isLoop_ ? XAUDIO2_LOOP_INFINITE : 0;
     hr = voice->SubmitSourceBuffer(&buffer);
     ErrorMessageOutput::Abort::DetectError
     (
@@ -12088,6 +12153,7 @@ std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::Create
     (
         soundData_,
         voice,
+        isLoop_,
         std::move(voiceCallback)
     );
 }
@@ -12132,7 +12198,11 @@ public:
 	Core(NexusFieldProof proof_);
 	~Core();
 	//ソースボイスの作成とそのバッファの作成。
-	std::unique_ptr<Playback> CreatePlayback(SoundDataAI const& soundData_);
+	std::unique_ptr<Playback> CreatePlayback
+	(
+		SoundDataAI const& soundData_,
+		bool isLoop_
+	);
 private:
 	//xAudio2とマスターボイスを作成する
 	void Init();
@@ -12147,14 +12217,20 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioPlayback.h"
+#include "../VoiceCallback/VoiceCallback.h"
 #include <xaudio2.h>
 #include "../../../../../../../External/AI/Audio/SoundData.h"
+namespace
+{
+    auto const fileName = "AudioPlayback.cpp";
+}
 AudioContext::Audio::Playback::Playback
 (
     SoundDataAI const& soundData_,
     IXAudio2SourceVoice* voice_,
+    bool isLoop_,
     std::unique_ptr<VoiceCallback>&& callback_
-) :soundData(soundData_), voice(voice_), callback(std::move(callback_))
+) :soundData(soundData_), voice(voice_), isLoop(isLoop_), callback(std::move(callback_))
 {
 }
 AudioContext::Audio::Playback::~Playback()
@@ -12163,7 +12239,54 @@ AudioContext::Audio::Playback::~Playback()
 }
 void AudioContext::Audio::Playback::Play()
 {
-    voice->Start();
+    HRESULT hr = voice->Start();
+    isStopped = false;
+#ifdef _DEBUG
+    ErrorMessageOutput::Abort::DetectError
+    (
+        SUCCEEDED(hr),
+        "音の再生でエラー",
+        fileName
+    );
+#endif // _DEBUG
+}
+void AudioContext::Audio::Playback::Stop()
+{
+    HRESULT hr = voice->Stop();
+    isStopped = true;
+#ifdef _DEBUG
+    ErrorMessageOutput::Abort::DetectError
+    (
+        SUCCEEDED(hr),
+        "音の停止でエラー",
+        fileName
+    );
+#endif // _DEBUG
+}
+void AudioContext::Audio::Playback::ChangeVolume(float volume_)
+{
+    curVolume = Comparison::Clamp(volume_, 0.0f, 1.0f);
+    HRESULT hr = voice->SetVolume(Comparison::Clamp(curVolume, 0.0f, 1.0f), XAUDIO2_COMMIT_NOW);
+#ifdef _DEBUG
+    ErrorMessageOutput::Abort::DetectError
+    (
+        SUCCEEDED(hr),
+        "音の音量調節でエラー",
+        fileName
+    );
+#endif // _DEBUG
+}
+bool AudioContext::Audio::Playback::IsFinished()const
+{
+    return callback->IsFinished();
+}
+bool AudioContext::Audio::Playback::IsStopped()const
+{
+    return isStopped;
+}
+bool AudioContext::Audio::Playback::IsLoop()const
+{
+    return isLoop;
 }
 
 ========================================
@@ -12180,16 +12303,23 @@ public:
     (
         SoundDataAI const& soundData_,
         IXAudio2SourceVoice* voice_,
+        bool isLoop_,
         std::unique_ptr<VoiceCallback>&& callback_
     );
     ~Playback();
     void Play();
+    void Stop();
+    void ChangeVolume(float volume_);
+    bool IsFinished()const;
+    bool IsStopped()const;
+    bool IsLoop()const;
 private:
     IXAudio2SourceVoice* voice = nullptr;
     //巻き戻しなど、その音データの再参照が必要な時のために
     SoundDataAI const& soundData;
-    bool loop = false;
-    bool paused = false;
+    bool isLoop = false;
+    bool isStopped = false;
+    float curVolume = 0.5f;
     std::unique_ptr<VoiceCallback> callback;
 };
 
@@ -12197,7 +12327,7 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.cpp ===
 ========================================
 #include "PreCompileHeader.h"
-#include "VoiceCallBack.h"
+#include "VoiceCallback.h"
 void STDMETHODCALLTYPE AudioContext::Audio::VoiceCallback::OnBufferEnd(void*)
 {
     isFinished.store(true, std::memory_order_release);
@@ -34656,4 +34786,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 698
-Effective Lines  : 25766
+Effective Lines  : 25887

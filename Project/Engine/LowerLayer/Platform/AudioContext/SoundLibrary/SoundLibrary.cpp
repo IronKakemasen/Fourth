@@ -52,7 +52,7 @@ void AudioContext::SoundLibrary::Log()const
 
 	Logger::Log("===-- Lists of Loaded Sounds Files --===", fileName);
 
-	for (UINT i{};i < kNumSoundTypes;++i)
+	for (UINT i{};i < (UINT)SoundType::kCount;++i)
 	{
 		auto const& dstMap = soundMaps.at(i);
 
@@ -69,11 +69,14 @@ void AudioContext::SoundLibrary::Log()const
 
 		Logger::Log(names);
 	}
-
-
 #endif // _DEBUG
 
+}
 
+template<SoundType type>
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap()const
+{
+	return soundMaps[(UINT)type];
 }
 
 
@@ -87,4 +90,11 @@ template
 SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_)const;
 template
 SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_)const;
+
+
+template
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kBGM>()const;
+template
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kSE>()const;
+
 

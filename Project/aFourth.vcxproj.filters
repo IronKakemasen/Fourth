@@ -1017,10 +1017,13 @@
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playback\AudioPlayback.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -2318,10 +2321,13 @@
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playback\AudioPlayback.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

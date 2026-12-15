@@ -1,5 +1,5 @@
 #include "PreCompileHeader.h"
-#include "VoiceCallBack.h"
+#include "VoiceCallback.h"
 
 
 void STDMETHODCALLTYPE AudioContext::Audio::VoiceCallback::OnBufferEnd(void*)
@@ -12,3 +12,7 @@ bool AudioContext::Audio::VoiceCallback::IsFinished()const
     return isFinished;
 }
  
+void AudioContext::Audio::VoiceCallback::ResetFlag()
+{
+    isFinished = false;
+}

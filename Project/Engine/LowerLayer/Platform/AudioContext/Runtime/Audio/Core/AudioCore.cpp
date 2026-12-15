@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "AudioCore.h"
-#include "../Playback/AudioPlayback.h"
+#include "../Playbacker/AudioPlaybacker.h"
 #include "../VoiceCallback/VoiceCallback.h"
 #include "../../../../../../../External/AI/Audio/SoundData.h"
 
@@ -28,7 +28,11 @@ AudioContext::Audio::Core::~Core()
     xAudio2 = nullptr;
 }
 
-std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::CreatePlayback(SoundDataAI const& soundData_)
+std::unique_ptr<AudioContext::Audio::Playbacker> AudioContext::Audio::Core::CreatePlayback
+(
+    SoundDataAI const& soundData_,
+    bool isLoop_
+)
 {
     IXAudio2SourceVoice* voice = nullptr;
     std::unique_ptr<VoiceCallback> voiceCallback = std::make_unique<VoiceCallback>();
@@ -46,35 +50,18 @@ std::unique_ptr<AudioContext::Audio::Playback> AudioContext::Audio::Core::Create
     ErrorMessageOutput::Abort::DetectError
     (
         SUCCEEDED(hr),
-        "ソースボイス作成の作成失敗",
-        fileName
-    );
-
-    //ソースボイスのバッファを作成
-    XAUDIO2_BUFFER buffer{};
-    buffer.Flags = XAUDIO2_END_OF_STREAM;
-    buffer.AudioBytes = UINT32(soundData_.pcm.size());
-    buffer.pAudioData = soundData_.pcm.data();
-
-    hr = voice->SubmitSourceBuffer(&buffer);
-
-    ErrorMessageOutput::Abort::DetectError
-    (
-        SUCCEEDED(hr),
         "ソースボイスのバッファの作成失敗",
         fileName
     );
 
-
-    return std::make_unique<Playback>
+    return std::make_unique<Playbacker>
     (
         soundData_,
         voice,
+        isLoop_,
         std::move(voiceCallback)
     );
 }
-
-
 
 void AudioContext::Audio::Core::Init()
 {

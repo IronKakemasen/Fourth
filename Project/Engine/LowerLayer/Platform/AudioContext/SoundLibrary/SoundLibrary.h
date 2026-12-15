@@ -18,10 +18,12 @@ public:
 
 	void Log()const;
 
+	template<SoundType type>
+	std::unordered_map<std::string, SoundDataAI> const& WatchMap()const;
+
 private:
 
-	static constexpr UINT kNumSoundTypes = 2;
-	std::array<std::unordered_map<std::string, SoundDataAI> , kNumSoundTypes> soundMaps;
+	std::array<std::unordered_map<std::string, SoundDataAI> , (UINT)SoundType::kCount> soundMaps;
 
 };
 

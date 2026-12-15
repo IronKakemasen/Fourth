@@ -14,7 +14,12 @@ class AudioContext
 
 public:
 
+	class ExecutionAgent;
+
 	struct NexusFieldProof;
+	struct AgentKey;
+
+
 
 	AudioContext(NexusFieldProof proof_);
 	~AudioContext();
@@ -36,4 +41,11 @@ private:
 
 };
 
+struct AudioContext::AgentKey
+{
+private:
+	friend class ExecutionAgent;
+	explicit AgentKey() = default;
+
+};
 

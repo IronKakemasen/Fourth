@@ -12,7 +12,11 @@ public:
 	~Core();
 
 	//ソースボイスの作成とそのバッファの作成。
-	std::unique_ptr<Playback> CreatePlayback(SoundDataAI const& soundData_);
+	std::unique_ptr<Playbacker> CreatePlayback
+	(
+		SoundDataAI const& soundData_,
+		bool isLoop_
+	);
 
 private:
 
