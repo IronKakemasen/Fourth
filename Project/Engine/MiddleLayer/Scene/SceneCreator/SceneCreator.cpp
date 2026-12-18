@@ -28,6 +28,10 @@
 #include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
 #include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgentLicences.h"
 
+#include "../../../LowerLayer/Platform/AudioContext/Diplomat/AudioContextDiplomat.h"
+#include "../../../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
+#include "../../../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioAgentLicences.h"
+
 
 
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
@@ -82,6 +86,15 @@ FrameContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Frame
 	auto& agent = diplomat_.Access<FrameContext::ExecutionAgent>();
 
 	return agent.DispatchFrontlineSystems(FrameContext::ExecutionAgent::SceneContextProof{});
+}
+
+template<>
+AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(AudioContextDiplomat& diplomat_)
+{
+	auto& agent = diplomat_.Access<AudioContext::ExecutionAgent>();
+
+	return agent.DispatchFrontlineSystems(AudioContext::ExecutionAgent::SceneContextProof{});
+
 }
 
 

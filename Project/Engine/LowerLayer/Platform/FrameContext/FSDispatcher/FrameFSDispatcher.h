@@ -3,12 +3,12 @@
 
 #include "SimpleFreeList/SimpleFreeList.h"
 
-class FrameContext::FrontlineSystemsDispatcher
+class FrameContext::FSDispatcher
 {
 public:
 
-	FrontlineSystemsDispatcher(NexusFieldProof proof_, FrameController& frameController_);
-	~FrontlineSystemsDispatcher();
+	FSDispatcher(NexusFieldProof proof_, FrameController& frameController_);
+	~FSDispatcher();
 
 	FrontlineSystems* Dispatch(AgentKey key_);
 

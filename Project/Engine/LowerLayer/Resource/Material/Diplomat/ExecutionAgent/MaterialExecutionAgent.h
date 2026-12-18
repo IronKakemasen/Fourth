@@ -13,7 +13,7 @@ public:
 	(
 		NexusFieldProof proof_,
 		MaterialDataBatcher& materialDataBatcher_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+		FSDispatcher& fsDispatcher_
 	);
 
 	//マテリアル配列インデックス群配列のバッファにデータを書き込む
@@ -39,7 +39,7 @@ public:
 private:
 
 	MaterialDataBatcher& materialDataBatcher;
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 
 };
 

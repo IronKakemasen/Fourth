@@ -26,7 +26,7 @@ class ModelContext
 	//モデルの書き込まなくてはならないデータ(TransformMatrixなど)のバッチングを行う
 	class ModelDataBatcher;
 	//FrontlineSystemsをシーンにディスパッチする
-	class ModelFSDispatcher;
+	class FSDispatcher;
 
 public:
 	//シーンが1つ所持するモデルのシステム群
@@ -61,12 +61,11 @@ public:
 
 private:
 
-
 	std::unique_ptr<ModelSlotAllocator> modelSlotAllocator;
 	std::unique_ptr<ModelCreator> modelCreator;
 	std::unique_ptr<ModelDataBatcher> modelDataBatcher;
 	std::unique_ptr<ModelDataCache> modelDataCache;
-	std::unique_ptr<ModelFSDispatcher> modelFSDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 
 	//外交官
 	std::unique_ptr<ModelContextDiplomat> diplomat;

@@ -15,7 +15,7 @@ public:
 	//シーンに１つ存在する前線システム群
 	class FrontlineSystems;
 	//FrontlineSystemsをシーンに割り当てる
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 	class ExecutionAgent;
 
 	struct NexusFieldProof;
@@ -29,7 +29,7 @@ public:
 private:
 
 	std::unique_ptr<FrameController> frameController;
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 	std::unique_ptr<FrameContextDiplomat> diplomat;	
 };
 

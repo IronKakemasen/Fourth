@@ -2,12 +2,12 @@
 #include "../CameraContext.h"
 #include "SimpleFreeList/SimpleFreeList.h"
 
-class CameraContext::FrontlineSystemsDispatcher
+class CameraContext::FSDispatcher
 {
 public:
 
-	FrontlineSystemsDispatcher(NexusFieldProof proof_ ,CameraCreator& cameraCreator_);
-	~FrontlineSystemsDispatcher();
+	FSDispatcher(NexusFieldProof proof_ ,CameraCreator& cameraCreator_);
+	~FSDispatcher();
 
 	FrontlineSystems* Dispatch(AgentKey key_);
 

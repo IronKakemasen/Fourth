@@ -8,7 +8,7 @@ namespace
 	std::string const fileName = "MaterialFSDispatcher.cpp";
 }
 
-MaterialContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
+MaterialContext::FSDispatcher::FSDispatcher
 (
 	NexusFieldProof proof_,
 	MaterialAttacher& materialAttacher_
@@ -34,12 +34,12 @@ MaterialContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 
 }
 
-MaterialContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+MaterialContext::FSDispatcher::~FSDispatcher()
 {
 
 }
 
-MaterialContext::FrontlineSystems* MaterialContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+MaterialContext::FrontlineSystems* MaterialContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return materialFrontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }

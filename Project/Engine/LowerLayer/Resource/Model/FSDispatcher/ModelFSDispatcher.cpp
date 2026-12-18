@@ -4,7 +4,7 @@
 
 
 
-ModelContext::ModelFSDispatcher::ModelFSDispatcher(NexusFieldProof proof_, ModelCreator& modelCreator_)
+ModelContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, ModelCreator& modelCreator_)
 {
 	//シーンの総数をロード
 	auto* miyajison = Miyajison::Get();
@@ -23,13 +23,13 @@ ModelContext::ModelFSDispatcher::ModelFSDispatcher(NexusFieldProof proof_, Model
 
 }
 
-ModelContext::ModelFSDispatcher::~ModelFSDispatcher()
+ModelContext::FSDispatcher::~FSDispatcher()
 {
 
 }
 
 
-ModelContext::FrontlineSystems* ModelContext::ModelFSDispatcher::Dispatch(AgentKey key_)
+ModelContext::FrontlineSystems* ModelContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystems[simpleFreeList.Distribute()].get();
 

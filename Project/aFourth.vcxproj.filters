@@ -678,7 +678,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraFrontlineSystems.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Resource\Camera\CameraFSDispatcher\CameraFSDispatcher.cpp">
+    <ClCompile Include="Engine\LowerLayer\Resource\Camera\FSDispatcher\CameraFSDispatcher.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\Diplomat\CameraContextDiplomat.cpp">
@@ -726,7 +726,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelFrontlineSystems.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Resource\Model\ModelFSDispatcher\ModelFSDispatcher.cpp">
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\RenderingTestScene\RenderingTestScene.cpp">
@@ -768,7 +768,7 @@
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjSetupper\GameObjSetupper.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.cpp">
+    <ClCompile Include="Engine\MiddleLayer\GameObject\FSDispatcher\ObjFSDispatcher.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\MiddleLayer\GameObject\Diplomat\GameObjectContextDiplomat.cpp">
@@ -960,7 +960,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrameController\FrameController.cpp">
@@ -972,7 +972,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.cpp">
@@ -1036,6 +1036,12 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioInspectorWindow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1907,7 +1913,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraFrontlineSystems.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraFSDispatcher\CameraFSDispatcher.h">
+    <ClInclude Include="Engine\LowerLayer\Resource\Camera\FSDispatcher\CameraFSDispatcher.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Diplomat\CameraContextDiplomat.h">
@@ -1970,7 +1976,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Model\Diplomat\ExecutionAgent\ModelAgentLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Resource\Model\ModelFSDispatcher\ModelFSDispatcher.h">
+    <ClInclude Include="Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\EngineInterface.h">
@@ -2039,7 +2045,7 @@
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjSetupper\GameObjSetupper.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.h">
+    <ClInclude Include="Engine\MiddleLayer\GameObject\FSDispatcher\ObjFSDispatcher.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\MiddleLayer\GameObject\Diplomat\GameObjectContextDiplomat.h">
@@ -2267,7 +2273,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputAgentLicences.h">
@@ -2285,7 +2291,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h">
@@ -2346,6 +2352,15 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioAgentLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

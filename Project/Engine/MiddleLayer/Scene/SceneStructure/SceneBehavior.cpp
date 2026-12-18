@@ -16,7 +16,9 @@
 
 #include "../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
 
-#include "../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
+#include "../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
+
+#include "../../../LowerLayer/Platform/AudioContext/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
 
 using namespace ProjectConfig::Render;
 
@@ -114,9 +116,9 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	auto* modelSystems		= GetSystem<ModelContext::FrontlineSystems>();
 	auto* materialSystems	= GetSystem<MaterialContext::FrontlineSystems>();
 	auto* inputSystems		= GetSystem<InputContext::FrontlineSystems>();
-	auto* sceneFrontlineSystems		= GetSystem<SceneContext::FrontlineSystems>();
+	auto* sceneSystems		= GetSystem<SceneContext::FrontlineSystems>();
 	auto* frameSystems		= GetSystem<FrameContext::FrontlineSystems>();
-
+	auto* audioSystems		= GetSystem<AudioContext::FrontlineSystems>();
 
 #ifdef _DEBUG
 
@@ -150,7 +152,7 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 
 	ErrorMessageOutput::Assert::DetectError
 	(
-		sceneFrontlineSystems,
+		sceneSystems,
 		"シーンシステムがぬるです(エンジンのせい)",
 		fileName
 	);
@@ -165,6 +167,13 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	ErrorMessageOutput::Assert::DetectError
 	(
 		frameSystems,
+		"フレームシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		audioSystems,
 		"フレームシステムがぬるです(エンジンのせい)",
 		fileName
 	);
@@ -191,9 +200,10 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	(
 		*cameraSystems,
 		*objSystems,
-		*sceneFrontlineSystems,
+		*sceneSystems,
 		*inputSystems,
-		*frameSystems
+		*frameSystems,
+		*audioSystems
 	);
 	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 
@@ -215,8 +225,6 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 
 void SceneBehavior::CreatePresetCamera()
 {
-	//リリース以外はデバッグカメラを生成しておく
-#ifndef NDEBUG
 
 	CameraDesc desc;
 	desc.pos = { 0,5,-3 };
@@ -225,6 +233,10 @@ void SceneBehavior::CreatePresetCamera()
 	//各シーンに1つは存在するデバッグカメラを作成
 	//Mainソケットに接続しておく
 	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
+
+	//リリース以外はデバッグカメラを生成しておく
+#ifndef NDEBUG
+
 
 #endif // !NDEBUG
 

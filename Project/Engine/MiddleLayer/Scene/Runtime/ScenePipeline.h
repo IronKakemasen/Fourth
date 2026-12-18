@@ -54,7 +54,8 @@ public:
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
-		FrameContextDiplomat& frameContextDiplomat_
+		FrameContextDiplomat& frameContextDiplomat_,
+		AudioContextDiplomat& audioContextDiplomat_
 	)
 	{
 		SceneCreator sceneCreator;
@@ -69,7 +70,8 @@ public:
 			gameObjectContextDiplomat_,
 			materialContextDiplomat_,
 			inputContextDiplomat_,
-			frameContextDiplomat_
+			frameContextDiplomat_,
+			audioContextDiplomat_
 		);
 
 		ImportScene(std::move(scene), sceneName_);

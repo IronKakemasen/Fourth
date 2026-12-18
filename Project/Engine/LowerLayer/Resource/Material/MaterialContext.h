@@ -14,7 +14,7 @@ class MaterialContext
 	//マテリアルデータをバッファへ書き込みます
 	class MaterialDataBatcher;
 	//前線システムをディスパッチする
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 
 public:
 
@@ -45,7 +45,7 @@ private:
 	std::unique_ptr<MaterialIndexDispatcher> materialIndexDispatcher;
 	std::unique_ptr<MaterialDataBatcher> materialDataBatcher;
 	std::unique_ptr<MaterialAttacher> materialAttacher;
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 };
 
 

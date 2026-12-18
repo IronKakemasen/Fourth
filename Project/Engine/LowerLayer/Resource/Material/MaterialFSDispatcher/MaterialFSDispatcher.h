@@ -5,12 +5,12 @@
 #include "SimpleFreeList/SimpleFreeList.h"
 
 
-class MaterialContext::FrontlineSystemsDispatcher
+class MaterialContext::FSDispatcher
 {
 public:
 
-	FrontlineSystemsDispatcher(NexusFieldProof proof_,MaterialAttacher& materialAttacher_);
-	~FrontlineSystemsDispatcher();
+	FSDispatcher(NexusFieldProof proof_,MaterialAttacher& materialAttacher_);
+	~FSDispatcher();
 
 	FrontlineSystems* Dispatch(AgentKey key_);
 

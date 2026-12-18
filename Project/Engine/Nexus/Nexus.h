@@ -60,6 +60,7 @@ public:
 		else if constexpr (std::is_same_v<ContextType, MaterialContext>)	return *materialContext;
 		else if constexpr (std::is_same_v<ContextType, InputContext>)		return *inputContext;
 		else if constexpr (std::is_same_v<ContextType, FrameContext>)		return *frameContext;
+		else if constexpr (std::is_same_v<ContextType, AudioContext>)		return *audioContext;
 	}
 
 private:

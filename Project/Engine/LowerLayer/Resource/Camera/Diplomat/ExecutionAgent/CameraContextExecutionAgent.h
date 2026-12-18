@@ -14,9 +14,8 @@ public:
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_,
+		FSDispatcher& fsDispatcher_,
 		CameraDataBatcher& cameraDataBatcher_
-
 	);
 
 	//シーンにカメラのシステムを渡す
@@ -33,7 +32,7 @@ public:
 
 private:
 
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 	CameraDataBatcher& cameraDataBatcher;
 
 };

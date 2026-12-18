@@ -9,8 +9,8 @@ FrameContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
 	FrameController& frameController_,
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
-):frameController(frameController_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
+	FSDispatcher& fsDispatcher_
+):frameController(frameController_), fsDispatcher(fsDispatcher_)
 {
 
 }
@@ -23,5 +23,5 @@ void FrameContext::ExecutionAgent::ControlFrameRate(NexusFieldProof proof_)
 
 FrameContext::FrontlineSystems* FrameContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
