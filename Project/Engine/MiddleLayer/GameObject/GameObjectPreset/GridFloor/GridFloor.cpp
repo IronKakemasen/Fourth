@@ -3,11 +3,18 @@
 
 #include "GameObjectSpecification.h"
 
-#include "ImGuiInterface.h"
-
 void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
+	auto& audio = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kAudio>();
+	
+	static bool b{};
+	if (!b)
+	{
+		b = true;
+		audio.PlayBGM("440_BPM180");
+		audio.PlaySE("yoroshiku");
 
+	}
 }
 
 //ゲームオブジェクトのリセットに使用。シーンが切り替わった時に呼ばれる

@@ -52,7 +52,7 @@ class AudioContext::Audio::SoundDebugger
 		//音符？の色
 		static constexpr std::array<Vector4<UINT>, UINT(SoundType::Tag::kCount)> kMusicNoteColors =
 		{
-			Vector4<UINT>{50, 150, 80, 255},
+			Vector4<UINT>{150, 30, 20, 255},
 			Vector4<UINT>{50, 80, 150, 255}
 		};
 
@@ -67,10 +67,10 @@ class AudioContext::Audio::SoundDebugger
 		static inline const Vector2 kIconCenterOffset{ 48.0f,52.0f };
 
 		//アイテムの左上座標を調整するためのオフセット
-		static inline const Vector2 kItemLTAdjustment{ 2.5f,7.5f };
+		static inline const Vector2 kItemLTAdjustment{ 2.5f,6.0f};
 
 		//サウンド名のオフセット
-		static inline const Vector2 kSoundNameOffset{ 17.0f, 78.0f };
+		static inline const Vector2 kSoundNameOffset{ 18.0f, 78.0f };
 
 	};
 

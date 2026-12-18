@@ -14,7 +14,7 @@ AudioContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, Audio& audio_)
 	auto* miyajison = Miyajison::Get();
 	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
 
-	simpleFreeList.Resize(numScene, "FrameSys");
+	simpleFreeList.Resize(numScene, "AudioSys");
 	frontlineSystemsContainer.reserve(numScene);
 
 	UINT i{};
