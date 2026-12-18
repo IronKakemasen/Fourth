@@ -13,7 +13,7 @@
 #include "Diplomat/CmdProvider/ModelContextCmdProvider.h"
 
 #include "Runtime/ModelDataBatcher/ModelDataBatcher.h"
-#include "ModelFSDispatcher/ModelFSDispatcher.h"
+#include "FSDispatcher/ModelFSDispatcher.h"
 
 
 namespace
@@ -64,7 +64,7 @@ ModelContext::ModelContext
 	);
 	Logger::Log("Input All ModelData", fileName);
 
-	modelFSDispatcher = std::make_unique<ModelFSDispatcher>(proof_, *modelCreator);
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_, *modelCreator);
 	Logger::Log("Instantiate: ModelFSDispatcher", fileName);
 
 	diplomat.reset
@@ -72,7 +72,7 @@ ModelContext::ModelContext
 		new ModelContextDiplomat
 		(
 			proof_,
-			std::make_unique<ExecutionAgent>(proof_,*this,*modelDataBatcher, *modelCreator,*modelFSDispatcher),
+			std::make_unique<ExecutionAgent>(proof_,*this,*modelDataBatcher, *modelCreator,*fsDispatcher),
 			std::make_unique<ToolLender>(proof_),
 			std::make_unique<CommandProvider>(proof_)
 		)

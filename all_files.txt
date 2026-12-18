@@ -168,13 +168,14 @@ private:
 	void InstantiateScene()
 	{
 		auto aFourthProof = Nexus::aFourthProof{};
-		auto& sceneContext	= nexus->AccessContext<SceneContext>(aFourthProof);
-		auto& cameraContext = nexus->AccessContext<CameraContext>(aFourthProof);
-		auto& modelContext	= nexus->AccessContext<ModelContext>(aFourthProof);
-		auto& gameObjContext = nexus->AccessContext<GameObjectContext>(aFourthProof);
+		auto& sceneContext	  = nexus->AccessContext<SceneContext>(aFourthProof);
+		auto& cameraContext   = nexus->AccessContext<CameraContext>(aFourthProof);
+		auto& modelContext	  = nexus->AccessContext<ModelContext>(aFourthProof);
+		auto& gameObjContext  = nexus->AccessContext<GameObjectContext>(aFourthProof);
 		auto& materialContext = nexus->AccessContext<MaterialContext>(aFourthProof);
-		auto& inputContext = nexus->AccessContext<InputContext>(aFourthProof);
-		auto& frameContext = nexus->AccessContext<FrameContext>(aFourthProof);
+		auto& inputContext	  = nexus->AccessContext<InputContext>(aFourthProof);
+		auto& frameContext	  = nexus->AccessContext<FrameContext>(aFourthProof);
+		auto& audioContext	  = nexus->AccessContext<AudioContext>(aFourthProof);
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
 		auto& agent = sceneContext.RefDiplomat().Access<SceneContext::ExecutionAgent>();
 		//シーンの数とシーンネームの数が一致しているかチェック
@@ -197,7 +198,8 @@ private:
 				gameObjContext.RefDiplomat(),
 				materialContext.RefDiplomat(),
 				inputContext.RefDiplomat(),
-				frameContext.RefDiplomat()
+				frameContext.RefDiplomat(),
+				audioContext.RefDiplomat()
 			), 
 			...
 		);	
@@ -11441,6 +11443,14 @@ bool ImGuiInterface::IsItemDeactivatedAfterEdit()
 	return false;
 #endif
 }
+bool ImGuiInterface::IsItemActive()
+{
+#ifndef NDEBUG
+	return ImGui::IsItemActive();
+#else
+	return false;
+#endif
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
@@ -11608,6 +11618,7 @@ public:
 	);
 	static Vector2 GetCursorScreenPos();
 	static bool IsItemDeactivatedAfterEdit();
+	static bool IsItemActive();
 private:
 	//おれのお気に入りのカラーテーブル
 	template<FavoriteColor colorType>
@@ -12089,6 +12100,7 @@ struct DebugContext::ImGuiDebugger::WorkspaceWindow::DealClassTraits<SoundDataAI
 #include "Runtime/Audio/Audio.h"
 #include "Diplomat/AudioContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/AudioExecutionAgent.h"
+#include "FSDispatcher/AudioFSDispatcher.h"
 namespace
 {
 	auto const fileName = "AudioContext.cpp";
@@ -12103,10 +12115,12 @@ AudioContext::AudioContext(NexusFieldProof proof_)
 	soundDataCreator.LoadAllSoundFile(proof_, *soundLibrary);
 	audio = std::make_unique<Audio>(proof_, *soundLibrary);
 	Logger::Log("Instantiate: Audio", fileName);
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_, *audio);
+	Logger::Log("Instantiate: FSDispatcher", fileName);
 	diplomat = std::make_unique<AudioContextDiplomat>
 	(
 			proof_,
-			std::make_unique<ExecutionAgent>(proof_, *audio)
+			std::make_unique<ExecutionAgent>(proof_, *audio,*fsDispatcher)
 	);
 	Logger::Log("Instantiate: Diplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
@@ -12130,7 +12144,11 @@ class AudioContext
 	class SoundDataCreator;
 	//音の再生、ストップなど操作全般
 	class Audio;
+	//FrontlineSystemsをシーンへ割り当てる
+	class FSDispatcher;
 public:
+	//シーンが1つ所持する前線システム
+	class FrontlineSystems;
 	class ExecutionAgent;
 	struct NexusFieldProof;
 	struct AgentKey;
@@ -12140,6 +12158,7 @@ public:
 private:
 	std::unique_ptr<SoundLibrary> soundLibrary;
 	std::unique_ptr<Audio> audio;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 	std::unique_ptr<AudioContextDiplomat> diplomat;
 };
 struct AudioContext::NexusFieldProof
@@ -12229,13 +12248,28 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioAgentLicences.h ===
+========================================
+#pragma once
+#include "AudioExecutionAgent.h"
+class SceneContext;
+struct AudioContext::ExecutionAgent::SceneContextProof
+{
+private:
+	friend class SceneContext;
+	explicit SceneContextProof() = default;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioExecutionAgent.h"
+#include "AudioAgentLicences.h"
 #include "../../Runtime/Audio/Audio.h"
-AudioContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, Audio& audio_)
-	:audio(audio_)
+#include "../../FSDispatcher/AudioFSDispatcher.h"
+AudioContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, Audio& audio_, FSDispatcher& fsDispatcher_)
+	:audio(audio_), fsDispatcher(fsDispatcher_)
 {
 }
 void AudioContext::ExecutionAgent::UpdateAudio
@@ -12245,6 +12279,10 @@ void AudioContext::ExecutionAgent::UpdateAudio
 )
 {
 	audio.Update(proof_, AgentKey{}, debugContextDiplomat_);
+}
+AudioContext::FrontlineSystems* AudioContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
+{
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 
 ========================================
@@ -12256,11 +12294,67 @@ class DebugContextDiplomat;
 class AudioContext::ExecutionAgent
 {
 public:
-	ExecutionAgent(NexusFieldProof proof_, Audio& audio_);
+	struct SceneContextProof;
+	ExecutionAgent(NexusFieldProof proof_, Audio& audio_, FSDispatcher& fsDispatcher_);
 	//Audioクラスの更新処理を呼ぶ
 	void UpdateAudio(NexusFieldProof proof_, DebugContextDiplomat& debugContextDiplomat_);
+	//シーンに前線システムを割り当てる
+	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
 	Audio& audio;
+	FSDispatcher& fsDispatcher;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "AudioFSDispatcher.h"
+#include "../Runtime/FrontlineSystems/AudioFrontlineSystems.h"
+namespace
+{
+	std::string const fileName = "AudioFSDispatcher.cpp";
+}
+AudioContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, Audio& audio_)
+{
+	//シーンの総数をロード
+	auto* miyajison = Miyajison::Get();
+	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
+	simpleFreeList.Resize(numScene, "FrameSys");
+	frontlineSystemsContainer.reserve(numScene);
+	UINT i{};
+	for (;i < numScene;++i)
+	{
+		frontlineSystemsContainer.emplace_back
+		(
+			std::make_unique<FrontlineSystems>(proof_, audio_)
+		);
+	}
+	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
+}
+AudioContext::FSDispatcher::~FSDispatcher()
+{
+}
+AudioContext::FrontlineSystems* AudioContext::FSDispatcher::Dispatch(AgentKey key_)
+{
+	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.h ===
+========================================
+#pragma once
+#include "../AudioContext.h"
+#include "SimpleFreeList/SimpleFreeList.h"
+class AudioContext::FSDispatcher
+{
+public:
+	FSDispatcher(NexusFieldProof proof_, Audio& audio_);
+	~FSDispatcher();
+	FrontlineSystems* Dispatch(AgentKey key_);
+private:
+	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
+	SimpleFreeList simpleFreeList;
 };
 
 ========================================
@@ -12619,10 +12713,27 @@ bool AudioContext::Audio::Playbacker::IsLoop()const
 {
     return isLoop;
 }
+void AudioContext::Audio::Playbacker::Replay(float startRate_)
+{
+    Stop();
+    curPlayingRateRecorder = startRate_;
+    //古いソースバッファを捨てる
+    voice->FlushSourceBuffers();
+    //Flushで古いバッファーの終了通知が処理されるのを待つ
+    XAUDIO2_VOICE_STATE state{};
+    do
+    {
+        voice->GetState(&state);
+    } while (state.BuffersQueued != 0);
+    //新しいソースバッファの作成
+    CreateSourceBuffer(startRate_);
+    Play();
+}
 void AudioContext::Audio::Playbacker::CreateSourceBuffer(float startRate_)
 {
     XAUDIO2_BUFFER buffer{};
     UINT32 begin{};
+    curPlayingRate = startRate_;
     if (startRate_ != 0.0f)
     {
         auto const* format = soundData.WatchFormat();
@@ -12633,7 +12744,6 @@ void AudioContext::Audio::Playbacker::CreateSourceBuffer(float startRate_)
             UINT32 totalFrames = UINT32(soundData.pcm.size() / format->nBlockAlign);
             begin = UINT32(startSec * format->nSamplesPerSec);
             buffer.PlayLength = totalFrames - begin;
-            curPlayingRate = startRate_;
         }
     }
     buffer.Flags = XAUDIO2_END_OF_STREAM;
@@ -12641,6 +12751,9 @@ void AudioContext::Audio::Playbacker::CreateSourceBuffer(float startRate_)
     buffer.pAudioData = soundData.pcm.data();
     buffer.LoopCount = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
     buffer.PlayBegin = begin;
+    XAUDIO2_VOICE_STATE state{};
+    voice->GetState(&state);
+    samplesPlayedOffset = state.SamplesPlayed;
     callback->ResetFlag();
     HRESULT hr = voice->SubmitSourceBuffer(&buffer);
     ErrorMessageOutput::Abort::DetectError
@@ -12652,15 +12765,40 @@ void AudioContext::Audio::Playbacker::CreateSourceBuffer(float startRate_)
 }
 void AudioContext::Audio::Playbacker::Debug()
 {
-    if (ImGuiInterface::Button("Play"))
+    if (IsFinished())
     {
-        if (IsFinished())CreateSourceBuffer();
-        Play();
+        if (ImGuiInterface::Button("RePlay"))
+        {
+            Replay(0.0f);
+        }
+    }
+    else if (isStopped)
+    {
+        if (ImGuiInterface::Button("Play"))
+        {
+            Play();
+        }
+    }
+    else if (!isStopped)
+    {
+        if (ImGuiInterface::Button("Stop"))
+        {
+            Stop();
+        }
     }
     ImGuiInterface::SameLine();
-    if (ImGuiInterface::Button("Stop"))
+    //再生場所変更
+    ImGuiInterface::Slider("##curPlayingRate", curPlayingRate, 0.0f, 1.0f);
+    //スライダー操作中かどうか
+    bool isSliderActive = ImGuiInterface::IsItemActive();
+    //毎フレームソースバッファを作るわけにはいかんので、ボタンを話した瞬間に限定する
+    if (ImGuiInterface::IsItemDeactivatedAfterEdit())
     {
-        Stop();
+        Replay(curPlayingRate);
+    }
+    else if (!isSliderActive)
+    {
+        CalcPlayingRate();
     }
     if (ImGuiInterface::Slider("Volume", curVolume, 0.0f, 1.0f))
     {
@@ -12674,24 +12812,6 @@ void AudioContext::Audio::Playbacker::Debug()
         );
 #endif
     }
-    bool changed = ImGuiInterface::Slider("##normalCase", normalCase, 0.0f, 1.0f);
-    //再生場所変更
-    //毎フレームソースバッファを作るわけにはいかんので、ボタンを話した瞬間に限定する
-    if (changed)
-    {
-        curPlayingRate = normalCase;
-        preHasChanged = true;
-        Stop();
-    }
-    if (!changed && preHasChanged)
-    {
-        //古いソースバッファを捨てる
-        voice->FlushSourceBuffers();
-        CreateSourceBuffer(curPlayingRate);
-        preHasChanged = false;
-        Play();
-    }
-    //if(!changed)CalcPlayingRate();
 }
 float AudioContext::Audio::Playbacker::GetPlaybackSeconds() const
 {
@@ -12699,12 +12819,15 @@ float AudioContext::Audio::Playbacker::GetPlaybackSeconds() const
     voice->GetState(&state);
     auto const* format = soundData.WatchFormat();
     if (format->nSamplesPerSec == 0) return 0.0f;
-    return float(state.SamplesPlayed) / float(format->nSamplesPerSec);
+    UINT64 played = state.SamplesPlayed - samplesPlayedOffset;
+    return float(played) / float(format->nSamplesPerSec);
 }
 void AudioContext::Audio::Playbacker::CalcPlayingRate()
 {
     float duration = soundData.GetDurationSeconds();
-    if (duration != 0.0f)normalCase = GetPlaybackSeconds() / duration;
+    float PlaybackSeconds = GetPlaybackSeconds();
+    if (duration != 0.0f)curPlayingRate = curPlayingRateRecorder + GetPlaybackSeconds() / duration;
+    curPlayingRate = Comparison::Min(curPlayingRate, 1.0f);
 }
 
 ========================================
@@ -12733,9 +12856,11 @@ public:
     bool IsLoop()const;
     void Debug();
 private:
+    //再再生する
+    void Replay(float startRate_);
     //ソースボイスのバッファを作成
     void CreateSourceBuffer(float startRate_ = 0.0f);
-    //何秒間再生されたかどうか
+    //何秒間再生されたか
     float GetPlaybackSeconds() const;
     //再生時間のポジションを計算する
     void CalcPlayingRate();
@@ -12743,14 +12868,13 @@ private:
     //巻き戻しなど、その音データの再参照が必要な時のために
     SoundDataAI const& soundData;
     bool isLoop = false;
-    bool isStopped = false;
+    bool isStopped = true;
     float curVolume = 0.5f;
     //現在流している割合
     float curPlayingRate{};
-    //通常表示用
-    float normalCase{};
-    //再生場所いじられたかどうか
-    bool preHasChanged{};
+    //スライドで弄ったcurPlayingRateの記録用
+    float curPlayingRateRecorder{};
+    UINT64 samplesPlayedOffset{};
     std::unique_ptr<VoiceCallback> callback;
 };
 
@@ -12790,7 +12914,7 @@ void AudioContext::Audio::SoundDebugger::InspectorWindow::ShowSooundInfoInInWind
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
 	);
 	std::string soundTypeString = "Type: " + SoundType::SoundTagName(selectedTag_);
-	ImGuiInterface::Text(soundTypeString.c_str());
+	ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kGreen>(), soundTypeString.c_str());
 	//検索したplaybackerをデバッグ出力する
 	playbacker->Debug();
 }
@@ -12936,14 +13060,14 @@ void AudioContext::Audio::SoundDebugger::WorkspaceWindow::RenderMusicNote
     float x = itemLT_.x + kIconCenterOffset.x;
     float y = itemLT_.y + kIconCenterOffset.y;
     UINT i = (UINT)tag_;
-    // 音符の棒
+    //音符の棒
     ImGuiInterface::AddRectFilled
     (
         Vector2(x + 7.0f, y - 29.0f),
         Vector2(x + 12.0f, y + 2.0f),
         kMusicNoteColors[i]
     );
-    // 音符の旗
+    //音符の旗
     ImGuiInterface::AddTriangleFilled
     (
         Vector2(x + 9.0f, y - 30.0f),
@@ -12958,7 +13082,7 @@ void AudioContext::Audio::SoundDebugger::WorkspaceWindow::RenderMusicNote
         Vector2(x + 18.0f, y - 15.0f),
         kMusicNoteColors[i]
     );
-    // 音符の頭
+    //音符の腹
     ImGuiInterface::AddTriangleFilled
     (
         Vector2(x, y),
@@ -13119,7 +13243,7 @@ class AudioContext::Audio::SoundDebugger
 		//音符アイコンの左上頂点から中央位置へのオフセット
 		static inline const Vector2 kIconCenterOffset{ 48.0f,52.0f };
 		//アイテムの左上座標を調整するためのオフセット
-		static inline const Vector2 kItemLTAdjustment{ 2.5f,10.0f };
+		static inline const Vector2 kItemLTAdjustment{ 2.5f,7.5f };
 		//サウンド名のオフセット
 		static inline const Vector2 kSoundNameOffset{ 17.0f, 78.0f };
 	};
@@ -13205,6 +13329,70 @@ private:
     virtual void STDMETHODCALLTYPE OnLoopEnd(void*) override {}
     virtual void STDMETHODCALLTYPE OnVoiceError(void*, HRESULT) override {}
     std::atomic_bool isFinished = false;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "AudioFrontlineSystems.h"
+#include "../Audio/Audio.h"
+AudioContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, Audio& audio_)
+	:audio(audio_)
+{
+}
+PlaybackId AudioContext::FrontlineSystems::PlaySE(std::string const& soundName_, float volume_)
+{
+	return audio.PlaySE(soundName_, volume_);
+}
+void AudioContext::FrontlineSystems::PlaySE(PlaybackId id_)
+{
+	audio.PlaySE(id_);
+}
+void AudioContext::FrontlineSystems::StopSE(PlaybackId id_)
+{
+	audio.StopSE(id_);
+}
+void AudioContext::FrontlineSystems::ChangeVolumeSE(PlaybackId id_, float volume_)
+{
+	audio.ChangeVolumeSE(id_, volume_);
+}
+void AudioContext::FrontlineSystems::PlayBGM(std::string const& soundName_, bool isLoop_, float volume_)
+{
+	audio.PlayBGM(soundName_, isLoop_, volume_);
+}
+void AudioContext::FrontlineSystems::PlayBGM()
+{
+	audio.PlayBGM();
+}
+void AudioContext::FrontlineSystems::StopBGM()
+{
+	audio.StopBGM();
+}
+void AudioContext::FrontlineSystems::ChangeVolumeBGM(float volume_)
+{
+	audio.ChangeVolumeBGM(volume_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.h ===
+========================================
+#pragma once
+#include "../../AudioContext.h"
+class AudioContext::FrontlineSystems
+{
+public:
+	FrontlineSystems(NexusFieldProof proof_, Audio& audio_);
+	PlaybackId PlaySE(std::string const& soundName_, float volume_ = 0.5f);
+	void PlaySE(PlaybackId id_);
+	void StopSE(PlaybackId id_);
+	void ChangeVolumeSE(PlaybackId id_, float volume_);
+	void PlayBGM(std::string const& soundName_, bool isLoop_ = false, float volume_ = 0.5f);
+	void PlayBGM();
+	void StopBGM();
+	void ChangeVolumeBGM(float volume_);
+private:
+	Audio& audio;
 };
 
 ========================================
@@ -13403,16 +13591,16 @@ FrameContext::FrameContext(NexusFieldProof proof_)
 	Logger::Entry("FrameContext: Constructor");
 	frameController = std::make_unique<FrameController>(proof_);
 	Logger::Log("Instantiate: frameController ", fileName);
-	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>
+	fsDispatcher = std::make_unique<FSDispatcher>
 	(
 		proof_,
 		*frameController
 	);
-	Logger::Log("Instantiate: FrontlineSystemsDispatcher ", fileName);
+	Logger::Log("Instantiate: FSDispatcher ", fileName);
 	diplomat = std::make_unique<FrameContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *frameController,*frontlineSystemsDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *frameController,*fsDispatcher)
 	);
 	Logger::Log("Instantiate: FrameContextDiplomat ", fileName);
 	Logger::Log("Instantiate: ExecutionAgent ", fileName);
@@ -13436,7 +13624,7 @@ public:
 	//シーンに１つ存在する前線システム群
 	class FrontlineSystems;
 	//FrontlineSystemsをシーンに割り当てる
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 	class ExecutionAgent;
 	struct NexusFieldProof;
 	struct AgentKey;
@@ -13445,7 +13633,7 @@ public:
 	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<FrameController> frameController;
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 	std::unique_ptr<FrameContextDiplomat> diplomat;	
 };
 struct FrameContext::NexusFieldProof
@@ -13513,8 +13701,8 @@ FrameContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
 	FrameController& frameController_,
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
-):frameController(frameController_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
+	FSDispatcher& fsDispatcher_
+):frameController(frameController_), fsDispatcher(fsDispatcher_)
 {
 }
 void FrameContext::ExecutionAgent::ControlFrameRate(NexusFieldProof proof_)
@@ -13523,7 +13711,7 @@ void FrameContext::ExecutionAgent::ControlFrameRate(NexusFieldProof proof_)
 }
 FrameContext::FrontlineSystems* FrameContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 
 ========================================
@@ -13539,7 +13727,7 @@ public:
 	(
 		NexusFieldProof proof_,
 		FrameController& frameController_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+		FSDispatcher& frontlineSystemsDispatcher_
 	);
 	//フレームレートの制限をする
 	void ControlFrameRate(NexusFieldProof proof_);
@@ -13547,7 +13735,7 @@ public:
 	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
 	FrameController& frameController;
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 
 ========================================
@@ -13568,12 +13756,12 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameFSDispatcher.h"
-#include "../Runtime/FrontlineSystems/FrontlineSystems.h"
+#include "../Runtime/FrontlineSystems/FrameFrontlineSystems.h"
 namespace
 {
 	std::string const fileName = "FrameFSDispatcher.cpp";
 }
-FrameContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldProof proof_, FrameController& frameController_)
+FrameContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, FrameController& frameController_)
 {
 	//シーンの総数をロード
 	auto* miyajison = Miyajison::Get();
@@ -13590,10 +13778,10 @@ FrameContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldP
 	}
 	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
 }
-FrameContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+FrameContext::FSDispatcher::~FSDispatcher()
 {
 }
-FrameContext::FrontlineSystems* FrameContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+FrameContext::FrontlineSystems* FrameContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }
@@ -13604,11 +13792,11 @@ FrameContext::FrontlineSystems* FrameContext::FrontlineSystemsDispatcher::Dispat
 #pragma once
 #include "../FrameContext.h"
 #include "SimpleFreeList/SimpleFreeList.h"
-class FrameContext::FrontlineSystemsDispatcher
+class FrameContext::FSDispatcher
 {
 public:
-	FrontlineSystemsDispatcher(NexusFieldProof proof_, FrameController& frameController_);
-	~FrontlineSystemsDispatcher();
+	FSDispatcher(NexusFieldProof proof_, FrameController& frameController_);
+	~FSDispatcher();
 	FrontlineSystems* Dispatch(AgentKey key_);
 private:
 	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
@@ -13734,10 +13922,10 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.cpp ===
 ========================================
 #include "PreCompileHeader.h"
-#include "FrontlineSystems.h"
+#include "FrameFrontlineSystems.h"
 #include "FrameDebugger/FrameDebugger.h"
 #include "FrameRateScaler/FrameRateScaler.h"
 #include "../FrameController/FrameController.h"
@@ -13806,7 +13994,7 @@ template
 void FrameContext::FrontlineSystems::ToggleStatus<FrameContext::FrontlineSystems::Status::kResume>();
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../../FrameContext.h"
@@ -13875,7 +14063,7 @@ void FrameContext::FrontlineSystems::FrameDebugger::Update
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h ===
 ========================================
 #pragma once
-#include "../FrontlineSystems.h"
+#include "../FrameFrontlineSystems.h"
 class FrameContext::FrontlineSystems::FrameDebugger
 {
 public:
@@ -14202,7 +14390,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::Reset()
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h ===
 ========================================
 #pragma once
-#include "../FrontlineSystems.h"
+#include "../FrameFrontlineSystems.h"
 class Counter;
 //シーンごとに1つ持つ
 //実デルタタイムにタイムスケールを掛けて、そのシーンで使う時間を作る
@@ -14264,7 +14452,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
 #include "Runtime/InputInterface/InputInterface.h"
 #include "Diplomat/InputContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/InputExecutionAgent.h"
-#include "InputFSDispatcher/InputFSDispatcher.h"
+#include "FSDispatcher/InputFSDispatcher.h"
 namespace
 {
 	auto const fileName = "InputContext.cpp";
@@ -14282,16 +14470,16 @@ InputContext::InputContext
 		windowContextDiplomat_
 	);
 	Logger::Log("Instantiate: InputInterface", fileName);
-	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>
+	fsDispatcher = std::make_unique<FSDispatcher>
 	(
 		proof_,
 		*inputInterface
 	);
-	Logger::Log("Instantiate: FrontlineSystemsDispatcher", fileName);
+	Logger::Log("Instantiate: FSDispatcher", fileName);
 	diplomat = std::make_unique<InputContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*frontlineSystemsDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*fsDispatcher)
 	);
 	Logger::Log("Instantiate: InputContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
@@ -14311,7 +14499,7 @@ class InputContextDiplomat;
 class InputContext
 {
 	//FrontlineSystemsをシーンに割り当てる
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 	//アクションと入力を紐づけるクラス
 	template<typename T>
 	class MappedAction;
@@ -14334,7 +14522,7 @@ public:
 private:
 	std::unique_ptr<InputInterface> inputInterface;
 	std::unique_ptr<InputContextDiplomat> diplomat;
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 };
 struct InputContext::NexusFieldProof
 {
@@ -14408,20 +14596,20 @@ private:
 #include "PreCompileHeader.h"
 #include "InputExecutionAgent.h"
 #include "../../Runtime/InputInterface/InputInterface.h"
-#include "../../InputFSDispatcher/InputFSDispatcher.h"
+#include "../../FSDispatcher/InputFSDispatcher.h"
 #include "InputAgentLicences.h"
 InputContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
 	InputInterface& inputInterface_,
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
-):inputInterface(inputInterface_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
+	FSDispatcher& fsDispatcher_
+):inputInterface(inputInterface_), fsDispatcher(fsDispatcher_)
 {
 }
 InputContext::FrontlineSystems*
 InputContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 void InputContext::ExecutionAgent::RunInputInterface(NexusFieldProof proof_)
 {
@@ -14441,7 +14629,7 @@ public:
 	(
 		NexusFieldProof proof_,
 		InputInterface& inputInterface_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+		FSDispatcher& fsDispatcher_
 	);
 	//InputInterfaceの更新処理を呼ぶ
 	void RunInputInterface(NexusFieldProof proof_);
@@ -14449,11 +14637,11 @@ public:
 	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
 	InputInterface& inputInterface;
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputFSDispatcher.h"
@@ -14462,7 +14650,7 @@ namespace
 {
 	std::string const fileName = "InputFSDispatcher.cpp";
 }
-InputContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
+InputContext::FSDispatcher::FSDispatcher
 (
 	NexusFieldProof proof_, 
 	InputInterface& inputInterface_
@@ -14483,25 +14671,25 @@ InputContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 	}
 	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
 }
-InputContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+InputContext::FSDispatcher::~FSDispatcher()
 {
 }
-InputContext::FrontlineSystems* InputContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+InputContext::FrontlineSystems* InputContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return inputFrontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.h ===
 ========================================
 #pragma once
 #include "../InputContext.h"
 #include "SimpleFreeList/SimpleFreeList.h"
-class InputContext::FrontlineSystemsDispatcher
+class InputContext::FSDispatcher
 {
 public:
-	FrontlineSystemsDispatcher(NexusFieldProof proof_, InputInterface& inputInterface_);
-	~FrontlineSystemsDispatcher();
+	FSDispatcher(NexusFieldProof proof_, InputInterface& inputInterface_);
+	~FSDispatcher();
 	FrontlineSystems* Dispatch(AgentKey key_);
 private:
 	std::vector<std::unique_ptr<FrontlineSystems>> inputFrontlineSystemsContainer;
@@ -16080,7 +16268,7 @@ public:
 #include "PreCompileHeader.h"
 #include "CameraContext.h"
 #include "Runtime/CameraDataBatcher/CameraDataBatcher.h"
-#include "CameraFSDispatcher/CameraFSDispatcher.h"
+#include "FSDispatcher/CameraFSDispatcher.h"
 #include "Diplomat/CameraContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/CameraContextExecutionAgent.h"
 #include "CameraBufferCreator/CameraBufferCreator.h"
@@ -16098,15 +16286,15 @@ CameraContext::CameraContext
 	Logger::Entry("CameraContext: Constructor");
 	cameraCreator = std::make_unique<CameraCreator>(proof_);
 	Logger::Log("Instantiate: CameraCreator", fileName);
-	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>(proof_, *cameraCreator);
-	Logger::Log("Instantiate: FrontlineSystemsDispatcher", fileName);
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_, *cameraCreator);
+	Logger::Log("Instantiate: FSDispatcher", fileName);
 	cameraDataBatcher = std::make_unique<CameraDataBatcher>(proof_);
 	Logger::Log("Instantiate: CameraDataBatcher", fileName);
 	CameraBufferCreator::Create(proof_, *cameraDataBatcher, bufferContextDiplomat_);
 	diplomat = std::make_unique<CameraContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *frontlineSystemsDispatcher,*cameraDataBatcher)
+		std::make_unique<ExecutionAgent>(proof_, *fsDispatcher,*cameraDataBatcher)
 	);
 	Logger::Log("Instantiate: CameraContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
@@ -16128,7 +16316,7 @@ class CameraContext
 	//カメラのバッファを作成する
 	class CameraBufferCreator;
 	//FrontlineSystemsの分配を行う
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 	//カメラ作成
 	class CameraCreator;
 public:
@@ -16147,7 +16335,7 @@ public:
 	~CameraContext();
 	auto& RefDiplomat() { return *diplomat; }
 private:
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 	std::unique_ptr<CameraDataBatcher> cameraDataBatcher;
 	std::unique_ptr<CameraContextDiplomat> diplomat;
 	std::unique_ptr<CameraCreator> cameraCreator;
@@ -16269,58 +16457,6 @@ public:
 	{
 		return std::make_unique<CameraType>(CameraBehavior::InstantiateLicence{});
 	}
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraFSDispatcher\CameraFSDispatcher.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "CameraFSDispatcher.h"
-#include "../Runtime/CameraFrontlineSystems.h"
-namespace
-{
-	std::string const fileName = "CameraFSDispatcher.cpp";
-}
-CameraContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldProof proof_, CameraCreator& cameraCreator_)
-{
-	//シーンの総数をロード
-	auto* miyajison = Miyajison::Get();
-	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
-	simpleFreeList.Resize(numScene,"CameraSys");
-	frontlineSystemsContainer.reserve(numScene);
-	UINT i{};
-	for (;i < numScene;++i)
-	{
-		frontlineSystemsContainer.emplace_back
-		(
-			std::make_unique<FrontlineSystems>(proof_, cameraCreator_)
-		);
-	}
-	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
-}
-CameraContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
-{
-}
-CameraContext::FrontlineSystems* CameraContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
-{
-	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\CameraFSDispatcher\CameraFSDispatcher.h ===
-========================================
-#pragma once
-#include "../CameraContext.h"
-#include "SimpleFreeList/SimpleFreeList.h"
-class CameraContext::FrontlineSystemsDispatcher
-{
-public:
-	FrontlineSystemsDispatcher(NexusFieldProof proof_ ,CameraCreator& cameraCreator_);
-	~FrontlineSystemsDispatcher();
-	FrontlineSystems* Dispatch(AgentKey key_);
-private:
-	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
-	SimpleFreeList simpleFreeList;
 };
 
 ========================================
@@ -16853,19 +16989,19 @@ private:
 #include "PreCompileHeader.h"
 #include "CameraContextExecutionAgent.h"
 #include "CameraContextAgentLicences.h"
-#include "../../CameraFSDispatcher/CameraFSDispatcher.h"
+#include "../../FSDispatcher/CameraFSDispatcher.h"
 #include "../../Runtime/CameraDataBatcher/CameraDataBatcher.h"
 CameraContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_,
+	FSDispatcher& fsDispatcher_,
 	CameraDataBatcher& cameraDataBatcher_
-):cameraDataBatcher(cameraDataBatcher_),frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
+):cameraDataBatcher(cameraDataBatcher_), fsDispatcher(fsDispatcher_)
 {
 }
 CameraContext::FrontlineSystems* CameraContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 void CameraContext::ExecutionAgent::BatchCameraData
 (
@@ -16892,7 +17028,7 @@ public:
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_,
+		FSDispatcher& fsDispatcher_,
 		CameraDataBatcher& cameraDataBatcher_
 	);
 	//シーンにカメラのシステムを渡す
@@ -16906,8 +17042,60 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 private:
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 	CameraDataBatcher& cameraDataBatcher;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\FSDispatcher\CameraFSDispatcher.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "CameraFSDispatcher.h"
+#include "../Runtime/CameraFrontlineSystems.h"
+namespace
+{
+	std::string const fileName = "CameraFSDispatcher.cpp";
+}
+CameraContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, CameraCreator& cameraCreator_)
+{
+	//シーンの総数をロード
+	auto* miyajison = Miyajison::Get();
+	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
+	simpleFreeList.Resize(numScene,"CameraSys");
+	frontlineSystemsContainer.reserve(numScene);
+	UINT i{};
+	for (;i < numScene;++i)
+	{
+		frontlineSystemsContainer.emplace_back
+		(
+			std::make_unique<FrontlineSystems>(proof_, cameraCreator_)
+		);
+	}
+	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
+}
+CameraContext::FSDispatcher::~FSDispatcher()
+{
+}
+CameraContext::FrontlineSystems* CameraContext::FSDispatcher::Dispatch(AgentKey key_)
+{
+	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\FSDispatcher\CameraFSDispatcher.h ===
+========================================
+#pragma once
+#include "../CameraContext.h"
+#include "SimpleFreeList/SimpleFreeList.h"
+class CameraContext::FSDispatcher
+{
+public:
+	FSDispatcher(NexusFieldProof proof_ ,CameraCreator& cameraCreator_);
+	~FSDispatcher();
+	FrontlineSystems* Dispatch(AgentKey key_);
+private:
+	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
+	SimpleFreeList simpleFreeList;
 };
 
 ========================================
@@ -17652,16 +17840,16 @@ MaterialContext::MaterialContext
 	MaterialBufferCreator materialBufferCreator(proof_, *materialDataBatcher, bufferContextDiplomat_);
 	materialAttacher = std::make_unique<MaterialAttacher>(proof_, *materialIndexDispatcher, *materialDataBatcher);
 	Logger::Log("Instantiate: MaterialAttacher", fileName);
-	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>
+	fsDispatcher = std::make_unique<FSDispatcher>
 	(
 		proof_,
 		*materialAttacher
 	);
-	Logger::Log("Instantiate: FrontlineSystemsDispatcher", fileName);
+	Logger::Log("Instantiate: FSDispatcher", fileName);
 	materialContextDiplomat = std::make_unique<MaterialContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *materialDataBatcher,*frontlineSystemsDispatcher),
+		std::make_unique<ExecutionAgent>(proof_, *materialDataBatcher,*fsDispatcher),
 		std::make_unique<ToolLender>(proof_, materialAttacher.get())
 	);
 	Logger::Log("Instantiate: MaterialContextDiplomat", fileName);
@@ -17689,7 +17877,7 @@ class MaterialContext
 	//マテリアルデータをバッファへ書き込みます
 	class MaterialDataBatcher;
 	//前線システムをディスパッチする
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 public:
 	//描画対象にマテリアルをアタッチする
 	class MaterialAttacher;
@@ -17711,7 +17899,7 @@ private:
 	std::unique_ptr<MaterialIndexDispatcher> materialIndexDispatcher;
 	std::unique_ptr<MaterialDataBatcher> materialDataBatcher;
 	std::unique_ptr<MaterialAttacher> materialAttacher;
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 };
 struct MaterialContext::NexusFieldProof
 {
@@ -17808,8 +17996,8 @@ MaterialContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
 	MaterialDataBatcher& materialDataBatcher_,
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
-):materialDataBatcher(materialDataBatcher_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
+	FSDispatcher& fsDispatcher_
+):materialDataBatcher(materialDataBatcher_), fsDispatcher(fsDispatcher_)
 {
 }
 void MaterialContext::ExecutionAgent::WriteInMaterialIndexGroupsArrBuffer
@@ -17828,7 +18016,7 @@ void MaterialContext::ExecutionAgent::WriteInMaterialIndexGroupsArrBuffer
 }
 MaterialContext::FrontlineSystems* MaterialContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 void MaterialContext::ExecutionAgent::WriteInAllMaterialData
 (
@@ -17861,7 +18049,7 @@ public:
 	(
 		NexusFieldProof proof_,
 		MaterialDataBatcher& materialDataBatcher_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+		FSDispatcher& fsDispatcher_
 	);
 	//マテリアル配列インデックス群配列のバッファにデータを書き込む
 	void WriteInMaterialIndexGroupsArrBuffer
@@ -17881,7 +18069,7 @@ public:
 	);
 private:
 	MaterialDataBatcher& materialDataBatcher;
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 
 ========================================
@@ -18327,7 +18515,7 @@ namespace
 {
 	std::string const fileName = "MaterialFSDispatcher.cpp";
 }
-MaterialContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
+MaterialContext::FSDispatcher::FSDispatcher
 (
 	NexusFieldProof proof_,
 	MaterialAttacher& materialAttacher_
@@ -18348,10 +18536,10 @@ MaterialContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 	}
 	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
 }
-MaterialContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+MaterialContext::FSDispatcher::~FSDispatcher()
 {
 }
-MaterialContext::FrontlineSystems* MaterialContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+MaterialContext::FrontlineSystems* MaterialContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return materialFrontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }
@@ -18363,11 +18551,11 @@ MaterialContext::FrontlineSystems* MaterialContext::FrontlineSystemsDispatcher::
 #include "../MaterialContext.h"
 //外部
 #include "SimpleFreeList/SimpleFreeList.h"
-class MaterialContext::FrontlineSystemsDispatcher
+class MaterialContext::FSDispatcher
 {
 public:
-	FrontlineSystemsDispatcher(NexusFieldProof proof_,MaterialAttacher& materialAttacher_);
-	~FrontlineSystemsDispatcher();
+	FSDispatcher(NexusFieldProof proof_,MaterialAttacher& materialAttacher_);
+	~FSDispatcher();
 	FrontlineSystems* Dispatch(AgentKey key_);
 private:
 	std::vector<std::unique_ptr<FrontlineSystems>> materialFrontlineSystemsContainer;
@@ -18938,7 +19126,7 @@ private:
 #include "Diplomat/ToolLender/ModelContextToolLender.h"
 #include "Diplomat/CmdProvider/ModelContextCmdProvider.h"
 #include "Runtime/ModelDataBatcher/ModelDataBatcher.h"
-#include "ModelFSDispatcher/ModelFSDispatcher.h"
+#include "FSDispatcher/ModelFSDispatcher.h"
 namespace
 {
 	auto const fileName = "ModelContext.cpp";
@@ -18977,14 +19165,14 @@ ModelContext::ModelContext
 		bufferContextDiplomat_
 	);
 	Logger::Log("Input All ModelData", fileName);
-	modelFSDispatcher = std::make_unique<ModelFSDispatcher>(proof_, *modelCreator);
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_, *modelCreator);
 	Logger::Log("Instantiate: ModelFSDispatcher", fileName);
 	diplomat.reset
 	(
 		new ModelContextDiplomat
 		(
 			proof_,
-			std::make_unique<ExecutionAgent>(proof_,*this,*modelDataBatcher, *modelCreator,*modelFSDispatcher),
+			std::make_unique<ExecutionAgent>(proof_,*this,*modelDataBatcher, *modelCreator,*fsDispatcher),
 			std::make_unique<ToolLender>(proof_),
 			std::make_unique<CommandProvider>(proof_)
 		)
@@ -19032,7 +19220,7 @@ class ModelContext
 	//モデルの書き込まなくてはならないデータ(TransformMatrixなど)のバッチングを行う
 	class ModelDataBatcher;
 	//FrontlineSystemsをシーンにディスパッチする
-	class ModelFSDispatcher;
+	class FSDispatcher;
 public:
 	//シーンが1つ所持するモデルのシステム群
 	class FrontlineSystems;
@@ -19063,7 +19251,7 @@ private:
 	std::unique_ptr<ModelCreator> modelCreator;
 	std::unique_ptr<ModelDataBatcher> modelDataBatcher;
 	std::unique_ptr<ModelDataCache> modelDataCache;
-	std::unique_ptr<ModelFSDispatcher> modelFSDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 	//外交官
 	std::unique_ptr<ModelContextDiplomat> diplomat;
 };
@@ -21019,15 +21207,15 @@ private:
 #include "ModelAgentLicences.h"
 #include "../../Runtime/ModelDataBatcher/ModelDataBatcher.h"
 #include "../../CreateModelTools/ModelCreator.h"
-#include "../../ModelFSDispatcher/ModelFSDispatcher.h"
+#include "../../FSDispatcher/ModelFSDispatcher.h"
 ModelContext::ExecutionAgent::ExecutionAgent
 (
 	ModelContext::NexusFieldProof proof_,
 	ModelContext& modelContext_,
 	ModelDataBatcher& modelDataBatcher_,
 	ModelCreator& modelCreator_,
-	ModelFSDispatcher& modelFSDispatcher_
-):modelContext(modelContext_), modelDataBatcher(modelDataBatcher_), modelCreator(modelCreator_), modelFSDispatcher(modelFSDispatcher_)
+	FSDispatcher& fsDispatcher_
+):modelContext(modelContext_), modelDataBatcher(modelDataBatcher_), modelCreator(modelCreator_), fsDispatcher(fsDispatcher_)
 {
 }
 void ModelContext::ExecutionAgent::DeleteModelDataCache(NexusFieldProof proof_)
@@ -21057,7 +21245,7 @@ std::vector<RenderState> const& ModelContext::ExecutionAgent::WatchRenderStateCa
 }
 ModelContext::FrontlineSystems* ModelContext::ExecutionAgent::DispatchFrontSystems(SceneContextProof proof_)
 {
-	return modelFSDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 
 ========================================
@@ -21078,7 +21266,7 @@ public:
 		ModelContext& modelContext_,
 		ModelDataBatcher& modelDataBatcher_,
 		ModelCreator& modelCreator_,
-		ModelFSDispatcher& modelFSDispatcher_
+		FSDispatcher& fsDispatcher_
 	);
 	void DeleteModelDataCache(NexusFieldProof proof_);
 	//モデルデータをバッチングする
@@ -21097,7 +21285,7 @@ private:
 	ModelContext& modelContext;
 	ModelDataBatcher& modelDataBatcher;
 	ModelCreator& modelCreator;
-	ModelFSDispatcher& modelFSDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 
 ========================================
@@ -21147,12 +21335,12 @@ private:
 #include "ModelContextToolLender.h"
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\ModelFSDispatcher\ModelFSDispatcher.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "ModelFSDispatcher.h"
 #include "../Runtime/FrontlineSystems/ModelFrontlineSystems.h"
-ModelContext::ModelFSDispatcher::ModelFSDispatcher(NexusFieldProof proof_, ModelCreator& modelCreator_)
+ModelContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, ModelCreator& modelCreator_)
 {
 	//シーンの総数をロード
 	auto* miyajison = Miyajison::Get();
@@ -21166,26 +21354,26 @@ ModelContext::ModelFSDispatcher::ModelFSDispatcher(NexusFieldProof proof_, Model
 	}
 	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", "ModelFSDispatcher.cpp");
 }
-ModelContext::ModelFSDispatcher::~ModelFSDispatcher()
+ModelContext::FSDispatcher::~FSDispatcher()
 {
 }
-ModelContext::FrontlineSystems* ModelContext::ModelFSDispatcher::Dispatch(AgentKey key_)
+ModelContext::FrontlineSystems* ModelContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystems[simpleFreeList.Distribute()].get();
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\ModelFSDispatcher\ModelFSDispatcher.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.h ===
 ========================================
 #pragma once
 #include "../ModelContext.h"
 //外部
 #include "SimpleFreeList/SimpleFreeList.h"
-class ModelContext::ModelFSDispatcher
+class ModelContext::FSDispatcher
 {
 public:
-	ModelFSDispatcher(NexusFieldProof proof_, ModelCreator& modelCreator_);
-	~ModelFSDispatcher();
+	FSDispatcher(NexusFieldProof proof_, ModelCreator& modelCreator_);
+	~FSDispatcher();
 	FrontlineSystems* Dispatch(AgentKey key_);
 private:
 	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystems;
@@ -26284,7 +26472,7 @@ constexpr auto operator*(U scalar, const Vector4<T>& vector)
 #include "GameObjectContext.h"
 #include "GameObjectCreator/GameObjectCreator.h"
 #include "GameObjSetupper/GameObjSetupper.h"
-#include "ObjFSDispatcher/ObjFSDispatcher.h"
+#include "FSDispatcher/ObjFSDispatcher.h"
 #include "Diplomat/ExecutionAgent/GameObjectAgent.h"
 #include "Diplomat/GameObjectContextDiplomat.h"	
 namespace
@@ -26298,12 +26486,12 @@ GameObjectContext::GameObjectContext(NexusFieldProof proof_)
 	Logger::Log("Instantiate: GameObjectCreator", fileName);
 	gameObjSetupper = std::make_unique<GameObjSetupper>(proof_);
 	Logger::Log("Instantiate: GameObjSetupper", fileName);
-	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>(proof_,*gameObjectCreator,*gameObjSetupper);
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_,*gameObjectCreator,*gameObjSetupper);
 	Logger::Log("Instantiate: ObjFSDispatcher", fileName);
 	diplomat = std::make_unique<GameObjectContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *frontlineSystemsDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *fsDispatcher)
 	);
 	Logger::Log("Instantiate: GameObjectContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
@@ -26326,7 +26514,7 @@ class GameObjectContext
 	//ゲームオブジェクトのセットアップを行う
 	class GameObjSetupper;
 	//FrontlineSystemsをシーンに渡す
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 public:
 	//1シーンが一つ持つ、前線システム群
 	class FrontlineSystems;
@@ -26340,7 +26528,7 @@ private:
 	std::unique_ptr<GameObjectContextDiplomat> diplomat;
 	std::unique_ptr<GameObjectCreator> gameObjectCreator;
 	std::unique_ptr<GameObjSetupper> gameObjSetupper;
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 };
 struct GameObjectContext::NexusFieldProof
 {
@@ -26400,15 +26588,15 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "GameObjectAgent.h"
-#include "../../ObjFSDispatcher/ObjFSDispatcher.h"
+#include "../../FSDispatcher/ObjFSDispatcher.h"
 #include "GameObjectAgentLicences.h"
-GameObjectContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, FrontlineSystemsDispatcher& frontlineSystemsDispatcher_)
-	:frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
+GameObjectContext::ExecutionAgent::ExecutionAgent(NexusFieldProof proof_, FSDispatcher& fsDispatcher_)
+	:fsDispatcher(fsDispatcher_)
 {
 }
 GameObjectContext::FrontlineSystems* GameObjectContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 
 ========================================
@@ -26420,11 +26608,11 @@ class GameObjectContext::ExecutionAgent
 {
 public:
 	struct SceneContextProof;
-	ExecutionAgent(NexusFieldProof proof_, FrontlineSystemsDispatcher& frontlineSystemsDispatcher_);
+	ExecutionAgent(NexusFieldProof proof_, FSDispatcher& fsDispatcher_);
 	//シーンにゲームオブジェクトの前線システムを渡す
 	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 private:
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 
 ========================================
@@ -26438,6 +26626,62 @@ struct GameObjectContext::ExecutionAgent::SceneContextProof
 private:
 	friend class SceneContext;
 	explicit SceneContextProof() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\FSDispatcher\ObjFSDispatcher.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "ObjFSDispatcher.h"
+#include "../Runtime/FrontSystems/GameObjFrontlineSystems.h"
+GameObjectContext::FSDispatcher::FSDispatcher
+(
+	NexusFieldProof proof_,
+	GameObjectCreator& gameObjectCreator_,
+	GameObjSetupper& gameObjSetupper_
+)
+{
+	//シーンの総数をロード
+	auto* miyajison = Miyajison::Get();
+	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
+	simpleFreeList.Resize(numScene, "GameSys");
+	frontlineSystems.reserve(numScene);
+	UINT i{};
+	for (;i < numScene;++i)
+	{
+		frontlineSystems.emplace_back(std::make_unique<FrontlineSystems>(proof_, gameObjectCreator_, gameObjSetupper_));
+	}
+	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", "ObjFSDispatcher.cpp");
+}
+GameObjectContext::FSDispatcher::~FSDispatcher()
+{
+}
+GameObjectContext::FrontlineSystems* GameObjectContext::FSDispatcher::Dispatch(AgentKey key_)
+{
+	return frontlineSystems[simpleFreeList.Distribute()].get();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\FSDispatcher\ObjFSDispatcher.h ===
+========================================
+#pragma once
+#include "../GameObjectContext.h"
+//外部
+#include "SimpleFreeList/SimpleFreeList.h"
+class GameObjectContext::FSDispatcher
+{
+public:
+	FSDispatcher
+	(
+		NexusFieldProof proof_, 
+		GameObjectCreator& gameObjectCreator_,
+		GameObjSetupper& gameObjSetupper_
+	);
+	~FSDispatcher();
+	FrontlineSystems* Dispatch(AgentKey key_);
+private:
+	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystems;
+	SimpleFreeList simpleFreeList;
 };
 
 ========================================
@@ -26663,62 +26907,6 @@ public:
 		return *std::get<std::unique_ptr<SystemType>>(obj_.systems);
 	}
 private:
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "ObjFSDispatcher.h"
-#include "../Runtime/FrontSystems/GameObjFrontlineSystems.h"
-GameObjectContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
-(
-	NexusFieldProof proof_,
-	GameObjectCreator& gameObjectCreator_,
-	GameObjSetupper& gameObjSetupper_
-)
-{
-	//シーンの総数をロード
-	auto* miyajison = Miyajison::Get();
-	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
-	simpleFreeList.Resize(numScene, "GameSys");
-	frontlineSystems.reserve(numScene);
-	UINT i{};
-	for (;i < numScene;++i)
-	{
-		frontlineSystems.emplace_back(std::make_unique<FrontlineSystems>(proof_, gameObjectCreator_, gameObjSetupper_));
-	}
-	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", "ObjFSDispatcher.cpp");
-}
-GameObjectContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
-{
-}
-GameObjectContext::FrontlineSystems* GameObjectContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
-{
-	return frontlineSystems[simpleFreeList.Distribute()].get();
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.h ===
-========================================
-#pragma once
-#include "../GameObjectContext.h"
-//外部
-#include "SimpleFreeList/SimpleFreeList.h"
-class GameObjectContext::FrontlineSystemsDispatcher
-{
-public:
-	FrontlineSystemsDispatcher
-	(
-		NexusFieldProof proof_, 
-		GameObjectCreator& gameObjectCreator_,
-		GameObjSetupper& gameObjSetupper_
-	);
-	~FrontlineSystemsDispatcher();
-	FrontlineSystems* Dispatch(AgentKey key_);
-private:
-	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystems;
-	SimpleFreeList simpleFreeList;
 };
 
 ========================================
@@ -31772,7 +31960,8 @@ public:
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
-		FrameContextDiplomat& frameContextDiplomat_
+		FrameContextDiplomat& frameContextDiplomat_,
+		AudioContextDiplomat& audioContextDiplomat_
 	)
 	{
 		scenePipeline.CreateScene<SceneType>
@@ -31784,7 +31973,8 @@ public:
 			gameObjectContextDiplomat_,
 			materialContextDiplomat_,
 			inputContextDiplomat_,
-			frameContextDiplomat_
+			frameContextDiplomat_,
+			audioContextDiplomat_
 		);
 	}
 private:
@@ -31940,7 +32130,8 @@ public:
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
-		FrameContextDiplomat& frameContextDiplomat_
+		FrameContextDiplomat& frameContextDiplomat_,
+		AudioContextDiplomat& audioContextDiplomat_
 	)
 	{
 		SceneCreator sceneCreator;
@@ -31954,7 +32145,8 @@ public:
 			gameObjectContextDiplomat_,
 			materialContextDiplomat_,
 			inputContextDiplomat_,
-			frameContextDiplomat_
+			frameContextDiplomat_,
+			audioContextDiplomat_
 		);
 		ImportScene(std::move(scene), sceneName_);
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
@@ -32463,6 +32655,9 @@ private:
 #include "../../../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
 #include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
 #include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgentLicences.h"
+#include "../../../LowerLayer/Platform/AudioContext/Diplomat/AudioContextDiplomat.h"
+#include "../../../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
+#include "../../../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioAgentLicences.h"
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {
 	return SceneConfigLoder::Load(sceneName_);
@@ -32503,6 +32698,12 @@ FrameContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Frame
 	auto& agent = diplomat_.Access<FrameContext::ExecutionAgent>();
 	return agent.DispatchFrontlineSystems(FrameContext::ExecutionAgent::SceneContextProof{});
 }
+template<>
+AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(AudioContextDiplomat& diplomat_)
+{
+	auto& agent = diplomat_.Access<AudioContext::ExecutionAgent>();
+	return agent.DispatchFrontlineSystems(AudioContext::ExecutionAgent::SceneContextProof{});
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.h ===
@@ -32528,7 +32729,8 @@ public:
 		GameObjectContextDiplomat& gameObjectContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
-		FrameContextDiplomat& frameContextDiplomat_
+		FrameContextDiplomat& frameContextDiplomat_,
+		AudioContextDiplomat& audioContextDiplomat_
 	)
 	{
 		auto sceneUnique = std::make_unique<SceneType>(SceneBehavior::InstancingLicense{});
@@ -32543,7 +32745,8 @@ public:
 				ReceiveSystems<MaterialContext::FrontlineSystems>(materialContextDiplomat_),
 				sceneFrontlineSystems_,
 				ReceiveSystems<InputContext::FrontlineSystems>(inputContextDiplomat_),
-				ReceiveSystems<FrameContext::FrontlineSystems>(frameContextDiplomat_)
+				ReceiveSystems<FrameContext::FrontlineSystems>(frameContextDiplomat_),
+				ReceiveSystems<AudioContext::FrontlineSystems>(audioContextDiplomat_)
 			)
 		);
 		//プリセットカメラを備え付ける
@@ -32578,6 +32781,8 @@ template<>
 InputContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(InputContextDiplomat& diplomat_);
 template<>
 FrameContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(FrameContextDiplomat& diplomat_);
+template<>
+AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(AudioContextDiplomat& diplomat_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.cpp ===
@@ -32711,7 +32916,8 @@ using SceneInterfacesUnique = std::tuple
 #include "../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Material/Runtime/FrontSystems/MaterialFrontlineSystems.h"
 #include "../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
-#include "../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
+#include "../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
+#include "../../../LowerLayer/Platform/AudioContext/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
 using namespace ProjectConfig::Render;
 namespace
 {
@@ -32788,8 +32994,9 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	auto* modelSystems		= GetSystem<ModelContext::FrontlineSystems>();
 	auto* materialSystems	= GetSystem<MaterialContext::FrontlineSystems>();
 	auto* inputSystems		= GetSystem<InputContext::FrontlineSystems>();
-	auto* sceneFrontlineSystems		= GetSystem<SceneContext::FrontlineSystems>();
+	auto* sceneSystems		= GetSystem<SceneContext::FrontlineSystems>();
 	auto* frameSystems		= GetSystem<FrameContext::FrontlineSystems>();
+	auto* audioSystems		= GetSystem<AudioContext::FrontlineSystems>();
 #ifdef _DEBUG
 	ErrorMessageOutput::Assert::DetectError
 	(
@@ -32817,7 +33024,7 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	);
 	ErrorMessageOutput::Assert::DetectError
 	(
-		sceneFrontlineSystems,
+		sceneSystems,
 		"シーンシステムがぬるです(エンジンのせい)",
 		fileName
 	);
@@ -32830,6 +33037,12 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	ErrorMessageOutput::Assert::DetectError
 	(
 		frameSystems,
+		"フレームシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		audioSystems,
 		"フレームシステムがぬるです(エンジンのせい)",
 		fileName
 	);
@@ -32851,9 +33064,10 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	(
 		*cameraSystems,
 		*objSystems,
-		*sceneFrontlineSystems,
+		*sceneSystems,
 		*inputSystems,
-		*frameSystems
+		*frameSystems,
+		*audioSystems
 	);
 	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 	std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
@@ -32869,14 +33083,14 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 }
 void SceneBehavior::CreatePresetCamera()
 {
-	//リリース以外はデバッグカメラを生成しておく
-#ifndef NDEBUG
 	CameraDesc desc;
 	desc.pos = { 0,5,-3 };
 	desc.lookDir = { 0.0f,-0.75f,1.0f };
 	//各シーンに1つは存在するデバッグカメラを作成
 	//Mainソケットに接続しておく
 	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
+	//リリース以外はデバッグカメラを生成しておく
+#ifndef NDEBUG
 #endif // !NDEBUG
 }
 void SceneBehavior::ResetAllTransformFrameFlags()
@@ -33034,6 +33248,7 @@ private:
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
 #include "../../../LowerLayer/Platform/InputContext/InputContext.h"
 #include "../../../LowerLayer/Platform/FrameContext/FrameContext.h"
+#include "../../../LowerLayer/Platform/AudioContext/AudioContext.h"
 //シーンで使用する、他コンテキスの機能で構成されるシステム群
 using SceneSystems = std::tuple
 <
@@ -33043,7 +33258,8 @@ using SceneSystems = std::tuple
 	MaterialContext::FrontlineSystems*,
 	SceneContext::FrontlineSystems*,
 	InputContext::FrontlineSystems*,
-	FrameContext::FrontlineSystems*
+	FrameContext::FrontlineSystems*,
+	AudioContext::FrontlineSystems*
 >;
 
 ========================================
@@ -33347,7 +33563,8 @@ struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
 //外部
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 #include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
-#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/AudioContext/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
 namespace
 {
 	auto const fileName = "SceneRuntimeInterface.cpp";
@@ -33358,7 +33575,8 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	GameObjectContext::FrontlineSystems& gameObjSystems_,
 	SceneContext::FrontlineSystems& sceneSystems_,
 	InputContext::FrontlineSystems& inputSystems_,
-	FrameContext::FrontlineSystems& frameSystems_
+	FrameContext::FrontlineSystems& frameSystems_,
+	AudioContext::FrontlineSystems& audioSystems_
 )
 {
 	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
@@ -33376,6 +33594,13 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	std::get<std::unique_ptr<SceneRuntimeInterface::Frame>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Frame>(frameSystems_);
 	Logger::Log("Instantiate: FrameRuntimeInterface", fileName);
+	std::get<std::unique_ptr<SceneRuntimeInterface::Audio>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Audio>(audioSystems_);
+	Logger::Log("Instantiate: AudioRuntimeInterface", fileName);
+}
+SceneRuntimeInterface::Audio::Audio(AudioContext::FrontlineSystems& audioSystems_)
+	:audioSystems(audioSystems_)
+{
 }
 SceneRuntimeInterface::Frame::Frame(FrameContext::FrontlineSystems& frameSystems_)
 	:frameSystems(frameSystems_)
@@ -33396,6 +33621,38 @@ SceneRuntimeInterface::GameObject::GameObject(GameObjectContext::FrontlineSystem
 SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSystems_)
 	:cameraSystems(cameraSystems_)
 {
+}
+PlaybackId SceneRuntimeInterface::Audio::PlaySE(std::string const& soundName_, float volume_)
+{
+	return audioSystems.PlaySE(soundName_, volume_);
+}
+void SceneRuntimeInterface::Audio::PlaySE(PlaybackId id_)
+{
+	audioSystems.PlaySE(id_);
+}
+void SceneRuntimeInterface::Audio::StopSE(PlaybackId id_)
+{
+	audioSystems.StopSE(id_);
+}
+void SceneRuntimeInterface::Audio::ChangeVolumeSE(PlaybackId id_, float volume_)
+{
+	audioSystems.ChangeVolumeSE(id_, volume_);
+}
+void SceneRuntimeInterface::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, float volume_)
+{
+	audioSystems.PlayBGM(soundName_, isLoop_, volume_);
+}
+void SceneRuntimeInterface::Audio::PlayBGM()
+{
+	audioSystems.PlayBGM();
+}
+void SceneRuntimeInterface::Audio::StopBGM()
+{
+	audioSystems.StopBGM();
+}
+void SceneRuntimeInterface::Audio::ChangeVolumeBGM(float volume_)
+{
+	audioSystems.ChangeVolumeBGM(volume_);
 }
 void SceneRuntimeInterface::Frame::SetTimeScale(float scale_)
 {
@@ -33425,7 +33682,6 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 {
 	return gameObjSystems.FindObjects(objName_)[0];
 }
-//複数バージョン
 [[nodiscard]] std::vector<GameObjectBehavior*>& SceneRuntimeInterface::GameObject::FindObjects(std::string const& objName_)
 {
 	return gameObjSystems.FindObjects(objName_);
@@ -33464,6 +33720,7 @@ float SceneRuntimeInterface::Input::PadTrigger<InputTag::Dir::kRight>(UINT padIn
 #include "../../../../../LowerLayer/Platform/InputContext/InputContext.h"
 #include "../../../../../LowerLayer/Platform/InputContext/Runtime/InputInterface/GamePad/PadButton.h"
 #include "../../../../../LowerLayer/Platform/FrameContext/FrameContext.h"
+#include "../../../../../LowerLayer/Platform/AudioContext/AudioContext.h"
 #include "../../../../../Math/Vector/Vector2.h"
 class GameObjectBehavior;
 class SceneRuntimeInterface
@@ -33475,7 +33732,8 @@ public:
 		kCamera,
 		kScene,
 		kInput,
-		kFrame
+		kFrame,
+		kAudio
 	};
 	SceneRuntimeInterface
 	(
@@ -33483,7 +33741,8 @@ public:
 		GameObjectContext::FrontlineSystems& gameObjSystems_,
 		SceneContext::FrontlineSystems& sceneSystems_,
 		InputContext::FrontlineSystems& inputSystems_,
-		FrameContext::FrontlineSystems& frameSystems_
+		FrameContext::FrontlineSystems& frameSystems_,
+		AudioContext::FrontlineSystems& audioSystems_
 	);
 	template<SystemTag tag>
 	auto& RefSystem()
@@ -33491,6 +33750,29 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
+	class Audio
+	{
+	public:
+		Audio(AudioContext::FrontlineSystems& audioSystems_);
+		//効果音を再生する。止めたり音量を変えたりするためのIDを返す。volume_は0.0～1.0
+		PlaybackId PlaySE(std::string const& soundName_, float volume_ = 0.5f);
+		//停止中の効果音をIDを指定してもう一度再生する。ほぼ使わん
+		void PlaySE(PlaybackId id_);
+		//効果音を止める。ほぼ使わん
+		void StopSE(PlaybackId id_);
+		//効果音の音量を変える
+		void ChangeVolumeSE(PlaybackId id_, float volume_);
+		//BGMを最初から再生する。すでに鳴っているBGMは置き換わる
+		void PlayBGM(std::string const& soundName_, bool isLoop_ = false, float volume_ = 0.5f);
+		//止めているBGMを途中から再開する
+		void PlayBGM();
+		//BGMを止める
+		void StopBGM();
+		//BGMの音量を変える
+		void ChangeVolumeBGM(float volume_);
+	private:
+		AudioContext::FrontlineSystems& audioSystems;
+	};
 	class Frame
 	{
 	public:
@@ -33565,7 +33847,8 @@ private:
 		std::unique_ptr<GameObject>,
 		std::unique_ptr<Scene>,
 		std::unique_ptr<Input>,
-		std::unique_ptr<Frame>
+		std::unique_ptr<Frame>,
+		std::unique_ptr<Audio>
 	> systems;
 };
 template<>
@@ -33592,6 +33875,11 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kFrame>
 {
 	using ClassType = Frame;
+};
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kAudio>
+{
+	using ClassType = Audio;
 };
 
 ========================================
@@ -33771,6 +34059,7 @@ public:
 		else if constexpr (std::is_same_v<ContextType, MaterialContext>)	return *materialContext;
 		else if constexpr (std::is_same_v<ContextType, InputContext>)		return *inputContext;
 		else if constexpr (std::is_same_v<ContextType, FrameContext>)		return *frameContext;
+		else if constexpr (std::is_same_v<ContextType, AudioContext>)		return *audioContext;
 	}
 private:
 	//初期化・生成順序
@@ -35648,5 +35937,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 706
-Effective Lines  : 26590
+Total Files      : 711
+Effective Lines  : 26820

@@ -9,7 +9,7 @@ class CameraContext
 	//カメラのバッファを作成する
 	class CameraBufferCreator;
 	//FrontlineSystemsの分配を行う
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 	//カメラ作成
 	class CameraCreator;
 
@@ -37,7 +37,7 @@ public:
 
 private:
 
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 	std::unique_ptr<CameraDataBatcher> cameraDataBatcher;
 	std::unique_ptr<CameraContextDiplomat> diplomat;
 	std::unique_ptr<CameraCreator> cameraCreator;

@@ -5,6 +5,7 @@
 #include "Runtime/Audio/Audio.h"
 #include "Diplomat/AudioContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/AudioExecutionAgent.h"
+#include "FSDispatcher/AudioFSDispatcher.h"
 
 namespace
 {
@@ -26,10 +27,13 @@ AudioContext::AudioContext(NexusFieldProof proof_)
 	audio = std::make_unique<Audio>(proof_, *soundLibrary);
 	Logger::Log("Instantiate: Audio", fileName);
 
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_, *audio);
+	Logger::Log("Instantiate: FSDispatcher", fileName);
+
 	diplomat = std::make_unique<AudioContextDiplomat>
 	(
 			proof_,
-			std::make_unique<ExecutionAgent>(proof_, *audio)
+			std::make_unique<ExecutionAgent>(proof_, *audio,*fsDispatcher)
 	);
 	Logger::Log("Instantiate: Diplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);

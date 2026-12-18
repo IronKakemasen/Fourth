@@ -11,7 +11,7 @@ public:
 	(
 		NexusFieldProof proof_,
 		FrameController& frameController_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+		FSDispatcher& frontlineSystemsDispatcher_
 	);
 
 
@@ -24,7 +24,7 @@ public:
 private:
 
 	FrameController& frameController;
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 
 };
 

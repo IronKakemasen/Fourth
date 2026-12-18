@@ -19,18 +19,18 @@ FrameContext::FrameContext(NexusFieldProof proof_)
 	frameController = std::make_unique<FrameController>(proof_);
 	Logger::Log("Instantiate: frameController ", fileName);
 
-	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>
+	fsDispatcher = std::make_unique<FSDispatcher>
 	(
 		proof_,
 		*frameController
 	);
-	Logger::Log("Instantiate: FrontlineSystemsDispatcher ", fileName);
+	Logger::Log("Instantiate: FSDispatcher ", fileName);
 
 
 	diplomat = std::make_unique<FrameContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *frameController,*frontlineSystemsDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *frameController,*fsDispatcher)
 	);
 	Logger::Log("Instantiate: FrameContextDiplomat ", fileName);
 	Logger::Log("Instantiate: ExecutionAgent ", fileName);

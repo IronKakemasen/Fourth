@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "CameraContext.h"
 #include "Runtime/CameraDataBatcher/CameraDataBatcher.h"
-#include "CameraFSDispatcher/CameraFSDispatcher.h"
+#include "FSDispatcher/CameraFSDispatcher.h"
 #include "Diplomat/CameraContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/CameraContextExecutionAgent.h"
 #include "CameraBufferCreator/CameraBufferCreator.h"
@@ -24,8 +24,8 @@ CameraContext::CameraContext
 	cameraCreator = std::make_unique<CameraCreator>(proof_);
 	Logger::Log("Instantiate: CameraCreator", fileName);
 
-	frontlineSystemsDispatcher = std::make_unique<FrontlineSystemsDispatcher>(proof_, *cameraCreator);
-	Logger::Log("Instantiate: FrontlineSystemsDispatcher", fileName);
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_, *cameraCreator);
+	Logger::Log("Instantiate: FSDispatcher", fileName);
 
 	cameraDataBatcher = std::make_unique<CameraDataBatcher>(proof_);
 	Logger::Log("Instantiate: CameraDataBatcher", fileName);
@@ -35,7 +35,7 @@ CameraContext::CameraContext
 	diplomat = std::make_unique<CameraContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *frontlineSystemsDispatcher,*cameraDataBatcher)
+		std::make_unique<ExecutionAgent>(proof_, *fsDispatcher,*cameraDataBatcher)
 	);
 	Logger::Log("Instantiate: CameraContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);

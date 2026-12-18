@@ -8,7 +8,7 @@ namespace
 	std::string const fileName = "InputFSDispatcher.cpp";
 }
 
-InputContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
+InputContext::FSDispatcher::FSDispatcher
 (
 	NexusFieldProof proof_, 
 	InputInterface& inputInterface_
@@ -34,12 +34,12 @@ InputContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 
 }
 
-InputContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+InputContext::FSDispatcher::~FSDispatcher()
 {
 
 }
 
-InputContext::FrontlineSystems* InputContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+InputContext::FrontlineSystems* InputContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return inputFrontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }

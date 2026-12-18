@@ -4,13 +4,13 @@
 #include "SimpleFreeList/SimpleFreeList.h"
 
 
-class InputContext::FrontlineSystemsDispatcher
+class InputContext::FSDispatcher
 {
 
 public:
 
-	FrontlineSystemsDispatcher(NexusFieldProof proof_, InputInterface& inputInterface_);
-	~FrontlineSystemsDispatcher();
+	FSDispatcher(NexusFieldProof proof_, InputInterface& inputInterface_);
+	~FSDispatcher();
 
 	FrontlineSystems* Dispatch(AgentKey key_);
 

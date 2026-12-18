@@ -168,13 +168,14 @@ private:
 	{
 		auto aFourthProof = Nexus::aFourthProof{};
 
-		auto& sceneContext	= nexus->AccessContext<SceneContext>(aFourthProof);
-		auto& cameraContext = nexus->AccessContext<CameraContext>(aFourthProof);
-		auto& modelContext	= nexus->AccessContext<ModelContext>(aFourthProof);
-		auto& gameObjContext = nexus->AccessContext<GameObjectContext>(aFourthProof);
+		auto& sceneContext	  = nexus->AccessContext<SceneContext>(aFourthProof);
+		auto& cameraContext   = nexus->AccessContext<CameraContext>(aFourthProof);
+		auto& modelContext	  = nexus->AccessContext<ModelContext>(aFourthProof);
+		auto& gameObjContext  = nexus->AccessContext<GameObjectContext>(aFourthProof);
 		auto& materialContext = nexus->AccessContext<MaterialContext>(aFourthProof);
-		auto& inputContext = nexus->AccessContext<InputContext>(aFourthProof);
-		auto& frameContext = nexus->AccessContext<FrameContext>(aFourthProof);
+		auto& inputContext	  = nexus->AccessContext<InputContext>(aFourthProof);
+		auto& frameContext	  = nexus->AccessContext<FrameContext>(aFourthProof);
+		auto& audioContext	  = nexus->AccessContext<AudioContext>(aFourthProof);
 
 
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
@@ -202,7 +203,8 @@ private:
 				gameObjContext.RefDiplomat(),
 				materialContext.RefDiplomat(),
 				inputContext.RefDiplomat(),
-				frameContext.RefDiplomat()
+				frameContext.RefDiplomat(),
+				audioContext.RefDiplomat()
 			), 
 			...
 		);	

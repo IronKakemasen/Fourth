@@ -3,7 +3,7 @@
 #include "ModelAgentLicences.h"
 #include "../../Runtime/ModelDataBatcher/ModelDataBatcher.h"
 #include "../../CreateModelTools/ModelCreator.h"
-#include "../../ModelFSDispatcher/ModelFSDispatcher.h"
+#include "../../FSDispatcher/ModelFSDispatcher.h"
 
 ModelContext::ExecutionAgent::ExecutionAgent
 (
@@ -11,8 +11,8 @@ ModelContext::ExecutionAgent::ExecutionAgent
 	ModelContext& modelContext_,
 	ModelDataBatcher& modelDataBatcher_,
 	ModelCreator& modelCreator_,
-	ModelFSDispatcher& modelFSDispatcher_
-):modelContext(modelContext_), modelDataBatcher(modelDataBatcher_), modelCreator(modelCreator_), modelFSDispatcher(modelFSDispatcher_)
+	FSDispatcher& fsDispatcher_
+):modelContext(modelContext_), modelDataBatcher(modelDataBatcher_), modelCreator(modelCreator_), fsDispatcher(fsDispatcher_)
 {
 	
 }
@@ -49,6 +49,6 @@ std::vector<RenderState> const& ModelContext::ExecutionAgent::WatchRenderStateCa
 
 ModelContext::FrontlineSystems* ModelContext::ExecutionAgent::DispatchFrontSystems(SceneContextProof proof_)
 {
-	return modelFSDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 

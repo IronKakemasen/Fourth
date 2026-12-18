@@ -12,7 +12,7 @@ public:
 	(
 		NexusFieldProof proof_,
 		InputInterface& inputInterface_,
-		FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
+		FSDispatcher& fsDispatcher_
 	);
 
 	//InputInterfaceの更新処理を呼ぶ
@@ -25,6 +25,6 @@ public:
 private:
 
 	InputInterface& inputInterface;
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 

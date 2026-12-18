@@ -3,7 +3,7 @@
 #include "../Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
 
-GameObjectContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
+GameObjectContext::FSDispatcher::FSDispatcher
 (
 	NexusFieldProof proof_,
 	GameObjectCreator& gameObjectCreator_,
@@ -27,13 +27,13 @@ GameObjectContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher
 
 }
 
-GameObjectContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+GameObjectContext::FSDispatcher::~FSDispatcher()
 {
 
 }
 
 
-GameObjectContext::FrontlineSystems* GameObjectContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+GameObjectContext::FrontlineSystems* GameObjectContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystems[simpleFreeList.Distribute()].get();
 }

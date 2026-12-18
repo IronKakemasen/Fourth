@@ -104,6 +104,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.cpp" />
@@ -135,7 +137,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\CameraBufferCreator\CameraBufferCreator.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\Diplomat\ExecutionAgent\CameraContextExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\Diplomat\CameraContextDiplomat.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Resource\Camera\CameraFSDispatcher\CameraFSDispatcher.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Camera\FSDispatcher\CameraFSDispatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraFrontlineSystems.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraController\CameraController.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraDataBatcher\CameraDataBatcher.cpp" />
@@ -361,11 +363,11 @@
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputExecutionAgent.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrameController\FrameController.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\FrameContextDiplomat.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.cpp" />
@@ -499,12 +501,12 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneDataBatchingPlace\SceneDataBatchingPlace.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelFrontlineSystems.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Resource\Model\ModelFSDispatcher\ModelFSDispatcher.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\RenderingTestScene\RenderingTestScene.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Render\Diplomat\RenderContextDiplomat.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Render\Diplomat\ExecutionAgent\RenderContextExecutionAgent.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDataLoader\ObjDataLoader.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\FSDispatcher\ObjFSDispatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\MaterialContext.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\MaterialBufferCreator\MaterialBufferCreator.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Material\MaterialIndexDispatcher\MaterialIndexDispatcher.cpp" />
@@ -540,6 +542,9 @@
     <ClInclude Include="Assets\Shared\StructuredBufferCameraData.h" />
     <ClInclude Include="Assets\Shared\StructuredBufferModelData.h" />
     <ClInclude Include="Application\AllSceneIncludes.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioAgentLicences.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.h" />
@@ -577,7 +582,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Diplomat\ExecutionAgent\CameraContextAgentLicences.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Diplomat\ExecutionAgent\CameraContextExecutionAgent.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Diplomat\CameraContextDiplomat.h" />
-    <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraFSDispatcher\CameraFSDispatcher.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Camera\FSDispatcher\CameraFSDispatcher.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraFrontlineSystems.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraController\CameraController.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\Runtime\CameraDataBatcher\CameraDataBatcher.h" />
@@ -898,7 +903,7 @@
     <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\SceneDataBatchingPlace\SceneDataBatchingPlace.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelFrontlineSystems.h" />
-    <ClInclude Include="Engine\LowerLayer\Resource\Model\ModelFSDispatcher\ModelFSDispatcher.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\RenderingTestScene\RenderingTestScene.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\ScenePresetIncludes.h" />
     <ClInclude Include="Engine\MiddleLayer\Render\Diplomat\RenderContextDiplomat.h" />
@@ -913,7 +918,7 @@
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneRuntimeInterface\SceneRuntimeInterface.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\GameObjController.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjSetupper\GameObjSetupper.h" />
-    <ClInclude Include="Engine\MiddleLayer\GameObject\ObjFSDispatcher\ObjFSDispatcher.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\FSDispatcher\ObjFSDispatcher.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\Diplomat\GameObjectContextDiplomat.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\Diplomat\ExecutionAgent\GameObjectAgent.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectPreset\GridFloor\GridFloor.h" />
@@ -952,12 +957,12 @@
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.h" />
-    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\InputFSDispatcher\InputFSDispatcher.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\InputContext\Runtime\MappedAction\MappedAction.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrameController\FrameController.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\FrameContextDiplomat.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.h" />
-    <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrontlineSystems.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.h" />

@@ -7,7 +7,9 @@
 
 #include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
 
-#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
+
+#include "../../../../../LowerLayer/Platform/AudioContext/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
 
 namespace
 {
@@ -20,7 +22,8 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	GameObjectContext::FrontlineSystems& gameObjSystems_,
 	SceneContext::FrontlineSystems& sceneSystems_,
 	InputContext::FrontlineSystems& inputSystems_,
-	FrameContext::FrontlineSystems& frameSystems_
+	FrameContext::FrontlineSystems& frameSystems_,
+	AudioContext::FrontlineSystems& audioSystems_
 )
 {
 	std::get<std::unique_ptr<SceneRuntimeInterface::GameObject>>(systems) = 
@@ -43,7 +46,18 @@ SceneRuntimeInterface::SceneRuntimeInterface
 		std::make_unique<SceneRuntimeInterface::Frame>(frameSystems_);
 	Logger::Log("Instantiate: FrameRuntimeInterface", fileName);
 
+	std::get<std::unique_ptr<SceneRuntimeInterface::Audio>>(systems) =
+		std::make_unique<SceneRuntimeInterface::Audio>(audioSystems_);
+	Logger::Log("Instantiate: AudioRuntimeInterface", fileName);
+
 }
+
+SceneRuntimeInterface::Audio::Audio(AudioContext::FrontlineSystems& audioSystems_)
+	:audioSystems(audioSystems_)
+{
+
+}
+
 
 SceneRuntimeInterface::Frame::Frame(FrameContext::FrontlineSystems& frameSystems_)
 	:frameSystems(frameSystems_)
@@ -74,6 +88,47 @@ SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSys
 	:cameraSystems(cameraSystems_)
 {
 
+}
+
+
+PlaybackId SceneRuntimeInterface::Audio::PlaySE(std::string const& soundName_, float volume_)
+{
+	return audioSystems.PlaySE(soundName_, volume_);
+}
+
+void SceneRuntimeInterface::Audio::PlaySE(PlaybackId id_)
+{
+	audioSystems.PlaySE(id_);
+}
+
+void SceneRuntimeInterface::Audio::StopSE(PlaybackId id_)
+{
+	audioSystems.StopSE(id_);
+}
+
+void SceneRuntimeInterface::Audio::ChangeVolumeSE(PlaybackId id_, float volume_)
+{
+	audioSystems.ChangeVolumeSE(id_, volume_);
+}
+
+void SceneRuntimeInterface::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, float volume_)
+{
+	audioSystems.PlayBGM(soundName_, isLoop_, volume_);
+}
+
+void SceneRuntimeInterface::Audio::PlayBGM()
+{
+	audioSystems.PlayBGM();
+}
+
+void SceneRuntimeInterface::Audio::StopBGM()
+{
+	audioSystems.StopBGM();
+}
+
+void SceneRuntimeInterface::Audio::ChangeVolumeBGM(float volume_)
+{
+	audioSystems.ChangeVolumeBGM(volume_);
 }
 
 
@@ -111,7 +166,7 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 {
 	return gameObjSystems.FindObjects(objName_)[0];
 }
-//複数バージョン
+
 [[nodiscard]] std::vector<GameObjectBehavior*>& SceneRuntimeInterface::GameObject::FindObjects(std::string const& objName_)
 {
 	return gameObjSystems.FindObjects(objName_);

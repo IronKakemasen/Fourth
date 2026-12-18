@@ -7,7 +7,7 @@ class InputContextDiplomat;
 class InputContext
 {
 	//FrontlineSystemsをシーンに割り当てる
-	class FrontlineSystemsDispatcher;
+	class FSDispatcher;
 	//アクションと入力を紐づけるクラス
 	template<typename T>
 	class MappedAction;
@@ -37,7 +37,7 @@ private:
 
 	std::unique_ptr<InputInterface> inputInterface;
 	std::unique_ptr<InputContextDiplomat> diplomat;
-	std::unique_ptr<FrontlineSystemsDispatcher> frontlineSystemsDispatcher;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
 
 };
 

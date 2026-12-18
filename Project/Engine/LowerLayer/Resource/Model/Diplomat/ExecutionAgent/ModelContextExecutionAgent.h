@@ -17,7 +17,7 @@ public:
 		ModelContext& modelContext_,
 		ModelDataBatcher& modelDataBatcher_,
 		ModelCreator& modelCreator_,
-		ModelFSDispatcher& modelFSDispatcher_
+		FSDispatcher& fsDispatcher_
 	);
 
 	void DeleteModelDataCache(NexusFieldProof proof_);
@@ -42,7 +42,7 @@ private:
 	ModelContext& modelContext;
 	ModelDataBatcher& modelDataBatcher;
 	ModelCreator& modelCreator;
-	ModelFSDispatcher& modelFSDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 
 

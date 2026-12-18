@@ -8,8 +8,8 @@ MaterialContext::ExecutionAgent::ExecutionAgent
 (
 	NexusFieldProof proof_,
 	MaterialDataBatcher& materialDataBatcher_,
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher_
-):materialDataBatcher(materialDataBatcher_), frontlineSystemsDispatcher(frontlineSystemsDispatcher_)
+	FSDispatcher& fsDispatcher_
+):materialDataBatcher(materialDataBatcher_), fsDispatcher(fsDispatcher_)
 {
 
 }
@@ -31,7 +31,7 @@ void MaterialContext::ExecutionAgent::WriteInMaterialIndexGroupsArrBuffer
 
 MaterialContext::FrontlineSystems* MaterialContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
 {
-	return frontlineSystemsDispatcher.Dispatch(AgentKey{});
+	return fsDispatcher.Dispatch(AgentKey{});
 }
 
 void MaterialContext::ExecutionAgent::WriteInAllMaterialData

@@ -8,7 +8,7 @@ namespace
 	std::string const fileName = "CameraFSDispatcher.cpp";
 }
 
-CameraContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldProof proof_, CameraCreator& cameraCreator_)
+CameraContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, CameraCreator& cameraCreator_)
 {
 	//シーンの総数をロード
 	auto* miyajison = Miyajison::Get();
@@ -30,12 +30,12 @@ CameraContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusField
 
 }
 
-CameraContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+CameraContext::FSDispatcher::~FSDispatcher()
 {
 
 }
 
-CameraContext::FrontlineSystems* CameraContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+CameraContext::FrontlineSystems* CameraContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }

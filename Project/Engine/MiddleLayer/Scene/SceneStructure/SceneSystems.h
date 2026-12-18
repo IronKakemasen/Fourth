@@ -14,6 +14,7 @@
 
 #include "../../../LowerLayer/Platform/FrameContext/FrameContext.h"
 
+#include "../../../LowerLayer/Platform/AudioContext/AudioContext.h"
 
 //シーンで使用する、他コンテキスの機能で構成されるシステム群
 using SceneSystems = std::tuple
@@ -24,5 +25,6 @@ using SceneSystems = std::tuple
 	MaterialContext::FrontlineSystems*,
 	SceneContext::FrontlineSystems*,
 	InputContext::FrontlineSystems*,
-	FrameContext::FrontlineSystems*
+	FrameContext::FrontlineSystems*,
+	AudioContext::FrontlineSystems*
 >;

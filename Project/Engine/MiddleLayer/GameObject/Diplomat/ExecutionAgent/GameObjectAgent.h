@@ -7,13 +7,13 @@ public:
 
 	struct SceneContextProof;
 
-	ExecutionAgent(NexusFieldProof proof_, FrontlineSystemsDispatcher& frontlineSystemsDispatcher_);
+	ExecutionAgent(NexusFieldProof proof_, FSDispatcher& fsDispatcher_);
 
 	//シーンにゲームオブジェクトの前線システムを渡す
 	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
 
 private:
 
-	FrontlineSystemsDispatcher& frontlineSystemsDispatcher;
+	FSDispatcher& fsDispatcher;
 };
 

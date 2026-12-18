@@ -1,17 +1,24 @@
 #pragma once
-#include "../ModelContext.h"
-
+#include "../GameObjectContext.h"
 
 //外部
 #include "SimpleFreeList/SimpleFreeList.h"
 
 
-class ModelContext::ModelFSDispatcher
+
+
+class GameObjectContext::FSDispatcher
 {
 public:
 
-	ModelFSDispatcher(NexusFieldProof proof_, ModelCreator& modelCreator_);
-	~ModelFSDispatcher();
+	FSDispatcher
+	(
+		NexusFieldProof proof_, 
+		GameObjectCreator& gameObjectCreator_,
+		GameObjSetupper& gameObjSetupper_
+	);
+
+	~FSDispatcher();
 
 
 	FrontlineSystems* Dispatch(AgentKey key_);

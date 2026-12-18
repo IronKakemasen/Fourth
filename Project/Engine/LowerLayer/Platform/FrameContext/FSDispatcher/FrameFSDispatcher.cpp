@@ -1,13 +1,13 @@
 #include "PreCompileHeader.h"
 #include "FrameFSDispatcher.h"
-#include "../Runtime/FrontlineSystems/FrontlineSystems.h"
+#include "../Runtime/FrontlineSystems/FrameFrontlineSystems.h"
 
 namespace
 {
 	std::string const fileName = "FrameFSDispatcher.cpp";
 }
 
-FrameContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldProof proof_, FrameController& frameController_)
+FrameContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, FrameController& frameController_)
 {
 	//シーンの総数をロード
 	auto* miyajison = Miyajison::Get();
@@ -29,12 +29,12 @@ FrameContext::FrontlineSystemsDispatcher::FrontlineSystemsDispatcher(NexusFieldP
 
 }
 
-FrameContext::FrontlineSystemsDispatcher::~FrontlineSystemsDispatcher()
+FrameContext::FSDispatcher::~FSDispatcher()
 {
 
 }
 
-FrameContext::FrontlineSystems* FrameContext::FrontlineSystemsDispatcher::Dispatch(AgentKey key_)
+FrameContext::FrontlineSystems* FrameContext::FSDispatcher::Dispatch(AgentKey key_)
 {
 	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
 }

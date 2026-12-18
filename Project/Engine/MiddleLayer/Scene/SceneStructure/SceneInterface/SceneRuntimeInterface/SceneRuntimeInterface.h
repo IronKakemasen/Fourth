@@ -12,7 +12,10 @@
 
 #include "../../../../../LowerLayer/Platform/FrameContext/FrameContext.h"
 
+#include "../../../../../LowerLayer/Platform/AudioContext/AudioContext.h"
+
 #include "../../../../../Math/Vector/Vector2.h"
+
 
 class GameObjectBehavior;
 
@@ -26,7 +29,8 @@ public:
 		kCamera,
 		kScene,
 		kInput,
-		kFrame
+		kFrame,
+		kAudio
 	};
 
 	SceneRuntimeInterface
@@ -35,7 +39,8 @@ public:
 		GameObjectContext::FrontlineSystems& gameObjSystems_,
 		SceneContext::FrontlineSystems& sceneSystems_,
 		InputContext::FrontlineSystems& inputSystems_,
-		FrameContext::FrontlineSystems& frameSystems_
+		FrameContext::FrontlineSystems& frameSystems_,
+		AudioContext::FrontlineSystems& audioSystems_
 	);
 
 	template<SystemTag tag>
@@ -45,6 +50,34 @@ public:
 	}
 
 private:
+
+	class Audio
+	{
+	public:
+
+		Audio(AudioContext::FrontlineSystems& audioSystems_);
+
+		//効果音を再生する。止めたり音量を変えたりするためのIDを返す。volume_は0.0～1.0
+		PlaybackId PlaySE(std::string const& soundName_, float volume_ = 0.5f);
+		//停止中の効果音をIDを指定してもう一度再生する。ほぼ使わん
+		void PlaySE(PlaybackId id_);
+		//効果音を止める。ほぼ使わん
+		void StopSE(PlaybackId id_);
+		//効果音の音量を変える
+		void ChangeVolumeSE(PlaybackId id_, float volume_);
+		//BGMを最初から再生する。すでに鳴っているBGMは置き換わる
+		void PlayBGM(std::string const& soundName_, bool isLoop_ = false, float volume_ = 0.5f);
+		//止めているBGMを途中から再開する
+		void PlayBGM();
+		//BGMを止める
+		void StopBGM();
+		//BGMの音量を変える
+		void ChangeVolumeBGM(float volume_);
+
+	private:
+
+		AudioContext::FrontlineSystems& audioSystems;
+	};
 
 	class Frame
 	{
@@ -146,7 +179,8 @@ private:
 		std::unique_ptr<GameObject>,
 		std::unique_ptr<Scene>,
 		std::unique_ptr<Input>,
-		std::unique_ptr<Frame>
+		std::unique_ptr<Frame>,
+		std::unique_ptr<Audio>
 	> systems;
 
 };
@@ -179,4 +213,10 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kFrame>
 {
 	using ClassType = Frame;
+};
+
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kAudio>
+{
+	using ClassType = Audio;
 };
