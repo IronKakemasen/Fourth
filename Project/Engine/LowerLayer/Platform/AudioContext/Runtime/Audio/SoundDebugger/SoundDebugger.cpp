@@ -26,7 +26,9 @@ AudioContext::Audio::SoundDebugger::~SoundDebugger()
 
 void AudioContext::Audio::SoundDebugger::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	workspaceWindow.ExpandToolsInWindow(debugContextDiplomat_);
+	auto selectedSoundTag = workspaceWindow.ExpandToolsInWindow(sounds,debugContextDiplomat_);
+
+	inspectorWindow.ShowSooundInfoInInWindow(sounds, selectedSoundTag, debugContextDiplomat_);
 }
 
 
@@ -36,11 +38,11 @@ void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 	SoundLibrary& soundLibrary_
 )
 {
-	auto& bgmMap = sounds[(UINT)SoundType::kBGM];
-	auto& seMap = sounds[(UINT)SoundType::kSE];
+	auto& bgmMap = sounds[(UINT)SoundType::Tag::kBGM];
+	auto& seMap = sounds[(UINT)SoundType::Tag::kSE];
 
-	auto const& bgmDataMap = soundLibrary_.WatchMap<SoundType::kBGM>();
-	auto const& seDataMap = soundLibrary_.WatchMap<SoundType::kSE>();
+	auto const& bgmDataMap = soundLibrary_.WatchMap<SoundType::Tag::kBGM>();
+	auto const& seDataMap = soundLibrary_.WatchMap<SoundType::Tag::kSE>();
 
 	for (auto const& [name, data] : bgmDataMap)
 	{

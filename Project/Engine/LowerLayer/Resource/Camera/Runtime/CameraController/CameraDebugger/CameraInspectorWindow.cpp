@@ -14,7 +14,6 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Inspecto
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
-
 	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<CameraBehavior>

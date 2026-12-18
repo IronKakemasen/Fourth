@@ -32,9 +32,9 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 	//そのファイルパスをもとにSoundDataAIを作成してライブラリーにぶっこむ
 	for(auto const& [name, path]: soundRegistry)
 	{
-		if (ParseSoundType(name) == SoundType::kSE)
+		if (ParseSoundType(name) == SoundType::Tag::kSE)
 		{
-			soundLibrary_.Import<SoundType::kSE>
+			soundLibrary_.Import<SoundType::Tag::kSE>
 			(
 				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
@@ -42,7 +42,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 		}
 		else
 		{
-			soundLibrary_.Import<SoundType::kBGM>
+			soundLibrary_.Import<SoundType::Tag::kBGM>
 			(
 				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
@@ -56,13 +56,13 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 	Logger::Log("Complete Load All Sound Files", fileName);
 }
 
-SoundType AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
+SoundType::Tag AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
 {
 	//レジストリーに登録するときに、末尾にbgmかseがついているはずなのでそれで判別する
 	if (StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE) == "se")
 	{
-		return SoundType::kSE;
+		return SoundType::Tag::kSE;
 	}
 
-	return SoundType::kBGM;
+	return SoundType::Tag::kBGM;
 }

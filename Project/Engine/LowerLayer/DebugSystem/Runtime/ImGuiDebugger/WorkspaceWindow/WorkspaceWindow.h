@@ -4,7 +4,7 @@
 #include "../ImGuiInterface/ImGuiInterface.h"
 
 
-class SoundDataAI;
+struct SoundDataAI;
 
 //ワークスペースウィンドウでフォーカスしてインスペクターウィンドウに表示できるクラスのコンセプト
 template<typename T>

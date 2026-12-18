@@ -77,7 +77,7 @@ void AudioContext::Audio::Playbacker::ChangeVolume(float volume_)
     ErrorMessageOutput::Abort::DetectError
     (
         SUCCEEDED(hr),
-        "音の音量調節でエラー",
+        "音量調節でエラー",
         fileName
     );
 
@@ -101,15 +101,63 @@ bool AudioContext::Audio::Playbacker::IsLoop()const
     return isLoop;
 }
 
-void AudioContext::Audio::Playbacker::CreateSourceBuffer()
+void AudioContext::Audio::Playbacker::Replay(float startRate_)
+{
+    Stop();
+
+    curPlayingRateRecorder = startRate_;
+    
+    //古いソースバッファを捨てる
+    voice->FlushSourceBuffers();
+
+    //Flushで古いバッファーの終了通知が処理されるのを待つ
+    XAUDIO2_VOICE_STATE state{};
+    do
+    {
+        voice->GetState(&state);
+    } while (state.BuffersQueued != 0);
+
+    //新しいソースバッファの作成
+    CreateSourceBuffer(startRate_);
+
+    Play();
+}
+
+void AudioContext::Audio::Playbacker::CreateSourceBuffer(float startRate_)
 {
     XAUDIO2_BUFFER buffer{};
+    UINT32 begin{};
+
+    curPlayingRate = startRate_;
+
+    if (startRate_ != 0.0f)
+    {
+        auto const* format = soundData.WatchFormat();
+
+        if (format->nBlockAlign)
+        {
+            //サウンドのスタート秒数
+            float startSec = soundData.GetDurationSeconds() * startRate_;
+
+            UINT32 totalFrames = UINT32(soundData.pcm.size() / format->nBlockAlign);
+            begin = UINT32(startSec * format->nSamplesPerSec);
+
+            buffer.PlayLength = totalFrames - begin;
+        }
+    }
+
     buffer.Flags = XAUDIO2_END_OF_STREAM;
     buffer.AudioBytes = UINT32(soundData.pcm.size());
     buffer.pAudioData = soundData.pcm.data();
     buffer.LoopCount = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
-    buffer.PlayBegin = 0;
+    buffer.PlayBegin = begin;
 
+
+    XAUDIO2_VOICE_STATE state{};
+    voice->GetState(&state);
+    samplesPlayedOffset = state.SamplesPlayed;
+
+    callback->ResetFlag();
     HRESULT hr = voice->SubmitSourceBuffer(&buffer);
 
     ErrorMessageOutput::Abort::DetectError
@@ -119,42 +167,90 @@ void AudioContext::Audio::Playbacker::CreateSourceBuffer()
         fileName
     );
 
-    callback->ResetFlag();
 }
 
 void AudioContext::Audio::Playbacker::Debug()
 {
-
-    if (ImGuiInterface::Button("Play"))
+    if (IsFinished())
     {
-        if (IsFinished())CreateSourceBuffer();
-        
-        Play();
+        if (ImGuiInterface::Button("RePlay"))
+        {
+            Replay(0.0f);
+        }
+    }
+    else if (isStopped)
+    {
+        if (ImGuiInterface::Button("Play"))
+        {
+            Play();
+        }
+    }
+    else if (!isStopped)
+    {
+        if (ImGuiInterface::Button("Stop"))
+        {
+            Stop();
+        }
     }
 
     ImGuiInterface::SameLine();
 
-    if (ImGuiInterface::Button("Stop"))
+    //再生場所変更
+    ImGuiInterface::Slider("##curPlayingRate", curPlayingRate, 0.0f, 1.0f);
+
+    //スライダー操作中かどうか
+    bool isSliderActive = ImGuiInterface::IsItemActive();
+
+    //毎フレームソースバッファを作るわけにはいかんので、ボタンを話した瞬間に限定する
+    if (ImGuiInterface::IsItemDeactivatedAfterEdit())
     {
-        Stop();
+        Replay(curPlayingRate);
+    }
+    else if (!isSliderActive)
+    {
+        CalcPlayingRate();
     }
 
-    ImGuiInterface::Slider("Volume", curVolume, 0.0f, 1.0f);
-
-    HRESULT hr = voice->SetVolume(curVolume, XAUDIO2_COMMIT_NOW);
+    if (ImGuiInterface::Slider("Volume", curVolume, 0.0f, 1.0f))
+    {
+        HRESULT hr = voice->SetVolume(curVolume, XAUDIO2_COMMIT_NOW);
 
 #ifdef _DEBUG
 
-    ErrorMessageOutput::Abort::DetectError
-    (
-        SUCCEEDED(hr),
-        "音の音量調節でエラー",
-        fileName
-    );
+        ErrorMessageOutput::Abort::DetectError
+        (
+            SUCCEEDED(hr),
+            "音の音量調節でエラー",
+            fileName
+        );
 
 #endif
-
+    }
 }
 
 
+
+float AudioContext::Audio::Playbacker::GetPlaybackSeconds() const
+{
+    XAUDIO2_VOICE_STATE state{};
+    voice->GetState(&state);
+
+    auto const* format = soundData.WatchFormat();
+
+    if (format->nSamplesPerSec == 0) return 0.0f;
+
+    UINT64 played = state.SamplesPlayed - samplesPlayedOffset;
+
+    return float(played) / float(format->nSamplesPerSec);
+}
+
+void AudioContext::Audio::Playbacker::CalcPlayingRate()
+{
+    float duration = soundData.GetDurationSeconds();
+    float PlaybackSeconds = GetPlaybackSeconds();
+
+    if (duration != 0.0f)curPlayingRate = curPlayingRateRecorder + GetPlaybackSeconds() / duration;
+
+    curPlayingRate = Comparison::Min(curPlayingRate, 1.0f);
+}
 

@@ -16,3 +16,7 @@ struct Vector2
 
 	Vector2 operator*(float scalar_)const;
 };
+
+
+Vector2 operator+(Vector2 const& lVec_, Vector2 const& rVec_);
+Vector2 operator-(Vector2  const& lVec_, Vector2  const& rVec_);

@@ -12,7 +12,7 @@ AudioContext::SoundLibrary::SoundLibrary(NexusFieldProof proof_)
 
 }
 
-template<SoundType type>
+template<SoundType::Tag type>
 void AudioContext::SoundLibrary::Import(std::string const& name_, SoundDataAI data_)
 {
 	auto& dstMap = soundMaps[(UINT)type];
@@ -27,7 +27,7 @@ void AudioContext::SoundLibrary::Import(std::string const& name_, SoundDataAI da
 	dstMap[name_] = std::move(data_);
 }
 
-template<SoundType type>
+template<SoundType::Tag type>
 SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)const
 {
 	auto& dstMap = soundMaps.at((UINT)type);
@@ -52,13 +52,13 @@ void AudioContext::SoundLibrary::Log()const
 
 	Logger::Log("===-- Lists of Loaded Sounds Files --===", fileName);
 
-	for (UINT i{};i < (UINT)SoundType::kCount;++i)
+	for (UINT i{};i < (UINT)SoundType::Tag::kCount;++i)
 	{
 		auto const& dstMap = soundMaps.at(i);
 
-		if (i == (UINT)SoundType::kBGM)Logger::Log("< BGM >");
-		else Logger::Log("< SE >");
-
+		std::string typeName = "< " + SoundType::SoundTagName(SoundType::Tag(i)) + " >";
+		Logger::Log(typeName);
+		
 		std::string names{};
 		UINT cnt{};
 		for(auto const& [name,data]: dstMap)
@@ -73,7 +73,7 @@ void AudioContext::SoundLibrary::Log()const
 
 }
 
-template<SoundType type>
+template<SoundType::Tag type>
 std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap()const
 {
 	return soundMaps[(UINT)type];
@@ -82,19 +82,19 @@ std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::
 
 
 template
-void AudioContext::SoundLibrary::Import<SoundType::kBGM>(std::string const& name_, SoundDataAI data_);
+void AudioContext::SoundLibrary::Import<SoundType::Tag::kBGM>(std::string const& name_, SoundDataAI data_);
 template
-void AudioContext::SoundLibrary::Import<SoundType::kSE>(std::string const& name_, SoundDataAI data_);
+void AudioContext::SoundLibrary::Import<SoundType::Tag::kSE>(std::string const& name_, SoundDataAI data_);
 
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_)const;
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::Tag::kBGM>(std::string const& name_)const;
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_)const;
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::Tag::kSE>(std::string const& name_)const;
 
 
 template
-std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kBGM>()const;
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::Tag::kBGM>()const;
 template
-std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kSE>()const;
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::Tag::kSE>()const;
 
 

@@ -10938,17 +10938,21 @@ void ImGuiInterface::Checkbox(char const* label_, bool& value_)
 #endif
 }
 template<>
-void ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_)
+bool ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_)
 {
 #ifndef NDEBUG
-	ImGui::SliderInt(label_, &value_, min_, max_);
+	return ImGui::SliderInt(label_, &value_, min_, max_);
+#else
+	return false;
 #endif
 }
 template<>
-void ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_)
+bool ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_)
 {
 #ifndef NDEBUG
-	ImGui::SliderFloat(label_, &value_, min_, max_);
+	return ImGui::SliderFloat(label_, &value_, min_, max_);
+#else
+	return false;
 #endif
 }
 void ImGuiInterface::DragVector3(char const* label_, Vector3& vec3_, float speed_)
@@ -11233,10 +11237,10 @@ void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_,
 	);
 #endif
 }
-bool ImGuiInterface::SelectableBool(char const* label_)
+bool ImGuiInterface::SelectableBool(char const* label_, bool selected_)
 {
 #ifndef NDEBUG
-	return ImGui::Selectable(label_);
+	return ImGui::Selectable(label_, selected_);
 #else
 	return false;
 #endif
@@ -11342,6 +11346,101 @@ void ImGuiInterface::InputText(char const* label_, std::string& dst_)
 	ImGui::InputText(label_, &dst_);
 #endif
 }
+void ImGuiInterface::AddTriangleFilled
+(
+	Vector2 const& p1_,
+	Vector2 const& p2_,
+	Vector2 const& p3_,
+	Vector4<UINT> const& color_
+)
+{
+#ifndef NDEBUG
+	ImU32 col = IM_COL32(color_.x, color_.y, color_.z, color_.w);
+	ImGui::GetWindowDrawList()->AddTriangleFilled
+	(
+		ImVec2(p1_.x, p1_.y),
+		ImVec2(p2_.x, p2_.y),
+		ImVec2(p3_.x, p3_.y),
+		ImU32(col)
+	);
+#endif
+}
+void ImGuiInterface::AddRectFilled
+(
+	Vector2 const& min_,
+	Vector2 const& max_,
+	Vector4<UINT> const& color_
+)
+{
+#ifndef NDEBUG
+	ImU32 col = IM_COL32(color_.x, color_.y, color_.z, color_.w);
+	ImGui::GetWindowDrawList()->AddRectFilled
+	(
+		ImVec2(min_.x, min_.y),
+		ImVec2(max_.x, max_.y),
+		col
+	);
+#endif
+}
+Vector2 ImGuiInterface::GetContentRegionAvail()
+{
+#ifndef NDEBUG
+	auto const& avail = ImGui::GetContentRegionAvail();
+	return Vector2(avail.x, avail.y);
+#else
+	return {};
+#endif
+}
+bool ImGuiInterface::InvisibleButton
+(
+	char const* id_,
+	Vector2 const& size_
+)
+{
+#ifndef NDEBUG
+	return ImGui::InvisibleButton
+	(
+		id_,
+		ImVec2(size_.x, size_.y)
+	);
+#else
+	return false;
+#endif
+}
+void ImGuiInterface::AddText
+(
+	Vector2 const& pos_,
+	char const* text_,
+	Vector4<UINT> const& color_
+)
+{
+#ifndef NDEBUG
+	ImU32 col = IM_COL32(color_.x, color_.y, color_.z, color_.w);
+	ImGui::GetWindowDrawList()->AddText
+	(
+		ImVec2(pos_.x, pos_.y),
+		ImU32(col),
+		text_
+	);
+#endif
+}
+Vector2 ImGuiInterface::GetCursorScreenPos()
+{
+#ifndef NDEBUG
+	auto const& pos = ImGui::GetCursorScreenPos();
+	return Vector2(pos.x, pos.y);
+#else
+	return {};
+#endif
+}
+bool ImGuiInterface::IsItemDeactivatedAfterEdit()
+{
+#ifndef NDEBUG
+	return ImGui::IsItemDeactivatedAfterEdit();
+#else
+	return false;
+#endif
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
@@ -11349,6 +11448,7 @@ void ImGuiInterface::InputText(char const* label_, std::string& dst_)
 #pragma once
 //外部
 #include "../../../../../Math/Vector/Vector4.h"
+#include "../../../../../Math/Vector/Vector2.h"
 struct Vector3;
 template<typename T>
 struct Vector4;
@@ -11431,7 +11531,7 @@ public:
 	static void Checkbox(char const* label_, bool& value_);
 	//スライダー
 	template<typename ValueType>
-	static void Slider(char const* label_, ValueType& value_, ValueType min_, ValueType max_);
+	static bool Slider(char const* label_, ValueType& value_, ValueType min_, ValueType max_);
 	//ベクタ3専用
 	static void DragVector3(char const* label_, Vector3& vec3_, float speed_ = 0.01f);
 	//4x4行列の出力
@@ -11457,7 +11557,7 @@ public:
 	//テクスチャ描画
 	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
 	//セレクト可能
-	static bool SelectableBool(char const* label_);
+	static bool SelectableBool(char const* label_, bool selected_ = false);
 	//タブバー
 	static bool BeginTabBarBool(char const* label_);
 	static void EndTabBar();
@@ -11481,6 +11581,33 @@ public:
 	);
 	template<FavoriteColor colorType>
 	static auto const& Color() { return ColorTable<colorType>::kCol; }
+	static void AddTriangleFilled
+	(
+		Vector2 const& p1_,
+		Vector2 const& p2_,
+		Vector2 const& p3_,
+		Vector4<UINT> const& color_
+	);
+	static void AddRectFilled
+	(
+		Vector2 const& min_,
+		Vector2 const& max_,
+		Vector4<UINT> const& color_
+	);
+	static Vector2 GetContentRegionAvail();
+	static bool InvisibleButton
+	(
+		char const* label_,
+		Vector2 const& size_
+	);
+	static void AddText
+	(
+		Vector2 const& pos_,
+		char const* text_,
+		Vector4<UINT> const& color_
+	);
+	static Vector2 GetCursorScreenPos();
+	static bool IsItemDeactivatedAfterEdit();
 private:
 	//おれのお気に入りのカラーテーブル
 	template<FavoriteColor colorType>
@@ -11498,9 +11625,9 @@ private:
 	static void Debug();
 };
 template<>
-void ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_);
+bool ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_);
 template<>
-void ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_);
+bool ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_);
 template<>
 struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kRed>
 {
@@ -11655,7 +11782,7 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 #include "../ImGuiInterface/ImGuiInterface.h"
 class GameObjectBehavior;
 class CameraBehavior;
-class SoundDataAI;
+struct SoundDataAI;
 class DebugContext::ImGuiDebugger::InspectorWindow
 {
 public:
@@ -11830,7 +11957,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
     ImGuiInterface::Window window
     (
         kWindowName,
-        ImGuiInterface::WindowAttach::kNoMove |
+        ImGuiInterface::WindowAttach::kNoMove     |
         ImGuiInterface::WindowAttach::kNoCollapse |
         ImGuiInterface::WindowAttach::kNoResize
     );
@@ -11842,7 +11969,12 @@ std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string>
 DebugContext::ImGuiDebugger::WorkspaceWindow::PassFocuedTagName()
 {
     std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> tmp;
-    if (!focusedTagName.second.empty())tmp = focusedTagName;
+    if (!focusedTagName.second.empty()) 
+    {
+        tmp = focusedTagName;
+        //毎フレームフォーカスせんように
+        focusedTagName.second.clear();
+    }
     return tmp;
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
@@ -11907,7 +12039,7 @@ Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTabl
 #pragma once
 #include "../ImGuiDebugger.h"
 #include "../ImGuiInterface/ImGuiInterface.h"
-class SoundDataAI;
+struct SoundDataAI;
 //ワークスペースウィンドウでフォーカスしてインスペクターウィンドウに表示できるクラスのコンセプト
 template<typename T>
 concept FocusableClass =
@@ -12027,12 +12159,30 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundType.h ===
 ========================================
 #pragma once
-enum class SoundType
+namespace SoundType
 {
-	kBGM,
-	kSE,
-	kCount
-};
+	enum class Tag
+	{
+		kSE,
+		kBGM,
+		kCount
+	};
+	inline std::string const& SoundTagName(Tag tag_)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			tag_ != Tag::kCount,
+			"kCount選択しないで",
+			"SoundType.h"
+		);
+		static std::string table[UINT(Tag::kCount)]
+		{
+			"BGM",
+			"SE"
+		};
+		return table[UINT(tag_)];
+	}
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.cpp ===
@@ -12201,7 +12351,7 @@ void AudioContext::Audio::StopBGM()
 PlaybackId AudioContext::Audio::PlaySE(std::string const& soundName_, float volume_)
 {
 	//サウンド名からそのデータを検索
-	auto const& soundData = soundLibrary.Export<SoundType::kSE>(soundName_);
+	auto const& soundData = soundLibrary.Export<SoundType::Tag::kSE>(soundName_);
 	//そのサウンドデータをもとにソースボイスを作成
 	playbackersSE[seCnt] = core->CreatePlayback(soundData, false);
 	//再生
@@ -12212,7 +12362,7 @@ PlaybackId AudioContext::Audio::PlaySE(std::string const& soundName_, float volu
 void AudioContext::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, float volume_)
 {
 	//サウンド名からそのデータを検索
-	auto const& soundData = soundLibrary.Export<SoundType::kBGM>(soundName_);
+	auto const& soundData = soundLibrary.Export<SoundType::Tag::kBGM>(soundName_);
 	playbackersBGM = core->CreatePlayback(soundData, isLoop_);
 	playbackersBGM->ChangeVolume(volume_);
 	playbackersBGM->Play();
@@ -12452,7 +12602,7 @@ void AudioContext::Audio::Playbacker::ChangeVolume(float volume_)
     ErrorMessageOutput::Abort::DetectError
     (
         SUCCEEDED(hr),
-        "音の音量調節でエラー",
+        "音量調節でエラー",
         fileName
     );
 #endif // _DEBUG
@@ -12469,14 +12619,29 @@ bool AudioContext::Audio::Playbacker::IsLoop()const
 {
     return isLoop;
 }
-void AudioContext::Audio::Playbacker::CreateSourceBuffer()
+void AudioContext::Audio::Playbacker::CreateSourceBuffer(float startRate_)
 {
     XAUDIO2_BUFFER buffer{};
+    UINT32 begin{};
+    if (startRate_ != 0.0f)
+    {
+        auto const* format = soundData.WatchFormat();
+        if (format->nBlockAlign)
+        {
+            //サウンドのスタート秒数
+            float startSec = soundData.GetDurationSeconds() * startRate_;
+            UINT32 totalFrames = UINT32(soundData.pcm.size() / format->nBlockAlign);
+            begin = UINT32(startSec * format->nSamplesPerSec);
+            buffer.PlayLength = totalFrames - begin;
+            curPlayingRate = startRate_;
+        }
+    }
     buffer.Flags = XAUDIO2_END_OF_STREAM;
     buffer.AudioBytes = UINT32(soundData.pcm.size());
     buffer.pAudioData = soundData.pcm.data();
     buffer.LoopCount = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
-    buffer.PlayBegin = 0;
+    buffer.PlayBegin = begin;
+    callback->ResetFlag();
     HRESULT hr = voice->SubmitSourceBuffer(&buffer);
     ErrorMessageOutput::Abort::DetectError
     (
@@ -12484,7 +12649,6 @@ void AudioContext::Audio::Playbacker::CreateSourceBuffer()
         "ソースボイスのバッファ作成失敗",
         fileName
     );
-    callback->ResetFlag();
 }
 void AudioContext::Audio::Playbacker::Debug()
 {
@@ -12498,16 +12662,49 @@ void AudioContext::Audio::Playbacker::Debug()
     {
         Stop();
     }
-    ImGuiInterface::Slider("Volume", curVolume, 0.0f, 1.0f);
-    HRESULT hr = voice->SetVolume(curVolume, XAUDIO2_COMMIT_NOW);
+    if (ImGuiInterface::Slider("Volume", curVolume, 0.0f, 1.0f))
+    {
+        HRESULT hr = voice->SetVolume(curVolume, XAUDIO2_COMMIT_NOW);
 #ifdef _DEBUG
-    ErrorMessageOutput::Abort::DetectError
-    (
-        SUCCEEDED(hr),
-        "音の音量調節でエラー",
-        fileName
-    );
+        ErrorMessageOutput::Abort::DetectError
+        (
+            SUCCEEDED(hr),
+            "音の音量調節でエラー",
+            fileName
+        );
 #endif
+    }
+    bool changed = ImGuiInterface::Slider("##normalCase", normalCase, 0.0f, 1.0f);
+    //再生場所変更
+    //毎フレームソースバッファを作るわけにはいかんので、ボタンを話した瞬間に限定する
+    if (changed)
+    {
+        curPlayingRate = normalCase;
+        preHasChanged = true;
+        Stop();
+    }
+    if (!changed && preHasChanged)
+    {
+        //古いソースバッファを捨てる
+        voice->FlushSourceBuffers();
+        CreateSourceBuffer(curPlayingRate);
+        preHasChanged = false;
+        Play();
+    }
+    //if(!changed)CalcPlayingRate();
+}
+float AudioContext::Audio::Playbacker::GetPlaybackSeconds() const
+{
+    XAUDIO2_VOICE_STATE state{};
+    voice->GetState(&state);
+    auto const* format = soundData.WatchFormat();
+    if (format->nSamplesPerSec == 0) return 0.0f;
+    return float(state.SamplesPlayed) / float(format->nSamplesPerSec);
+}
+void AudioContext::Audio::Playbacker::CalcPlayingRate()
+{
+    float duration = soundData.GetDurationSeconds();
+    if (duration != 0.0f)normalCase = GetPlaybackSeconds() / duration;
 }
 
 ========================================
@@ -12537,15 +12734,87 @@ public:
     void Debug();
 private:
     //ソースボイスのバッファを作成
-    void CreateSourceBuffer();
+    void CreateSourceBuffer(float startRate_ = 0.0f);
+    //何秒間再生されたかどうか
+    float GetPlaybackSeconds() const;
+    //再生時間のポジションを計算する
+    void CalcPlayingRate();
     IXAudio2SourceVoice* voice = nullptr;
     //巻き戻しなど、その音データの再参照が必要な時のために
     SoundDataAI const& soundData;
     bool isLoop = false;
     bool isStopped = false;
     float curVolume = 0.5f;
+    //現在流している割合
+    float curPlayingRate{};
+    //通常表示用
+    float normalCase{};
+    //再生場所いじられたかどうか
+    bool preHasChanged{};
     std::unique_ptr<VoiceCallback> callback;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioInspectorWindow.cpp ===
+========================================
+#include "SoundDebugger.h"
+#include "../Playbacker/AudioPlaybacker.h"
+//外部
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+void AudioContext::Audio::SoundDebugger::InspectorWindow::ShowSooundInfoInInWindow
+(
+	Sounds& sounds_,
+	SoundType::Tag selectedTag_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<SoundDataAI>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	//名前入ってなかったらリターン
+	if (currentFocusedName.size() == 0 || selectedTag_ == SoundType::Tag::kCount)
+	{
+		focusedSoundName.clear();
+		playbacker = nullptr;
+		return;
+	}
+	//サウンド検索
+	FindFocusedSound(sounds_, currentFocusedName, selectedTag_);
+	//検索したサウンドクラスが無くてもリターン
+	if (!playbacker) return;
+	ImGuiInterface::Window inspectorWindow
+	(
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
+	);
+	std::string soundTypeString = "Type: " + SoundType::SoundTagName(selectedTag_);
+	ImGuiInterface::Text(soundTypeString.c_str());
+	//検索したplaybackerをデバッグ出力する
+	playbacker->Debug();
+}
+void AudioContext::Audio::SoundDebugger::InspectorWindow::FindFocusedSound
+(
+	Sounds& sounds_,
+	std::string const& dstName_,
+	SoundType::Tag selectedTag_
+)
+{
+	//サウンド名のキャッシュが空だったり、別のサウンド名が引数に来た時に検索する
+	if (focusedSoundName.size() == 0 || focusedSoundName != dstName_)
+	{
+		focusedSoundName = dstName_;
+		auto& dstMap = sounds_[UINT(selectedTag_)];
+		auto it = sounds_[UINT(selectedTag_)].find(dstName_);
+		if (it == dstMap.end())
+		{
+			playbacker = nullptr;
+			return;
+		}
+		playbacker = (*it).second.get();
+	}
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp ===
@@ -12554,10 +12823,9 @@ private:
 //外部
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 #include "../../../../../DebugSystem/DebugContextDiplomats.h"
-	//デバッグエージェントでヒエラルキーウィンドウにカメラの名前を登録する
-//auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
-void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ExpandToolsInWindow
+SoundType::Tag AudioContext::Audio::SoundDebugger::WorkspaceWindow::ExpandToolsInWindow
 (
+	Sounds& sounds_,
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
@@ -12570,10 +12838,13 @@ void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ExpandToolsInWindow
 	{
 		if (ImGuiInterface::BeginTabItemBool("Sound"))
 		{
+			//サウンドファイルの一覧を表示する(選択できる)
+			ShowSelectableFiles(sounds_,debugContextDiplomat_);
 			ImGuiInterface::EndTabItem();
 		}
 		ImGuiInterface::EndTabBar();
 	}
+    return focusedSound.has_value() ? focusedSound->first : SoundType::Tag::kCount;
 }
 void AudioContext::Audio::SoundDebugger::WorkspaceWindow::NotifyFocusedName
 (
@@ -12585,8 +12856,165 @@ void AudioContext::Audio::SoundDebugger::WorkspaceWindow::NotifyFocusedName
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	debugAgent.FocusInWorkspaceWindow<SoundDataAI>(name_);
 }
-void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ShowSelectableFiles(DebugContextDiplomat& debugContextDiplomat_)
+void AudioContext::Audio::SoundDebugger::WorkspaceWindow::ShowSelectableFiles
+(
+    Sounds const& sounds_,
+    DebugContextDiplomat& debugContextDiplomat_
+)
 {
+    constexpr Vector4<UINT> textColor = { 230, 230, 230, 255 };
+    auto const available = ImGuiInterface::GetContentRegionAvail();
+    auto const columnCount = available.x < kTileRect.x ? 1U : UINT(available.x / kTileRect.x);
+    for (UINT i = 0; i < UINT(SoundType::Tag::kCount); ++i)
+    {
+        auto soundType = SoundType::Tag(i);
+        auto const& soundMap = sounds_.at(i);
+        std::string typeName = "< " + SoundType::SoundTagName(soundType) + " >";
+        ImGuiInterface::TextColored
+        (
+            ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+            typeName.c_str()
+        );
+        ImGuiInterface::BeginColumns
+        (
+            SoundType::SoundTagName(soundType).c_str(),
+            int(columnCount),
+            false
+        );
+        for (auto const& [soundName, playbacker] : soundMap)
+        {
+            const bool isSelected =
+            focusedSound.has_value()         &&
+            focusedSound->first == soundType &&
+            focusedSound->second == soundName;
+            //表示されるアイコンの左上座標
+            auto const itemLT = ImGuiInterface::GetCursorScreenPos() + kItemLTAdjustment;
+            //サウンドのラベル名
+            std::string soundLabel = SoundType::SoundTagName(soundType) + "##" + soundName;
+            //当たり判定の矩形
+            if (ImGuiInterface::InvisibleButton(soundLabel.c_str(),kTileRect))
+            {
+                focusedSound = std::make_pair(soundType, soundName);
+                NotifyFocusedName(debugContextDiplomat_, soundName);
+            }
+            //タイルの描画
+            RenderTile(itemLT, isSelected);
+            //音符アイコン？を描画
+            RenderMusicNote(itemLT, soundType);
+            //サウンド名
+            ImGuiInterface::AddText
+            (
+                itemLT + kSoundNameOffset,
+                soundName.c_str(),
+                textColor
+            );
+            ImGuiInterface::NextColumn();
+        }
+        ImGuiInterface::EndColumns();
+        if (i == 0)
+        {
+            ImGuiInterface::Spacing();
+            ImGuiInterface::Separator();
+        }
+    }
+}
+void AudioContext::Audio::SoundDebugger::WorkspaceWindow::RenderTile(Vector2 const& itemLT_, bool isSelected_)const
+{
+    ImGuiInterface::AddRectFilled
+    (
+        itemLT_,
+        itemLT_ + kTileRect,
+        kTileColor[isSelected_]
+    );
+}
+void AudioContext::Audio::SoundDebugger::WorkspaceWindow::RenderMusicNote
+(
+    Vector2 const& itemLT_,
+    SoundType::Tag tag_
+)const
+{
+    float x = itemLT_.x + kIconCenterOffset.x;
+    float y = itemLT_.y + kIconCenterOffset.y;
+    UINT i = (UINT)tag_;
+    // 音符の棒
+    ImGuiInterface::AddRectFilled
+    (
+        Vector2(x + 7.0f, y - 29.0f),
+        Vector2(x + 12.0f, y + 2.0f),
+        kMusicNoteColors[i]
+    );
+    // 音符の旗
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x + 9.0f, y - 30.0f),
+        Vector2(x + 28.0f, y - 24.0f),
+        Vector2(x + 27.0f, y - 10.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x + 10.0f, y - 30.0f),
+        Vector2(x + 27.0f, y - 10.0f),
+        Vector2(x + 18.0f, y - 15.0f),
+        kMusicNoteColors[i]
+    );
+    // 音符の頭
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x - 13.0f, y - 5.0f),
+        Vector2(x - 9.0f, y - 12.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x - 9.0f, y - 12.0f),
+        Vector2(x, y - 14.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x, y - 14.0f),
+        Vector2(x + 9.0f, y - 10.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x + 9.0f, y - 10.0f),
+        Vector2(x + 12.0f, y - 3.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x + 12.0f, y - 3.0f),
+        Vector2(x + 8.0f, y + 5.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x + 8.0f, y + 5.0f),
+        Vector2(x - 1.0f, y + 7.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x - 1.0f, y + 7.0f),
+        Vector2(x - 11.0f, y + 3.0f),
+        kMusicNoteColors[i]
+    );
+    ImGuiInterface::AddTriangleFilled
+    (
+        Vector2(x, y),
+        Vector2(x - 11.0f, y + 3.0f),
+        Vector2(x - 13.0f, y - 5.0f),
+        kMusicNoteColors[i]
+    );
 }
 
 ========================================
@@ -12612,7 +13040,8 @@ AudioContext::Audio::SoundDebugger::~SoundDebugger()
 }
 void AudioContext::Audio::SoundDebugger::Update(DebugContextDiplomat& debugContextDiplomat_)
 {
-	workspaceWindow.ExpandToolsInWindow(debugContextDiplomat_);
+	auto selectedSoundTag = workspaceWindow.ExpandToolsInWindow(sounds,debugContextDiplomat_);
+	inspectorWindow.ShowSooundInfoInInWindow(sounds, selectedSoundTag, debugContextDiplomat_);
 }
 void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 (
@@ -12620,10 +13049,10 @@ void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 	SoundLibrary& soundLibrary_
 )
 {
-	auto& bgmMap = sounds[(UINT)SoundType::kBGM];
-	auto& seMap = sounds[(UINT)SoundType::kSE];
-	auto const& bgmDataMap = soundLibrary_.WatchMap<SoundType::kBGM>();
-	auto const& seDataMap = soundLibrary_.WatchMap<SoundType::kSE>();
+	auto& bgmMap = sounds[(UINT)SoundType::Tag::kBGM];
+	auto& seMap = sounds[(UINT)SoundType::Tag::kSE];
+	auto const& bgmDataMap = soundLibrary_.WatchMap<SoundType::Tag::kBGM>();
+	auto const& seDataMap = soundLibrary_.WatchMap<SoundType::Tag::kSE>();
 	for (auto const& [name, data] : bgmDataMap)
 	{
 		bgmMap[name] = core_.CreatePlayback(data, false);
@@ -12640,27 +13069,81 @@ void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 #pragma once
 #include "../Audio.h"
 #include "../../../SoundType.h"
+#include "../../../../../../Math/Vector/Vector2.h"
+#include "../../../../../../Math/Vector/Vector4.h"
 class AudioContext::Audio::SoundDebugger
 {
+	using Sounds = std::array<std::map<std::string, std::unique_ptr<Playbacker>>, (UINT)SoundType::Tag::kCount>;
 	class WorkspaceWindow
 	{
 	public:
 		//ワークスペースウィンドウにツールを展開する
-		void ExpandToolsInWindow(DebugContextDiplomat& debugContextDiplomat_);
+		SoundType::Tag ExpandToolsInWindow
+		(
+			Sounds& sounds_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
 	private:
+		//選択しているサウンドファイル名とタグ
+		std::optional<std::pair<SoundType::Tag, std::string>> focusedSound;
 		//サウンドファイルの一覧を表示する(選択できる)
-		void ShowSelectableFiles(DebugContextDiplomat& debugContextDiplomat_);
+		void ShowSelectableFiles
+		(
+			Sounds const& sounds_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
 		//ワークスペースウィンドウクラスに、こちら側でフォーカスしているサウンド名を知らせる
 		void NotifyFocusedName
 		(
 			DebugContextDiplomat& debugContextDiplomat_,
 			std::string const& name_
 		);
+		//タイルを描画する
+		void RenderTile(Vector2 const& itemLT_, bool isSelected_)const;
+		//音符？をなんとか描画する
+		void RenderMusicNote(Vector2 const& itemLT_, SoundType::Tag tag_)const;
+		//ファイルの当たり判定の縦横
+		static inline const Vector2 kTileRect = { 105.0f ,100.0f };
+		//音符？の色
+		static constexpr std::array<Vector4<UINT>, UINT(SoundType::Tag::kCount)> kMusicNoteColors =
+		{
+			Vector4<UINT>{50, 150, 80, 255},
+			Vector4<UINT>{50, 80, 150, 255}
+		};
+		//タイルの色。0が選択されていないとき、1がされるとき
+		static constexpr std::array<Vector4<UINT>, UINT(SoundType::Tag::kCount)> kTileColor
+		{
+			Vector4<UINT>{ 40, 40, 60, 40 },
+			Vector4<UINT>{ 120, 120, 70, 40 }
+		};
+		//音符アイコンの左上頂点から中央位置へのオフセット
+		static inline const Vector2 kIconCenterOffset{ 48.0f,52.0f };
+		//アイテムの左上座標を調整するためのオフセット
+		static inline const Vector2 kItemLTAdjustment{ 2.5f,10.0f };
+		//サウンド名のオフセット
+		static inline const Vector2 kSoundNameOffset{ 17.0f, 78.0f };
 	};
-	class HierarchyWindow
+	class InspectorWindow
 	{
 	public:
+		//インスペクターウィンドウでフォーカスされているサウンド名をもらい、
+		//それのデバッグ表示を行う
+		void ShowSooundInfoInInWindow
+		(
+			Sounds& sounds_,
+			SoundType::Tag selectedTag_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
 	private:
+		//フォーカスされた名前のサウンドを検索
+		void FindFocusedSound
+		(
+			Sounds& sounds_,
+			std::string const& dstName_,
+			SoundType::Tag selectedTag_
+		);
+		std::string focusedSoundName{};
+		Playbacker* playbacker = nullptr;
 	};
 public:
 	SoundDebugger
@@ -12679,8 +13162,8 @@ private:
 		SoundLibrary& soundLibrary_
 	);
 	WorkspaceWindow workspaceWindow;
-	HierarchyWindow hierarchyWindow;
-	std::array<std::map<std::string, std::unique_ptr<Playbacker>>, (UINT)SoundType::kCount> sounds;
+	InspectorWindow inspectorWindow;
+	Sounds sounds;
 };
 
 ========================================
@@ -12754,9 +13237,9 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 	//そのファイルパスをもとにSoundDataAIを作成してライブラリーにぶっこむ
 	for(auto const& [name, path]: soundRegistry)
 	{
-		if (ParseSoundType(name) == SoundType::kSE)
+		if (ParseSoundType(name) == SoundType::Tag::kSE)
 		{
-			soundLibrary_.Import<SoundType::kSE>
+			soundLibrary_.Import<SoundType::Tag::kSE>
 			(
 				StringProcessing::CutFromEnd(name, kNumCharactersSE + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
@@ -12764,7 +13247,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 		}
 		else
 		{
-			soundLibrary_.Import<SoundType::kBGM>
+			soundLibrary_.Import<SoundType::Tag::kBGM>
 			(
 				StringProcessing::CutFromEnd(name, kNumCharactersBGM + kNeedlessHyphen),
 				SoundLoaderAI::Load(path)
@@ -12775,14 +13258,14 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 	soundLibrary_.Log();
 	Logger::Log("Complete Load All Sound Files", fileName);
 }
-SoundType AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
+SoundType::Tag AudioContext::SoundDataCreator::ParseSoundType(std::string const& src_)const
 {
 	//レジストリーに登録するときに、末尾にbgmかseがついているはずなのでそれで判別する
 	if (StringProcessing::CutTillDst(src_, src_.size() - kNumCharactersSE) == "se")
 	{
-		return SoundType::kSE;
+		return SoundType::Tag::kSE;
 	}
-	return SoundType::kBGM;
+	return SoundType::Tag::kBGM;
 }
 
 ========================================
@@ -12801,7 +13284,7 @@ public:
 	);
 private:
 	//ファイル名から、bgmなのかseなのかを解析する
-	SoundType ParseSoundType(std::string const& src_)const;
+	SoundType::Tag ParseSoundType(std::string const& src_)const;
 };
 
 ========================================
@@ -12816,7 +13299,7 @@ namespace
 AudioContext::SoundLibrary::SoundLibrary(NexusFieldProof proof_)
 {
 }
-template<SoundType type>
+template<SoundType::Tag type>
 void AudioContext::SoundLibrary::Import(std::string const& name_, SoundDataAI data_)
 {
 	auto& dstMap = soundMaps[(UINT)type];
@@ -12828,7 +13311,7 @@ void AudioContext::SoundLibrary::Import(std::string const& name_, SoundDataAI da
 	);
 	dstMap[name_] = std::move(data_);
 }
-template<SoundType type>
+template<SoundType::Tag type>
 SoundDataAI const& AudioContext::SoundLibrary::Export(std::string const& name_)const
 {
 	auto& dstMap = soundMaps.at((UINT)type);
@@ -12846,11 +13329,11 @@ void AudioContext::SoundLibrary::Log()const
 {
 #ifdef _DEBUG
 	Logger::Log("===-- Lists of Loaded Sounds Files --===", fileName);
-	for (UINT i{};i < (UINT)SoundType::kCount;++i)
+	for (UINT i{};i < (UINT)SoundType::Tag::kCount;++i)
 	{
 		auto const& dstMap = soundMaps.at(i);
-		if (i == (UINT)SoundType::kBGM)Logger::Log("< BGM >");
-		else Logger::Log("< SE >");
+		std::string typeName = "< " + SoundType::SoundTagName(SoundType::Tag(i)) + " >";
+		Logger::Log(typeName);
 		std::string names{};
 		UINT cnt{};
 		for(auto const& [name,data]: dstMap)
@@ -12862,23 +13345,23 @@ void AudioContext::SoundLibrary::Log()const
 	}
 #endif // _DEBUG
 }
-template<SoundType type>
+template<SoundType::Tag type>
 std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap()const
 {
 	return soundMaps[(UINT)type];
 }
 template
-void AudioContext::SoundLibrary::Import<SoundType::kBGM>(std::string const& name_, SoundDataAI data_);
+void AudioContext::SoundLibrary::Import<SoundType::Tag::kBGM>(std::string const& name_, SoundDataAI data_);
 template
-void AudioContext::SoundLibrary::Import<SoundType::kSE>(std::string const& name_, SoundDataAI data_);
+void AudioContext::SoundLibrary::Import<SoundType::Tag::kSE>(std::string const& name_, SoundDataAI data_);
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kBGM>(std::string const& name_)const;
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::Tag::kBGM>(std::string const& name_)const;
 template
-SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::kSE>(std::string const& name_)const;
+SoundDataAI const& AudioContext::SoundLibrary::Export<SoundType::Tag::kSE>(std::string const& name_)const;
 template
-std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kBGM>()const;
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::Tag::kBGM>()const;
 template
-std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::kSE>()const;
+std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::Tag::kSE>()const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.h ===
@@ -12891,15 +13374,15 @@ class AudioContext::SoundLibrary
 {
 public:
 	SoundLibrary(NexusFieldProof proof_);
-	template<SoundType type>
+	template<SoundType::Tag type>
 	void Import(std::string const& name_, SoundDataAI data_);
-	template<SoundType type>
+	template<SoundType::Tag type>
 	SoundDataAI const& Export(std::string const& name_)const;
 	void Log()const;
-	template<SoundType type>
+	template<SoundType::Tag type>
 	std::unordered_map<std::string, SoundDataAI> const& WatchMap()const;
 private:
-	std::array<std::unordered_map<std::string, SoundDataAI> , (UINT)SoundType::kCount> soundMaps;
+	std::array<std::unordered_map<std::string, SoundDataAI> , (UINT)SoundType::Tag::kCount> soundMaps;
 };
 
 ========================================
@@ -25459,10 +25942,6 @@ Vector2 operator-(Vector2  const& lVec_, Vector2  const& rVec_)
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-Vector2 operator*(Vector2 const& dst_vec_, float const multipleNum)
-{
-	return { dst_vec_.x * multipleNum,dst_vec_.y * multipleNum };
-}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Vector\Vector2.h ===
@@ -25482,6 +25961,8 @@ struct Vector2
 	float GetDot(Vector2 other_)const;
 	Vector2 operator*(float scalar_)const;
 };
+Vector2 operator+(Vector2 const& lVec_, Vector2 const& rVec_);
+Vector2 operator-(Vector2  const& lVec_, Vector2  const& rVec_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Vector\Vector3.cpp ===
@@ -35167,5 +35648,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 705
-Effective Lines  : 26178
+Total Files      : 706
+Effective Lines  : 26590

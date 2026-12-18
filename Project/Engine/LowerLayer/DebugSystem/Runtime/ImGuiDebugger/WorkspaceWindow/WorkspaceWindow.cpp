@@ -26,7 +26,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
     ImGuiInterface::Window window
     (
         kWindowName,
-        ImGuiInterface::WindowAttach::kNoMove |
+        ImGuiInterface::WindowAttach::kNoMove     |
         ImGuiInterface::WindowAttach::kNoCollapse |
         ImGuiInterface::WindowAttach::kNoResize
     );
@@ -44,8 +44,12 @@ DebugContext::ImGuiDebugger::WorkspaceWindow::PassFocuedTagName()
 {
     std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> tmp;
 
-    if (!focusedTagName.second.empty())tmp = focusedTagName;
-
+    if (!focusedTagName.second.empty()) 
+    {
+        tmp = focusedTagName;
+        //毎フレームフォーカスせんように
+        focusedTagName.second.clear();
+    }
     return tmp;
 }
 
