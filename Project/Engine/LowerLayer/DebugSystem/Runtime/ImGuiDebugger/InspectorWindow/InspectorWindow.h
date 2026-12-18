@@ -4,7 +4,7 @@
 
 class GameObjectBehavior;
 class CameraBehavior;
-class SoundDataAI;
+struct SoundDataAI;
 
 class DebugContext::ImGuiDebugger::InspectorWindow
 {

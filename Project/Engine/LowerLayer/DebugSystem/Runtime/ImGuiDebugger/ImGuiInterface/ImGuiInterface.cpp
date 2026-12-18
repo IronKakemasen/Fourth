@@ -186,22 +186,30 @@ void ImGuiInterface::Checkbox(char const* label_, bool& value_)
 }
 
 template<>
-void ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_)
+bool ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_)
 {
 #ifndef NDEBUG
 
-	ImGui::SliderInt(label_, &value_, min_, max_);
+	return ImGui::SliderInt(label_, &value_, min_, max_);
+
+#else
+
+	return false;
 
 #endif
 
 }
 
 template<>
-void ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_)
+bool ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_)
 {
 #ifndef NDEBUG
 
-	ImGui::SliderFloat(label_, &value_, min_, max_);
+	return ImGui::SliderFloat(label_, &value_, min_, max_);
+
+#else
+
+	return false;
 
 #endif
 
@@ -602,11 +610,11 @@ void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_,
 }
 
 
-bool ImGuiInterface::SelectableBool(char const* label_)
+bool ImGuiInterface::SelectableBool(char const* label_, bool selected_)
 {
 #ifndef NDEBUG
 
-	return ImGui::Selectable(label_);
+	return ImGui::Selectable(label_, selected_);
 
 #else
 
@@ -756,5 +764,149 @@ void ImGuiInterface::InputText(char const* label_, std::string& dst_)
 }
 
 
+void ImGuiInterface::AddTriangleFilled
+(
+	Vector2 const& p1_,
+	Vector2 const& p2_,
+	Vector2 const& p3_,
+	Vector4<UINT> const& color_
+)
+{
+#ifndef NDEBUG
 
+	ImU32 col = IM_COL32(color_.x, color_.y, color_.z, color_.w);
+
+	ImGui::GetWindowDrawList()->AddTriangleFilled
+	(
+		ImVec2(p1_.x, p1_.y),
+		ImVec2(p2_.x, p2_.y),
+		ImVec2(p3_.x, p3_.y),
+		ImU32(col)
+	);
+
+#endif
+}
+
+void ImGuiInterface::AddRectFilled
+(
+	Vector2 const& min_,
+	Vector2 const& max_,
+	Vector4<UINT> const& color_
+)
+{
+
+#ifndef NDEBUG
+
+	ImU32 col = IM_COL32(color_.x, color_.y, color_.z, color_.w);
+
+	ImGui::GetWindowDrawList()->AddRectFilled
+	(
+		ImVec2(min_.x, min_.y),
+		ImVec2(max_.x, max_.y),
+		col
+	);
+
+#endif
+}
+
+Vector2 ImGuiInterface::GetContentRegionAvail()
+{
+#ifndef NDEBUG
+
+	auto const& avail = ImGui::GetContentRegionAvail();
+
+	return Vector2(avail.x, avail.y);
+
+#else
+
+	return {};
+
+#endif
+}
+
+bool ImGuiInterface::InvisibleButton
+(
+	char const* id_,
+	Vector2 const& size_
+)
+{
+
+#ifndef NDEBUG
+
+	return ImGui::InvisibleButton
+	(
+		id_,
+		ImVec2(size_.x, size_.y)
+	);
+
+#else
+
+	return false;
+
+#endif
+}
+
+void ImGuiInterface::AddText
+(
+	Vector2 const& pos_,
+	char const* text_,
+	Vector4<UINT> const& color_
+)
+{
+#ifndef NDEBUG
+
+	ImU32 col = IM_COL32(color_.x, color_.y, color_.z, color_.w);
+
+	ImGui::GetWindowDrawList()->AddText
+	(
+		ImVec2(pos_.x, pos_.y),
+		ImU32(col),
+		text_
+	);
+
+#endif
+}
+
+Vector2 ImGuiInterface::GetCursorScreenPos()
+{
+#ifndef NDEBUG
+
+	auto const& pos = ImGui::GetCursorScreenPos();
+
+	return Vector2(pos.x, pos.y);
+
+#else
+
+	return {};
+
+#endif
+}
+
+bool ImGuiInterface::IsItemDeactivatedAfterEdit()
+{
+#ifndef NDEBUG
+
+	return ImGui::IsItemDeactivatedAfterEdit();
+
+#else
+
+	return false;
+
+#endif
+
+}
+
+bool ImGuiInterface::IsItemActive()
+{
+#ifndef NDEBUG
+
+	return ImGui::IsItemActive();
+
+#else
+
+	return false;
+
+#endif
+
+}
 

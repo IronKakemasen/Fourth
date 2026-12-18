@@ -109,6 +109,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioInspectorWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />

@@ -10,20 +10,20 @@ public:
 
 	SoundLibrary(NexusFieldProof proof_);
 
-	template<SoundType type>
+	template<SoundType::Tag type>
 	void Import(std::string const& name_, SoundDataAI data_);
 
-	template<SoundType type>
+	template<SoundType::Tag type>
 	SoundDataAI const& Export(std::string const& name_)const;
 
 	void Log()const;
 
-	template<SoundType type>
+	template<SoundType::Tag type>
 	std::unordered_map<std::string, SoundDataAI> const& WatchMap()const;
 
 private:
 
-	std::array<std::unordered_map<std::string, SoundDataAI> , (UINT)SoundType::kCount> soundMaps;
+	std::array<std::unordered_map<std::string, SoundDataAI> , (UINT)SoundType::Tag::kCount> soundMaps;
 
 };
 

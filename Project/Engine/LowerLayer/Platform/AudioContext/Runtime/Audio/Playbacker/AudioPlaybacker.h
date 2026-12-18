@@ -31,8 +31,14 @@ public:
     void Debug();
 private:
 
+    //再再生する
+    void Replay(float startRate_);
     //ソースボイスのバッファを作成
-    void CreateSourceBuffer();
+    void CreateSourceBuffer(float startRate_ = 0.0f);
+    //何秒間再生されたか
+    float GetPlaybackSeconds() const;
+    //再生時間のポジションを計算する
+    void CalcPlayingRate();
 
     IXAudio2SourceVoice* voice = nullptr;
 
@@ -40,8 +46,14 @@ private:
     SoundDataAI const& soundData;
 
     bool isLoop = false;
-    bool isStopped = false;
+    bool isStopped = true;
     float curVolume = 0.5f;
+    //現在流している割合
+    float curPlayingRate{};
+    //スライドで弄ったcurPlayingRateの記録用
+    float curPlayingRateRecorder{};
+
+    UINT64 samplesPlayedOffset{};
 
     std::unique_ptr<VoiceCallback> callback;
 };

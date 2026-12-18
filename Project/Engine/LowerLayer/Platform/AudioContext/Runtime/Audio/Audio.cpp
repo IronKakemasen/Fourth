@@ -111,7 +111,7 @@ void AudioContext::Audio::StopBGM()
 PlaybackId AudioContext::Audio::PlaySE(std::string const& soundName_, float volume_)
 {
 	//サウンド名からそのデータを検索
-	auto const& soundData = soundLibrary.Export<SoundType::kSE>(soundName_);
+	auto const& soundData = soundLibrary.Export<SoundType::Tag::kSE>(soundName_);
 
 	//そのサウンドデータをもとにソースボイスを作成
 	playbackersSE[seCnt] = core->CreatePlayback(soundData, false);
@@ -126,7 +126,7 @@ PlaybackId AudioContext::Audio::PlaySE(std::string const& soundName_, float volu
 void AudioContext::Audio::PlayBGM(std::string const& soundName_, bool isLoop_, float volume_)
 {
 	//サウンド名からそのデータを検索
-	auto const& soundData = soundLibrary.Export<SoundType::kBGM>(soundName_);
+	auto const& soundData = soundLibrary.Export<SoundType::Tag::kBGM>(soundName_);
 
 	playbackersBGM = core->CreatePlayback(soundData, isLoop_);
 

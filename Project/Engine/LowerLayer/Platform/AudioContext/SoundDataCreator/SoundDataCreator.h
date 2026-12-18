@@ -17,7 +17,7 @@ public:
 private:
 
 	//ファイル名から、bgmなのかseなのかを解析する
-	SoundType ParseSoundType(std::string const& src_)const;
+	SoundType::Tag ParseSoundType(std::string const& src_)const;
 
 
 };

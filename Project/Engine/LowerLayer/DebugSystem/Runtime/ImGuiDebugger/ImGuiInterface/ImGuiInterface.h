@@ -2,6 +2,7 @@
 
 //外部
 #include "../../../../../Math/Vector/Vector4.h"
+#include "../../../../../Math/Vector/Vector2.h"
 
 struct Vector3;
 
@@ -111,7 +112,7 @@ public:
 	
 	//スライダー
 	template<typename ValueType>
-	static void Slider(char const* label_, ValueType& value_, ValueType min_, ValueType max_);
+	static bool Slider(char const* label_, ValueType& value_, ValueType min_, ValueType max_);
 	//ベクタ3専用
 	static void DragVector3(char const* label_, Vector3& vec3_, float speed_ = 0.01f);
 	//4x4行列の出力
@@ -148,7 +149,7 @@ public:
 
 
 	//セレクト可能
-	static bool SelectableBool(char const* label_);
+	static bool SelectableBool(char const* label_, bool selected_ = false);
 
 	//タブバー
 	static bool BeginTabBarBool(char const* label_);
@@ -179,6 +180,40 @@ public:
 	template<FavoriteColor colorType>
 	static auto const& Color() { return ColorTable<colorType>::kCol; }
 
+	static void AddTriangleFilled
+	(
+		Vector2 const& p1_,
+		Vector2 const& p2_,
+		Vector2 const& p3_,
+		Vector4<UINT> const& color_
+	);
+
+	static void AddRectFilled
+	(
+		Vector2 const& min_,
+		Vector2 const& max_,
+		Vector4<UINT> const& color_
+	);
+
+	static Vector2 GetContentRegionAvail();
+
+	static bool InvisibleButton
+	(
+		char const* label_,
+		Vector2 const& size_
+	);
+
+	static void AddText
+	(
+		Vector2 const& pos_,
+		char const* text_,
+		Vector4<UINT> const& color_
+	);
+
+	static Vector2 GetCursorScreenPos();
+
+	static bool IsItemDeactivatedAfterEdit();
+	static bool IsItemActive();
 private:
 
 	//おれのお気に入りのカラーテーブル
@@ -202,10 +237,10 @@ private:
 };
 
 template<>
-void ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_);
+bool ImGuiInterface::Slider(char const* label_, int& value_, int min_, int max_);
 
 template<>
-void ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_);
+bool ImGuiInterface::Slider(char const* label_, float& value_, float min_, float max_);
 
 template<>
 struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kRed>
