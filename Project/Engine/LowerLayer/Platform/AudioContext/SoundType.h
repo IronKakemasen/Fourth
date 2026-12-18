@@ -20,8 +20,8 @@ namespace SoundType
 
 		static std::string table[UINT(Tag::kCount)]
 		{
-			"BGM",
-			"SE"
+			"SE",
+			"BGM"
 		};
 
 		return table[UINT(tag_)];

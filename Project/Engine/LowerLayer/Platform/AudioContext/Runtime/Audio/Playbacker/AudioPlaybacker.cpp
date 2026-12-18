@@ -247,7 +247,6 @@ float AudioContext::Audio::Playbacker::GetPlaybackSeconds() const
 void AudioContext::Audio::Playbacker::CalcPlayingRate()
 {
     float duration = soundData.GetDurationSeconds();
-    float PlaybackSeconds = GetPlaybackSeconds();
 
     if (duration != 0.0f)curPlayingRate = curPlayingRateRecorder + GetPlaybackSeconds() / duration;
 

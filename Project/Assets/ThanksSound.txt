@@ -1,1 +1,3 @@
-440_BPM180   音楽：BGMer (https://bgmer.net)  https://bgmer.net/music/440/
+440_BPM180   							音楽：BGMer (https://bgmer.net)  https://bgmer.net/music/440/
+omukaega.mp3 							https://soundeffect-lab.info/sound/voice/game.html
+yoroshiku.mp3 							https://soundeffect-lab.info/sound/voice/game.html
