@@ -7,6 +7,8 @@ struct Vector4;
 class SceneDebugInterface
 {
 public:
+
+	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
 		kImgui

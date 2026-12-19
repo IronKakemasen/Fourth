@@ -38,6 +38,12 @@ public:
 		socketedCameraMap[dstSocket] = dstCamera_;
 	}
 
+	//ソケットに接続されているカメラを返す(nullの可能性あり)
+	template<StructuredBufferCameraData::SocketTag dstSocket>
+	CameraBehavior* AccessCamera()
+	{
+		return socketedCameraMap[dstSocket];
+	}
 
 private:
 
@@ -46,7 +52,6 @@ private:
 	(
 		SceneRuntimeInterface& runtimeInterface_
 	);
-
 
 	//現在のカメラソケットに接続しているカメラ群
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*> socketedCameraMap;

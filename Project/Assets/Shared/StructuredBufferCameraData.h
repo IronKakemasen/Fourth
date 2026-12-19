@@ -21,6 +21,12 @@ namespace StructuredBufferCameraData
 		kNone		 
 	};
 
+	template<SocketTag tag>
+	inline void CheckAvailable()
+	{
+		static_assert(tag < SocketTag::kCount);
+	}
+
 	inline std::string const& SocketName(SocketTag tag_)
 	{
 #ifdef _DEBUG
@@ -38,7 +44,6 @@ namespace StructuredBufferCameraData
 		{
 			"Main"
 		};
-
 
 		return nameTable[UINT(tag_)];
 	}

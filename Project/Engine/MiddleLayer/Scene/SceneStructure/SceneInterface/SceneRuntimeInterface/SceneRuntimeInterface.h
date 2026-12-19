@@ -23,6 +23,7 @@ class SceneRuntimeInterface
 {
 public:
 
+	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
 		kGameObject,
@@ -163,6 +164,17 @@ private:
 		void ConnectCameraToSocket(std::string const& cameraName_)
 		{
 			cameraSystems.ConnectCameraToSocket<dstSocket>(cameraName_);
+		}
+		//カメラを検索
+		CameraBehavior* FindCamera(std::string const& name_)
+		{
+			return cameraSystems.FindCamera(name_);
+		}
+		//ソケットに接続されているカメラにアクセス(nullの可能性あり)
+		template<StructuredBufferCameraData::SocketTag dstSocket>
+		CameraBehavior* AccessCamera()
+		{
+			return cameraSystems.AccessCamera<dstSocket>();
 		}
 
 	private:
