@@ -6,14 +6,20 @@
 void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 	auto& audio = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kAudio>();
-	
+	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+
 	static bool b{};
 	if (!b)
 	{
 		b = true;
-		audio.PlayBGM("440_BPM180");
+		//audio.PlayBGM("440_BPM180");
 		audio.PlaySE("yoroshiku");
 
+	}
+
+	if (input.HasActionActivated("test"))
+	{
+		Logger::ConsoleLog < Logger::kError > ("uoooo");
 	}
 }
 

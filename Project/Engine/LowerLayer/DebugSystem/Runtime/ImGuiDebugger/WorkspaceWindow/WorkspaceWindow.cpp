@@ -31,7 +31,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
         ImGuiInterface::WindowAttach::kNoResize
     );
 
-
     //こちら側で制御するタブの表示
     DefaultTabs();
 
@@ -73,6 +72,13 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
+
+    ImGuiInterface::TextDisabled("File Name: ");
+    ImGuiInterface::SameLine();
+    ImGuiInterface::InputText("##File Name", consoleLogFileName);
+
+    ImGuiInterface::SameLine();
+
     //クリアボタン
     if (ImGuiInterface::Button("Clear"))
     {
@@ -87,12 +93,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
         Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + consoleLogFileName + " )");
         Logger::OutputConsoleLog(consoleLogFileName);
     }
-
-    ImGuiInterface::SameLine();
-    ImGuiInterface::TextDisabled("File Name: ");
-    ImGuiInterface::SameLine();
-    ImGuiInterface::InputText("##File Name", consoleLogFileName);
-
 
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
 
