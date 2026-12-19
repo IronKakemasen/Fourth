@@ -25,6 +25,7 @@ public:
 		MaterialContext::FrontlineSystems& materialSystems_
 	);
 
+	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
 		kGameObject

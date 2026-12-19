@@ -39,7 +39,6 @@ void CameraContext::FrontlineSystems::CameraLibrary::Import
 
 CameraBehavior* CameraContext::FrontlineSystems::CameraLibrary::Export(std::string const& name_)
 {
-
 	if (cameraLib.find(name_) == cameraLib.end()) return nullptr;
 
 	return cameraLib[name_].get();

@@ -74,14 +74,23 @@ public:
 	//全てのカメラのリセットを呼ぶ
 	void ResetAllCamera(SceneRuntimeInterface& runtimeInterface_);
 
+	//カメラの検索
+	CameraBehavior* FindCamera(std::string const& name_);
+	//ソケットに接続されているカメラをかえす
+	template<StructuredBufferCameraData::SocketTag dstSocket>
+	CameraBehavior* AccessCamera();
+
 private:
 
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
-	
+	CameraBehavior* PullCamera(std::string const& name_);
+
 	//明示的実体化必要
 	template<StructuredBufferCameraData::SocketTag to>
 	void Connect(std::string const& name_);
-
+	//これも
+	template<StructuredBufferCameraData::SocketTag to>
+	CameraBehavior* AccessSocketedCamera();
 
 	std::unique_ptr<CameraLibrary> cameraLibrary;
 	std::unique_ptr<CameraController> cameraController;
