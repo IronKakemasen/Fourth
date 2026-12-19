@@ -5,82 +5,76 @@
 #include "../InputInterface/InputDetection.h"
 
 
-
 template<typename T>
 class InputContext::MappedAction
 {
 public:
 
-	using ActionToInputsMap = std::map<std::string, std::vector<std::pair<T, InputTag::InputDetection>>>;
-	using InputToActionsMap = std::map<std::pair<T, InputTag::InputDetection>, std::vector<std::string>>;
+	//入力1つ分。キー(ボタン)とその検知方法
+	using Input = std::pair<T, InputTag::InputDetection>;
+	//入力のまとまり
+	using Inputs = std::vector<Input>;
+	using ActionToInputsMap = std::map<std::string, std::vector<Inputs>>;
 
 	MappedAction(NexusFieldProof proof_) {};
 
-	void MapInput(T type_, InputTag::InputDetection inputDetec_, std::string const& actionName_)
+	//アクションに同時押しのまとまりを結びつける
+	void MapInput(Inputs inputs_, std::string const& actionName_)
 	{
-		if (type_ == T::kNone) return;
-
+		if (!Normalize(inputs_)) return;
+		
 		//そもそもactionName_が未登録だった場合は別ではじいてるので大丈夫なはず
-		auto& dstVec = actionToInputsMap[actionName_];
-		auto input = std::make_pair(type_, inputDetec_);
-
-		//そのactionName_に対して該当のボタンを既に登録済みならリターン
-		if (std::find(dstVec.begin(), dstVec.end(), input) != dstVec.end()) return;
-
-		//そのactionName_に対してtype_を結びつける
-		dstVec.emplace_back(input);
-
-		//そのtype_に対してactionName_を結びつける
-		inputsToActionsMap[input].emplace_back(actionName_);
+		auto& inputs = actionToInputsMap[actionName_];
+		
+		//登録済みならリターン
+		if (std::find(inputs.begin(), inputs.end(), inputs_) != inputs.end()) return;
+		
+		inputs.emplace_back(std::move(inputs_));
 	}
 
-	void UnMapInput(T type_, InputTag::InputDetection inputDetec_, std::string const& actionName_)
+	//その解除バージョン
+	void UnMapInput(Inputs inputs_, std::string const& actionName_)
 	{
-		if (type_ == T::kNone) return;
+		if (!Normalize(inputs_)) return;
 
-		auto& dstVec = actionToInputsMap[actionName_];
-		auto input = std::make_pair(type_, inputDetec_);
-
-		//該当のキーがなければリターン
-		if (std::find(dstVec.begin(), dstVec.end(), input) == dstVec.end()) return;
-
-		//そのactionName_結びついているtype_を除去
-		std::erase(dstVec, input);
-
-		//そのタイプに結びついているアクションからactionName_を削除
-		std::erase(inputsToActionsMap[input], actionName_);
+		auto it = actionToInputsMap.find(actionName_);
+		if (it == actionToInputsMap.end()) return;
+		
+		//同じまとまりを除去
+		std::erase(it->second, inputs_);
+		
+		//まとまりが1つも無くなったらアクションの項目ごと消す
+		if (it->second.empty()) actionToInputsMap.erase(it);
 	}
 
 	//引数のアクション名に結び付いているものを解除する
 	void UnMapAll(std::string const& actionName_)
 	{
-		auto itr = actionToInputsMap.find(actionName_);
-		if (itr == actionToInputsMap.end()) return;
-
-		//そのアクションに結びついている入力ごとに、逆引き側からアクション名を外す
-		for (auto const& input : itr->second)
-		{
-			auto inputItr = inputsToActionsMap.find(input);
-			if (inputItr == inputsToActionsMap.end()) continue;
-
-			std::erase(inputItr->second, actionName_);
-
-			if (inputItr->second.empty()) inputsToActionsMap.erase(inputItr);
-		}
-
-		//順引き側の項目を消す
-		actionToInputsMap.erase(itr);
+		actionToInputsMap.erase(actionName_);
 	}
 
-
-	//アクションがどのボタンに対してなのかを格納するため
-	//１つのアクションに対して複数の入力を登録できる
-	//例：ジャンプ→スペースとZ
+	//アクションがどの入力に対してなのかを格納するため
+	//１つのアクションに対して複数のまとまりを登録できる
+	//ジャンプ → スペースとZ、Shift + Z みたいな
 	ActionToInputsMap actionToInputsMap;
 
-	//入力に対してなんのアクションが割り振られているか格納するため
-	//一つの入力に対して複数のアクションを登録できる
-	//例：スペース→ジャンプと決定
-	InputToActionsMap inputsToActionsMap;
+private:
 
+	//まとまりを比較できる形に整える。不正なまとまりならfalse
+	bool Normalize(Inputs& inputs_)
+	{
+		//空のANDは常に成立してしまうのでfalse
+		if (inputs_.empty()) return false;
+
+		//kNoneもはじく
+		for (auto const& input : inputs_)
+		{
+			if (input.first == T::kNone) return false;
+		}
+
+		//並び順が違うだけの同じまとまり(Shift+Aと A+Shift)を同一視したいのでキー順に並べる
+		std::sort(inputs_.begin(), inputs_.end());
+		
+		return true;
+	}
 };

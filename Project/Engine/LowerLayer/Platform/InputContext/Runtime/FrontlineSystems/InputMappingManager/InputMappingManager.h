@@ -8,7 +8,7 @@ class InputContext::FrontlineSystems::InputMappingManager
 public:
 
 	InputMappingManager(NexusFieldProof proof_);
-
+	
 	void Update(MappedInput& mappedInput_);
 
 private:
@@ -20,27 +20,69 @@ private:
 		kCount
 	};
 
-
-	//選択中のアクションが存在しなくなっていたら、選択を解除する
+	//選択中のアクションが存在しなくなっていたら選択を解除する
 	void ValidateSelectedAction(MappedInput& mappedInput_);
+	
 	//"CreateAction"タブ: アクションの作成、一覧、削除、選択
 	void CreateAction(MappedInput& mappedInput_);
+	
 	//"MapAction"タブ: 選択中のアクションへの入力の割り当て
 	void MapAction(MappedInput& mappedInput_);
+	
 	//"Actions"タブ: 作成した全アクションの表示。アンマッピング
 	void ShowMappedActions(MappedInput& mappedInput_);
-
+	
 	std::string const& InputDeviceName(InputDeviceType type_)const;
+	
+	//入力の名前
+	std::string const& InputName(InputTag::KeyType key_)const;
+	std::string const& InputName(InputTag::PadButton button_)const;
+	
+	//入力のまとまりを文字列表記する
+	template<typename InputType>
+	std::string CompositeLabel(typename MappedAction<InputType>::Inputs const& inputs_)const;
+	
+	//作成中の入力のまとまりに入力を追加する。同じキーが既にあれば検知方法だけ差し替える
+	template<typename InputType>
+	void StageInput(typename MappedAction<InputType>::Inputs& staged_, InputType input_)const;
+	
+	//作成中の入力のまとまりの表示と、確定・破棄ボタン
+	template<typename InputType>
+	void ShowStagedInputs
+	(
+		MappedInput& mappedInput_,
+		typename MappedAction<InputType>::Inputs& staged_,
+		std::string const& idSuffix_
+	);
 
-	std::string newActionName;
-	std::string selectedAction;
+	//そのアクションにマッピングされている入力のまとまりの表示と、アンマッピングボタン
+	template<typename InputType>
+	void ShowMappedInputs
+	(
+		MappedInput& mappedInput_,
+		std::string const& actionName_,
+		typename MappedAction<InputType>::ActionToInputsMap const& actionToInputs_,
+		std::string const& idPrefix_
+	);
+
+	//作成中の入力のまとまりを破棄する
+	void ClearStagedInputs();
+		
+	//入力デバイスごとの作成中の入力のまとまり
+	MappedAction<InputTag::KeyType>::Inputs stagedKeyInputs;
+	MappedAction<InputTag::PadButton>::Inputs stagedPadInputs;
+	
 	//選択した入力デバイス
 	InputDeviceType selectedDevice = kKeyBoard;
-	//InputDetectionの番号
+	
+	//選択している入力方法を保存するため
 	InputTag::InputDetection selectedDetection = InputTag::InputDetection::kTrigger;
+	//作成予定のアクション名を保存するため
+	std::string newActionName;
+	//選択しているアクション名を保存するため
+	std::string selectedActionName;
 
-	//MapAction（）で使う、キー、ボタンの一覧を、1行に並べる数
+	//MapAction（）で使う、キー、ボタンの一覧を1行に並べる数
 	static constexpr UINT kNumColumns = 8;
-
 };
 

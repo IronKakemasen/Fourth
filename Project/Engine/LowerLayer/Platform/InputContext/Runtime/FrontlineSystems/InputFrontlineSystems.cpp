@@ -4,7 +4,6 @@
 #include "InputMappingManager/InputMappingManager.h"
 #include "MappedInput/MappedInput.h"
 
-
 using namespace InputTag;
 
 namespace
@@ -12,19 +11,17 @@ namespace
 	auto const fileName = "InputFrontlineSystems.cpp";
 }
 
-
 InputContext::FrontlineSystems::FrontlineSystems
 (
 	NexusFieldProof proof_,
 	InputInterface& inputInterface_
-):inputInterface(inputInterface_)
+) :inputInterface(inputInterface_)
 {
 	inputMappingManager = std::make_unique<InputMappingManager>(proof_);
 	Logger::Log("Instantiate: InputMappingManager", fileName);
 
 	mappedInput = std::make_unique<MappedInput>(proof_);
 	Logger::Log("Instantiate: MappedInput", fileName);
-
 }
 
 InputContext::FrontlineSystems::~FrontlineSystems()
@@ -35,14 +32,12 @@ InputContext::FrontlineSystems::~FrontlineSystems()
 void InputContext::FrontlineSystems::Update()
 {
 	inputMappingManager->Update(*mappedInput);
-
 }
 
 std::vector<std::string> const& InputContext::FrontlineSystems::WatchCreatedActions()const
 {
 	return mappedInput->WatchAllCreatedActions();
 }
-
 
 template<>
 InputContext::MappedAction<PadButton>::ActionToInputsMap const&
@@ -58,101 +53,107 @@ InputContext::FrontlineSystems::WatchActionToInputsMap<KeyType>()const
 	return mappedInput->WatchActionToInputsMap<KeyType>();
 }
 
-bool InputContext::FrontlineSystems::HasActionActivated(std::string const& action_, UINT padIndex_ )const
+template<typename InputType>
+bool InputContext::FrontlineSystems::InquiryWithDeviceInputs(std::string const& action_, UINT padIndex_)const
+{
+	auto const& actionToInputs = WatchActionToInputsMap<InputType>();
+	
+	auto itr = actionToInputs.find(action_);
+	if (itr == actionToInputs.end()) return false;
+	
+	//まとまり同士はOR。1つでも成立したら終わり
+	//action_{[0](いろんな入力基準),[1](いろんな入力基準)}みたいになってて、
+	//0番または１番を満たしてたらおっけいってこと
+	for (auto const& inputs : itr->second)
+	{
+		//中身が空ならスルー
+		if (inputs.empty()) continue;
+		
+		//全要素がそれぞれの検知基準を同一フレームで満たしたらtrue
+		//[0]("A" Press) [1]("B" Release)だったら、両方満たしていたらおっけいってこと
+		bool const isSatisfied = std::all_of
+		(
+			inputs.begin(), inputs.end(),
+			[&](auto const& input_)
+			{
+				return DetectInput(input_.first, input_.second, padIndex_);
+			}
+		);
+
+		if (isSatisfied) return true;
+
+	}
+	return false;
+}
+
+bool InputContext::FrontlineSystems::HasActionActivated(std::string const& action_, UINT padIndex_)const
 {
 	//そもそもそのアクション作成したのか
 	auto const& createdActions = WatchCreatedActions();
 	//してなければリターン
 	if (std::find(createdActions.begin(), createdActions.end(), action_) == createdActions.end())
 		return false;
-
-	//action_と結び付けられてる入力タイプとその入力方法が、実際にどうなのか
-	//InputInterfaceで調べる。入力デバイス問わず、一つでもヒットしたらおわり
-
+	
+	//action_と結び付けられてる入力タイプとその入力方法が、実際に入力デバイスではどうなのか
+	//InputInterfaceで調べる。入力デバイス問わず一つでもヒットしたら終了
 	//まずはキーボードから
-	if (InquiryWithKeyBoard(action_)) return true;
-
+	if (InquiryWithDeviceInputs<InputTag::KeyType>(action_, padIndex_)) return true;
+	
 	//次はゲームパッド
-	if (InquiryWithGamePad(action_, padIndex_)) return true;
-
+	if (InquiryWithDeviceInputs<InputTag::PadButton>(action_, padIndex_)) return true;
+	
+	//どの入力デバイスでも検知なし
 	return false;
-}	
+}
 
-bool InputContext::FrontlineSystems::InquiryWithKeyBoard(std::string const& action_)const
+bool InputContext::FrontlineSystems::DetectInput
+(
+	InputTag::KeyType key_,
+	InputTag::InputDetection detection_,
+	UINT padIndex_
+)const
 {
-	auto const& actionToInputs = WatchActionToInputsMap<InputTag::KeyType>();
-	auto itrKeyBoard = actionToInputs.find(action_);
-
-	if (itrKeyBoard != actionToInputs.end())
+	switch (detection_)
 	{
-		for (auto const& keyType_detec : itrKeyBoard->second)
-		{
-			switch (keyType_detec.second)
-			{
-			case InputTag::InputDetection::kTrigger:
+	case InputTag::InputDetection::kTrigger:
 
-				if (inputInterface.DetectKey<InputTag::InputDetection::kTrigger>(keyType_detec.first))
-					return true;
+		return inputInterface.DetectKey<InputTag::InputDetection::kTrigger>(key_);
 
-				break;
+	case InputTag::InputDetection::kPress:
 
-			case InputTag::InputDetection::kPress:
+		return inputInterface.DetectKey<InputTag::InputDetection::kPress>(key_);
 
-				if (inputInterface.DetectKey<InputTag::InputDetection::kPress>(keyType_detec.first))
-					return true;
+	case InputTag::InputDetection::kRelease:
 
-				break;
-
-			case InputTag::InputDetection::kRelease:
-
-				if (inputInterface.DetectKey<InputTag::InputDetection::kRelease>(keyType_detec.first))
-					return true;
-
-				break;
-
-			}
-		}
+		return inputInterface.DetectKey<InputTag::InputDetection::kRelease>(key_);
 
 	}
 
 	return false;
 }
 
-bool InputContext::FrontlineSystems::InquiryWithGamePad(std::string const& action_, UINT padIndex_)const
+bool InputContext::FrontlineSystems::DetectInput
+(
+	InputTag::PadButton button_,
+	InputTag::InputDetection detection_,
+	UINT padIndex_
+)const
 {
-	auto const& actionToInputs = WatchActionToInputsMap<InputTag::PadButton>();
-	auto itrGamePad = actionToInputs.find(action_);
-
-	if (itrGamePad != actionToInputs.end())
+	switch (detection_)
 	{
-		for (auto const& keyType_detec : itrGamePad->second)
-		{
-			switch (keyType_detec.second)
-			{
-			case InputTag::InputDetection::kTrigger:
+	case InputTag::InputDetection::kTrigger:
 
-				if (inputInterface.DetectPad<InputTag::InputDetection::kTrigger>(keyType_detec.first, padIndex_))
-				return true;
+		return inputInterface.DetectPad<InputTag::InputDetection::kTrigger>(button_, padIndex_);
 
-				break;
+	case InputTag::InputDetection::kPress:
 
-			case InputTag::InputDetection::kPress:
+		return inputInterface.DetectPad<InputTag::InputDetection::kPress>(button_, padIndex_);
 
-				if (inputInterface.DetectPad<InputTag::InputDetection::kPress>(keyType_detec.first, padIndex_))
-				return true;
+	case InputTag::InputDetection::kRelease:
 
-				break;
-
-			case InputTag::InputDetection::kRelease:
-
-				if (inputInterface.DetectPad<InputTag::InputDetection::kRelease>(keyType_detec.first, padIndex_))
-				return true;
-
-				break;
-
-			}
-		}
+		return inputInterface.DetectPad<InputTag::InputDetection::kRelease>(button_, padIndex_);
 	}
+
 	return false;
 }
 
@@ -162,13 +163,11 @@ Vector2 InputContext::FrontlineSystems::PadStick(UINT padIndex_)const
 	return inputInterface.PadStick<dir>(padIndex_);
 }
 
-
 template<Dir dir>
 float InputContext::FrontlineSystems::PadTrigger(UINT padIndex_)const
 {
 	return inputInterface.PadTrigger<dir>(padIndex_);
 }
-
 
 template
 Vector2 InputContext::FrontlineSystems::PadStick<InputTag::Dir::kLeft>(UINT padIndex_)const;

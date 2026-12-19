@@ -3,9 +3,9 @@
 #include "../MappedInput/MappedInput.h"
 
 
+
 //外部
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
-
 
 using namespace InputTag;
 
@@ -16,8 +16,10 @@ InputContext::FrontlineSystems::InputMappingManager::InputMappingManager(NexusFi
 
 void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& mappedInput_)
 {
+
 #ifndef NDEBUG
 
+	//書き込む先のワークスペースウィンドウ
 	ImGuiInterface::Window workspaceWindow
 	(
 		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
@@ -28,6 +30,7 @@ void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& ma
 	{
 		if (ImGuiInterface::BeginTabItemBool("Input"))
 		{
+			//選択中のアクションが存在しなくなっていたら選択を解除する
 			ValidateSelectedAction(mappedInput_);
 
 			if (ImGuiInterface::BeginTabBarBool("InputToolTabBar"))
@@ -63,71 +66,82 @@ void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& ma
 	}
 
 #endif
+
 }
 
 void InputContext::FrontlineSystems::InputMappingManager::ValidateSelectedAction(MappedInput& mappedInput_)
 {
-	if (selectedAction.empty()) return;
-
+	if (selectedActionName.empty()) return;
+	
 	auto const& actions = mappedInput_.WatchAllCreatedActions();
-
+	
 	//選択中のアクションが存在しなければ選択を解除する
-	if (std::find(actions.begin(), actions.end(), selectedAction) == actions.end())
+	if (std::find(actions.begin(), actions.end(), selectedActionName) == actions.end())
 	{
-		selectedAction.clear();
+		selectedActionName.clear();
+		ClearStagedInputs();
 	}
 }
 
 void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInput& mappedInput_)
 {
 	//アクションの追加
-	ImGuiInterface::InputText("Action Name", newActionName);
+	ImGuiInterface::TextDisabled("Action Name: ");
 	ImGuiInterface::SameLine();
-
+	ImGuiInterface::InputText("##ActionName", newActionName);
+	
+	ImGuiInterface::SameLine();
+	
 	if (ImGuiInterface::Button("Add") && !newActionName.empty())
 	{
 		mappedInput_.CreateAction(newActionName);
 		newActionName.clear();
 	}
-
+	
 	ImGuiInterface::Separator();
-
+	
 	//アクション一覧を表示し削除選択をボタンを表示
 	for (auto const& action : mappedInput_.WatchAllCreatedActions())
 	{
 		std::string actionNameCnv = "\"" + action + "\"";
+		
 		ImGuiInterface::TextColored
 		(
 			ImGuiInterface::Color<ImGuiInterface::kGreen>(),
 			actionNameCnv.c_str()
+		
 		);
-
+		
 		ImGuiInterface::SameLine();
-
+		
 		//アクションの削除。そのアクションをマッピングしているものもすべて消す
 		if (ImGuiInterface::Button(("Delete##" + action).c_str()))
 		{
-			//DeleteActionは、一覧の要素そのものを消す。
+			//DeleteActionは一覧の要素そのものを消す
 			std::string const deleteName = action;
 			mappedInput_.DeleteAction(deleteName);
-
-			if (selectedAction == deleteName)
+			
+			if (selectedActionName == deleteName)
 			{
-				selectedAction.clear();
+				selectedActionName.clear();
+				ClearStagedInputs();
+			
 			}
-
 			break;
 		}
 
 		ImGuiInterface::SameLine();
-
+		
 		if (ImGuiInterface::Button(("Select##" + action).c_str()))
 		{
-			selectedAction = action;
+			//別のアクションに切り替えたら作成中の同時押しは破棄する
+			if (selectedActionName != action) ClearStagedInputs();
+			
+			selectedActionName = action;
 		}
 
-		//選択中です
-		if (action == selectedAction)
+		//選択中です表記
+		if (action == selectedActionName)
 		{
 			ImGuiInterface::SameLine();
 			ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kYellow>(), "<- selected");
@@ -137,9 +151,9 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 
 void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput& mappedInput_)
 {
-	if (selectedAction.empty())
+	if (selectedActionName.empty())
 	{
-		ImGuiInterface::TextDisabled("Select an action in CreateAction tab.");
+		ImGuiInterface::TextDisabled("Select an action in CreateAction tab");
 		return;
 	}
 
@@ -147,14 +161,13 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 	(
 		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
 		"Selected Action: \"%s\"",
-		selectedAction.c_str()
+		selectedActionName.c_str()
 	);
 
 	//入力デバイスの選択
 	for (int i{};i < InputDeviceType::kCount;++i)
 	{
 		auto const nameCnv = "[" + InputDeviceName(InputDeviceType(i)) + "]";
-
 		if (ImGuiInterface::RadioButtonBool(nameCnv.c_str(), i, (int)selectedDevice))
 		{
 			selectedDevice = InputDeviceType(i);
@@ -165,7 +178,7 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 	for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
 	{
 		if (i != 0) ImGuiInterface::SameLine();
-
+		
 		if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
 		{
 			selectedDetection = InputDetection(i);
@@ -173,22 +186,27 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 	}
 
 	ImGuiInterface::Separator();
-
+	
 	//キーボード
 	if (selectedDevice == kKeyBoard)
 	{
+		//作成中の同時押しの表示と確定
+		ShowStagedInputs<KeyType>(mappedInput_, stagedKeyInputs, "Key");
+		
+		ImGuiInterface::Separator();
+		
 		auto const& keyTypes = WatchAllKeyTypes();
-
 		for (UINT i{}; i < keyTypes.size(); ++i)
 		{
 			auto const key = keyTypes[i];
 			auto const& name = KeyNameTable(key);
-
+			
 			if (i % kNumColumns != 0) ImGuiInterface::SameLine();
-
+			
+			//選択中のキーと入力検知方法は入力のまとまりに追加される。確定するまでマッピングされない
 			if (ImGuiInterface::Button((name + "##Key").c_str()))
 			{
-				mappedInput_.MapInput(key, selectedDetection, selectedAction);
+				StageInput<KeyType>(stagedKeyInputs, key);
 			}
 		}
 	}
@@ -196,19 +214,22 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 	{
 		//ゲームパッド
 		ImGuiInterface::Text("GamePad Buttons");
-
+		
+		ShowStagedInputs<PadButton>(mappedInput_, stagedPadInputs, "Pad");
+		
+		ImGuiInterface::Separator();
+		
 		auto const& padButtons = WatchAllPadButtons();
-
 		for (UINT i{}; i < padButtons.size(); ++i)
 		{
 			auto const button = padButtons[i];
 			auto const& name = PadButtonNameTable(button);
-
+			
 			if (i % kNumColumns != 0) ImGuiInterface::SameLine();
-
+			
 			if (ImGuiInterface::Button((name + "##Pad").c_str()))
 			{
-				mappedInput_.MapInput(button, selectedDetection, selectedAction);
+				StageInput<PadButton>(stagedPadInputs, button);
 			}
 		}
 	}
@@ -218,7 +239,7 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 {
 	//作成したアクション一覧
 	auto const& allActions = mappedInput_.WatchAllCreatedActions();
-
+	
 	if (allActions.empty())
 	{
 		ImGuiInterface::TextDisabled("No Actions have been Created yet");
@@ -227,10 +248,10 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 
 	//アクションに対してマップしたもの(キーボード)
 	auto const& keyMap = mappedInput_.WatchActionToInputsMap<KeyType>();
+	
 	//そのゲームパッド
 	auto const& padMap = mappedInput_.WatchActionToInputsMap<PadButton>();
-
-
+	
 	ImGuiInterface::BeginColumns("##actionsColum", 3);
 	ImGuiInterface::NextColumn();
 	ImGuiInterface::TextDisabled("[Keyboard]");
@@ -240,13 +261,12 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 	ImGuiInterface::Separator();
 	ImGuiInterface::Separator();
 
-
 	for (auto const& actionName : allActions)
 	{
 		ImGuiInterface::BeginColumns("##actionsColum", 3);
-
+		
 		std::string actionNameCnv = "\"" + actionName + "\"";
-
+		
 		ImGuiInterface::TextColored
 		(
 			{ ImGuiInterface::Color<ImGuiInterface::kGreen>() },
@@ -254,76 +274,18 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 		);
 
 		ImGuiInterface::NextColumn();
-
+		
 		//キーボード
-		//回しているアクションにでマッピングしているキーボードvecのイテレーター
-		auto keyItr = keyMap.find(actionName);
-		if (keyItr != keyMap.end())
-		{
-			for (auto const& input : keyItr->second)
-			{
-				auto const& name = KeyNameTable(input.first);
-
-				ImGuiInterface::TextColoredFormatable
-				(
-					ImGuiInterface::Color<ImGuiInterface::kYellow>(),
-					"%s / %s",
-					name.c_str(),
-					DetectionName(input.second).c_str()
-				);
-
-				ImGuiInterface::SameLine();
-
-				//UnMapボタンの処理
-				std::string const buttonID = "UnMap##Key" + name + std::to_string(int(input.second));
-
-				if (ImGuiInterface::Button(buttonID.c_str()))
-				{
-					mappedInput_.UnMapInput(input.first, input.second, actionName);
-					break;
-				}
-			}
-		}
-
-
+		ShowMappedInputs<KeyType>(mappedInput_, actionName, keyMap, "Key");
+		
 		ImGuiInterface::NextColumn();
-
+		
 		//ゲームパッド
-		//キーボードのときと要領は同じ
-		auto padItr = padMap.find(actionName);
-
-		if (padItr != padMap.end())
-		{
-			for (auto const& input : padItr->second)
-			{
-				auto const& name = PadButtonNameTable(input.first);
-
-				ImGuiInterface::TextColoredFormatable
-				(
-					ImGuiInterface::Color<ImGuiInterface::kYellow>(),
-					"%s / %s",
-					name.c_str(),
-					DetectionName(input.second).c_str()
-				);
-
-				ImGuiInterface::SameLine();
-
-				std::string const buttonID = "UnMap##Pad" + name + std::to_string(int(input.second));
-
-				if (ImGuiInterface::Button(buttonID.c_str()))
-				{
-					mappedInput_.UnMapInput(input.first, input.second, actionName);
-					break;
-				}
-			}
-		}
-
+		ShowMappedInputs<PadButton>(mappedInput_, actionName, padMap, "Pad");
+		
 		ImGuiInterface::EndColumns();
-
 		ImGuiInterface::Separator();
-
 	}
-	
 }
 
 std::string const& InputContext::FrontlineSystems::InputMappingManager::InputDeviceName(InputDeviceType type_)const
@@ -335,4 +297,119 @@ std::string const& InputContext::FrontlineSystems::InputMappingManager::InputDev
 	};
 
 	return table[UINT(type_)];
+}
+
+std::string const& InputContext::FrontlineSystems::InputMappingManager::InputName(KeyType key_)const
+{
+	return KeyNameTable(key_);
+}
+
+std::string const& InputContext::FrontlineSystems::InputMappingManager::InputName(PadButton button_)const
+{
+	return PadButtonNameTable(button_);
+}
+
+template<typename InputType>
+std::string InputContext::FrontlineSystems::InputMappingManager::CompositeLabel
+(
+	typename MappedAction<InputType>::Inputs const& inputs_
+)const
+{
+	std::string label;
+	for (UINT i{}; i < inputs_.size(); ++i)
+	{
+		if (i != 0) label += " + ";
+		label += InputName(inputs_[i].first) + "(" + DetectionName(inputs_[i].second) + ")";
+	}
+	return label;
+}
+
+template<typename InputType>
+void InputContext::FrontlineSystems::InputMappingManager::StageInput
+(
+	typename MappedAction<InputType>::Inputs& staged_,
+	InputType input_
+)const
+{
+	for (auto& staged : staged_)
+	{
+		//同じキーが既にあれば検知方法だけ差し替える
+		if (staged.first == input_)
+		{
+			staged.second = selectedDetection;
+			return;
+		}
+	}
+	staged_.emplace_back(input_, selectedDetection);
+}
+
+template<typename InputType>
+void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
+(
+	MappedInput& mappedInput_,
+	typename MappedAction<InputType>::Inputs& staged_,
+	std::string const& idSuffix_
+)
+{
+	auto const label = CompositeLabel<InputType>(staged_);
+	
+	ImGuiInterface::TextColoredFormatable
+	(
+		ImGuiInterface::Color<ImGuiInterface::kYellow>(),
+		"Composite: %s",
+		label.c_str()
+	);
+
+	if (ImGuiInterface::Button(("Confirm##" + idSuffix_).c_str()))
+	{
+		mappedInput_.MapInput<InputType>(staged_, selectedActionName);
+		staged_.clear();
+	}
+	ImGuiInterface::SameLine();
+	if (ImGuiInterface::Button(("Clear##" + idSuffix_).c_str()))
+	{
+		staged_.clear();
+	}
+}
+
+template<typename InputType>
+void InputContext::FrontlineSystems::InputMappingManager::ShowMappedInputs
+(
+	MappedInput& mappedInput_,
+	std::string const& actionName_,
+	typename MappedAction<InputType>::ActionToInputsMap const& actionToInputs_,
+	std::string const& idPrefix_
+)
+{
+	//actionName_で検索してなかったらリターン
+	auto itr = actionToInputs_.find(actionName_);
+	if (itr == actionToInputs_.end()) return;
+	
+	//マッピングしたアクションの詳細を表示する。ここでUnMappingをできるように
+	for (auto const& inputs : itr->second)
+	{
+		auto const label = CompositeLabel<InputType>(inputs);
+		
+		ImGuiInterface::TextColored
+		(
+			ImGuiInterface::Color<ImGuiInterface::kYellow>(),
+			label.c_str()
+		);
+
+		ImGuiInterface::SameLine();
+				
+		std::string const buttonID = "UnMap##" + idPrefix_ + actionName_ + label;
+		
+		if (ImGuiInterface::Button(buttonID.c_str()))
+		{
+			mappedInput_.UnMapInput<InputType>(inputs, actionName_);
+			break;
+		}
+	}
+}
+
+void InputContext::FrontlineSystems::InputMappingManager::ClearStagedInputs()
+{
+	stagedKeyInputs.clear();
+	stagedPadInputs.clear();
 }
