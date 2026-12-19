@@ -4,7 +4,7 @@
 #include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
 
 //外部
-#include "../../../../LowerLayer/Core/Command/CommandContextDiplomats.h"
+#include "../../../../LowerLayer/Dx12/Command/CommandContextDiplomats.h"
 
 
 

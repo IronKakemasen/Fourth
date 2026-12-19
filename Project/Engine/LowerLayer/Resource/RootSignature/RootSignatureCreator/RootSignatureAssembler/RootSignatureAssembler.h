@@ -3,7 +3,7 @@
 #include "RootSignatureDesc.h"
 
 //外部
-#include "../../../../Core/Device/DeviceContextCmds.h"
+#include "../../../../Dx12/Device/DeviceContextCmds.h"
 class RootSignatureContext::Assembler
 {
 public:

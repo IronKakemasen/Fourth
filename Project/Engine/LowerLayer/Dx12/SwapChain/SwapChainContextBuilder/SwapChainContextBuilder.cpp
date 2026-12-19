@@ -21,9 +21,9 @@
 #include "../../DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLenderLicences.h"
 #include "../../DescriptorHeap/ViewCreator/ViewCreator.h"
 
-#include "../../Window/Diplomat/WindowContextDiplomat.h"
-#include "../../Window/Diplomat/ToolLender/WindowContextToolLender.h"
-#include "../../Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
+#include "../../../Platform/Window/Diplomat/WindowContextDiplomat.h"
+#include "../../../Platform/Window/Diplomat/ToolLender/WindowContextToolLender.h"
+#include "../../../Platform/Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
 
 namespace 
 {

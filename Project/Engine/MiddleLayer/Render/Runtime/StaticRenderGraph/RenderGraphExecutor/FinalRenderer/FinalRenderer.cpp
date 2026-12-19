@@ -3,10 +3,10 @@
 
 
 //外部
-#include "../../../../../../LowerLayer/Core/SwapChain/SwapChainContextDiplomats.h"
-#include "../../../../../../LowerLayer/Core/SwapChain/SwapChainBuffer/SwapChainBuffer.h"
+#include "../../../../../../LowerLayer/Dx12/SwapChain/SwapChainContextDiplomats.h"
+#include "../../../../../../LowerLayer/Dx12/SwapChain/SwapChainBuffer/SwapChainBuffer.h"
 						
-#include "../../../../../../LowerLayer/Core/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
+#include "../../../../../../LowerLayer/Dx12/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
 						
 						 
 #include "../../../../../../LowerLayer/Buffer/Runtime/BufferDispatcher/BufferDispatcher.h"

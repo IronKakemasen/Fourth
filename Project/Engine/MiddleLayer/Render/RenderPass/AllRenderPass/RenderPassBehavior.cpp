@@ -10,7 +10,7 @@
 #include "../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/ColorBuffer/ColorBuffer.h"
 #include "../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/DepthStencilBuffer/DepthStencilBuffer.h"
 
-#include "../../../../LowerLayer/Core/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
+#include "../../../../LowerLayer/Dx12/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
 
 #include "../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 

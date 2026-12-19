@@ -6,9 +6,9 @@
 #include "../../../../../../LowerLayer/Buffer/BufferContextDiplomats.h"
 #include "../../../../../../LowerLayer/Buffer/GlobalConstantBuffers/GlobalConstantBuffers.h"
 						 
-#include "../../../../../../LowerLayer/Core/DescriptorHeap/DescriptorHeapContextDiplomats.h"
+#include "../../../../../../LowerLayer/Dx12/DescriptorHeap/DescriptorHeapContextDiplomats.h"
 						 
-#include "../../../../../../LowerLayer/Core/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
+#include "../../../../../../LowerLayer/Dx12/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
 
 #include "../../../../../../../Assets/Shared/ConstantBuffers.h"
 

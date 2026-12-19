@@ -5,10 +5,10 @@
 #include "RootSignatureAssemblerTool/StaticSamplerDescCreator/StaticSamplerDescCreator.h"
 
 //外部
-#include "../../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../../../Core/Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
-#include "../../../../Core/Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
-#include "../../../../Core/Device/DeviceContextCmds.h"
+#include "../../../../Dx12/Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../../../Dx12/Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
+#include "../../../../Dx12/Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
+#include "../../../../Dx12/Device/DeviceContextCmds.h"
 
 namespace
 {

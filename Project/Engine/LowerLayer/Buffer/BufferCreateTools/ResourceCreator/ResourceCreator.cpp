@@ -2,10 +2,10 @@
 
 //外部
 #include "StringConverter/StringConverter.h"
-#include "../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../../Core/Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
-#include "../../../Core/Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
-#include "../../../Core/Device/DeviceContextCmds.h"
+#include "../../../Dx12/Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../../Dx12/Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
+#include "../../../Dx12/Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
+#include "../../../Dx12/Device/DeviceContextCmds.h"
 
 BufferContext::ResourceCreator::ResourceCreator(NexusFieldProof proof_, DeviceContextDiplomat& deviceContextDiplomat_)
 {
