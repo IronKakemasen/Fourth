@@ -81,10 +81,10 @@ void ImGuiVisualAI::ApplyModernStyle()
     // Title Bar
     // =========================
     c[ImGuiCol_TitleBg] =
-        ImVec4(0.075f, 0.095f, 0.175f, 1.00f);
+        ImVec4(0.025f, 0.095f, 0.15f, 1.00f);
 
     c[ImGuiCol_TitleBgActive] =
-        ImVec4(0.05f, 0.255f, 0.175f, 1.00f);
+        ImVec4(0.05f, 0.175f, 0.125f, 1.00f);
 
     c[ImGuiCol_TitleBgCollapsed] =
         ImVec4(0.045f, 0.060f, 0.085f, 1.00f);

@@ -6,7 +6,7 @@
 bool FrameButtons::Button(const char* id, int type, bool active)
 {
 
-#ifndef NDEBUG\
+#ifndef NDEBUG
 
     const float scale = 0.75f;
 
@@ -26,7 +26,7 @@ bool FrameButtons::Button(const char* id, int type, bool active)
     if (pressed)
         bg = IM_COL32(165, 165, 165, 255);
     else if (active)
-        bg = IM_COL32(100, 100, 100, 255);
+        bg = IM_COL32(85, 85, 85, 150);
     else if (hovered)
         bg = IM_COL32(205, 205, 205, 255);
     else

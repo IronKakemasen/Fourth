@@ -10,11 +10,11 @@
 
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
 
-#include "../../../LowerLayer/Platform/InputContext/InputContext.h"
+#include "../../../LowerLayer/Platform/Input/InputContext.h"
 
-#include "../../../LowerLayer/Platform/FrameContext/FrameContext.h"
+#include "../../../LowerLayer/Platform/Frame/FrameContext.h"
 
-#include "../../../LowerLayer/Platform/AudioContext/AudioContext.h"
+#include "../../../LowerLayer/Platform/Audio/AudioContext.h"
 
 //シーンで使用する、他コンテキスの機能で構成されるシステム群
 using SceneSystems = std::tuple

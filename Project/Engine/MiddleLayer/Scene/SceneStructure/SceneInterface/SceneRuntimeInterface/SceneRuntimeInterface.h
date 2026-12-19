@@ -7,12 +7,12 @@
 
 #include "../../../../GameObject/GameObjectContext.h"
 
-#include "../../../../../LowerLayer/Platform/InputContext/InputContext.h"
-#include "../../../../../LowerLayer/Platform/InputContext/Runtime/InputInterface/GamePad/PadButton.h"
+#include "../../../../../LowerLayer/Platform/Input/InputContext.h"
+#include "../../../../../LowerLayer/Platform/Input/Runtime/InputInterface/GamePad/PadButton.h"
 
-#include "../../../../../LowerLayer/Platform/FrameContext/FrameContext.h"
+#include "../../../../../LowerLayer/Platform/Frame/FrameContext.h"
 
-#include "../../../../../LowerLayer/Platform/AudioContext/AudioContext.h"
+#include "../../../../../LowerLayer/Platform/Audio/AudioContext.h"
 
 #include "../../../../../Math/Vector/Vector2.h"
 

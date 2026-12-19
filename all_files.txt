@@ -7683,6 +7683,10 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
 }
 void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
 {
+    ImGuiInterface::TextDisabled("File Name: ");
+    ImGuiInterface::SameLine();
+    ImGuiInterface::InputText("##File Name", consoleLogFileName);
+    ImGuiInterface::SameLine();
     //クリアボタン
     if (ImGuiInterface::Button("Clear"))
     {
@@ -7695,10 +7699,6 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
         Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + consoleLogFileName + " )");
         Logger::OutputConsoleLog(consoleLogFileName);
     }
-    ImGuiInterface::SameLine();
-    ImGuiInterface::TextDisabled("File Name: ");
-    ImGuiInterface::SameLine();
-    ImGuiInterface::InputText("##File Name", consoleLogFileName);
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
     //ログコンソールの描画
     ImGuiInterface::BeginChild("Log");
@@ -14548,7 +14548,9 @@ void InputContext::FrontlineSystems::InputMappingManager::ValidateSelectedAction
 void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInput& mappedInput_)
 {
 	//アクションの追加
-	ImGuiInterface::InputText("Action Name", newActionName);
+	ImGuiInterface::TextDisabled("Action Name: ");
+	ImGuiInterface::SameLine();
+	ImGuiInterface::InputText("##ActionName", newActionName);
 	ImGuiInterface::SameLine();
 	if (ImGuiInterface::Button("Add") && !newActionName.empty())
 	{
@@ -36054,4 +36056,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 711
-Effective Lines  : 26915
+Effective Lines  : 26917

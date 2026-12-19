@@ -5,11 +5,11 @@
 //外部
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
-#include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/Input/Runtime/FrontlineSystems/InputFrontlineSystems.h"
 
-#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/Frame/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
 
-#include "../../../../../LowerLayer/Platform/AudioContext/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/Audio/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
 
 namespace
 {
