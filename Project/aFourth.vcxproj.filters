@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContext.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="External\MeshOptimizer\allocator.cpp">
@@ -84,7 +84,7 @@
     <ClCompile Include="Engine\PreCompileHeader\PreCompileHeader.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\DeviceContext.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\DeviceContext.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Utility\StringConverter\StringConverter.cpp">
@@ -102,7 +102,7 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\GPUBufferBehavior.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\SwapChain\SwapChainContext.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\SwapChainContext.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\DebugSystem\PrimaryDebugger\DebugSystems\LeakChecker\LeakChecker.cpp">
@@ -117,7 +117,7 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\PrimaryDebugger\PrimaryDebugger.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\CreateResource\CommandCreateResource.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\CreateResource\CommandCreateResource.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferDescriptions\ConstantBufferDescription\ConstantBufferDescription.cpp">
@@ -126,31 +126,31 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferDescriptions\ColorBufferDescription\ColorBufferDescription.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\DeviceSetupper\DeviceContextSetupper.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\DeviceSetupper\DeviceContextSetupper.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\DeviceContextCommandBehavior.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\DeviceContextCommandBehavior.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\ColorBuffer\ColorBuffer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapContext.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapContext.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\DescriptorHeap\ViewCreator\ViewCreator.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\DescriptorHeap\ViewCreator\ViewCreator.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapCreator\DescriptorHeapCreator.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapCreator\DescriptorHeapCreator.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\CreateDescriptorHeap\CommandCreateDescriptorHeap.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\CreateDescriptorHeap\CommandCreateDescriptorHeap.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapPool\DescriptorHeapPool.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapPool\DescriptorHeapPool.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\CreateView\CommandCreateView.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\CreateView\CommandCreateView.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\ComputeBuffer\ComputeBuffer.cpp">
@@ -174,31 +174,31 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferDescriptions\BufferDescriptionBehavior.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\StructureSwapChain\CommandStructureSwapChain.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\StructureSwapChain\CommandStructureSwapChain.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\CommandContext.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\CommandContext.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\StructureCommandContext\CommandStructureCommandContext.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\StructureCommandContext\CommandStructureCommandContext.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\SwapChain\Runtime\Presenter\Presenter.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\Runtime\Presenter\Presenter.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Runtime\CommandController\CommandExecutor\CommandExecutor.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Runtime\CommandController\CommandExecutor\CommandExecutor.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\CreateFenceObject\CommandCreateFenceObject.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\CreateFenceObject\CommandCreateFenceObject.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Synchronizer\Synchronizer.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Synchronizer\Synchronizer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Runtime\RenderCmdWrapper\RenderCmdWrapper.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Runtime\RenderCmdWrapper\RenderCmdWrapper.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\ResourceUploader\ResourceUploader.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\ResourceUploader\ResourceUploader.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\UploadStructuredBuffer\UploadStructuredBuffer.cpp">
@@ -213,7 +213,7 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferCreateTools\BufferCollector\BufferCollector.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Runtime\CommandController\CommandController.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Runtime\CommandController\CommandController.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\BufferInterface.cpp">
@@ -243,13 +243,13 @@
     <ClCompile Include="Engine\LowerLayer\Resource\PSO\PSO_Creator\PSO_Assembler\ToolCreatePSO\CreateRasterizerDesc\CreateRasterizerDesc.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\CreatePSO\CommandCreatePSO.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\CreatePSO\CommandCreatePSO.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\PSO\PSO_Creator\PSO_Assembler\ToolCreatePSO\CreateSampleDesc\CreateSampleDesc.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\CreateRootSignature\CommandCreateRootSignature.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\CreateRootSignature\CommandCreateRootSignature.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\RootSignature\RootSignatureContext.cpp">
@@ -288,7 +288,7 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\StaticStructuredBuffer\StaticStructuredBuffer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\PrepareUpload\CommandPrepareUpload.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\PrepareUpload\CommandPrepareUpload.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\Model\CreateModelTools\ModelSlotAllocator\ModelSlotAllocator.cpp">
@@ -324,28 +324,28 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\Diplomat\ToolLender\BufferToolLender.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\DescriptorHeap\Diplomat\ToolLender\DescriptorHeapToolLender.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\DescriptorHeap\Diplomat\ToolLender\DescriptorHeapToolLender.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Diplomat\CmdProvider\CommandContextCmdProvider.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Diplomat\CmdProvider\CommandContextCmdProvider.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Diplomat\CommandContextDiplomat.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Diplomat\CommandContextDiplomat.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Diplomat\ToolLender\CommandContextToolLender.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Diplomat\ToolLender\CommandContextToolLender.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\DescriptorHeap\Diplomat\DescriptorHeapContextDiplomat.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\DescriptorHeap\Diplomat\DescriptorHeapContextDiplomat.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Diplomat\DeviceContextDiplomat.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Diplomat\DeviceContextDiplomat.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Diplomat\CommandExecutor\DeviceContextCommandExecutor.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Diplomat\CommandExecutor\DeviceContextCommandExecutor.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Diplomat\CommandProvider\DeviceContextCommandProvider.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Diplomat\CommandProvider\DeviceContextCommandProvider.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Buffer\Diplomat\BufferContextDiplomat.cpp">
@@ -360,7 +360,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Model\CreateModelTools\ModelDataCreator\MeshDataBufferUploader\MeshDataBufferUploader.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\DeviceSetupper\EngineRequirementsChecker\EngineRequirementsChecker.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\DeviceSetupper\EngineRequirementsChecker\EngineRequirementsChecker.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\Model\CreateModelTools\ModelDataLoader\MeshParser\MeshParser.cpp">
@@ -384,7 +384,7 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\Diplomat\ExecutionAgent\BufferContextExecutionAgent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\Diplomat\ExecutionAgent\CommandContextExecutionAgent.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\Diplomat\ExecutionAgent\CommandContextExecutionAgent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferCreateTools\BufferUploader\BufferUploaderTools\IntermediateResourceCreator\IntermediateResourceCreator.cpp">
@@ -564,7 +564,7 @@
     <ClCompile Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferDescriptions\Texture2DBufferDescription\Texture2DBufferDescription.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapPoolContainer\DescriptorHeapPoolContainer.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapPoolContainer\DescriptorHeapPoolContainer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\Texture\TextureBufferCreator\TextureDataLoader\TextureDataLoader.cpp">
@@ -579,19 +579,19 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Texture\TextureBufferCreator\TextureBufferAssembler\TextureBufferAssembler.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Window\WindowContextBuilder\WindowContextBuilder.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContextBuilder\WindowContextBuilder.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Window\Diplomat\WindowContextDiplomat.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\Window\Diplomat\WindowContextDiplomat.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Window\Diplomat\ToolLender\WindowContextToolLender.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\Window\Diplomat\ToolLender\WindowContextToolLender.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Window\Diplomat\ExecutionAgent\WindowContextExecutionAgent.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\Window\Diplomat\ExecutionAgent\WindowContextExecutionAgent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Window\Runtime\WindowProcedure\WindowProcedure.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\Window\Runtime\WindowProcedure\WindowProcedure.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\Texture\TextureBufferCreator\GlobalConstantBufferPackager\GlobalConstantBufferPackager.cpp">
@@ -636,19 +636,19 @@
     <ClCompile Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\FinalRenderer\FinalRenderer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\SwapChain\SwapChainContextBuilder\SwapChainContextBuilder.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\SwapChainContextBuilder\SwapChainContextBuilder.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\SwapChain\SwapChainBuffer\SwapChainBuffer.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\SwapChainBuffer\SwapChainBuffer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\SwapChain\Diplomat\SwapChainContextDiplomat.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\SwapChainContextDiplomat.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\SwapChain\Diplomat\ToolLender\SwapChainContextToolLender.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ToolLender\SwapChainContextToolLender.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\SwapChain\Diplomat\ExecutionAgent\SwapChainExecutionAgent.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ExecutionAgent\SwapChainExecutionAgent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Resource\Camera\CameraContext.cpp">
@@ -693,7 +693,7 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\DebugContext.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Command\CommandContextBuilder\CommandContextBuilder.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Command\CommandContextBuilder\CommandContextBuilder.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContext.cpp">
@@ -849,7 +849,7 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Diplomat\ExecutionAgent\DebugExecutionAgent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Core\Device\Commands\InitImGui\InitImGui.cpp">
+    <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\InitImGui\InitImGui.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.cpp">
@@ -1046,7 +1046,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\WindowContext.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\WindowContext.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="External\MeshOptimizer\meshoptimizer.h">
@@ -1103,7 +1103,7 @@
     <ClInclude Include="External\d3dx12\d3dx12_state_object.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\DeviceContext.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\DeviceContext.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Utility\StringConverter\StringConverter.h">
@@ -1115,7 +1115,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\ErrorMessageOutput\ErrorMessageOutput.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\SwapChainContext.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\SwapChainContext.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferCreateTools\ResourceCreator\ResourceCreator.h">
@@ -1136,7 +1136,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\PrimaryDebugger\PrimaryDebugger.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\WindowContextBuilder\DumpExporter.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\WindowContextBuilder\DumpExporter.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferDescriptions\BufferDescriptionBehavior.h">
@@ -1148,34 +1148,34 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferDescriptions\ColorBufferDescription\ColorBufferDescription.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\DeviceSetupper\DeviceContextSetupper.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\DeviceSetupper\DeviceContextSetupper.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\CreateResource\CommandCreateResource.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\CreateResource\CommandCreateResource.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\DeviceContextCommandBehavior.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\DeviceContextCommandBehavior.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\ColorBuffer\ColorBuffer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapContext.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapContext.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\ViewCreator\ViewCreator.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\ViewCreator\ViewCreator.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapCreator\DescriptorHeapCreator.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapCreator\DescriptorHeapCreator.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\CreateDescriptorHeap\CommandCreateDescriptorHeap.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\CreateDescriptorHeap\CommandCreateDescriptorHeap.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapPool\DescriptorHeapPool.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapPool\DescriptorHeapPool.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\CreateView\CommandCreateView.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\CreateView\CommandCreateView.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\ComputeBuffer\ComputeBuffer.h">
@@ -1196,34 +1196,34 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferCreateTools\BufferAssembler\BufferAssembler.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\StructureSwapChain\CommandStructureSwapChain.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\StructureSwapChain\CommandStructureSwapChain.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\CommandContext.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\CommandContext.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\StructureCommandContext\CommandStructureCommandContext.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\StructureCommandContext\CommandStructureCommandContext.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\Runtime\Presenter\Presenter.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\Runtime\Presenter\Presenter.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\ResourceBarrier.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Runtime\CommandController\CommandExecutor\CommandExecutor.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Runtime\CommandController\CommandExecutor\CommandExecutor.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\CreateFenceObject\CommandCreateFenceObject.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\CreateFenceObject\CommandCreateFenceObject.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Synchronizer\Synchronizer.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Synchronizer\Synchronizer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Runtime\RenderCmdWrapper\RenderCmdWrapper.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Runtime\RenderCmdWrapper\RenderCmdWrapper.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\ResourceUploader\ResourceUploader.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\ResourceUploader\ResourceUploader.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\UploadStructuredBuffer\UploadStructuredBuffer.h">
@@ -1238,7 +1238,7 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferCreateTools\BufferCollector\BufferCollector.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Runtime\CommandController\CommandController.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Runtime\CommandController\CommandController.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\BufferInterface.h">
@@ -1271,13 +1271,13 @@
     <ClInclude Include="Engine\LowerLayer\Resource\PSO\PSO_Creator\PipelineStateDesc.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\CreatePSO\CommandCreatePSO.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\CreatePSO\CommandCreatePSO.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\PSO\PSO_Creator\PSO_Assembler\ToolCreatePSO\CreateSampleDesc\CreateSampleDesc.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\CreateRootSignature\CommandCreateRootSignature.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\CreateRootSignature\CommandCreateRootSignature.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\RootSignature\RootSignatureContext.h">
@@ -1340,7 +1340,7 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\GPUBuffer\StaticStructuredBuffer\StaticStructuredBuffer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\PrepareUpload\CommandPrepareUpload.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\PrepareUpload\CommandPrepareUpload.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Model\CreateModelTools\ModelSlotAllocator\ModelSlotAllocator.h">
@@ -1376,10 +1376,10 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\Diplomat\ToolLender\BufferToolLender.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\Diplomat\ToolLender\DescriptorHeapToolLender.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\Diplomat\ToolLender\DescriptorHeapToolLender.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Diplomat\CmdProvider\CommandContextCmdProvider.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Diplomat\CmdProvider\CommandContextCmdProvider.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\AllBuffersInclude.h">
@@ -1394,22 +1394,22 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\AllBufferDescsIFwd.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Diplomat\CommandContextDiplomat.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Diplomat\CommandContextDiplomat.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Diplomat\ToolLender\CommandContextToolLender.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Diplomat\ToolLender\CommandContextToolLender.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\Diplomat\DescriptorHeapContextDiplomat.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\Diplomat\DescriptorHeapContextDiplomat.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Diplomat\DeviceContextDiplomat.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Diplomat\DeviceContextDiplomat.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Diplomat\CommandExecutor\DeviceContextCommandExecutor.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Diplomat\CommandExecutor\DeviceContextCommandExecutor.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Diplomat\CommandProvider\DeviceContextCommandProvider.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Diplomat\CommandProvider\DeviceContextCommandProvider.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\Diplomat\BufferContextDiplomat.h">
@@ -1424,7 +1424,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Model\CreateModelTools\ModelDataCreator\MeshDataBufferUploader\MeshDataBufferUploader.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\DeviceSetupper\EngineRequirementsChecker\EngineRequirementsChecker.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\DeviceSetupper\EngineRequirementsChecker\EngineRequirementsChecker.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Model\CreateModelTools\ModelDataLoader\MeshParser\MeshParser.h">
@@ -1448,7 +1448,7 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\Diplomat\ExecutionAgent\BufferContextExecutionAgent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Diplomat\ExecutionAgent\CommandContextExecutionAgent.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Diplomat\ExecutionAgent\CommandContextExecutionAgent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferCreateTools\BufferUploader\BufferUploaderTools\IntermediateResourceCreator\IntermediateResourceCreator.h">
@@ -1577,10 +1577,10 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Model\Diplomat\CmdProvider\ModelContextCmdProvider.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Diplomat\CmdProvider\CommandContextCmdProviderLicences.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Diplomat\CmdProvider\CommandContextCmdProviderLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\CommandContextCmds.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\CommandContextCmds.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Model\ModelContextCmds.h">
@@ -1721,16 +1721,16 @@
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferDescriptions\Texture2DBufferDescription\Texture2DBufferDescription.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\DeviceContextCmds.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\DeviceContextCmds.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Diplomat\CommandProvider\DeviceContextCmdLicences.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Diplomat\CommandProvider\DeviceContextCmdLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapPoolContainer\DescriptorHeapPoolContainer.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapPoolContainer\DescriptorHeapPoolContainer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\Diplomat\ToolLender\CmdContextToolLenderLicences.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\Diplomat\ToolLender\CmdContextToolLenderLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Texture\TextureBufferCreator\TextureDataLoader\TextureDataLoader.h">
@@ -1754,25 +1754,25 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Texture\TextureBufferCreator\TextureBufferAssembler\TextureBufferAssembler.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\AllDeviceContextCmds.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\AllDeviceContextCmds.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\WindowContextBuilder\WindowContextBuilder.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\WindowContextBuilder\WindowContextBuilder.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\Diplomat\WindowContextDiplomat.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\Diplomat\WindowContextDiplomat.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\Diplomat\ToolLender\WindowContextToolLender.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\Diplomat\ToolLender\WindowContextToolLender.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\Diplomat\ToolLender\WindowContextToolLenderLicences.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\Diplomat\ToolLender\WindowContextToolLenderLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\Diplomat\ExecutionAgent\WindowContextExecutionAgent.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\Diplomat\ExecutionAgent\WindowContextExecutionAgent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Window\Runtime\WindowProcedure\WindowProcedure.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Window\Runtime\WindowProcedure\WindowProcedure.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Texture\TextureBufferCreator\GlobalConstantBufferPackager\GlobalConstantBufferPackager.h">
@@ -1838,13 +1838,13 @@
     <ClInclude Include="Engine\LowerLayer\Resource\PSO\PSO_ContextDiplomats.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\Diplomat\ToolLender\DescriptorHeapToolLenderLicences.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\Diplomat\ToolLender\DescriptorHeapToolLenderLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\DescriptorHeap\DescriptorHeapContextDiplomats.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\DescriptorHeap\DescriptorHeapContextDiplomats.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\CommandContextDiplomats.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\CommandContextDiplomats.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Buffer\BufferDefinition\BufferTraits.h">
@@ -1853,25 +1853,25 @@
     <ClInclude Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\FinalRenderer\FinalRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\SwapChainContextBuilder\SwapChainContextBuilder.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\SwapChainContextBuilder\SwapChainContextBuilder.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\SwapChainBuffer\SwapChainBuffer.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\SwapChainBuffer\SwapChainBuffer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\Diplomat\SwapChainContextDiplomat.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\SwapChainContextDiplomat.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\Diplomat\ToolLender\SwapChainContextToolLender.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ToolLender\SwapChainContextToolLender.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\Diplomat\ToolLender\SwapChainContextToolLenderLicences.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ToolLender\SwapChainContextToolLenderLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\Diplomat\ExecutionAgent\SwapChainExecutionAgent.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ExecutionAgent\SwapChainExecutionAgent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\SwapChain\SwapChainContextDiplomats.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\SwapChainContextDiplomats.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Assets\Shared\StructuredBufferCameraData.h">
@@ -1928,7 +1928,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\DebugContext.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Command\CommandContextBuilder\CommandContextBuilder.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Command\CommandContextBuilder\CommandContextBuilder.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContext.h">
@@ -2153,10 +2153,10 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Diplomat\ExecutionAgent\DebugExecutionAgent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Commands\InitImGui\InitImGui.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\InitImGui\InitImGui.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Core\Device\Diplomat\CommandExecutor\DeviceCmdExecutorLicences.h">
+    <ClInclude Include="Engine\LowerLayer\Dx12\Device\Diplomat\CommandExecutor\DeviceCmdExecutorLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiWndProcHandler.h">

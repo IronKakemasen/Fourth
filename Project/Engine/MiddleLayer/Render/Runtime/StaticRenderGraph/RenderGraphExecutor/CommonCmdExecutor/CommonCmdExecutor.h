@@ -1,6 +1,6 @@
 #pragma once
 #include "../../StaticRenderGraph.h"
-#include "../../../../../../LowerLayer/Core/Command/CommandContext.h"
+#include "../../../../../../LowerLayer/Dx12/Command/CommandContext.h"
 
 class RenderContext::StaticRenderGraph::CommonCmdExecutor
 {

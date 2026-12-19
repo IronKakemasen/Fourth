@@ -1,6 +1,6 @@
 #pragma once
 #include "../DescriptorHeapPoolContainer/DescriptorHeapPoolContainer.h"
-#include "../../../Core/Device/DeviceContextCmds.h"
+#include "../../../Dx12/Device/DeviceContextCmds.h"
 
 class GPUBufferBehavior;
 

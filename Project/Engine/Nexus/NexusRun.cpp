@@ -1,13 +1,13 @@
 #include "Nexus.h"
 
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Core/DescriptorHeap/DescriptorHeapContext.h"
+#include "../LowerLayer/Dx12/DescriptorHeap/DescriptorHeapContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Core/SwapChain/Diplomat/SwapChainContextDiplomat.h"
-#include "../LowerLayer/Core/SwapChain/Diplomat/ExecutionAgent/SwapChainExecutionAgent.h"
+#include "../LowerLayer/Dx12/SwapChain/Diplomat/SwapChainContextDiplomat.h"
+#include "../LowerLayer/Dx12/SwapChain/Diplomat/ExecutionAgent/SwapChainExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Core/Command/Diplomat/CommandContextDiplomat.h"
-#include "../LowerLayer/Core/Command/Diplomat/ExecutionAgent/CommandContextExecutionAgent.h"
+#include "../LowerLayer/Dx12/Command/Diplomat/CommandContextDiplomat.h"
+#include "../LowerLayer/Dx12/Command/Diplomat/ExecutionAgent/CommandContextExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Scene/Diplomat/SceneContextDiplomat.h"
 #include "../MiddleLayer/Scene/Diplomat/ExecutionAgent/SceneExecutionAgent.h"

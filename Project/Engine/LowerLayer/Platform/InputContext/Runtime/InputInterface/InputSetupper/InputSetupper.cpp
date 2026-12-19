@@ -7,9 +7,9 @@
 #include <dinput.h>
 #pragma comment(lib,"dinput8.lib")
 
-#include "../../../../../Core/Window/Diplomat/WindowContextDiplomat.h"
-#include "../../../../../Core/Window/Diplomat/ToolLender/WindowContextToolLender.h"
-#include "../../../../../Core/Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
+#include "../../../../Window/Diplomat/WindowContextDiplomat.h"
+#include "../../../../Window/Diplomat/ToolLender/WindowContextToolLender.h"
+#include "../../../../Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
 
 
 namespace

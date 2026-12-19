@@ -2,11 +2,11 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/DebugSystem/DebugContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Core/Device/DeviceContext.h"
-#include "../LowerLayer/Core/DescriptorHeap/DescriptorHeapContext.h"
-#include "../LowerLayer/Core/Window/WindowContext.h"
-#include "../LowerLayer/Core/SwapChain/SwapChainContext.h"
-#include "../LowerLayer/Core/Command/CommandContext.h"
+#include "../LowerLayer/Dx12/Device/DeviceContext.h"
+#include "../LowerLayer/Dx12/DescriptorHeap/DescriptorHeapContext.h"
+#include "../LowerLayer/Platform/Window/WindowContext.h"
+#include "../LowerLayer/Dx12/SwapChain/SwapChainContext.h"
+#include "../LowerLayer/Dx12/Command/CommandContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Resource/Shader/ShaderContext.h"
 #include "../LowerLayer/Resource/PSO/PSO_Context.h"

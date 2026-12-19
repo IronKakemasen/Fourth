@@ -4,7 +4,7 @@
 
 
 //外部
-#include "../../../../Core/Device/DeviceContextCmds.h"
+#include "../../../../Dx12/Device/DeviceContextCmds.h"
 
 class PSO_Context::Assembler
 {

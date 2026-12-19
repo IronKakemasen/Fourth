@@ -10,7 +10,7 @@
 
 
 //外部
-#include "../../../Core/Command/CommandContextDiplomats.h"
+#include "../../../Dx12/Command/CommandContextDiplomats.h"
 
 
 

@@ -2,8 +2,8 @@
 #include "../../BufferContext.h"
 
 //外部
-#include "../../../Core/Command/CommandContextCmds.h"
-#include "../../../Core/Device/DeviceContextCmds.h"
+#include "../../../Dx12/Command/CommandContextCmds.h"
+#include "../../../Dx12/Device/DeviceContextCmds.h"
 #include "../../../../../External/DirectXTex/DirectXTex.h"
 
 class GPUBufferBehavior;

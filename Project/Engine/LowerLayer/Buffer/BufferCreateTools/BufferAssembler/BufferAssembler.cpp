@@ -9,7 +9,7 @@
 
 
 //外部
-#include "../../../Core/DescriptorHeap/DescriptorHeapContextDiplomats.h"
+#include "../../../Dx12/DescriptorHeap/DescriptorHeapContextDiplomats.h"
 
 namespace
 {

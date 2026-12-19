@@ -7,15 +7,15 @@
 #include "BufferUploaderTools/BufferAndResourcePicker/BufferAndResourcePicker.h"
 
 //外部
-#include "../../../Core/Command/Diplomat/CommandContextDiplomat.h"
-#include "../../../Core/Command/Diplomat/CmdProvider/CommandContextCmdProvider.h"
-#include "../../../Core/Command/Diplomat/CmdProvider/CommandContextCmdProviderLicences.h"
+#include "../../../Dx12/Command/Diplomat/CommandContextDiplomat.h"
+#include "../../../Dx12/Command/Diplomat/CmdProvider/CommandContextCmdProvider.h"
+#include "../../../Dx12/Command/Diplomat/CmdProvider/CommandContextCmdProviderLicences.h"
 
 //外部
-#include "../../../Core/Device/DeviceContextCmds.h"
-#include "../../../Core/Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../../Core/Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
-#include "../../../Core/Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
+#include "../../../Dx12/Device/DeviceContextCmds.h"
+#include "../../../Dx12/Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../../Dx12/Device/Diplomat/CommandProvider/DeviceContextCmdLicences.h"
+#include "../../../Dx12/Device/Diplomat/CommandProvider/DeviceContextCommandProvider.h"
 
 
 namespace
