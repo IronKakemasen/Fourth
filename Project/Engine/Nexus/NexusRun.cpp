@@ -20,14 +20,14 @@
 #include "../LowerLayer/DebugSystem/Diplomat/DebugContextDiplomat.h"
 #include "../LowerLayer/DebugSystem/Diplomat/ExecutionAgent/DebugExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
-#include "../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
+#include "../LowerLayer/Platform/Input/Diplomat/InputContextDiplomat.h"
+#include "../LowerLayer/Platform/Input/Diplomat/ExecutionAgent/InputExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
-#include "../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+#include "../LowerLayer/Platform/Frame/Diplomat/FrameContextDiplomat.h"
+#include "../LowerLayer/Platform/Frame/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/AudioContext/Diplomat/AudioContextDiplomat.h"
-#include "../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
+#include "../LowerLayer/Platform/Audio/Diplomat/AudioContextDiplomat.h"
+#include "../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 
 
 

@@ -143,7 +143,7 @@ namespace Material
 
     private:
 
-        Vector4<float> gridColor = { 0.175f, 0.25f, 0.4f, 1.0f };
+        Vector4<float> gridColor = { 0.1f, 0.175f, 0.3f, 1.0f };
         Vector4<float> backgroundColor = { 0.05f, 0.05f, 0.05f, 1.0f };
 
     public:

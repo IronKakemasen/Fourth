@@ -182,8 +182,8 @@ float4 main(PSInput input) : SV_Target
         abs(p.x)
     );
 
-    float3 xAxisColor = float3(0.50, 0.00, 0.10);
-    float3 zAxisColor = float3(0.0, 0.50, 0.38);
+    float3 xAxisColor = float3(0.30, 0.00, 0.10);
+    float3 zAxisColor = float3(0.0, 0.30, 0.2);
     
     axisX *= distanceFade;
     axisZ *= distanceFade;

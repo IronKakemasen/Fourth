@@ -10,7 +10,10 @@ class WindowContext::Builder
 
 	//以下ヘルパー
 private:
+
 	static CoreParts CreateCoreParts();
+
+	static constexpr COLORREF kTitleBarColor = RGB(55, 55, 55);
 
 };
 

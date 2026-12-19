@@ -2,6 +2,9 @@
 #include "WindowContextBuilder.h"
 #include "DumpExporter.h"
 #include "../Runtime/WindowProcedure/WindowProcedure.h"
+#include <dwmapi.h>
+#pragma comment(lib, "Dwmapi.lib")
+
 
 //外部
 #include "StringConverter/StringConverter.h"
@@ -48,7 +51,7 @@ WindowContext::CoreParts WindowContext::Builder::CreateCoreParts()
 	auto style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
 	AdjustWindowRect(&rc, style, FALSE);
 
-	// ウィンドウの作成
+	//ウィンドウの作成
 	coreParts.hWnd = CreateWindowEx
 	(
 		0,
@@ -66,6 +69,15 @@ WindowContext::CoreParts WindowContext::Builder::CreateCoreParts()
 	);
 
 	ErrorMessageOutput::Abort::DetectError((coreParts.hWnd != NULL), "m_hWndがぬるぽ", fileName);
+
+
+	DwmSetWindowAttribute
+	(
+		coreParts.hWnd,
+		DWMWA_CAPTION_COLOR,
+		&kTitleBarColor,
+		sizeof(kTitleBarColor)
+	);
 
 	return coreParts;
 }
