@@ -138,7 +138,7 @@ private:
 
 			//シーンの数を記録
 			miyajison->WriteData<int>("ProjectConfig", { "numScene" }, (int)sizeof...(SceneTypes));
-			miyajison->Save();
+			miyajison->SaveAll();
 
 		}
 

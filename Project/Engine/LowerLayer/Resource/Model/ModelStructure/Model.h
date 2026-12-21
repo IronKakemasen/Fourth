@@ -9,7 +9,7 @@
 class ModelContext;
 class RenderContext;
 //モデルの操作はこのクラスが担う
-class ModelManuplater;
+class ModelManiplater;
 class SceneInitInterface;
 
 class Model
@@ -59,7 +59,7 @@ private:
 	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
 	friend class ModelContext;
 	friend class RenderContext;
-	friend class ModelManuplater;
+	friend class ModelManiplater;
 	friend class SceneInitInterface;
 
 	//上位レイヤーでモデルのパラメーターを弄るときに

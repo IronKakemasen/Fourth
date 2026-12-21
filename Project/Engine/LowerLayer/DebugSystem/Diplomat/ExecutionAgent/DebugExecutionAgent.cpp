@@ -76,3 +76,9 @@ bool DebugContext::ExecutionAgent::ConsumeResetRequest(RelatedMiniWindowProof pr
 	return imGuiDebugger->RefMiniWindow(AgentKey{}).ConsumeResetRequest();
 }
 
+void DebugContext::ExecutionAgent::Finalize(NexusFieldProof proof_)
+{
+	debugContext.Finalize(proof_, AgentKey{});
+}
+
+

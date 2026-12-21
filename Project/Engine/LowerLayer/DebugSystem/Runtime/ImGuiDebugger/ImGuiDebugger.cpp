@@ -27,6 +27,7 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	DescriptorHeapContextDiplomat& descriptorHeapContextDip_
 ) 
 {
+
 #ifndef NDEBUG
 
 	SetUpper::InitializeImGui
@@ -52,13 +53,22 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	miniWindow = std::make_unique<MiniWindow>(proof_);
 	Logger::Log("Instantiate: miniWindow", fileName);
 
-	
-
 #endif // !NDEBUG
 
 }
 
-DebugContext::ImGuiDebugger::~ImGuiDebugger() {}
+DebugContext::ImGuiDebugger::~ImGuiDebugger() 
+{
+
+#ifndef NDEBUG
+
+	ImGui_ImplDX12_Shutdown();
+	ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
+
+#endif // !NDEBUG
+
+}
 
 void DebugContext::ImGuiDebugger::BeginNewFrame
 (

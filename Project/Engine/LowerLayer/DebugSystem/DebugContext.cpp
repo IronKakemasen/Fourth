@@ -69,3 +69,10 @@ DebugContext::~DebugContext()
 {
 
 }
+
+void DebugContext::Finalize(NexusFieldProof proof_, AgentKey key_)
+{
+	imGuiDebugger.reset();
+	Logger::Log("Delete ImGuiDebugger", fileName);
+}
+

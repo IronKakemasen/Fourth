@@ -49,7 +49,7 @@ public:
 	//2段階目初期化
 	void SecondaryInit(aFourthProof proof_);
 
-	//エンジンインターフェースがシーンのインスタンス化メソッドを定義するために必要
+	//エンジンインターフェースがシーンのインスタンス化のために必要
 	template<typename ContextType>
 	auto& AccessContext(aFourthProof const& proof_)
 	{

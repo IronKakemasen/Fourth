@@ -211,9 +211,15 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 		std::make_unique<SceneDebugInterface>();
 	Logger::Log("Instantiate: SceneDebugInterface", fileName);
 
-
 	//全描画対象のマテリアルバッチング用データのアドレスを渡す
 	output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
+
+#ifndef NDEBUG
+
+	frameSystems->ToggleStatus<FrameContext::FrontlineSystems::Status::kPause>();
+
+#endif // !NDEBUG
+
 }
 
 void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
@@ -226,6 +232,9 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 void SceneBehavior::CreatePresetCamera()
 {
 
+//リリース以外はデバッグカメラを生成しておく
+#ifndef NDEBUG
+
 	CameraDesc desc;
 	desc.pos = { 0,5,-3 };
 	desc.lookDir = { 0.0f,-0.75f,1.0f };
@@ -234,12 +243,7 @@ void SceneBehavior::CreatePresetCamera()
 	//Mainソケットに接続しておく
 	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
 
-	//リリース以外はデバッグカメラを生成しておく
-#ifndef NDEBUG
-
-
 #endif // !NDEBUG
-
 }
 
 void SceneBehavior::ResetAllTransformFrameFlags()

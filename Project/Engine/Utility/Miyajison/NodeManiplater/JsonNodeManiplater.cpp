@@ -1,0 +1,42 @@
+#include "PreCompileHeader.h"
+#include "JsonNodeManiplater.h"
+
+
+nlohmann::json* JsonNodeManiplater::EnsureObjectChild(nlohmann::json& parent_, std::string const& key_)
+{
+    auto it = parent_.find(key_);
+
+    //存在しない、またはnull(過去に読み取りで挿入されてしまったもの)なら、空のオブジェクトにする
+    if (it == parent_.end() || it->is_null())
+    {
+        return &(parent_[key_] = nlohmann::json::object());
+    }
+
+    //オブジェクトではない値は、消さずに諦める
+    return it->is_object() ? &(*it) : nullptr;
+}
+
+nlohmann::json const* JsonNodeManiplater::FindNode
+(
+    nlohmann::json const& root_,
+    std::vector<std::string> const& nest_
+)
+{
+    nlohmann::json const* current = &root_;
+
+    for (auto const& key : nest_)
+    {
+        //オブジェクトでなければリターン
+        if (!current->is_object()) return nullptr;
+
+        auto it = current->find(key);
+        if (it == current->end()) return nullptr;
+
+        current = &(*it);
+    }
+
+    return current;
+}
+
+
+

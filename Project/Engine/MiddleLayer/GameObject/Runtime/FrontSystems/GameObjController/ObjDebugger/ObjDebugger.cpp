@@ -63,7 +63,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 
 	//次にアタッチしたシステム群
 	DebugAttachableSystem<Transform>(dstObj);
-	DebugAttachableSystem<ModelManuplater>(dstObj);
+	DebugAttachableSystem<ModelManiplater>(dstObj);
 
 #endif // !NDEBUG
 
@@ -105,12 +105,12 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugA
 }
 
 template<>
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_)
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManiplater>(GameObjectBehavior* obj_)
 {
-	auto* modelManuplater = obj_->GetSystemPtr<ModelManuplater>();
-	if (!modelManuplater) return;
+	auto* modelManiplater = obj_->GetSystemPtr<ModelManiplater>();
+	if (!modelManiplater) return;
 	
-	modelManuplater->Debug(ModelManuplater::GameObjectContextProof{});
+	modelManiplater->Debug(ModelManiplater::GameObjectContextProof{});
 
 }
 

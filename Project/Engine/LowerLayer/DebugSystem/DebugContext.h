@@ -36,7 +36,7 @@ public:
 	);
 
 	auto& RefDiplomat() { return *diplomat; }
-
+	void Finalize(NexusFieldProof proof_, AgentKey key_);
 private:
 
 	class PrimaryDebugger;
@@ -47,6 +47,7 @@ private:
 
 	//特例的に
 	ExecutionAgent* executionAgent = nullptr;
+
 };
 
 

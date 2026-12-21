@@ -99,8 +99,8 @@ namespace RenderStateComponent
 
         static std::string fillModeStringTable[(UINT)FillMode::kCount]
         {
-            "Solid",
-            "WireFrame"
+            "WireFrame",
+            "Solid"
         };
 
         return fillModeStringTable[(UINT)mode_];

@@ -92,6 +92,9 @@ public:
 	//リセットボタンを押したかどうか
 	bool ConsumeResetRequest(RelatedMiniWindowProof proof_);
 
+	//ImGuiDebuggerを削除する
+	void Finalize(NexusFieldProof proof_);
+
 private:
 
 	DebugContext& debugContext;

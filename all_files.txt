@@ -291,8 +291,8 @@ namespace RenderPassComponent
 #endif // _DEBUG
         static std::string stringTable[(UINT)DepthTest::kCount]
         {
-            "GreaterEqual",
-            "LessEqual"
+            "LessEqual",
+            "GreaterEqual"
         };
         return stringTable[(UINT)depthTest_];
     }
@@ -379,8 +379,8 @@ namespace RenderStateComponent
 #endif // _DEBUG
         static std::string fillModeStringTable[(UINT)FillMode::kCount]
         {
-            "Solid",
-            "WireFrame"
+            "WireFrame",
+            "Solid"
         };
         return fillModeStringTable[(UINT)mode_];
     }
@@ -5275,6 +5275,11 @@ void DebugContext::InstantiateImguiDebugger
 DebugContext::~DebugContext()
 {
 }
+void DebugContext::Finalize(NexusFieldProof proof_, AgentKey key_)
+{
+	imGuiDebugger.reset();
+	Logger::Log("Delete ImGuiDebugger", fileName);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\DebugContext.h ===
@@ -5308,6 +5313,7 @@ public:
 		DescriptorHeapContextDiplomat& descriptorHeapContextDip_
 	);
 	auto& RefDiplomat() { return *diplomat; }
+	void Finalize(NexusFieldProof proof_, AgentKey key_);
 private:
 	class PrimaryDebugger;
 	std::unique_ptr<ImGuiDebugger> imGuiDebugger;
@@ -5483,6 +5489,10 @@ bool DebugContext::ExecutionAgent::ConsumeResetRequest(RelatedMiniWindowProof pr
 {
 	return imGuiDebugger->RefMiniWindow(AgentKey{}).ConsumeResetRequest();
 }
+void DebugContext::ExecutionAgent::Finalize(NexusFieldProof proof_)
+{
+	debugContext.Finalize(proof_, AgentKey{});
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Diplomat\ExecutionAgent\DebugExecutionAgent.h ===
@@ -5561,6 +5571,8 @@ public:
 	bool ConsumeStepRequest(RelatedMiniWindowProof proof_);
 	//リセットボタンを押したかどうか
 	bool ConsumeResetRequest(RelatedMiniWindowProof proof_);
+	//ImGuiDebuggerを削除する
+	void Finalize(NexusFieldProof proof_);
 private:
 	DebugContext& debugContext;
 	ImGuiDebugger* imGuiDebugger = nullptr;
@@ -5998,7 +6010,14 @@ DebugContext::ImGuiDebugger::ImGuiDebugger
 	Logger::Log("Instantiate: miniWindow", fileName);
 #endif // !NDEBUG
 }
-DebugContext::ImGuiDebugger::~ImGuiDebugger() {}
+DebugContext::ImGuiDebugger::~ImGuiDebugger() 
+{
+#ifndef NDEBUG
+	ImGui_ImplDX12_Shutdown();
+	ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
+#endif // !NDEBUG
+}
 void DebugContext::ImGuiDebugger::BeginNewFrame
 (
 	NexusFieldProof proof_,
@@ -11677,7 +11696,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\AudioContext.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\AudioContext.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioContext.h"
@@ -11717,7 +11736,7 @@ AudioContext::~AudioContext()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\AudioContext.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\AudioContext.h ===
 ========================================
 #pragma once
 class Nexus;
@@ -11761,7 +11780,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundType.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\SoundType.h ===
 ========================================
 #pragma once
 namespace SoundType
@@ -11790,7 +11809,7 @@ namespace SoundType
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Diplomat\AudioContextDiplomat.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioContextDiplomat.h"
@@ -11808,7 +11827,7 @@ AudioContextDiplomat::~AudioContextDiplomat()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\AudioContextDiplomat.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Diplomat\AudioContextDiplomat.h ===
 ========================================
 #pragma once
 #include "../AudioContext.h"
@@ -11834,7 +11853,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioAgentLicences.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Diplomat\ExecutionAgent\AudioAgentLicences.h ===
 ========================================
 #pragma once
 #include "AudioExecutionAgent.h"
@@ -11847,7 +11866,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Diplomat\ExecutionAgent\AudioExecutionAgent.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioExecutionAgent.h"
@@ -11872,7 +11891,7 @@ AudioContext::FrontlineSystems* AudioContext::ExecutionAgent::DispatchFrontlineS
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Diplomat\ExecutionAgent\AudioExecutionAgent.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Diplomat\ExecutionAgent\AudioExecutionAgent.h ===
 ========================================
 #pragma once
 #include "../../AudioContext.h"
@@ -11892,7 +11911,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\FSDispatcher\AudioFSDispatcher.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioFSDispatcher.h"
@@ -11927,7 +11946,7 @@ AudioContext::FrontlineSystems* AudioContext::FSDispatcher::Dispatch(AgentKey ke
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\FSDispatcher\AudioFSDispatcher.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\FSDispatcher\AudioFSDispatcher.h ===
 ========================================
 #pragma once
 #include "../AudioContext.h"
@@ -11944,7 +11963,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\Audio.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "Audio.h"
@@ -12064,7 +12083,7 @@ void AudioContext::Audio::StopFinishedSoundEffects()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Audio.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\Audio.h ===
 ========================================
 #pragma once
 #include "../../AudioContext.h"
@@ -12111,7 +12130,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\Core\AudioCore.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioCore.h"
@@ -12194,7 +12213,7 @@ void AudioContext::Audio::Core::Init()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Core\AudioCore.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\Core\AudioCore.h ===
 ========================================
 #pragma once
 #include "../Audio.h"
@@ -12221,7 +12240,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\Playbacker\AudioPlaybacker.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioPlaybacker.h"
@@ -12416,7 +12435,7 @@ void AudioContext::Audio::Playbacker::CalcPlayingRate()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\Playbacker\AudioPlaybacker.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\Playbacker\AudioPlaybacker.h ===
 ========================================
 #pragma once
 #include "../VoiceCallback/VoiceCallback.h"
@@ -12464,7 +12483,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioInspectorWindow.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\AudioInspectorWindow.cpp ===
 ========================================
 #include "SoundDebugger.h"
 #include "../Playbacker/AudioPlaybacker.h"
@@ -12526,7 +12545,7 @@ void AudioContext::Audio::SoundDebugger::InspectorWindow::FindFocusedSound
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp ===
 ========================================
 #include "SoundDebugger.h"
 //外部
@@ -12727,7 +12746,7 @@ void AudioContext::Audio::SoundDebugger::WorkspaceWindow::RenderMusicNote
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\SoundDebugger.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SoundDebugger.h"
@@ -12773,7 +12792,7 @@ void AudioContext::Audio::SoundDebugger::CreateAllSoundPlaybackers
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\SoundDebugger\SoundDebugger.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\SoundDebugger.h ===
 ========================================
 #pragma once
 #include "../Audio.h"
@@ -12876,7 +12895,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\VoiceCallback\VoiceCallback.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "VoiceCallback.h"
@@ -12894,7 +12913,7 @@ void AudioContext::Audio::VoiceCallback::ResetFlag()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\Audio\VoiceCallback\VoiceCallback.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\Audio\VoiceCallback\VoiceCallback.h ===
 ========================================
 #pragma once
 #include "../Audio.h"
@@ -12917,7 +12936,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\FrontlineSystems\AudioFrontlineSystems.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "AudioFrontlineSystems.h"
@@ -12960,7 +12979,7 @@ void AudioContext::FrontlineSystems::ChangeVolumeBGM(float volume_)
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\Runtime\FrontlineSystems\AudioFrontlineSystems.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\Runtime\FrontlineSystems\AudioFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../../AudioContext.h"
@@ -12981,7 +13000,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\SoundDataCreator\SoundDataCreator.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SoundDataCreator.h"
@@ -13042,7 +13061,7 @@ SoundType::Tag AudioContext::SoundDataCreator::ParseSoundType(std::string const&
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundDataCreator\SoundDataCreator.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\SoundDataCreator\SoundDataCreator.h ===
 ========================================
 #pragma once
 #include "../AudioContext.h"
@@ -13061,7 +13080,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\SoundLibrary\SoundLibrary.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SoundLibrary.h"
@@ -13137,7 +13156,7 @@ template
 std::unordered_map<std::string, SoundDataAI> const& AudioContext::SoundLibrary::WatchMap<SoundType::Tag::kSE>()const;
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\AudioContext\SoundLibrary\SoundLibrary.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Audio\SoundLibrary\SoundLibrary.h ===
 ========================================
 #pragma once
 #include "../AudioContext.h"
@@ -13159,7 +13178,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FrameContext.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\FrameContext.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameContext.h"
@@ -13196,7 +13215,7 @@ FrameContext::~FrameContext()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FrameContext.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\FrameContext.h ===
 ========================================
 #pragma once
 class Nexus;
@@ -13235,7 +13254,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\FrameContextDiplomat.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Diplomat\FrameContextDiplomat.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameContextDiplomat.h"
@@ -13250,7 +13269,7 @@ FrameContextDiplomat::FrameContextDiplomat
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\FrameContextDiplomat.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Diplomat\FrameContextDiplomat.h ===
 ========================================
 #pragma once
 #include "../FrameContext.h"
@@ -13275,7 +13294,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Diplomat\ExecutionAgent\FrameExecutionAgent.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameExecutionAgent.h"
@@ -13300,7 +13319,7 @@ FrameContext::FrontlineSystems* FrameContext::ExecutionAgent::DispatchFrontlineS
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgent.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Diplomat\ExecutionAgent\FrameExecutionAgent.h ===
 ========================================
 #pragma once
 #include "../../FrameContext.h"
@@ -13324,7 +13343,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Diplomat\ExecutionAgent\FrameExecutionAgentLicences.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Diplomat\ExecutionAgent\FrameExecutionAgentLicences.h ===
 ========================================
 #pragma once
 #include "FrameExecutionAgent.h"
@@ -13337,7 +13356,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\FSDispatcher\FrameFSDispatcher.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameFSDispatcher.h"
@@ -13372,7 +13391,7 @@ FrameContext::FrontlineSystems* FrameContext::FSDispatcher::Dispatch(AgentKey ke
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\FSDispatcher\FrameFSDispatcher.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\FSDispatcher\FrameFSDispatcher.h ===
 ========================================
 #pragma once
 #include "../FrameContext.h"
@@ -13389,7 +13408,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrameController\FrameController.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrameController\FrameController.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameController.h"
@@ -13466,7 +13485,7 @@ int64_t FrameContext::FrameController::QueryCounter()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrameController\FrameController.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrameController\FrameController.h ===
 ========================================
 #pragma once
 #include "../../FrameContext.h"
@@ -13507,7 +13526,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameFrontlineSystems.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameFrontlineSystems.h"
@@ -13579,7 +13598,7 @@ template
 void FrameContext::FrontlineSystems::ToggleStatus<FrameContext::FrontlineSystems::Status::kResume>();
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameFrontlineSystems.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../../FrameContext.h"
@@ -13622,7 +13641,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameDebugger.h"
@@ -13645,7 +13664,7 @@ void FrameContext::FrontlineSystems::FrameDebugger::Update
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameDebugger.h ===
 ========================================
 #pragma once
 #include "../FrameFrontlineSystems.h"
@@ -13708,7 +13727,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp ===
 ========================================
 #include "FrameDebugger.h"
 #include "../FrameRateScaler/FrameRateScaler.h"
@@ -13748,7 +13767,7 @@ void FrameContext::FrontlineSystems::FrameDebugger::MiniWindow::ManuplateFPS
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp ===
 ========================================
 #include "FrameDebugger.h"
 #include "../../FrameController/FrameController.h"
@@ -13865,7 +13884,7 @@ void FrameContext::FrontlineSystems::FrameDebugger::WorkspaceWindow::FPSMonitor:
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FrameRateScaler.h"
@@ -13972,7 +13991,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::Reset()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\FrameContext\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.h ===
 ========================================
 #pragma once
 #include "../FrameFrontlineSystems.h"
@@ -14009,11 +14028,7 @@ private:
 	static constexpr float kStepDeltaTime = 1.0f / 60.0f;
 	//通常時のタイムスケール
 	float timeScale = 1.0f;
-#ifndef NDEBUG
-	Status status = Status::kPause;
-#else
 	Status status = Status::kResume;
-#endif // !NDEBUG
 	//コマ送りするかどうか
 	bool stepRequested = false;
 	//スケールかかったデルタタイム
@@ -14030,7 +14045,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
 <FrameContext::FrontlineSystems::Status::kResume>();
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContext.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\InputContext.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputContext.h"
@@ -14075,7 +14090,7 @@ InputContext::~InputContext()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\InputContext.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\InputContext.h ===
 ========================================
 #pragma once
 class Nexus;
@@ -14123,7 +14138,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Diplomat\InputContextDiplomat.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\InputContextDiplomat.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputContextDiplomat.h"
@@ -14138,7 +14153,7 @@ InputContextDiplomat::InputContextDiplomat
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Diplomat\InputContextDiplomat.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\InputContextDiplomat.h ===
 ========================================
 #pragma once
 #include "../InputContext.h"
@@ -14163,7 +14178,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputAgentLicences.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\ExecutionAgent\InputAgentLicences.h ===
 ========================================
 #pragma once
 #include "InputExecutionAgent.h"
@@ -14176,7 +14191,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputExecutionAgent.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\ExecutionAgent\InputExecutionAgent.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputExecutionAgent.h"
@@ -14202,7 +14217,7 @@ void InputContext::ExecutionAgent::RunInputInterface(NexusFieldProof proof_)
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Diplomat\ExecutionAgent\InputExecutionAgent.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\ExecutionAgent\InputExecutionAgent.h ===
 ========================================
 #pragma once
 #include "../../InputContext.h"
@@ -14226,7 +14241,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\FSDispatcher\InputFSDispatcher.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputFSDispatcher.h"
@@ -14265,7 +14280,7 @@ InputContext::FrontlineSystems* InputContext::FSDispatcher::Dispatch(AgentKey ke
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\FSDispatcher\InputFSDispatcher.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\FSDispatcher\InputFSDispatcher.h ===
 ========================================
 #pragma once
 #include "../InputContext.h"
@@ -14282,7 +14297,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputFrontlineSystems.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputFrontlineSystems.h"
@@ -14427,7 +14442,7 @@ template
 float InputContext::FrontlineSystems::PadTrigger<InputTag::Dir::kRight>(UINT padIndex_)const;
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputFrontlineSystems.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../../InputContext.h"
@@ -14480,7 +14495,7 @@ InputContext::MappedAction<InputTag::KeyType>::ActionToInputsMap const&
 InputContext::FrontlineSystems::WatchActionToInputsMap<InputTag::KeyType>()const;
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputMappingManager.h"
@@ -14818,7 +14833,7 @@ void InputContext::FrontlineSystems::InputMappingManager::ClearStagedInputs()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h ===
 ========================================
 #pragma once
 #include "../InputFrontlineSystems.h"
@@ -14888,7 +14903,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "MappedInput.h"
@@ -14949,7 +14964,7 @@ std::vector<std::string> const& InputContext::FrontlineSystems::MappedInput::Wat
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\FrontlineSystems\MappedInput\MappedInput.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.h ===
 ========================================
 #pragma once
 #include "../InputFrontlineSystems.h"
@@ -15010,7 +15025,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputDetection.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\InputDetection.h ===
 ========================================
 #pragma once
 namespace InputTag
@@ -15035,7 +15050,7 @@ namespace InputTag
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputInterface.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\InputInterface.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputInterface.h"
@@ -15146,7 +15161,7 @@ InputContext::InputInterface::GamePad const* InputContext::InputInterface::Acces
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputInterface.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\InputInterface.h ===
 ========================================
 #pragma once
 #include "../../InputContext.h"
@@ -15209,7 +15224,7 @@ template<>
 float InputContext::InputInterface::PadTrigger<InputTag::Dir::kLeft>(UINT padIndex_)const;
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\GamePad.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\GamePad\GamePad.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "GamePad.h"
@@ -15359,7 +15374,7 @@ template
 float const& InputContext::InputInterface::GamePad::GetTrigger<Dir::kRight>()const;
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\GamePad.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\GamePad\GamePad.h ===
 ========================================
 #pragma once
 #include "../InputInterface.h"
@@ -15421,7 +15436,7 @@ template<>
 bool InputContext::InputInterface::GamePad::DetectButton<InputTag::InputDetection::kRelease>(InputTag::PadButton button_)const;
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\GamePad\PadButton.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\GamePad\PadButton.h ===
 ========================================
 #pragma once
 namespace InputTag
@@ -15519,7 +15534,7 @@ namespace InputTag
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputSetupper\InputSetupper.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\InputSetupper\InputSetupper.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputSetupper.h"
@@ -15598,7 +15613,7 @@ std::unique_ptr<InputContext::InputInterface::KeyBoard> InputContext::InputInter
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\InputSetupper\InputSetupper.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\InputSetupper\InputSetupper.h ===
 ========================================
 #pragma once
 #include "../InputInterface.h"
@@ -15614,7 +15629,7 @@ class InputContext::InputInterface::Setupper
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\KeyBoard\KeyBoard.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\KeyBoard\KeyBoard.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "KeyBoard.h"
@@ -15696,7 +15711,7 @@ bool InputContext::InputInterface::KeyBoard::Detect<InputDetection::kRelease>(Ke
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\KeyBoard\KeyBoard.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\KeyBoard\KeyBoard.h ===
 ========================================
 #pragma once
 #include "../InputInterface.h"
@@ -15741,7 +15756,7 @@ template<>
 bool InputContext::InputInterface::KeyBoard::Detect<InputTag::InputDetection::kRelease>(InputTag::KeyType type_)const;
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\InputInterface\KeyBoard\KeyType.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\InputInterface\KeyBoard\KeyType.h ===
 ========================================
 #pragma once
 namespace InputTag
@@ -15890,7 +15905,7 @@ namespace InputTag
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\InputContext\Runtime\MappedAction\MappedAction.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\MappedAction\MappedAction.h ===
 ========================================
 #pragma once
 #include "../../InputContext.h"
@@ -16283,6 +16298,8 @@ LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception)
 #include "WindowContextBuilder.h"
 #include "DumpExporter.h"
 #include "../Runtime/WindowProcedure/WindowProcedure.h"
+#include <dwmapi.h>
+#pragma comment(lib, "Dwmapi.lib")
 //外部
 #include "StringConverter/StringConverter.h"
 namespace
@@ -16318,7 +16335,7 @@ WindowContext::CoreParts WindowContext::Builder::CreateCoreParts()
 	rc.bottom = static_cast<LONG>(coreParts.height);
 	auto style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
 	AdjustWindowRect(&rc, style, FALSE);
-	// ウィンドウの作成
+	//ウィンドウの作成
 	coreParts.hWnd = CreateWindowEx
 	(
 		0,
@@ -16335,6 +16352,13 @@ WindowContext::CoreParts WindowContext::Builder::CreateCoreParts()
 		nullptr
 	);
 	ErrorMessageOutput::Abort::DetectError((coreParts.hWnd != NULL), "m_hWndがぬるぽ", fileName);
+	DwmSetWindowAttribute
+	(
+		coreParts.hWnd,
+		DWMWA_CAPTION_COLOR,
+		&kTitleBarColor,
+		sizeof(kTitleBarColor)
+	);
 	return coreParts;
 }
 WindowContext::CoreParts WindowContext::Builder::Build(NexusFieldProof proof_)
@@ -16366,6 +16390,7 @@ class WindowContext::Builder
 	//以下ヘルパー
 private:
 	static CoreParts CreateCoreParts();
+	static constexpr COLORREF kTitleBarColor = RGB(40, 20, 5);
 };
 
 ========================================
@@ -17253,6 +17278,10 @@ public:
 #include "CameraLibrary/CameraLibrary.h"
 #include "CameraController/CameraController.h"
 #include "../CameraCreator/CameraCreator.h"
+namespace
+{
+	auto const fileName = "CameraFrontlineSystems.cpp";
+}
 CameraContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, CameraCreator& cameraCreator_)
 	:cameraCreator(cameraCreator_)
 {
@@ -17262,16 +17291,10 @@ CameraContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, Camera
 CameraContext::FrontlineSystems::~FrontlineSystems()
 {
 }
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_)
 {
 	cameraLibrary->Import(std::move(camera_), name_);
 }
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::UpdateCameraController
 (
 	SceneRuntimeInterface& runtimeInterface_,
@@ -17281,29 +17304,40 @@ std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Came
 {
 	return cameraController->RunSockedCamera(*cameraLibrary, runtimeInterface_, debugInterface_,debugContextDiplomat_);
 }
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////1////////////////////////////////////////////////////
 template<StructuredBufferCameraData::SocketTag socket>
 void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 {
-	auto* dstCamera = cameraLibrary->Export(name_);
-#ifdef _DEBUG
-	ErrorMessageOutput::Assert::DetectError
-	(
-		dstCamera,
-		name_ + "こんな名前のカメラは登録されていません",
-		"CameraFrontlineSystems.cpp"
-	);
-#endif // _DEBUG
+	StructuredBufferCameraData::CheckAvailable<socket>();
+	auto* dstCamera = PullCamera(name_);
 	cameraController->Connect<socket>(dstCamera);
 }
 void CameraContext::FrontlineSystems::ResetAllCamera(SceneRuntimeInterface& runtimeInterface_)
 {
 	cameraController->ResetAllCamera(*cameraLibrary, runtimeInterface_);
 }
+CameraBehavior* CameraContext::FrontlineSystems::PullCamera(std::string const& name_)
+{
+	auto* camera = cameraLibrary->Export(name_);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		camera,
+		"検索したカメラ: " + name_ + "が存在しません",
+		fileName
+	);
+	return camera;
+}
+template<StructuredBufferCameraData::SocketTag to>
+CameraBehavior* CameraContext::FrontlineSystems::AccessSocketedCamera()
+{
+	StructuredBufferCameraData::CheckAvailable<to>();
+	//指定ソケットになにも接続されていないケースがあるので、nullケースでは止めない
+	return cameraController->AccessCamera<to>();
+}
 template
-void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>(std::string const& name_);
+void CameraContext::FrontlineSystems::Connect<StructuredBufferCameraData::SocketTag::kMain>
+(std::string const& name_);
+template
+CameraBehavior* CameraContext::FrontlineSystems::AccessSocketedCamera<StructuredBufferCameraData::SocketTag::kMain>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\Runtime\CameraFrontlineSystems.h ===
@@ -17366,11 +17400,22 @@ public:
 	);
 	//全てのカメラのリセットを呼ぶ
 	void ResetAllCamera(SceneRuntimeInterface& runtimeInterface_);
+	//カメラの検索
+	CameraBehavior* PullCamera(std::string const& name_);
+	//ソケットに接続されているカメラをかえす
+	template<StructuredBufferCameraData::SocketTag dstSocket>
+	CameraBehavior* AccessCamera()
+	{
+		return AccessSocketedCamera<dstSocket>();
+	}
 private:
 	void ImportCamera(std::unique_ptr<CameraBehavior>&& camera_, std::string const& name_);
 	//明示的実体化必要
 	template<StructuredBufferCameraData::SocketTag to>
 	void Connect(std::string const& name_);
+	//これも
+	template<StructuredBufferCameraData::SocketTag to>
+	CameraBehavior* AccessSocketedCamera();
 	std::unique_ptr<CameraLibrary> cameraLibrary;
 	std::unique_ptr<CameraController> cameraController;
 	CameraCreator& cameraCreator;
@@ -17463,6 +17508,17 @@ public:
 	void Connect(CameraBehavior* dstCamera_)
 	{
 		socketedCameraMap[dstSocket] = dstCamera_;
+	}
+	//ソケットに接続されているカメラを返す(nullの可能性あり)
+	template<StructuredBufferCameraData::SocketTag dstSocket>
+	CameraBehavior* AccessCamera()
+	{
+		auto it = socketedCameraMap.find(dstSocket);
+		if (it != socketedCameraMap.end())
+		{
+			return (*it).second;
+		}
+		return nullptr;
 	}
 private:
 	//ソケットに接続されているカメラ(描画のために使用しているカメラ)の更新処理を呼ぶ
@@ -32767,15 +32823,15 @@ private:
 #include "../../../LowerLayer/Resource/Material/Diplomat/MaterialContextDiplomat.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialAgentLicences.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialExecutionAgent.h"
-#include "../../../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
-#include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
-#include "../../../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputAgentLicences.h"
-#include "../../../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
-#include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
-#include "../../../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgentLicences.h"
-#include "../../../LowerLayer/Platform/AudioContext/Diplomat/AudioContextDiplomat.h"
-#include "../../../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
-#include "../../../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioAgentLicences.h"
+#include "../../../LowerLayer/Platform/Input/Diplomat/InputContextDiplomat.h"
+#include "../../../LowerLayer/Platform/Input/Diplomat/ExecutionAgent/InputExecutionAgent.h"
+#include "../../../LowerLayer/Platform/Input/Diplomat/ExecutionAgent/InputAgentLicences.h"
+#include "../../../LowerLayer/Platform/Frame/Diplomat/FrameContextDiplomat.h"
+#include "../../../LowerLayer/Platform/Frame/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+#include "../../../LowerLayer/Platform/Frame/Diplomat/ExecutionAgent/FrameExecutionAgentLicences.h"
+#include "../../../LowerLayer/Platform/Audio/Diplomat/AudioContextDiplomat.h"
+#include "../../../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
+#include "../../../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioAgentLicences.h"
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {
 	return SceneConfigLoder::Load(sceneName_);
@@ -33033,9 +33089,9 @@ using SceneInterfacesUnique = std::tuple
 #include "../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
 #include "../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 #include "../../../LowerLayer/Resource/Material/Runtime/FrontSystems/MaterialFrontlineSystems.h"
-#include "../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
-#include "../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
-#include "../../../LowerLayer/Platform/AudioContext/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
+#include "../../../LowerLayer/Platform/Input/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+#include "../../../LowerLayer/Platform/Frame/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
+#include "../../../LowerLayer/Platform/Audio/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
 using namespace ProjectConfig::Render;
 namespace
 {
@@ -33193,6 +33249,9 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	Logger::Log("Instantiate: SceneDebugInterface", fileName);
 	//全描画対象のマテリアルバッチング用データのアドレスを渡す
 	output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
+#ifndef NDEBUG
+	frameSystems->ToggleStatus<FrameContext::FrontlineSystems::Status::kPause>();
+#endif // !NDEBUG
 }
 void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 {
@@ -33201,14 +33260,14 @@ void SceneBehavior::SetSceneConfig(std::unique_ptr<SceneConfig>&& sceneConfig_)
 }
 void SceneBehavior::CreatePresetCamera()
 {
+//リリース以外はデバッグカメラを生成しておく
+#ifndef NDEBUG
 	CameraDesc desc;
 	desc.pos = { 0,5,-3 };
 	desc.lookDir = { 0.0f,-0.75f,1.0f };
 	//各シーンに1つは存在するデバッグカメラを作成
 	//Mainソケットに接続しておく
 	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
-	//リリース以外はデバッグカメラを生成しておく
-#ifndef NDEBUG
 #endif // !NDEBUG
 }
 void SceneBehavior::ResetAllTransformFrameFlags()
@@ -33364,9 +33423,9 @@ private:
 #include "../../../LowerLayer/Resource/Camera/CameraContext.h"
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
-#include "../../../LowerLayer/Platform/InputContext/InputContext.h"
-#include "../../../LowerLayer/Platform/FrameContext/FrameContext.h"
-#include "../../../LowerLayer/Platform/AudioContext/AudioContext.h"
+#include "../../../LowerLayer/Platform/Input/InputContext.h"
+#include "../../../LowerLayer/Platform/Frame/FrameContext.h"
+#include "../../../LowerLayer/Platform/Audio/AudioContext.h"
 //シーンで使用する、他コンテキスの機能で構成されるシステム群
 using SceneSystems = std::tuple
 <
@@ -33461,6 +33520,7 @@ struct Vector4;
 class SceneDebugInterface
 {
 public:
+	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
 		kImgui
@@ -33619,6 +33679,7 @@ public:
 		GameObjectContext::FrontlineSystems& objSystems_,
 		MaterialContext::FrontlineSystems& materialSystems_
 	);
+	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
 		kGameObject
@@ -33680,9 +33741,9 @@ struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
 #include "../../../Runtime/FrontlineSystems/SceneFrontlineSystems.h"
 //外部
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
-#include "../../../../../LowerLayer/Platform/InputContext/Runtime/FrontlineSystems/InputFrontlineSystems.h"
-#include "../../../../../LowerLayer/Platform/FrameContext/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
-#include "../../../../../LowerLayer/Platform/AudioContext/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/Input/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/Frame/Runtime/FrontlineSystems/FrameFrontlineSystems.h"
+#include "../../../../../LowerLayer/Platform/Audio/Runtime/FrontlineSystems/AudioFrontlineSystems.h"
 namespace
 {
 	auto const fileName = "SceneRuntimeInterface.cpp";
@@ -33835,15 +33896,16 @@ float SceneRuntimeInterface::Input::PadTrigger<InputTag::Dir::kRight>(UINT padIn
 //外部
 #include "../../../../../LowerLayer/Resource/Camera/Runtime/CameraFrontlineSystems.h"
 #include "../../../../GameObject/GameObjectContext.h"
-#include "../../../../../LowerLayer/Platform/InputContext/InputContext.h"
-#include "../../../../../LowerLayer/Platform/InputContext/Runtime/InputInterface/GamePad/PadButton.h"
-#include "../../../../../LowerLayer/Platform/FrameContext/FrameContext.h"
-#include "../../../../../LowerLayer/Platform/AudioContext/AudioContext.h"
+#include "../../../../../LowerLayer/Platform/Input/InputContext.h"
+#include "../../../../../LowerLayer/Platform/Input/Runtime/InputInterface/GamePad/PadButton.h"
+#include "../../../../../LowerLayer/Platform/Frame/FrameContext.h"
+#include "../../../../../LowerLayer/Platform/Audio/AudioContext.h"
 #include "../../../../../Math/Vector/Vector2.h"
 class GameObjectBehavior;
 class SceneRuntimeInterface
 {
 public:
+	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
 		kGameObject,
@@ -33954,6 +34016,17 @@ private:
 		{
 			cameraSystems.ConnectCameraToSocket<dstSocket>(cameraName_);
 		}
+		//カメラを検索
+		CameraBehavior* FindCamera(std::string const& name_)
+		{
+			return cameraSystems.PullCamera(name_);
+		}
+		//ソケットに接続されているカメラにアクセス(nullの可能性あり)
+		template<StructuredBufferCameraData::SocketTag dstSocket>
+		CameraBehavior* AccessCamera()
+		{
+			return cameraSystems.AccessCamera<dstSocket>();
+		}
 	private:
 		CameraContext::FrontlineSystems& cameraSystems;
 	};
@@ -34059,9 +34132,9 @@ private:
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Buffer/BufferContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/AudioContext/AudioContext.h"
-#include "../LowerLayer/Platform/FrameContext/FrameContext.h"
-#include "../LowerLayer/Platform/InputContext/InputContext.h"
+#include "../LowerLayer/Platform/Audio/AudioContext.h"
+#include "../LowerLayer/Platform/Frame/FrameContext.h"
+#include "../LowerLayer/Platform/Input/InputContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Render/RenderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -34166,7 +34239,7 @@ public:
 	void Run(aFourthProof proof_);
 	//2段階目初期化
 	void SecondaryInit(aFourthProof proof_);
-	//エンジンインターフェースがシーンのインスタンス化メソッドを定義するために必要
+	//エンジンインターフェースがシーンのインスタンス化のために必要
 	template<typename ContextType>
 	auto& AccessContext(aFourthProof const& proof_)
 	{
@@ -34372,7 +34445,7 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>();
 #include "../LowerLayer/Dx12/Command/CommandContext.h"
 #include "../LowerLayer/Platform/Window/Diplomat/ExecutionAgent/WindowContextExecutionAgent.h"
 #include "../LowerLayer/Platform/Window/Diplomat/WindowContextDiplomat.h"
-#include "../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+#include "../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 namespace
 {
 	std::string const fileName = "NexusFinalization.cpp";
@@ -34393,9 +34466,8 @@ template<>
 void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>()
 {
 #ifndef NDEBUG
-	ImGui_ImplDX12_Shutdown();
-	ImGui_ImplWin32_Shutdown();
-	ImGui::DestroyContext();
+	//おもにImGuiの終了処理を呼ぶ
+	debugContext->RefDiplomat().Access<DebugContext::ExecutionAgent>().Finalize(DebugContext::NexusFieldProof{});
 #endif
 }
 
@@ -34445,11 +34517,11 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>()
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/GameObject/GameObjectContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/AudioContext/AudioContext.h"
+#include "../LowerLayer/Platform/Audio/AudioContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/FrameContext/FrameContext.h"
+#include "../LowerLayer/Platform/Frame/FrameContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/InputContext/InputContext.h"
+#include "../LowerLayer/Platform/Input/InputContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 namespace
 {
@@ -34822,14 +34894,14 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>()
 #include "../LowerLayer/DebugSystem/Diplomat/DebugContextDiplomat.h"
 #include "../LowerLayer/DebugSystem/Diplomat/ExecutionAgent/DebugExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/InputContext/Diplomat/InputContextDiplomat.h"
-#include "../LowerLayer/Platform/InputContext/Diplomat/ExecutionAgent/InputExecutionAgent.h"
+#include "../LowerLayer/Platform/Input/Diplomat/InputContextDiplomat.h"
+#include "../LowerLayer/Platform/Input/Diplomat/ExecutionAgent/InputExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/FrameContext/Diplomat/FrameContextDiplomat.h"
-#include "../LowerLayer/Platform/FrameContext/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
+#include "../LowerLayer/Platform/Frame/Diplomat/FrameContextDiplomat.h"
+#include "../LowerLayer/Platform/Frame/Diplomat/ExecutionAgent/FrameExecutionAgent.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../LowerLayer/Platform/AudioContext/Diplomat/AudioContextDiplomat.h"
-#include "../LowerLayer/Platform/AudioContext/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
+#include "../LowerLayer/Platform/Audio/Diplomat/AudioContextDiplomat.h"
+#include "../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 void Nexus::Run(aFourthProof proof_)
 {
 	//SwapChainContextの代行クラス
@@ -35446,6 +35518,7 @@ public:
 #include "Miyajison.h"
 #include "JsonDataLibrary/JsonDataLibrary.h"
 #include "RegistryLoader/RegistryLoader.h"
+#include "DataChecker/JsonDataChecker.h"
 namespace
 {
     auto const fileName = "Miyajison.cpp";
@@ -35500,9 +35573,6 @@ nlohmann::json& Miyajison::PullJsonData(std::string const& fileName_)
 {
     return jsonDataLibrary->Export(DataLibrary::HandleLicence{}, fileName_);
 }
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::string const& Miyajison::ToFilePath(std::string const& fileName_)
 {
     return jsonDataLibrary->ToPath(fileName_);
@@ -35530,12 +35600,70 @@ void Miyajison::Save()
     }
     saveList.clear();
 }
+void Miyajison::MarkDirty(std::string const& fileName_)
+{
+    if (std::find(saveList.begin(), saveList.end(), fileName_) == saveList.end())
+    {
+        saveList.emplace_back(fileName_);
+    }
+}
+ReadNode Miyajison::OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_)
+{
+    nlohmann::json const* node = JsonNodeManuplater::FindNode(PullJsonData(fileName_), nest_);
+#ifdef _DEBUG
+    return ReadNode(node, JsonDataChecker::ToPathString(fileName_, nest_));
+#else
+    return ReadNode(node);
+#endif
+}
+WriteNode Miyajison::OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_)
+{
+    nlohmann::json* current = &PullJsonData(fileName_);
+    //ファイル全体がオブジェクトでなければ、書き込めない
+    if (!current->is_object())
+    {
+#ifdef _DEBUG
+        JsonDataChecker::ReportError(fileName_, "ファイル全体がオブジェクトではない");
+        return WriteNode(nullptr, JsonDataChecker::ToPathString(fileName_, nest_));
+#else
+        return WriteNode(nullptr);
+#endif
+    }
+    for (auto const& key : nest_)
+    {
+        current = JsonNodeManuplater::EnsureObjectChild(*current, key);
+        if (!current)
+        {
+#ifdef _DEBUG
+            JsonDataChecker::ReportError(JsonDataChecker::ToPathString(fileName_, nest_), "途中の階層(" + key + ")がオブジェクトではない");
+            return WriteNode(nullptr, JsonDataChecker::ToPathString(fileName_, nest_));
+#else
+            return WriteNode(nullptr);
+#endif
+        }
+    }
+    //開いた時点で、そのファイルをSave()の対象にする
+    MarkDirty(fileName_);
+#ifdef _DEBUG
+    return WriteNode(current, JsonDataChecker::ToPathString(fileName_, nest_));
+#else
+    return WriteNode(current);
+#endif
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\Miyajison.h ===
 ========================================
 #pragma once
-#include "../../../External/nlohmann/json.hpp"
+#include "NodeManuplater/JsonNodeManuplater.h"
+#include "ReadNode/ReadNode.h"
+#include "WriteNode/WriteNode.h"
 class Miyajison
 {
 	class DataLibrary;
@@ -35547,19 +35675,49 @@ public:
 	Miyajison& operator=(Miyajison&&) = delete;
 	///ジェーソンファイル名(「.json」省略！！！！)、グループ名とキーを入力し目的のデータを引っ張る
 	///ファイル名はすべてAssets/Registryにあるからそこを見るべし
+	///存在しなかったり型が合わない場合は、デバッグではエラーを通知してDataType{}を返す
 	template<typename DataType>
 	DataType LoadData(std::string const& fileName_, std::vector<std::string> const& nest_)
 	{
 #ifdef _DEBUG
-		if (ProjectConfig::Debug::kEnableJsonDataCheck) Check<DataType>(fileName_, nest_);
+		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
 #endif
-		nlohmann::json* current = &PullJsonData(fileName_);
-		//ポインタをずらしながら階層を辿る
-		for (const auto& key : nest_)
+		DataType result{};
+		nlohmann::json const* node = JsonNodeManuplater::FindNode(PullJsonData(fileName_), nest_);
+		if (!JsonDataChecker::TryGet(node, result))
 		{
-			current = &(*current)[key];
+#ifdef _DEBUG
+			JsonDataChecker::ReportError(JsonDataChecker::ToPathString(fileName_, nest_), node ? "型が合いません" : "存在しません");
+#endif
+			return DataType{};
 		}
-		return current->get<DataType>();
+		return result;
+	}
+	///既定値つきバージョン。存在しないときは、エラーにせず黙って既定値を返す
+	///(後から足したパラメーターなど、無いことが想定内のデータ用)
+	///存在するが型が合わない場合は、デバッグではエラーを通知して既定値を返す
+	template<typename DataType>
+	DataType LoadData
+	(
+		std::string const& fileName_,
+		std::vector<std::string> const& nest_,
+		DataType const& default_
+	)
+	{
+#ifdef _DEBUG
+		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
+#endif
+		nlohmann::json const* node = JsonNodeManuplater::FindNode(PullJsonData(fileName_), nest_);
+		if (!node) return default_;
+		DataType result{};
+		if (!JsonDataChecker::TryGet(node, result))
+		{
+#ifdef _DEBUG
+			JsonDataChecker::ReportError(JsonDataChecker::ToPathString(fileName_, nest_), "型が合いません");
+#endif
+			return default_;
+		}
+		return result;
 	}
 	template<typename DataType>
 	void WriteData
@@ -35570,7 +35728,7 @@ public:
 	)
 	{
 #ifdef _DEBUG
-		if (ProjectConfig::Debug::kEnableJsonDataCheck) Check<DataType>(fileName_,nest_);
+		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
 #endif
 		nlohmann::json* current = &PullJsonData(fileName_);
 		for (size_t i = 0; i + 1 < nest_.size(); ++i)
@@ -35585,18 +35743,21 @@ public:
 		//最後の階層にデータを書き込む
 		(*current)[nest_.back()] = data_;
 		//保存リストに追加
-		if (!std::ranges::contains(saveList, fileName_))
-		{
-			saveList.emplace_back(fileName_);
-		}
+		MarkDirty(fileName_);
 	}
+	//nest_で指した階層を読み取り用のハンドルにして返す
+	//nest_が空ならファイル全体を指す。存在しない階層だった場合はIsValid()がfalseのハンドルが返る
+	ReadNode OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
+	//nest_で指した階層を書き込み用のハンドルにして返す。
+	//存在しない階層は、空のオブジェクトとして作成する
+	//途中にオブジェクトではない値があった場合は、データを消さずにIsValid()がfalseのハンドルを返す
+	WriteNode OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
 	//ジェーソンファイルに実際にwrittenFilePathCacheをもとに書き込んでいく
 	void Save();
 private:
 	Miyajison();
 	std::unique_ptr<DataLibrary> jsonDataLibrary;
 	//データが書き込まれたファイルパスのキャッシュ
-	//name_path
 	std::vector<std::string> saveList;
 	///ファイル名からジェーソンデータをライブラリーから引っ張り、返す
 	nlohmann::json& PullJsonData(std::string const& fileName_);
@@ -35607,32 +35768,101 @@ private:
 	//ジェーソンファイルレジストリーから全てのジェーソンファイルのパスを取得して読み込み、
 	///ライブラリーに詰めていく
 	void LoadAllJsonFiles();
-	//簡易チェック
+	//ファイルをSave()の対象にする(登録済みなら何もしない)
+	void MarkDirty(std::string const& fileName_);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\DataChecker\JsonDataChecker.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "JsonDataChecker.h"
+std::string JsonDataChecker::ToPathString(std::string const& fileName_, std::vector<std::string> const& nest_)
+{
+    std::string path = fileName_;
+    for (auto const& key : nest_)
+    {
+        path += "/" + key;
+    }
+    return path;
+}
+void JsonDataChecker::ReportError(std::string const& where_, std::string const& reason_)
+{
+    ErrorMessageOutput::Assert::OutputError(where_ + " : " + reason_, "JsonDataChecker.cpp");
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\DataChecker\JsonDataChecker.h ===
+========================================
+#pragma once
+#include "../../../../External/nlohmann/json.hpp"
+class ReadNode;
+class WriteNode;
+class Miyajison;
+class JsonDataChecker
+{
+	friend class ReadNode;
+	friend class WriteNode;
+	friend class Miyajison;
+	//データが取り出せたかどうかを返す
 	template<typename DataType>
-	void Check(std::string const& fileName_ , std::vector<std::string> const& nest_)
+	static bool TryGet(nlohmann::json const* node_, DataType& out_)
 	{
+		if (!node_) return false;
+		try
+		{
+			out_ = node_->get<DataType>();
+			return true;
+		}
+		catch (nlohmann::json::exception const&)
+		{
+			return false;
+		}
+	}
+	//エラーメッセージ用の経路文字列。"ファイル名/階層/階層"
+	static std::string ToPathString(std::string const& fileName_, std::vector<std::string> const& nest_);
+	//エラーを通知する
+	static void ReportError(std::string const& where_, std::string const& reason_);
+	template<typename DataType>
+	static void CheckDataType()
+	{
+		static_assert
+		(
+			std::is_same_v<DataType, std::string>				||
+			std::is_same_v<DataType, int>						||
+			std::is_same_v<DataType, bool>						||
+			std::is_same_v<DataType, double>					||
+			std::is_same_v<DataType, float>						||
+			std::is_same_v<DataType, UINT>						||
+			std::is_same_v<DataType, std::vector<std::string>>	||
+			std::is_same_v<DataType, std::vector<int>>			||
+			std::is_same_v<DataType, std::vector<UINT>>			||
+			std::is_same_v<DataType, std::vector<bool>>			||
+			std::is_same_v<DataType, std::vector<double>>		||
+			std::is_same_v<DataType, std::vector<float>>		||
+			std::is_same_v<DataType, std::vector<std::vector<float>>>,
+			"Invalid data type detected"
+		);
+	}
+	//ネストが空かどうかチェックする
+	static void CheckWhetherNestIsEmpty(std::string const& fileName_, std::vector<std::string> const& nest_)
+	{
+#ifdef _DEBUG
+		if constexpr (!ProjectConfig::Debug::kEnableJsonDataCheck) return;
 		ErrorMessageOutput::Assert::DetectError
 		(
 			!nest_.empty(),
 			fileName_ + "へのデータ書き込み失敗(引数のネストが空)",
 			"Miyajison.h"
 		);
-		if constexpr
-		(
-			!std::is_same_v<DataType, std::string> &&
-			!std::is_same_v<DataType, int> &&
-			!std::is_same_v<DataType, bool> &&
-			!std::is_same_v<DataType, double> &&
-			!std::is_same_v<DataType, float> &&
-			!std::is_same_v<DataType, std::vector<std::string>> &&
-			!std::is_same_v<DataType, std::vector<int>> &&
-			!std::is_same_v<DataType, std::vector<bool>> &&
-			!std::is_same_v<DataType, std::vector<double>> &&
-			!std::is_same_v<DataType, std::vector<std::vector<float>>>
-		)
-		{
-			ErrorMessageOutput::Assert::OutputError("データ型に異常あり", "Miyajison.h");
-		}
+#endif // _DEBUG
+	}
+	//簡易チェック
+	template<typename DataType>
+	static void CheckSimply(std::string const& fileName_, std::vector<std::string> const& nest_)
+	{
+		CheckDataType<DataType>();
+		CheckWhetherNestIsEmpty(fileName_, nest_);
 	}
 };
 
@@ -35719,6 +35949,258 @@ private:
 	friend class Miyajison;
 	explicit HandleLicence() = default;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\NodeManuplater\JsonNodeManuplater.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "JsonNodeManuplater.h"
+nlohmann::json* JsonNodeManuplater::EnsureObjectChild(nlohmann::json& parent_, std::string const& key_)
+{
+    auto it = parent_.find(key_);
+    //存在しない、またはnull(過去に読み取りで挿入されてしまったもの)なら、空のオブジェクトにする
+    if (it == parent_.end() || it->is_null())
+    {
+        return &(parent_[key_] = nlohmann::json::object());
+    }
+    //オブジェクトではない値は、消さずに諦める
+    return it->is_object() ? &(*it) : nullptr;
+}
+nlohmann::json const* JsonNodeManuplater::FindNode
+(
+    nlohmann::json const& root_,
+    std::vector<std::string> const& nest_
+)
+{
+    nlohmann::json const* current = &root_;
+    for (auto const& key : nest_)
+    {
+        //オブジェクトでなければリターン
+        if (!current->is_object()) return nullptr;
+        auto it = current->find(key);
+        if (it == current->end()) return nullptr;
+        current = &(*it);
+    }
+    return current;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\NodeManuplater\JsonNodeManuplater.h ===
+========================================
+#pragma once
+#include "../../../../External/nlohmann/json.hpp"
+class ReadNode;
+class WriteNode;
+class Miyajison;
+class JsonNodeManuplater
+{
+	friend class ReadNode;
+	friend class WriteNode;
+	friend class Miyajison;
+	//ノードを探す。もし見つからなければnullptrを返す(読む側)
+	static nlohmann::json const* FindNode(nlohmann::json const& root_, std::vector<std::string> const& nest_);
+	//親直下のkey_をオブジェクトとして返す(書く側)
+	//無い、またはnullなら空のオブジェクトを作って返す
+	//オブジェクト以外の値が入っている場合は消さずにnullptrを返す
+	static nlohmann::json* EnsureObjectChild(nlohmann::json& parent_, std::string const& key_);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\ReadNode\ReadNode.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "ReadNode.h"
+#ifdef _DEBUG
+ReadNode::ReadNode(nlohmann::json const* node_, std::string path_)
+    :node(node_), path(std::move(path_))
+{
+}
+#else
+ReadNode::ReadNode(nlohmann::json const* node_)
+    : node(node_)
+{
+}
+#endif
+bool ReadNode::IsValid()const
+{
+    return node != nullptr;
+}
+bool ReadNode::Has(std::string const& key_)const
+{
+    return FindChild(key_) != nullptr;
+}
+ReadNode ReadNode::Child(std::string const& key_)const
+{
+    nlohmann::json const* next = FindChild(key_);
+#ifdef _DEBUG
+    return ReadNode(next, path + "/" + key_);
+#else
+    return ReadNode(next);
+#endif
+}
+nlohmann::json const* ReadNode::FindChild(std::string const& key_)const
+{
+    if (!node || !node->is_object()) return nullptr;
+    auto it = node->find(key_);
+    if (it == node->end()) return nullptr;
+    return &(*it);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\ReadNode\ReadNode.h ===
+========================================
+#pragma once
+#include "../DataChecker/JsonDataChecker.h"
+class Miyajison;
+//ハンドルが指しているノードは、ジェーソンの中の実体(std::mapの要素)なので、
+//兄弟の追加ではアドレスが変わらない。無効になるのは、そのノードや親が消されたり、
+//別の値で置き換えられた場合だけ(今のMiyajisonにはそういう操作は無い)
+class ReadNode
+{
+public:
+	//指している階層が存在するか。falseのとき、Load系は既定値(DataType{}かdefault_)を返す
+	bool IsValid()const;
+	//この階層の直下にkey_が存在するか
+	bool Has(std::string const& key_)const;
+	//この階層の直下のkey_を読む
+	//存在しない、または型が合わない場合は、デバッグではエラーを通知してDataType{}を返す
+	template<typename DataType>
+	DataType Load(std::string const& key_)const
+	{
+#ifdef _DEBUG
+		JsonDataChecker::CheckDataType<DataType>();
+#endif
+		DataType result{};
+		nlohmann::json const* target = FindChild(key_);
+		if (!JsonDataChecker::TryGet(target, result))
+		{
+#ifdef _DEBUG
+			JsonDataChecker::ReportError(path + "/" + key_, target ? "型が合いません" : "存在しません");
+#endif
+			return DataType{};
+		}
+		return result;
+	}
+	//既定値つきバージョン。存在しないときは、エラーにせず黙って既定値を返す
+	//存在するが型が合わない場合は、デバッグではエラーを通知して既定値を返す
+	template<typename DataType>
+	DataType Load(std::string const& key_, DataType const& default_)const
+	{
+#ifdef _DEBUG
+		JsonDataChecker::CheckDataType<DataType>();
+#endif
+		nlohmann::json const* target = FindChild(key_);
+		//存在しないのは想定内なので、黙って既定値を返す
+		if (!target) return default_;
+		DataType result{};
+		if (!JsonDataChecker::TryGet(target, result))
+		{
+#ifdef _DEBUG
+			JsonDataChecker::ReportError(path + "/" + key_, "型が合いません");
+#endif
+			return default_;
+		}
+		return result;
+	}
+	//この階層の直下のkey_を、新しいハンドルにして返す。存在しなければIsValid()がfalse
+	ReadNode Child(std::string const& key_)const;
+private:
+	friend class Miyajison;
+#ifdef _DEBUG
+	ReadNode(nlohmann::json const* node_, std::string path_);
+#else
+	explicit ReadNode(nlohmann::json const* node_);
+#endif
+	nlohmann::json const* FindChild(std::string const& key_)const;
+	nlohmann::json const* node = nullptr;
+#ifdef _DEBUG
+	//エラーメッセージ用
+	std::string path;
+#endif
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\WriteNode\WriteNode.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "WriteNode.h"
+#include "../Miyajison.h"
+#include "../NodeManuplater/JsonNodeManuplater.h"
+#ifdef _DEBUG
+WriteNode::WriteNode(nlohmann::json* node_, std::string path_)
+    :node(node_), path(std::move(path_))
+{
+}
+#else
+WriteNode::WriteNode(nlohmann::json* node_)
+    : node(node_)
+{
+}
+#endif
+bool WriteNode::IsValid()const
+{
+    return node != nullptr;
+}
+WriteNode WriteNode::Child(std::string const& key_)
+{
+    nlohmann::json* next = node ? JsonNodeManuplater::EnsureObjectChild(*node, key_) : nullptr;
+#ifdef _DEBUG
+    if (node && !next)
+    {
+        JsonDataChecker::ReportError(path + "/" + key_, "オブジェクトではない値が入っているので階層を作れない");
+    }
+    return WriteNode(next, path + "/" + key_);
+#else
+    return WriteNode(next);
+#endif
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\WriteNode\WriteNode.h ===
+========================================
+#pragma once
+#include "../../../../External/nlohmann/json.hpp"
+#include "../DataChecker/JsonDataChecker.h"
+class Miyajison;
+class WriteNode
+{
+public:
+	//指している階層が有効か。falseのとき、Writeは何もしない
+	bool IsValid()const;
+	//この階層の直下のkey_にdata_を書く(既にあれば上書き)
+	template<typename DataType>
+	void Write(std::string const& key_, DataType const& data_);
+	//この階層の直下のkey_を、新しいハンドルにして返す。存在しなければ空のオブジェクトを作る
+	//オブジェクトではない値が入っていた場合は、それを消さずにIsValid()がfalseのハンドルを返す
+	WriteNode Child(std::string const& key_);
+private:
+	friend class Miyajison;
+#ifdef _DEBUG
+	WriteNode(nlohmann::json* node_, std::string path_);
+#else
+	explicit WriteNode(nlohmann::json* node_);
+#endif
+	nlohmann::json* node = nullptr;
+#ifdef _DEBUG
+	//エラーメッセージ用
+	std::string path;
+#endif
+};
+template<typename DataType>
+void WriteNode::Write(std::string const& key_, DataType const& data_)
+{
+#ifdef _DEBUG
+	JsonDataChecker::CheckDataType<DataType>();
+#endif
+	if (!node)
+	{
+#ifdef _DEBUG
+		JsonDataChecker::ReportError(path + "/" + key_, "無効なハンドルへの書き込み");
+#endif
+		return;
+	}
+	(*node)[key_] = data_;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\RegistryLoader\RegistryLoader.h ===
@@ -36055,5 +36537,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 711
-Effective Lines  : 26917
+Total Files      : 719
+Effective Lines  : 27246
