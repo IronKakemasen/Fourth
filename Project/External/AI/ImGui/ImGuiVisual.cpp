@@ -129,7 +129,7 @@ void ImGuiVisualAI::ApplyModernStyle()
     // Separator
     // =========================
     c[ImGuiCol_Separator] =
-        ImVec4(0.17f, 0.21f, 0.28f, 1.00f);
+        ImVec4(0.17f, 0.21f, 0.45f, 1.00f);
 
     c[ImGuiCol_SeparatorHovered] =
         ImVec4(0.25f, 0.42f, 0.60f, 1.00f);
@@ -144,7 +144,7 @@ void ImGuiVisualAI::ApplyModernStyle()
         ImVec4(0.025f, 0.035f, 0.050f, 1.00f);
 
     c[ImGuiCol_ScrollbarGrab] =
-        ImVec4(0.16f, 0.20f, 0.27f, 1.00f);
+        ImVec4(0.1f, 0.4f, 0.25f, 1.00f);
 
     c[ImGuiCol_ScrollbarGrabHovered] =
         ImVec4(0.24f, 0.30f, 0.39f, 1.00f);

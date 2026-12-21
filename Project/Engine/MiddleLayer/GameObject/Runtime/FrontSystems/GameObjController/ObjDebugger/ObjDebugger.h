@@ -40,5 +40,5 @@ private:
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_);
 template<>
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_);
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManiplater>(GameObjectBehavior* obj_);
 

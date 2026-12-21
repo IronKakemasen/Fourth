@@ -42,7 +42,13 @@ public:
 	template<StructuredBufferCameraData::SocketTag dstSocket>
 	CameraBehavior* AccessCamera()
 	{
-		return socketedCameraMap[dstSocket];
+		auto it = socketedCameraMap.find(dstSocket);
+		if (it != socketedCameraMap.end())
+		{
+			return (*it).second;
+		}
+
+		return nullptr;
 	}
 
 private:
@@ -60,3 +66,4 @@ private:
 
 };
 
+	

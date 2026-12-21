@@ -168,7 +168,7 @@ private:
 		//カメラを検索
 		CameraBehavior* FindCamera(std::string const& name_)
 		{
-			return cameraSystems.FindCamera(name_);
+			return cameraSystems.PullCamera(name_);
 		}
 		//ソケットに接続されているカメラにアクセス(nullの可能性あり)
 		template<StructuredBufferCameraData::SocketTag dstSocket>

@@ -89,7 +89,6 @@ WindowContext::CoreParts WindowContext::Builder::Build(NexusFieldProof proof_)
 	Logger::Log("Create: CoreParts", fileName);
 	Logger::Log(StringConverter::ConvertString(coreParts.windowName) + " " + std::to_string(coreParts.width) + "x" + std::to_string(coreParts.height), fileName);
 
-
 	//ウィンドウの表示
 	ShowWindow(coreParts.hWnd, SW_SHOWNORMAL);
 	Logger::Log("Display Window", fileName);

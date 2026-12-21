@@ -13,7 +13,7 @@ private:
 
 	static CoreParts CreateCoreParts();
 
-	static constexpr COLORREF kTitleBarColor = RGB(55, 55, 55);
+	static constexpr COLORREF kTitleBarColor = RGB(40, 20, 5);
 
 };
 

@@ -4,6 +4,9 @@
 
 class SceneContext::FrontlineSystems
 {
+	//シーンデータの管理を行う
+	class SceneDataManager;
+
 public:
 
 	FrontlineSystems

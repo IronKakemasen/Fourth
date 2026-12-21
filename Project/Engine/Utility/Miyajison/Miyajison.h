@@ -1,5 +1,8 @@
 #pragma once
-#include "../../../External/nlohmann/json.hpp"
+#include "NodeManiplater/JsonNodeManiplater.h"
+#include "ReadNode/ReadNode.h"
+#include "WriteNode/WriteNode.h"
+
 
 class Miyajison
 {
@@ -16,24 +19,69 @@ public:
 
 	///ジェーソンファイル名(「.json」省略！！！！)、グループ名とキーを入力し目的のデータを引っ張る
 	///ファイル名はすべてAssets/Registryにあるからそこを見るべし
+	///存在しなかったり型が合わない場合は、デバッグではエラーを通知してDataType{}を返す
 	template<typename DataType>
 	DataType LoadData(std::string const& fileName_, std::vector<std::string> const& nest_)
 	{
 
 #ifdef _DEBUG
 
-		if (ProjectConfig::Debug::kEnableJsonDataCheck) Check<DataType>(fileName_, nest_);
+		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
+
 #endif
 
-		nlohmann::json* current = &PullJsonData(fileName_);
+		DataType result{};
+		
+		nlohmann::json const* node = JsonNodeManiplater::FindNode(PullJsonData(fileName_), nest_);
 
-		//ポインタをずらしながら階層を辿る
-		for (const auto& key : nest_)
+		if (!JsonDataChecker::TryGet(node, result))
 		{
-			current = &(*current)[key];
+
+#ifdef _DEBUG
+
+			JsonDataChecker::ReportError(JsonDataChecker::ToPathString(fileName_, nest_), node ? "型が合いません" : "存在しません");
+
+#endif
+			return DataType{};
 		}
 
-		return current->get<DataType>();
+		return result;
+	}
+
+	///既定値つきバージョン。存在しないときは、エラーにせず黙って既定値を返す
+	///(後から足したパラメーターなど、無いことが想定内のデータ用)
+	///存在するが型が合わない場合は、デバッグではエラーを通知して既定値を返す
+	template<typename DataType>
+	DataType LoadData
+	(
+		std::string const& fileName_,
+		std::vector<std::string> const& nest_,
+		DataType const& default_
+	)
+	{
+#ifdef _DEBUG
+
+		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
+
+#endif
+
+		nlohmann::json const* node = JsonNodeManiplater::FindNode(PullJsonData(fileName_), nest_);
+
+		if (!node) return default_;
+
+		DataType result{};
+		if (!JsonDataChecker::TryGet(node, result))
+		{
+
+#ifdef _DEBUG
+
+			JsonDataChecker::ReportError(JsonDataChecker::ToPathString(fileName_, nest_), "型が合いません");
+
+#endif
+			return default_;
+		}
+
+		return result;
 	}
 
 	template<typename DataType>
@@ -47,7 +95,8 @@ public:
 
 #ifdef _DEBUG
 
-		if (ProjectConfig::Debug::kEnableJsonDataCheck) Check<DataType>(fileName_,nest_);
+		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
+
 #endif
 		nlohmann::json* current = &PullJsonData(fileName_);
 
@@ -66,22 +115,28 @@ public:
 		(*current)[nest_.back()] = data_;
 
 		//保存リストに追加
-		if (!std::ranges::contains(saveList, fileName_))
-		{
-			saveList.emplace_back(fileName_);
-		}
+		AddToSaveList(fileName_);
 	}
 
-	//ジェーソンファイルに実際にwrittenFilePathCacheをもとに書き込んでいく
-	void Save();
+	//nest_で指した階層を読み取り用のハンドルにして返す
+	//nest_が空ならファイル全体を指す。存在しない階層だったら、ReadNodeのIsValid()がfalseのを返す
+	ReadNode OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
+
+	//nest_で指した階層を書き込み用のハンドルにして返す
+	//存在しない階層は空のオブジェクトとして作成する
+	//途中にオブジェクトではない値があった場合は、データを消さずにWriteNodeのIsValid()がfalseを返す
+	WriteNode OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
+
+	//saveListをもとに、実際にジェーソンファイルに書き込んでいく
+	void SaveAll();
 
 private:
 
 	Miyajison();
 
+	//ジェーソンファイルのルートを管理している
 	std::unique_ptr<DataLibrary> jsonDataLibrary;
 	//データが書き込まれたファイルパスのキャッシュ
-	//name_path
 	std::vector<std::string> saveList;
 
 	///ファイル名からジェーソンデータをライブラリーから引っ張り、返す
@@ -97,35 +152,8 @@ private:
 	///ライブラリーに詰めていく
 	void LoadAllJsonFiles();
 
-	//簡易チェック
-	template<typename DataType>
-	void Check(std::string const& fileName_ , std::vector<std::string> const& nest_)
-	{
-
-		ErrorMessageOutput::Assert::DetectError
-		(
-			!nest_.empty(),
-			fileName_ + "へのデータ書き込み失敗(引数のネストが空)",
-			"Miyajison.h"
-		);
-
-		if constexpr
-		(
-			!std::is_same_v<DataType, std::string> &&
-			!std::is_same_v<DataType, int> &&
-			!std::is_same_v<DataType, bool> &&
-			!std::is_same_v<DataType, double> &&
-			!std::is_same_v<DataType, float> &&
-			!std::is_same_v<DataType, std::vector<std::string>> &&
-			!std::is_same_v<DataType, std::vector<int>> &&
-			!std::is_same_v<DataType, std::vector<bool>> &&
-			!std::is_same_v<DataType, std::vector<double>> &&
-			!std::is_same_v<DataType, std::vector<std::vector<float>>>
-
-		)
-		{
-			ErrorMessageOutput::Assert::OutputError("データ型に異常あり", "Miyajison.h");
-		}
-
-	}
+	//ファイルをSave()の対象にする
+	void AddToSaveList(std::string const& fileName_);
 };
+
+

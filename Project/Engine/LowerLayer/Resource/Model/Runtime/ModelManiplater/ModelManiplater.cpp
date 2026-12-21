@@ -1,5 +1,5 @@
 #include "PreCompileHeader.h"
-#include "ModelManuplater.h"
+#include "ModelManiplater.h"
 #include "../../ModelStructure/Model.h"
 
 
@@ -8,26 +8,26 @@
 
 using namespace RenderStateComponent;
 
-ModelManuplater::ModelManuplater()
+ModelManiplater::ModelManiplater()
 {
 
 }
 
-void ModelManuplater::AddModel(Model* model_)
+void ModelManiplater::AddModel(Model* model_)
 {
     targets.emplace_back(model_);
 }
 
 
-ModelManuplater::Target& ModelManuplater::RefTarget(UINT index_)
+ModelManiplater::Target& ModelManiplater::RefTarget(UINT index_)
 {
 #ifdef _DEBUG
 
     ErrorMessageOutput::Assert::DetectError
     (
         index_ < targets.size(),
-        "ModelManuplater::RefTarget()で添え字オーバー",
-        "ModelManuplater.cpp"
+        "ModelManiplater::RefTarget()で添え字オーバー",
+        "ModelManiplater.cpp"
     );
 
 #endif // _DEBUG
@@ -35,7 +35,7 @@ ModelManuplater::Target& ModelManuplater::RefTarget(UINT index_)
     return targets[index_];
 }
 
-void ModelManuplater::Target::SetModel(Model* model_)
+void ModelManiplater::Target::SetModel(Model* model_)
 {
 	assert(model_);
 
@@ -43,56 +43,56 @@ void ModelManuplater::Target::SetModel(Model* model_)
 }
 
 
-void ModelManuplater::Target::FindParent(Transform& parent_)
+void ModelManiplater::Target::FindParent(Transform& parent_)
 {
 	auto& refTransforms = RefTransform(0);
 
 	parent_.BeParent(&refTransforms);
 }
 
-void ModelManuplater::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+void ModelManiplater::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
 	assert(model);
 
 	model->ChangeBlendMode(dst_);
 }
 
-void ModelManuplater::Target::ChangeMaterialType(Material::Type dst_)
+void ModelManiplater::Target::ChangeMaterialType(Material::Type dst_)
 {
 	assert(model);
 
 	model->ChangeMaterialType(dst_);
 }
 
-void ModelManuplater::Target::ChangeVisible(bool dst_)
+void ModelManiplater::Target::ChangeVisible(bool dst_)
 {
 	assert(model);
 
 	model->ChangeVisible(dst_);
 }
 
-Materials& ModelManuplater::Target::RefMaterials(size_t index_)
+Materials& ModelManiplater::Target::RefMaterials(size_t index_)
 {
 	assert(model);
 
 	return model->RefMaterials(index_);
 }
 
-std::span<Materials> ModelManuplater::Target::RefMaterialsContainer()
+std::span<Materials> ModelManiplater::Target::RefMaterialsContainer()
 {
 	assert(model);
 
 	return model->RefMaterialsContainer();
 }
 
-Transform& ModelManuplater::Target::RefTransform(size_t index_)
+Transform& ModelManiplater::Target::RefTransform(size_t index_)
 {
 	assert(model);
 
 	return model->RefTransform(index_);
 }
 
-std::span<Transform> ModelManuplater::Target::RefTransforms()
+std::span<Transform> ModelManiplater::Target::RefTransforms()
 {
 	assert(model);
 
@@ -100,9 +100,9 @@ std::span<Transform> ModelManuplater::Target::RefTransforms()
 }
 
 
-void ModelManuplater::Debug(GameObjectContextProof proof_)
+void ModelManiplater::Debug(GameObjectContextProof proof_)
 {
-	if (ImGuiInterface::TreeNodeBool("ModelManuplater"))
+	if (ImGuiInterface::TreeNodeBool("ModelManiplater"))
 	{
 		//操作対象のモデルを所持していなかったらリターン
 		if (targets.empty())
@@ -157,7 +157,7 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
 
 
 
-void ModelManuplater::DebugCommons(Model* dst_)
+void ModelManiplater::DebugCommons(Model* dst_)
 {
     auto const& renderStates = dst_->modelDesc.WatchRenderStates();
 
@@ -265,7 +265,7 @@ void ModelManuplater::DebugCommons(Model* dst_)
 
 
 template<>
-void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
+void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
 {
 	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
@@ -278,7 +278,7 @@ void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& material
 }
 
 template<>
-void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& materials_)
+void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_)
 {
 
 	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();

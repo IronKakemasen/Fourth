@@ -1,8 +1,13 @@
 #include "Nexus.h"
+
 #include "../LowerLayer/Dx12/Command/CommandContext.h"
+
 #include "../LowerLayer/Platform/Window/Diplomat/ExecutionAgent/WindowContextExecutionAgent.h"
+
 #include "../LowerLayer/Platform/Window/Diplomat/WindowContextDiplomat.h"
-#include "../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+
+#include "../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+
 
 namespace
 {
@@ -30,9 +35,8 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>()
 
 #ifndef NDEBUG
 
-	ImGui_ImplDX12_Shutdown();
-	ImGui_ImplWin32_Shutdown();
-	ImGui::DestroyContext();
+	//おもにImGuiの終了処理を呼ぶ
+	debugContext->RefDiplomat().Access<DebugContext::ExecutionAgent>().Finalize(DebugContext::NexusFieldProof{});
 
 #endif
 

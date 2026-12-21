@@ -74,8 +74,8 @@ namespace RenderPassComponent
 
         static std::string stringTable[(UINT)DepthTest::kCount]
         {
-            "GreaterEqual",
-            "LessEqual"
+            "LessEqual",
+            "GreaterEqual"
         };
 
         return stringTable[(UINT)depthTest_];

@@ -42,7 +42,7 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 {
 	StructuredBufferCameraData::CheckAvailable<socket>();
 
-	auto* dstCamera = FindCamera(name_);
+	auto* dstCamera = PullCamera(name_);
 
 	cameraController->Connect<socket>(dstCamera);
 }
@@ -50,11 +50,6 @@ void CameraContext::FrontlineSystems::Connect(std::string const& name_)
 void CameraContext::FrontlineSystems::ResetAllCamera(SceneRuntimeInterface& runtimeInterface_)
 {
 	cameraController->ResetAllCamera(*cameraLibrary, runtimeInterface_);
-}
-
-CameraBehavior* CameraContext::FrontlineSystems::FindCamera(std::string const& name_)
-{
-	return PullCamera(name_);
 }
 
 CameraBehavior* CameraContext::FrontlineSystems::PullCamera(std::string const& name_)

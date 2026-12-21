@@ -372,6 +372,8 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameRateScaler\FrameRateScaler.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\FSDispatcher\FrameFSDispatcher.cpp" />
     <ClCompile Include="External\AI\ImGui\FrameButtons.cpp" />
+    <ClCompile Include="Engine\Utility\Miyajison\DataChecker\JsonDataChecker.cpp" />
+    <ClCompile Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -523,7 +525,7 @@
     <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDebugger\ObjDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManuplater\ModelManuplater.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp" />
@@ -533,6 +535,9 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\SoundDataCreator\SoundDataCreator.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\VoiceCallback\VoiceCallback.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\SoundDebugger.cpp" />
+    <ClCompile Include="Engine\Utility\Miyajison\ReadNode\ReadNode.cpp" />
+    <ClCompile Include="Engine\Utility\Miyajison\WriteNode\WriteNode.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
@@ -944,7 +949,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h" />
-    <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManuplater\ModelManuplater.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\FrameContext.h" />
@@ -974,6 +979,11 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\SoundDataCreator\SoundDataCreator.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\VoiceCallback\VoiceCallback.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\SoundDebugger.h" />
+    <ClInclude Include="Engine\Utility\Miyajison\ReadNode\ReadNode.h" />
+    <ClInclude Include="Engine\Utility\Miyajison\WriteNode\WriteNode.h" />
+    <ClInclude Include="Engine\Utility\Miyajison\DataChecker\JsonDataChecker.h" />
+    <ClInclude Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

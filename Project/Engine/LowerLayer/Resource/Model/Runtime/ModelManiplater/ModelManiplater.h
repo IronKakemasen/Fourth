@@ -9,7 +9,7 @@ class Materials;
 class GameObjectContext;
 
 //モデルの入れ物的な。ゲームオブジェクトにアタッチできる
-class ModelManuplater
+class ModelManiplater
 {
 public:
 
@@ -19,7 +19,7 @@ public:
 	{
 		Target(Model* model_){ SetModel(model_);}
 
-		friend class ModelManuplater;
+		friend class ModelManiplater;
 
 		//操作するモデルをセットする
 		void SetModel(Model* model_);
@@ -43,7 +43,7 @@ public:
 		Model* model = nullptr;
 	};
 
-	ModelManuplater();
+	ModelManiplater();
 	
 	void AddModel(Model* model_);
 	Target& RefTarget(UINT index_);
@@ -63,7 +63,7 @@ private:
 	void DebugCommons(Model* dst_);
 };
 
-struct ModelManuplater::GameObjectContextProof
+struct ModelManiplater::GameObjectContextProof
 {
 private:
 
@@ -74,6 +74,6 @@ private:
 
 
 template<>
-void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
+void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
 template<>
-void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);
+void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);
