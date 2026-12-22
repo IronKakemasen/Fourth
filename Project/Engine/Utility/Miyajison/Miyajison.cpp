@@ -192,3 +192,8 @@ void Miyajison::MarkAsDirty(std::string const& fileName_)
 {
     fileObserver->RefDirtyFlag(fileName_) = true;
 }
+
+bool Miyajison::IsDirty(std::string const& fileName_)const
+{
+    return fileObserver->IsDirty(fileName_);
+}

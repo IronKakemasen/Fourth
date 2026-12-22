@@ -118,17 +118,16 @@ private:
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>
 {
-	static constexpr UINT kListSize = 1000;
+	static constexpr UINT kListSize = 150;
 	static inline char const* kName = "Obj";
 };
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>
 {
-	static constexpr UINT kListSize = 10;
+	static constexpr UINT kListSize = 8;
 	static inline char const* kName = "Camera";
 };
 
-/////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<GameObjectBehavior>
 {

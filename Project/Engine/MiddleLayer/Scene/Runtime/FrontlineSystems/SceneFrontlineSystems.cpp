@@ -26,3 +26,23 @@ std::string SceneContext::FrontlineSystems::GetJsonFileName(std::vector<std::str
 {
 	return sceneDataIOHelper.GetJsonFileName(subFolders_, fileName_);
 }
+
+ReadNode SceneContext::FrontlineSystems::OpenReadNode(std::string const& jsonName_, std::vector<std::string> nest_)const
+{
+	return sceneDataIOHelper.OpenReadNode(jsonName_, nest_);
+}
+
+WriteNode SceneContext::FrontlineSystems::OpenWriteNode(std::string const& jsonName_, std::vector<std::string> nest_)const
+{
+	return sceneDataIOHelper.OpenWriteNode(jsonName_, nest_);
+}
+
+void SceneContext::FrontlineSystems::Save(std::string const& jsonName_)const
+{
+	sceneDataIOHelper.Save(jsonName_);
+}
+
+void SceneContext::FrontlineSystems::SaveButton(std::string const& jsonName_)const
+{
+	sceneDataIOHelper.SaveButton(jsonName_);
+}

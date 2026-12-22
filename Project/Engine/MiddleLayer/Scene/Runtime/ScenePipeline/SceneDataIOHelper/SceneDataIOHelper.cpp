@@ -2,11 +2,11 @@
 #include "SceneDataIOHelper.h"
 
 
-
 //外部
 #include "RegistryLoader/RegistryLoader.h"
 #include "StringProcessing/StringProcessing.h"
 
+#include "ImGuiInterface.h"
 
 SceneContext::ScenePipeline::SceneDataIOHelper::SceneDataIOHelper(NexusFieldProof proof_)
 {
@@ -17,6 +17,45 @@ void SceneContext::ScenePipeline::SceneDataIOHelper::ChangeSceneName(std::string
 {
 	curSceneName = curSceneName_;
 }
+
+ReadNode SceneContext::ScenePipeline::SceneDataIOHelper::OpenReadNode
+(
+	std::string const& jsonName_,
+	std::vector<std::string> nest_
+)const
+{
+	return Miyajison::Get()->OpenRead(jsonName_, nest_);
+}
+
+WriteNode SceneContext::ScenePipeline::SceneDataIOHelper::OpenWriteNode
+(
+	std::string const& jsonName_,
+	std::vector<std::string> nest_
+)const
+{
+	return Miyajison::Get()->OpenWrite(jsonName_, nest_);
+}
+
+void SceneContext::ScenePipeline::SceneDataIOHelper::Save(std::string const& jsonName_)const
+{
+	Miyajison::Get()->Save(jsonName_);
+}
+
+void SceneContext::ScenePipeline::SceneDataIOHelper::SaveButton(std::string const& jsonName_)const
+{
+	if (ImGuiInterface::Button(("Save##" + jsonName_).c_str()))
+	{
+		Save(jsonName_);
+	}
+
+	ImGuiInterface::TextColored
+	(
+		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+		(": \"" + jsonName_ + "\"").c_str()
+	);
+
+}
+
 
 std::string SceneContext::ScenePipeline::SceneDataIOHelper::GetJsonFileName
 (
@@ -61,3 +100,26 @@ void SceneContext::ScenePipeline::SceneDataIOHelper::InputAllSceneJsonFileNames(
 	Logger::Log("Input All Scene Json File Names", "SceneDataIOHelper.cpp");
 }
 
+std::map<std::string, std::vector<std::string>> const& SceneContext::ScenePipeline::SceneDataIOHelper::WatchAllSceneJsonNames() const
+{
+	return allSceneJsonNames;
+}
+
+
+void SceneContext::ScenePipeline::SceneDataIOHelper::SaveAll(std::string const& sceneName_)const
+{
+	auto it = allSceneJsonNames.find(sceneName_);
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		it != allSceneJsonNames.end(),
+		sceneName_ + "こんなやつぁ知らねぇ(えんじんのせい)",
+		"SceneDataIOHelper.cpp"
+	);
+
+	for (auto const& jsonFileName : it->second)
+	{
+		Save(jsonFileName);
+	}
+
+}

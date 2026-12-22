@@ -14,7 +14,7 @@ public:
 
 	//この階層の直下のkey_にdata_を書く
 	//ハンドルが無効な時はなにもせん。
-	//key_ に対するオブジェクトが無ければ粗に作成する
+	//key_ に対するオブジェクトが無ければ作成する
 	template<typename DataType>
 	void Write(std::string const& key_, DataType const& data_)
 	{
