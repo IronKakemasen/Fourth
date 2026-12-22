@@ -40,7 +40,6 @@ namespace RenderPassComponent
             "RenderPassComponent.h"
         );
 
-
 #endif // _DEBUG
 
         static std::string stringTable[(UINT)Pass::kCount]
@@ -69,7 +68,6 @@ namespace RenderPassComponent
             "RenderPassComponent.h"
         );
 
-
 #endif // _DEBUG
 
         static std::string stringTable[(UINT)DepthTest::kCount]
@@ -79,8 +77,6 @@ namespace RenderPassComponent
         };
 
         return stringTable[(UINT)depthTest_];
-
     }
-
 }
 

@@ -6,8 +6,9 @@
 SceneContext::FrontlineSystems::FrontlineSystems
 (
 	NexusFieldProof proof_,
-	ScenePipeline::SceneController& sceneController_
-):sceneController(sceneController_)
+	ScenePipeline::SceneController& sceneController_,
+	ScenePipeline::SceneDataIOHelper& sceneDataIOHelper_
+):sceneController(sceneController_), sceneDataIOHelper(sceneDataIOHelper_)
 {
 
 }

@@ -10,7 +10,8 @@ public:
 	FrontlineSystems
 	(
 		NexusFieldProof proof_,
-		ScenePipeline::SceneController& sceneController_
+		ScenePipeline::SceneController& sceneController_,
+		ScenePipeline::SceneDataIOHelper& sceneDataIOHelper_
 	);
 
 	void ChangeScene(std::string const& sceneName_);
@@ -19,6 +20,7 @@ public:
 private:
 
 	ScenePipeline::SceneController& sceneController;
+	ScenePipeline::SceneDataIOHelper& sceneDataIOHelper;
 
 };
 

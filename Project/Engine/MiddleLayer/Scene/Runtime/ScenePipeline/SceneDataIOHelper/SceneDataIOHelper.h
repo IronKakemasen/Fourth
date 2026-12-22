@@ -3,12 +3,13 @@
 
 
 
-class SceneContext::ScenePipeline::SceneDataManager
+class SceneContext::ScenePipeline::SceneDataIOHelper
 {
 public:
 	
-	SceneDataManager(NexusFieldProof proof_);
+	SceneDataIOHelper(NexusFieldProof proof_);
 
+	//稼働中のシーン名に合わせる
 	void ChangeSceneName(std::string const& curSceneName_);
 
 private:

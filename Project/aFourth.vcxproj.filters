@@ -1056,7 +1056,7 @@
     <ClCompile Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.cpp">
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.cpp">
@@ -2396,7 +2396,7 @@
     <ClInclude Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.h">
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.h">

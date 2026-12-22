@@ -10,13 +10,13 @@ class SceneContext::ScenePipeline
 	class SceneDataBatchingPlace;
 	//シーンのユニークを管理
 	class SceneLibrary;
-	//シーンデータのinOutのインターフェースを用意する
-	class SceneDataManager;
 
 public:
 
 	//ランタイムでシーンの制御を行う
 	class SceneController;
+	//シーンデータのinOutのインターフェースを用意する
+	class SceneDataIOHelper;
 
 	ScenePipeline(NexusFieldProof proof_);
 	~ScenePipeline();
@@ -88,6 +88,7 @@ private:
 	std::unique_ptr<SceneLibrary> sceneLibrary;
 	std::unique_ptr<SceneController> sceneController;
 	std::unique_ptr<FrontlineSystems> frontlineSystems;
+	std::unique_ptr<SceneDataIOHelper> sceneDataIOHelper;
 
 };
 

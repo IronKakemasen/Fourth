@@ -16,7 +16,11 @@ public:
 
 	~SceneController();
 
-	void Update(DebugContextDiplomat& debugContextDiplomat_);
+	void Update
+	(
+		SceneDataIOHelper& sceneDataIOHelper_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 
 	//稼働中シーンの出力物を返す
 	SceneBehavior::Output const& WatchCurrentSceneOutput()const;
@@ -27,7 +31,7 @@ public:
 private:
 
 	//実際にシーンを切り替える
-	void ChangeScene();
+	void ChangeScene(SceneDataIOHelper& sceneDataIOHelper_);
 
 	//シーンの制御、更新処理
 	void RunScene(DebugContextDiplomat& debugContextDiplomat_);
