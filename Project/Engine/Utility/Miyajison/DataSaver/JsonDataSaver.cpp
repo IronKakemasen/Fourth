@@ -30,6 +30,9 @@ void Miyajison::DataSaver::WriteInFile(std::string const& fileName_)
     //ダーティじゃなければスルー
     if (!fileObserver.IsDirty(fileName_)) return;
 
+    //ダーティフラグを消す
+    fileObserver.Clean(fileName_);
+
     auto const& path = lib.ToPath(fileName_);
     auto& jsonRoot = lib.Export(fileName_);
 

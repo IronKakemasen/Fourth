@@ -11,7 +11,9 @@ public:
 	
 	//ジェーソンファイルがダーティかどうか返す。そのあとに、
 	//該当のフラグのダーティをファルスにする
-	bool IsDirty(std::string const& fileName_);
+	bool IsDirty(std::string const& fileName_)const;
+	//ダーティフラグを消す
+	void Clean(std::string const& fileName_);
 
 	void SetDirtyMap(DataLibrary& lib_);
 

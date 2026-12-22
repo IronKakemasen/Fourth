@@ -13,7 +13,7 @@ public:
 	bool IsValid()const;
 
 	//この階層の直下にkey_が存在するか
-	bool Has(std::string const& key_)const;
+	bool HasChild(std::string const& key_)const;
 
 	//この階層の直下のkey_を読む
 	//存在しない、または型が合わない場合は、デバッグではエラーを通知してDataType{}を返す

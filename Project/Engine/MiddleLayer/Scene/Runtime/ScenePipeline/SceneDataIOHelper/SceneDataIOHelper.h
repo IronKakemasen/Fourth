@@ -2,24 +2,30 @@
 #include "../ScenePipeline.h"
 
 
-
 class SceneContext::ScenePipeline::SceneDataIOHelper
 {
 public:
 	
 	SceneDataIOHelper(NexusFieldProof proof_);
 
-	//稼働中のシーン名に合わせる
-	void ChangeSceneName(std::string const& curSceneName_);
-
+	//シーンのインターフェスに組み込むメソッド群
 	//シーン名とサブフォルダとファイル名をくっつけてキーにし、返す
 	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_);
+	ReadNode OpenReadNode(std::string const& jsonName_,std::vector<std::string> nest_ = {})const;
+	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> nest_ = {})const;
+	void Save(std::string const& jsonName_)const;
+	void SaveButton(std::string const& jsonName_)const;
 
+	//対象シーンの全てのジェーソンファイルを問答無用で保存する
+	void SaveAll(std::string const& sceneName_)const;
+
+	//稼働中のシーン名に合わせる
+	void ChangeSceneName(std::string const& curSceneName_);
 	//シーン名を記録する
 	void InputSceneName(std::string const& sceneName_);
-
 	//ジェーソンファイルのレジストリーから、全てのシーンのジェーソンファイル名を取得する
 	void InputAllSceneJsonFileNames();
+	std::map<std::string, std::vector<std::string>> const& WatchAllSceneJsonNames() const;
 
 private:
 

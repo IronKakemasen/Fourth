@@ -24,7 +24,7 @@ bool ReadNode::IsValid()const
     return node != nullptr;
 }
 
-bool ReadNode::Has(std::string const& key_)const
+bool ReadNode::HasChild(std::string const& key_)const
 {
     return FindChild(key_) != nullptr;
 }

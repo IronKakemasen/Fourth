@@ -8,15 +8,31 @@ Miyajison::FileObserver::FileObserver(MiyajisonProof proof_)
 
 }
 
-bool Miyajison::FileObserver::IsDirty(std::string const& fileName_)
+bool Miyajison::FileObserver::IsDirty(std::string const& fileName_)const
 {
-	auto& ref = RefDirtyFlag(fileName_);
+#ifdef _DEBUG
 
-	bool isDirty = ref;
-	ref  = false;
+	auto it = dirtyMap.find(fileName_);
 
-	return isDirty;
+	ErrorMessageOutput::Assert::DetectError
+	(
+		it != dirtyMap.end(),
+		fileName_ + ": dirtyMapにこんなファイルが無い(えんじんのせい)",
+		"JsonFileObserver.cpp"
+	);
+
+	return it->second;
+
+#endif // _DEBUG
+
+	return dirtyMap.at(fileName_);
 }
+
+void Miyajison::FileObserver::Clean(std::string const& fileName_)
+{
+	RefDirtyFlag(fileName_) = false;
+}
+
 
 bool& Miyajison::FileObserver::RefDirtyFlag(std::string const& fileName_)
 {

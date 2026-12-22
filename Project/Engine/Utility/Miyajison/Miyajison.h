@@ -37,6 +37,9 @@ public:
 	void SaveAll();
 	//単発セーブ
 	void Save(std::string const& fileName_);
+	//該当ファイルがダーティーかどうか
+	bool IsDirty(std::string const& fileName_)const;
+
 
 	//以下読み書きメソッドは古い構造のなごり。少量のデータのケースなどでどうぞ
 
