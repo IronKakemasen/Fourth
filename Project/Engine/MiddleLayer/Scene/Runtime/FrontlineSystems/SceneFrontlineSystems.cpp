@@ -1,6 +1,8 @@
 #include "PreCompileHeader.h"
 #include "SceneFrontlineSystems.h"
 #include "..//ScenePipeline/SceneController/SceneController.h"
+#include "../ScenePipeline/SceneDataIOHelper/SceneDataIOHelper.h"
+
 
 
 SceneContext::FrontlineSystems::FrontlineSystems
@@ -19,3 +21,8 @@ void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
 	sceneController.InputNextSceneName(sceneName_);
 }
 
+
+std::string SceneContext::FrontlineSystems::GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)
+{
+	return sceneDataIOHelper.GetJsonFileName(subFolders_, fileName_);
+}

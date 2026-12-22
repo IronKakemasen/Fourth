@@ -125,10 +125,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
 )
 {
     //ラジオボタンで選択されていなければリターン
-    if (radioButton != tag)
-    {
-        return;
-    }
+    if (radioButton != tag) return;
 
     //アクティブリストの表示
     auto const& dstActiveList = activeListArr.at((UINT)tag);
@@ -165,8 +162,6 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
     }
 
     ImGuiInterface::EndChild();
-
-    ImGuiInterface::Separator();
 
     //非アクティブリストの表示
     auto const& dstInActiveList = inActiveListArr.at((UINT)tag);

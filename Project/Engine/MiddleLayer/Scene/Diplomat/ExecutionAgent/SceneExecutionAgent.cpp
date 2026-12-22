@@ -43,3 +43,9 @@ void SceneContext::ExecutionAgent::BatchSceneData
 		materialContextDiplomat_
 	);
 }
+
+void SceneContext::ExecutionAgent::InitScenePipeline(NexusFieldProof proof_)
+{
+	scenePipeline.Init(proof_, AgentKey{});
+}
+

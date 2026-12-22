@@ -26,7 +26,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 
 	//ジェーソンファイル一覧を取得
 	std::unordered_map<std::string, std::string> soundRegistry =
-		RegistryLoader::Load<RegistryLoader::RegistryFileType::kSoundFiles>();
+		RegistryLoader::Load<RegistryLoader::FileType::kSoundFiles>();
 
 	//レジストリーに登録してあるサウンドファイル名からbgmなのかseなのかを解析する
 	//そのファイルパスをもとにSoundDataAIを作成してライブラリーにぶっこむ

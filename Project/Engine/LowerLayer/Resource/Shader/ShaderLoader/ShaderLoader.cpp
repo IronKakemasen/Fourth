@@ -28,10 +28,10 @@ void ShaderContext::ShaderLoader::CompileAllShaderFiles(NexusFieldProof proof_, 
 
     //メッシュシェーダーファイル名とそのパスが登録されているファイル
     std::unordered_map<std::string, std::string> shaderRegistryMS =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kMSFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kMSFiles>();
     //そのピクセルシェーダーバージョン
     std::unordered_map<std::string, std::string> shaderRegistryPS =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kPSFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kPSFiles>();
 
     //シェーダのargmentsが詰まってる
     auto shaderFileNameToArgs = GetArgs();
@@ -62,14 +62,14 @@ std::unordered_map<std::string, std::vector<std::wstring>> ShaderContext::Shader
 
     //ジェーソンファイル一覧を取得
     std::unordered_map<std::string, std::string> jsonRegistry =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kJsonFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kJsonFiles>();
 
     //メッシュシェーダーのキーのベクター
     std::vector<std::string> msShaderFileNames =
-        RegistryLoader::LoadRegistryKeys<RegistryLoader::RegistryFileType::kMSFiles>();
+        RegistryLoader::LoadRegistryKeys<RegistryLoader::FileType::kMSFiles>();
     //ピクセルシェーダーのキーのベクター
     std::vector<std::string> psShaderFileNames =
-        RegistryLoader::LoadRegistryKeys<RegistryLoader::RegistryFileType::kPSFiles>();
+        RegistryLoader::LoadRegistryKeys<RegistryLoader::FileType::kPSFiles>();
 
     //結合
     std::vector<std::string> allShaderFileNames;

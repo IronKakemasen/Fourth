@@ -2,7 +2,7 @@
 
 namespace StringProcessing
 {
-	///文字列の中の特定の文字の後ろの文字列を返す
+	///文字列の中の特定の文字の ”後ろ” の文字列を返す
     inline std::string SkipFetch(std::string const& srcString_, char const signalChar_)
     {
         auto pos = srcString_.find(signalChar_);
@@ -16,6 +16,17 @@ namespace StringProcessing
 
         //シグナルの文字から隣の文字を返す
         return srcString_.substr(pos + 1);
+    }
+
+    ///文字列の中の特定の文字より "前" の文字列を返す
+    inline std::string FetchBefore(std::string const& srcString_, char const signalChar_)
+    {
+        auto pos = srcString_.find(signalChar_);
+
+        if (pos == std::string::npos) return {};
+
+        //シグナルの文字より前の文字列を返す
+        return srcString_.substr(0, pos);
     }
 
 	///引数のファイル指定子かどうかをチェック

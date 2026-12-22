@@ -12,10 +12,24 @@ public:
 	//稼働中のシーン名に合わせる
 	void ChangeSceneName(std::string const& curSceneName_);
 
+	//シーン名とサブフォルダとファイル名をくっつけてキーにし、返す
+	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_);
+
+	//シーン名を記録する
+	void InputSceneName(std::string const& sceneName_);
+
+	//ジェーソンファイルのレジストリーから、全てのシーンのジェーソンファイル名を取得する
+	void InputAllSceneJsonFileNames();
+
 private:
 
 	//ジェーソンファイルを指定するときにシーン名が必要になるので
 	std::string curSceneName{};
+
+	//全シーンのJsonファイル名を所持しておく
+	//セーブせずに閉じようとしたときに忠告をするため
+	//シーン名＿ジェーソンファイル名
+	std::map<std::string, std::vector<std::string>> allSceneJsonNames;
 
 };
 

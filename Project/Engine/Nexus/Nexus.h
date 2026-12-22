@@ -91,6 +91,7 @@ private:
 
 
 		//ここまでに、シーンの作成が完了してなければならない
+		kInitScenePipeline,
 		kRenderContext,
 
 		InstantiateImguiDebugger,
@@ -268,6 +269,9 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kAudioContext>();
 template<>
 void Nexus::Init<Nexus::InitSequence::kFrameContext>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kInitScenePipeline>();
+
 
 
 

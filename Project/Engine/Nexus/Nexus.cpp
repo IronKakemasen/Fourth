@@ -89,6 +89,7 @@ void Nexus::PrimaryInit()
 //2次初期化
 void Nexus::SecondaryInit(aFourthProof proof_)
 {
+	InitializeInSequence<InitSequence::kInitScenePipeline>();
 	InitializeInSequence<InitSequence::kRenderContext>();
 	InitializeInSequence<InitSequence::InstantiateImguiDebugger>();
 	InitializeInSequence<InitSequence::kUploadAllResources>();

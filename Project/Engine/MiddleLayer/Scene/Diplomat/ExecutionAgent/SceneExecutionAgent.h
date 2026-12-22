@@ -63,6 +63,9 @@ public:
 		);
 	}
 
+	void InitScenePipeline(NexusFieldProof proof_);
+
+
 private:
 
 	ScenePipeline& scenePipeline;

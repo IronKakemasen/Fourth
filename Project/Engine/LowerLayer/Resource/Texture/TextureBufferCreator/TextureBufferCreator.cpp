@@ -37,7 +37,7 @@ TextureContext::TextureBufferCreator::TextureBufferCreator
 	std::vector<SRVHeapIndex> tmpIndices;
 
 	//Registryに登録されているテクスチャファイルのキーを走査する
-	auto const allKey_values = RegistryLoader::Load<RegistryLoader::RegistryFileType::kTextureFiles>();
+	auto const allKey_values = RegistryLoader::Load<RegistryLoader::FileType::kTextureFiles>();
 
 	for (auto const& [key, value] : allKey_values)
 	{

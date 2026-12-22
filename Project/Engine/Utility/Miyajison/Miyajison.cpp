@@ -45,7 +45,7 @@ void Miyajison::LoadAllJsonFiles()
 {
     //レジストリーファイルに登録されているジェーソンファイルを読み込む
     std::unordered_map<std::string, std::string> fileName_Path =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kJsonFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kJsonFiles>();
 
     //変更保存リストのサイズを確保しておく
     dataSaver->Reserve(fileName_Path.size());
