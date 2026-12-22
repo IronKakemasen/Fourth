@@ -374,6 +374,8 @@
     <ClCompile Include="External\AI\ImGui\FrameButtons.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\DataChecker\JsonDataChecker.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.cpp" />
+    <ClCompile Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.cpp" />
+    <ClCompile Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -984,6 +986,8 @@
     <ClInclude Include="Engine\Utility\Miyajison\DataChecker\JsonDataChecker.h" />
     <ClInclude Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.h" />
+    <ClInclude Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.h" />
+    <ClInclude Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

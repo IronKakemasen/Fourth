@@ -5,15 +5,15 @@
 
 #ifdef _DEBUG
 
-WriteNode::WriteNode(nlohmann::json* node_, std::string path_)
-    :node(node_), path(std::move(path_))
+WriteNode::WriteNode(nlohmann::json* node_, bool& dirtyFlag_ ,std::string path_)
+    :node(node_), dirtyFlag(dirtyFlag_) , path(std::move(path_))
 {
 
 }
 #else
 
-WriteNode::WriteNode(nlohmann::json* node_)
-    : node(node_)
+WriteNode::WriteNode(nlohmann::json* node_, bool& dirtyFlag_)
+    : node(node_), dirtyFlag(dirtyFlag_)
 {
 
 }
@@ -36,11 +36,11 @@ WriteNode WriteNode::CreateChild(std::string const& key_)
         JsonDataChecker::ReportError(path + "/" + key_, "オブジェクトではない値が入っているので階層を作れない");
     }
 
-    return WriteNode(next, path + "/" + key_);
+    return WriteNode(next, dirtyFlag ,path + "/" + key_);
 
 #else
 
-    return WriteNode(next);
+    return WriteNode(next, dirtyFlag);
 
 #endif
 
