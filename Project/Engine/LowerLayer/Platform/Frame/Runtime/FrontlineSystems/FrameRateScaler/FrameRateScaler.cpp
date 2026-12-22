@@ -126,13 +126,12 @@ void FrameContext::FrontlineSystems::FrameRateScaler::Reset()
 	timedScalingCounter->Finish();
 	stepRequested = false;
 
-		
-
 #ifndef NDEBUG
 
 	status = Status::kPause;
 
 #endif // !NDEBUG
 
+	Logger::ConsoleLog<Logger::kSystemLike>("Reset FrameRateScaler");
 }
 

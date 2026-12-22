@@ -46,7 +46,7 @@ void CameraContext::FrontlineSystems::CameraController::ResetAllCamera
 		camera->Reset(runtimeInterface_);
 	}
 
-	Logger::ConsoleLog<Logger::kInfo>("Reset All Camera");
+	Logger::ConsoleLog<Logger::kSystemLike>("Reset All Camera");
 }
 
 

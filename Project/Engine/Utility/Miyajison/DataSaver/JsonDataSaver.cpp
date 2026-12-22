@@ -51,7 +51,7 @@ void Miyajison::DataSaver::WriteInFile(std::string const& fileName_)
         "JsonDataSaver.cpp"
     );
 
-    Logger::ConsoleLog<Logger::kSystemLike>("Saved Json File: \"" + fileName_ + "\"" );
+    Logger::ConsoleLog<Logger::kInfo>("Saved Json File: \"" + fileName_ + "\"" );
 }
 
 

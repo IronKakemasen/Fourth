@@ -2,7 +2,7 @@
 #include "SceneController.h"
 #include "../SceneLibrary/SceneLibrary.h"
 #include "SceneDebugger/SceneDebugger.h"
-
+#include "../SceneDataIOHelper/SceneDataIOHelper.h"
 
 namespace
 {
@@ -27,11 +27,14 @@ SceneContext::ScenePipeline::SceneController::~SceneController()
 }
 
 
-void SceneContext::ScenePipeline::SceneController::Update(DebugContextDiplomat& debugContextDiplomat_)
+void SceneContext::ScenePipeline::SceneController::Update
+(
+	SceneDataIOHelper& sceneDataIOHelper_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
 	//シーンの切り替え(中に名前が入っていれば)
-	ChangeScene();
-
+	ChangeScene(sceneDataIOHelper_);
 
 	//シーンのデバッグ
 	sceneDebugger->Update(*this, sceneLib, curScene, debugContextDiplomat_);
@@ -51,7 +54,7 @@ void SceneContext::ScenePipeline::SceneController::InputNextSceneName(std::strin
 	nextSceneName = next_;
 }
 
-void SceneContext::ScenePipeline::SceneController::ChangeScene()
+void SceneContext::ScenePipeline::SceneController::ChangeScene(SceneDataIOHelper& sceneDataIOHelper_)
 {
 	//移行するシーン名が空ならリターン
 	if (nextSceneName.size() == 0) return;
@@ -64,7 +67,10 @@ void SceneContext::ScenePipeline::SceneController::ChangeScene()
 		fileName
 	);
 
-	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + nextSceneName);
+	//sceneDataIOHelperにも切り替わったシーン名を教える
+	sceneDataIOHelper_.ChangeSceneName(nextSceneName);
+
+	Logger::ConsoleLog<Logger::kSystemLike>("Changed Scene -> " + nextSceneName);
 
 	//切り替えた先のシーンのリセットを呼ぶ
 	curScene->Reset();

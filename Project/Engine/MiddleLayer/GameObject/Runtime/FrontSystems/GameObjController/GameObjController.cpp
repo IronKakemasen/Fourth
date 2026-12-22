@@ -164,6 +164,6 @@ void GameObjectContext::FrontlineSystems::GameObjController::Reset
 		obj->Reset(runtimeInterface_);
 	}
 
-	Logger::ConsoleLog<Logger::kInfo>("Reset All GameObj");
+	Logger::ConsoleLog<Logger::kSystemLike>("Reset All GameObj");
 }
 

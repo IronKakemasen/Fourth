@@ -37,7 +37,6 @@ void FrameContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDi
 void FrameContext::FrontlineSystems::Reset()
 {
 	frameRateScaler->Reset();
-	Logger::ConsoleLog<Logger::kInfo>("Reset FrameRateScaler");
 }
 
 

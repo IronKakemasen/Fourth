@@ -4,7 +4,7 @@
 #include "SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 #include "SceneLibrary/SceneLibrary.h"
 #include "../FrontlineSystems/SceneFrontlineSystems.h"
-#include "SceneDataManager/SceneDataManager.h"
+#include "SceneDataIOHelper/SceneDataIOHelper.h"
 
 namespace
 {
@@ -20,7 +20,10 @@ SceneContext::ScenePipeline::ScenePipeline(NexusFieldProof proof_)
 	sceneController = std::make_unique<SceneController>(proof_, *sceneLibrary);
 	Logger::Log("Instantiate: SceneController", fileName);
 
-	frontlineSystems = std::make_unique<FrontlineSystems>(proof_,*sceneController);
+	sceneDataIOHelper = std::make_unique<SceneDataIOHelper>(proof_);
+	Logger::Log("Instantiate: SceneDataIOHelper", fileName);
+
+	frontlineSystems = std::make_unique<FrontlineSystems>(proof_,*sceneController,*sceneDataIOHelper);
 	Logger::Log("Instantiate: FrontlineSystems", fileName);
 
 }
@@ -66,7 +69,7 @@ void SceneContext::ScenePipeline::Update
 )
 {
 	//シーンの制御、更新処理
-	sceneController->Update(debugContextDiplomat_);
+	sceneController->Update(*sceneDataIOHelper,debugContextDiplomat_);
 }
 
 void SceneContext::ScenePipeline::BatchSceneData

@@ -539,7 +539,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\SoundDebugger.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\ReadNode\ReadNode.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\WriteNode\WriteNode.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
@@ -985,7 +985,7 @@
     <ClInclude Include="Engine\Utility\Miyajison\WriteNode\WriteNode.h" />
     <ClInclude Include="Engine\Utility\Miyajison\DataChecker\JsonDataChecker.h" />
     <ClInclude Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.h" />
     <ClInclude Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.h" />
     <ClInclude Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h" />
   </ItemGroup>

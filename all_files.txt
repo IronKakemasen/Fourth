@@ -16386,7 +16386,7 @@ class WindowContext::Builder
 	//以下ヘルパー
 private:
 	static CoreParts CreateCoreParts();
-	static constexpr COLORREF kTitleBarColor = RGB(5, 10, 20);
+	static constexpr COLORREF kTitleBarColor = RGB(45, 45, 20);
 };
 
 ========================================
@@ -16799,15 +16799,7 @@ void CameraBehavior::CameraTransform::UpdateMatrices()
 	//回転クォータニオンの更新
 	RotationUpdate();
 	//位置行列
-	if (base.followTarget)
-	{
-		Vector3 worldPos = base.followTarget->WatchWorldPos() + base.pos;
-		matrices.world = Matrix4x4::CreateTranslation(worldPos);
-	}
-	else
-	{
-		matrices.world = Matrix4x4::CreateTranslation(base.pos);
-	}
+	matrices.world = Matrix4x4::CreateTranslation(base.pos);
 	//回転・位置行列
 	matrices.world = base.quaternion.GetRotateMatrix().GetMultiply(matrices.world);
 	//ペアレント化しているなら
@@ -16857,7 +16849,7 @@ void CameraBehavior::CameraTransform::BeChild(Transform* parent_)
 	);
 	base.parent = parent_;
 }
-void CameraBehavior::CameraTransform::Follow(Transform* followTarget_)
+void CameraBehavior::CameraTransform::Follow(Transform const* followTarget_)
 {
 	ErrorMessageOutput::Assert::DetectError
 	(
@@ -16866,6 +16858,11 @@ void CameraBehavior::CameraTransform::Follow(Transform* followTarget_)
 		fileName
 	);
 	base.followTarget = followTarget_;
+}
+Vector3 CameraBehavior::CameraTransform::WatchFollowTargetWorldPos()const
+{
+	if (!base.followTarget) return {};
+	return base.followTarget->WatchWorldPos();
 }
 void CameraBehavior::CameraTransform::TranslatePosition(const Vector3& dstPos_)
 {
@@ -17006,7 +17003,7 @@ private:
 		Quaternion quaternion;
 		float rotationInterpolationCoe{};
 		//ポジションのみを追跡したい場合
-		Transform* followTarget = nullptr;
+		Transform const* followTarget = nullptr;
 		Transform* parent = nullptr;
 	};
 	//行列群
@@ -17022,8 +17019,10 @@ public:
 	void Clear();
 	//ペアレント化
 	void BeChild(Transform* parent_);
-	//フォロー
-	void Follow(Transform* followTarget_);
+	//フォロー。追跡対象を追加するだけで、どう活用するかは使い手次第
+	void Follow(Transform const* followTarget_);
+	//追跡対象のトランスフォームのワールド座標を見る
+	Vector3 WatchFollowTargetWorldPos()const;
 	//パラメータ変動
 	void TranslatePosition(const Vector3& dstPos_);
 	void LookAt(const Vector3& dstDirection_);
@@ -31941,8 +31940,8 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneContext.h"
-#include "Runtime/ScenePipeline.h"
-#include "Runtime/SceneDataBatchingPlace/SceneDataBatchingPlace.h"
+#include "Runtime/ScenePipeline/ScenePipeline.h"
+#include "Runtime/ScenePipeline/SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 #include "Diplomat/SceneContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/SceneExecutionAgent.h"
 namespace
@@ -32097,7 +32096,7 @@ void SceneContext::ExecutionAgent::BatchSceneData
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Diplomat\ExecutionAgent\SceneExecutionAgent.h ===
 ========================================
 #pragma once
-#include "../../Runtime/ScenePipeline.h"
+#include "../../Runtime/ScenePipeline/ScenePipeline.h"
 class ModelContextDiplomat;
 class CameraContextDiplomat;
 class BufferContextDiplomat;
@@ -32176,14 +32175,51 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneFrontlineSystems.h"
+#include "..//ScenePipeline/SceneController/SceneController.h"
+SceneContext::FrontlineSystems::FrontlineSystems
+(
+	NexusFieldProof proof_,
+	ScenePipeline::SceneController& sceneController_
+):sceneController(sceneController_)
+{
+}
+void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
+{
+	sceneController.InputNextSceneName(sceneName_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.h ===
+========================================
+#pragma once
+#include "../ScenePipeline/ScenePipeline.h"
+class SceneContext::FrontlineSystems
+{
+public:
+	FrontlineSystems
+	(
+		NexusFieldProof proof_,
+		ScenePipeline::SceneController& sceneController_
+	);
+	void ChangeScene(std::string const& sceneName_);
+private:
+	ScenePipeline::SceneController& sceneController;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\ScenePipeline.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "ScenePipeline.h"
 #include "SceneController/SceneController.h"
 #include "SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 #include "SceneLibrary/SceneLibrary.h"
-#include "FrontlineSystems/SceneFrontlineSystems.h"
+#include "../FrontlineSystems/SceneFrontlineSystems.h"
+#include "SceneDataManager/SceneDataManager.h"
 namespace
 {
 	auto const fileName = "ScenePipeline.cpp";
@@ -32255,10 +32291,10 @@ void SceneContext::ScenePipeline::BatchSceneData
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\ScenePipeline.h ===
 ========================================
 #pragma once
-#include "../SceneCreator/SceneCreator.h"
+#include "../../SceneCreator/SceneCreator.h"
 class BufferContextDiplomat;
 class SceneContext::ScenePipeline
 {
@@ -32266,6 +32302,8 @@ class SceneContext::ScenePipeline
 	class SceneDataBatchingPlace;
 	//シーンのユニークを管理
 	class SceneLibrary;
+	//シーンデータのinOutのインターフェースを用意する
+	class SceneDataManager;
 public:
 	//ランタイムでシーンの制御を行う
 	class SceneController;
@@ -32331,63 +32369,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "SceneFrontlineSystems.h"
-#include "../SceneController/SceneController.h"
-SceneContext::FrontlineSystems::FrontlineSystems
-(
-	NexusFieldProof proof_,
-	ScenePipeline::SceneController& sceneController_
-):sceneController(sceneController_)
-{
-}
-void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
-{
-	sceneController.InputNextSceneName(sceneName_);
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.h ===
-========================================
-#pragma once
-#include "../ScenePipeline.h"
-class SceneContext::FrontlineSystems
-{
-	//シーンデータの管理を行う
-	class SceneDataManager;
-public:
-	FrontlineSystems
-	(
-		NexusFieldProof proof_,
-		ScenePipeline::SceneController& sceneController_
-	);
-	void ChangeScene(std::string const& sceneName_);
-private:
-	ScenePipeline::SceneController& sceneController;
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "SceneDataManager.h"
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.h ===
-========================================
-#pragma once
-#include "../SceneFrontlineSystems.h"
-class SceneContext::FrontlineSystems::SceneDataManager
-{
-public:
-	SceneDataManager(NexusFieldProof proof_);
-private:
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneController\SceneController.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneController.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneController.h"
@@ -32448,11 +32430,11 @@ SceneBehavior::Output const& SceneContext::ScenePipeline::SceneController::Watch
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneController\SceneController.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneController.h ===
 ========================================
 #pragma once
 #include "../ScenePipeline.h"
-#include "../../SceneStructure/SceneBehavior.h"
+#include "../../../SceneStructure/SceneBehavior.h"
 class SceneContext::ScenePipeline::SceneController
 {
 	class SceneDebugger;
@@ -32482,7 +32464,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneDebugger.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneDebugger.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneDebugger.h"
@@ -32506,7 +32488,7 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneDebugger.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneDebugger.h ===
 ========================================
 #pragma once
 #include "../SceneController.h"
@@ -32558,7 +32540,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneMiniWindow.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp ===
 ========================================
 #include "SceneDebugger.h"
 #include "../../SceneLibrary/SceneLibrary.h"
@@ -32591,7 +32573,7 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::MiniWindow::Re
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp ===
 ========================================
 #include "SceneDebugger.h"
 #include "../../SceneLibrary/SceneLibrary.h"
@@ -32665,16 +32647,16 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneDataBatchingPlace\SceneDataBatchingPlace.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataBatchingPlace\SceneDataBatchingPlace.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneDataBatchingPlace.h"
-#include "../../SceneStructure/SceneOutput/SceneOutput.h"
+#include "../../../SceneStructure/SceneOutput/SceneOutput.h"
 //外部
-#include "../../../../LowerLayer/Resource/Camera/CameraContextDiplomats.h"
-#include "../../../../LowerLayer/Resource/Model/ModelContextDiplomatIncludes.h"
-#include "../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelContainer/ModelContainer.h"
-#include "../../../../LowerLayer/Resource/Material/MaterialContextDiplomats.h"
+#include "../../../../../LowerLayer/Resource/Camera/CameraContextDiplomats.h"
+#include "../../../../../LowerLayer/Resource/Model/ModelContextDiplomatIncludes.h"
+#include "../../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelContainer/ModelContainer.h"
+#include "../../../../../LowerLayer/Resource/Material/MaterialContextDiplomats.h"
 using namespace ProjectConfig::Render;
 void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 (
@@ -32737,7 +32719,7 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneDataBatchingPlace\SceneDataBatchingPlace.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataBatchingPlace\SceneDataBatchingPlace.h ===
 ========================================
 #pragma once
 #include "../ScenePipeline.h"
@@ -32757,11 +32739,39 @@ public:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneLibrary\SceneLibrary.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneDataManager.h"
+SceneContext::ScenePipeline::SceneDataManager::SceneDataManager(NexusFieldProof proof_)
+{
+}
+void SceneContext::ScenePipeline::SceneDataManager::ChangeSceneName(std::string const& curSceneName_)
+{
+	curSceneName = curSceneName_;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.h ===
+========================================
+#pragma once
+#include "../ScenePipeline.h"
+class SceneContext::ScenePipeline::SceneDataManager
+{
+public:
+	SceneDataManager(NexusFieldProof proof_);
+	void ChangeSceneName(std::string const& curSceneName_);
+private:
+	//ジェーソンファイルを指定するときにシーン名が必要になるので
+	std::string curSceneName{};
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneLibrary\SceneLibrary.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "SceneLibrary.h"
-#include "../../SceneStructure/SceneBehavior.h"
+#include "../../../SceneStructure/SceneBehavior.h"
 namespace
 {
 	auto const fileName = "SceneLibrary.cpp";
@@ -32806,7 +32816,7 @@ std::unordered_map<std::string, std::unique_ptr<SceneBehavior>> const& SceneCont
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\SceneLibrary\SceneLibrary.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneLibrary\SceneLibrary.h ===
 ========================================
 #pragma once
 #include "../ScenePipeline.h"
@@ -36756,4 +36766,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 725
-Effective Lines  : 27410
+Effective Lines  : 27417

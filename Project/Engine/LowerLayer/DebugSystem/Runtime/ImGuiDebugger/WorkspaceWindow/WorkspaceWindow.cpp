@@ -90,7 +90,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
     //ファイル書き込みボタン
     if (ImGuiInterface::Button("Output"))
     {
-        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + consoleLogFileName + " )");
+        Logger::ConsoleLog<Logger::kInfo>("Console Log File has Outputted: \"" + consoleLogFileName + "\"");
         Logger::OutputConsoleLog(consoleLogFileName);
     }
 
