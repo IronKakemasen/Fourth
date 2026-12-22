@@ -12,6 +12,7 @@ private:
 
 	struct DataKey
 	{
+		static inline const std::string kFileName = "SceneConfig";
 		static inline const std::string kAlwaysUpdateStaticB = "alwaysUpdateStatic";
 	};
 

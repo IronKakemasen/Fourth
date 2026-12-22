@@ -3,5 +3,6 @@ key: "ShaderSettings" , value: "Assets/JsonFiles/AssetsJsonFile/ShaderSettings.j
 key: "RenderGraphSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderGraphSettings.json"
 key: "RenderPassSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderPassSettings.json"
 key: "RenderPathSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderPathSettings.json"
-key: "RenderingTestScene" , value: "Assets/JsonFiles/SceneData/RenderingTestScene.json"
-key: "Test" , value: "Assets/JsonFiles/SceneData/Test.json"
+key: "RenderingTestScene/GameObjectConfig" , value: "Assets/JsonFiles/SceneData/RenderingTestScene/GameObjectConfig.json"
+key: "RenderingTestScene/MappedAction" , value: "Assets/JsonFiles/SceneData/RenderingTestScene/MappedAction.json"
+key: "RenderingTestScene/SceneConfig" , value: "Assets/JsonFiles/SceneData/RenderingTestScene/SceneConfig.json"

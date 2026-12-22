@@ -1,10 +1,12 @@
 #include "PreCompileHeader.h"
 #include "ObjDataLoader.h"
 
-std::vector<std::string> GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::ObjDataLoader::LoadUpdatePriority(std::string const& sceneName_)
+std::vector<std::string> GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::ObjDataLoader::LoadUpdatePriority
+(std::string const& sceneName_)
 {
-	auto* miyajison = Miyajison::Get();
+	std::string registryFileName = sceneName_ + "/" + DataKey::kFileName;
 
-	return miyajison->LoadData<std::vector<std::string>>(sceneName_, { DataKey::kGameObjectUpdatePriority });
+	auto* miyajison = Miyajison::Get();
+	return miyajison->LoadData<std::vector<std::string>>(registryFileName, { DataKey::kGameObjectUpdatePriority });
 
 }

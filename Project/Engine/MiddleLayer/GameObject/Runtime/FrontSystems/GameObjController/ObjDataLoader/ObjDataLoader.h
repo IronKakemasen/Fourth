@@ -10,6 +10,7 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 
 	struct DataKey
 	{
+		static inline std::string const kFileName = "GameObjectConfig";
 		static inline std::string const kGameObjectUpdatePriority = "GameObjectUpdatePriority";
 	};
 
