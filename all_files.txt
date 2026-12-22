@@ -42,11 +42,7 @@ class EngineInstanceLimiter
 template<typename... SceneTypes>
 class aFourth
 {
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 public:
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	void Run()
 	{
 		MSG msg = {};
@@ -147,7 +143,7 @@ private:
 			ProjectConfig::Window::LoadData();
 			//シーンの数を記録
 			miyajison->WriteData<int>("ProjectConfig", { "numScene" }, (int)sizeof...(SceneTypes));
-			miyajison->Save();
+			miyajison->SaveAll();
 		}
 	}
 	template<InitSequence next_>
@@ -16390,7 +16386,7 @@ class WindowContext::Builder
 	//以下ヘルパー
 private:
 	static CoreParts CreateCoreParts();
-	static constexpr COLORREF kTitleBarColor = RGB(40, 20, 5);
+	static constexpr COLORREF kTitleBarColor = RGB(5, 10, 20);
 };
 
 ========================================
@@ -21635,7 +21631,7 @@ void Model::ChangeMaterialType(Material::Type dst_)
 class ModelContext;
 class RenderContext;
 //モデルの操作はこのクラスが担う
-class ModelManuplater;
+class ModelManiplater;
 class SceneInitInterface;
 class Model
 {
@@ -21675,7 +21671,7 @@ private:
 	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
 	friend class ModelContext;
 	friend class RenderContext;
-	friend class ModelManuplater;
+	friend class ModelManiplater;
 	friend class SceneInitInterface;
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
@@ -22504,81 +22500,81 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManuplater\ModelManuplater.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.cpp ===
 ========================================
 #include "PreCompileHeader.h"
-#include "ModelManuplater.h"
+#include "ModelManiplater.h"
 #include "../../ModelStructure/Model.h"
 //外部
 #include "ImGuiInterface.h"
 using namespace RenderStateComponent;
-ModelManuplater::ModelManuplater()
+ModelManiplater::ModelManiplater()
 {
 }
-void ModelManuplater::AddModel(Model* model_)
+void ModelManiplater::AddModel(Model* model_)
 {
     targets.emplace_back(model_);
 }
-ModelManuplater::Target& ModelManuplater::RefTarget(UINT index_)
+ModelManiplater::Target& ModelManiplater::RefTarget(UINT index_)
 {
 #ifdef _DEBUG
     ErrorMessageOutput::Assert::DetectError
     (
         index_ < targets.size(),
-        "ModelManuplater::RefTarget()で添え字オーバー",
-        "ModelManuplater.cpp"
+        "ModelManiplater::RefTarget()で添え字オーバー",
+        "ModelManiplater.cpp"
     );
 #endif // _DEBUG
     return targets[index_];
 }
-void ModelManuplater::Target::SetModel(Model* model_)
+void ModelManiplater::Target::SetModel(Model* model_)
 {
 	assert(model_);
 	model = model_;
 }
-void ModelManuplater::Target::FindParent(Transform& parent_)
+void ModelManiplater::Target::FindParent(Transform& parent_)
 {
 	auto& refTransforms = RefTransform(0);
 	parent_.BeParent(&refTransforms);
 }
-void ModelManuplater::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+void ModelManiplater::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
 	assert(model);
 	model->ChangeBlendMode(dst_);
 }
-void ModelManuplater::Target::ChangeMaterialType(Material::Type dst_)
+void ModelManiplater::Target::ChangeMaterialType(Material::Type dst_)
 {
 	assert(model);
 	model->ChangeMaterialType(dst_);
 }
-void ModelManuplater::Target::ChangeVisible(bool dst_)
+void ModelManiplater::Target::ChangeVisible(bool dst_)
 {
 	assert(model);
 	model->ChangeVisible(dst_);
 }
-Materials& ModelManuplater::Target::RefMaterials(size_t index_)
+Materials& ModelManiplater::Target::RefMaterials(size_t index_)
 {
 	assert(model);
 	return model->RefMaterials(index_);
 }
-std::span<Materials> ModelManuplater::Target::RefMaterialsContainer()
+std::span<Materials> ModelManiplater::Target::RefMaterialsContainer()
 {
 	assert(model);
 	return model->RefMaterialsContainer();
 }
-Transform& ModelManuplater::Target::RefTransform(size_t index_)
+Transform& ModelManiplater::Target::RefTransform(size_t index_)
 {
 	assert(model);
 	return model->RefTransform(index_);
 }
-std::span<Transform> ModelManuplater::Target::RefTransforms()
+std::span<Transform> ModelManiplater::Target::RefTransforms()
 {
 	assert(model);
 	return model->RefTransforms();
 }
-void ModelManuplater::Debug(GameObjectContextProof proof_)
+void ModelManiplater::Debug(GameObjectContextProof proof_)
 {
-	if (ImGuiInterface::TreeNodeBool("ModelManuplater"))
+	if (ImGuiInterface::TreeNodeBool("ModelManiplater"))
 	{
 		//操作対象のモデルを所持していなかったらリターン
 		if (targets.empty())
@@ -22617,7 +22613,7 @@ void ModelManuplater::Debug(GameObjectContextProof proof_)
 		ImGuiInterface::TreePop();
 	}
 }
-void ModelManuplater::DebugCommons(Model* dst_)
+void ModelManiplater::DebugCommons(Model* dst_)
 {
     auto const& renderStates = dst_->modelDesc.WatchRenderStates();
     ImGuiInterface::Checkbox
@@ -22701,7 +22697,7 @@ void ModelManuplater::DebugCommons(Model* dst_)
     }
 }
 template<>
-void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
+void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
 {
 	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
@@ -22711,7 +22707,7 @@ void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& material
 	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
 }
 template<>
-void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& materials_)
+void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_)
 {
 	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();
 	if (!gridLine) return;
@@ -22721,7 +22717,7 @@ void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& material
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManuplater\ModelManuplater.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.h ===
 ========================================
 #pragma once
 #include "../../../../RenderStateComponent.h"
@@ -22731,14 +22727,14 @@ class Transform;
 class Materials;
 class GameObjectContext;
 //モデルの入れ物的な。ゲームオブジェクトにアタッチできる
-class ModelManuplater
+class ModelManiplater
 {
 public:
 	struct GameObjectContextProof;
 	struct Target
 	{
 		Target(Model* model_){ SetModel(model_);}
-		friend class ModelManuplater;
+		friend class ModelManiplater;
 		//操作するモデルをセットする
 		void SetModel(Model* model_);
 		//トランスフォーム(親)とモデルをペアリングする
@@ -22754,7 +22750,7 @@ public:
 	private:
 		Model* model = nullptr;
 	};
-	ModelManuplater();
+	ModelManiplater();
 	void AddModel(Model* model_);
 	Target& RefTarget(UINT index_);
 	//デバッグ用
@@ -22767,16 +22763,16 @@ private:
 	void DebugParams(Materials& materials_);
 	void DebugCommons(Model* dst_);
 };
-struct ModelManuplater::GameObjectContextProof
+struct ModelManiplater::GameObjectContextProof
 {
 private:
 	friend class GameObjectContext;
 	explicit GameObjectContextProof() = default;
 };
 template<>
-void ModelManuplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
+void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
 template<>
-void ModelManuplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);
+void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\PSO\PSO_Context.cpp ===
@@ -26913,11 +26909,10 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderStates.emplace_back(std::move(renderState));
 	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
-	//CubeGltf
-	auto& modelManuplater = gameObjInterface.AttachSystem<ModelManuplater>(*this);
-	modelManuplater.AddModel(plane);
+	auto& modelManiplater = gameObjInterface.AttachSystem<ModelManiplater>(*this);
+	modelManiplater.AddModel(plane);
 	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
-	modelManuplater.RefTarget(0).FindParent(trans);
+	modelManiplater.RefTarget(0).FindParent(trans);
 }
 //更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 //検索などはできる
@@ -27040,12 +27035,12 @@ private:
 ========================================
 #pragma once
 #include "../../../Math/Transform/Transform.h"
-#include "../../../LowerLayer/Resource/Model/Runtime/ModelManuplater/ModelManuplater.h"
+#include "../../../LowerLayer/Resource/Model/Runtime/ModelManiplater/ModelManiplater.h"
 using GameObjSystems = 
 std::tuple
 <
 	std::unique_ptr<Transform>,
-	std::unique_ptr<ModelManuplater>
+	std::unique_ptr<ModelManiplater>
 >;
 
 ========================================
@@ -27474,7 +27469,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	CallObjDebugFunc(dstObj, debugInterface_);
 	//次にアタッチしたシステム群
 	DebugAttachableSystem<Transform>(dstObj);
-	DebugAttachableSystem<ModelManuplater>(dstObj);
+	DebugAttachableSystem<ModelManiplater>(dstObj);
 #endif // !NDEBUG
 }
 GameObjectBehavior* GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AccessObj(ObjLibrary& objLibrary_)
@@ -27503,11 +27498,11 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugA
 	transform->Debug();
 }
 template<>
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_)
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManiplater>(GameObjectBehavior* obj_)
 {
-	auto* modelManuplater = obj_->GetSystemPtr<ModelManuplater>();
-	if (!modelManuplater) return;
-	modelManuplater->Debug(ModelManuplater::GameObjectContextProof{});
+	auto* modelManiplater = obj_->GetSystemPtr<ModelManiplater>();
+	if (!modelManiplater) return;
+	modelManiplater->Debug(ModelManiplater::GameObjectContextProof{});
 }
 bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFocusedObjName
 (
@@ -27574,7 +27569,7 @@ private:
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_);
 template<>
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManuplater>(GameObjectBehavior* obj_);
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManiplater>(GameObjectBehavior* obj_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjLibrary\GameObjLibrary.cpp ===
@@ -32357,6 +32352,8 @@ void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
 #include "../ScenePipeline.h"
 class SceneContext::FrontlineSystems
 {
+	//シーンデータの管理を行う
+	class SceneDataManager;
 public:
 	FrontlineSystems
 	(
@@ -32366,6 +32363,24 @@ public:
 	void ChangeScene(std::string const& sceneName_);
 private:
 	ScenePipeline::SceneController& sceneController;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneDataManager.h"
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.h ===
+========================================
+#pragma once
+#include "../SceneFrontlineSystems.h"
+class SceneContext::FrontlineSystems::SceneDataManager
+{
+public:
+	SceneDataManager(NexusFieldProof proof_);
+private:
 };
 
 ========================================
@@ -35519,14 +35534,26 @@ public:
 #include "JsonDataLibrary/JsonDataLibrary.h"
 #include "RegistryLoader/RegistryLoader.h"
 #include "DataChecker/JsonDataChecker.h"
+#include "FileObserver/JsonFileObserver.h"
+#include "DataSaver/JsonDataSaver.h"
 namespace
 {
     auto const fileName = "Miyajison.cpp";
 }
 Miyajison::Miyajison()
 {
-    jsonDataLibrary.reset(new DataLibrary());
+    jsonDataLibrary = std::make_unique<DataLibrary>(DataLibrary::MiyajisonProof{});
     Logger::Log("Instantiate: jsonDataLibrary", fileName);
+    fileObserver = std::make_unique<FileObserver>(FileObserver::MiyajisonProof{});
+    Logger::Log("Instantiate: FileObserver", fileName);
+    dataSaver = std::make_unique<DataSaver>
+    (
+        DataSaver::MiyajisonProof{} ,
+        *jsonDataLibrary,
+        *fileObserver
+    );
+    Logger::Log("Instantiate: DataSaver", fileName);
+    //レジストリーに登録してある全てのファイルを読み込み、そのルートを所持しておく
     LoadAllJsonFiles();
 }
 Miyajison* Miyajison::Get()
@@ -35543,12 +35570,14 @@ void Miyajison::LoadAllJsonFiles()
     std::unordered_map<std::string, std::string> fileName_Path =
         RegistryLoader::Load<RegistryLoader::RegistryFileType::kJsonFiles>();
     //変更保存リストのサイズを確保しておく
-    saveList.reserve(fileName_Path.size());
-    DataLibrary::HandleLicence licence;
+    dataSaver->Reserve(fileName_Path.size());
+    //レジストリーに登録してあるジェーソンファイルを取り込む
     for (const auto& [key, value] : fileName_Path)
     {
-        jsonDataLibrary->Import(licence, key, LoadJsonFile(value), value);
+        jsonDataLibrary->Import(key, LoadJsonFile(value), value);
     }
+    //オブザーバーのダーティマップをセットする
+    fileObserver->SetDirtyMap(*jsonDataLibrary);
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -35571,45 +35600,23 @@ nlohmann::json Miyajison::LoadJsonFile(std::string const& filePath_)
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 nlohmann::json& Miyajison::PullJsonData(std::string const& fileName_)
 {
-    return jsonDataLibrary->Export(DataLibrary::HandleLicence{}, fileName_);
+    return jsonDataLibrary->Export(fileName_);
 }
-std::string const& Miyajison::ToFilePath(std::string const& fileName_)
+void Miyajison::SaveAll()
 {
-    return jsonDataLibrary->ToPath(fileName_);
+    dataSaver->SaveAll();
 }
-void Miyajison::Save()
+void Miyajison::Save(std::string const& fileName_)
 {
-    for (auto const& fileName : saveList)
-    {
-        auto const& path = ToFilePath(fileName);
-        auto& jsonRoot = PullJsonData(fileName);
-        std::ofstream ofs(path);
-        ErrorMessageOutput::Abort::DetectError
-        (
-            ofs.is_open(),
-            path + "が開けない",
-            "Miyajison.h"
-        );
-        ofs << jsonRoot.dump(4);
-        ErrorMessageOutput::Abort::DetectError
-        (
-            ofs.good(),
-            path + "への書き込みに失敗",
-            "Miyajison.h"
-        );
-    }
-    saveList.clear();
+    dataSaver->Save(fileName_);
 }
-void Miyajison::MarkDirty(std::string const& fileName_)
+void Miyajison::AddToSaveList(std::string const& fileName_)
 {
-    if (std::find(saveList.begin(), saveList.end(), fileName_) == saveList.end())
-    {
-        saveList.emplace_back(fileName_);
-    }
+    dataSaver->Add(fileName_);
 }
 ReadNode Miyajison::OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_)
 {
-    nlohmann::json const* node = JsonNodeManuplater::FindNode(PullJsonData(fileName_), nest_);
+    nlohmann::json const* node = JsonNodeManiplater::FindNode(PullJsonData(fileName_), nest_);
 #ifdef _DEBUG
     return ReadNode(node, JsonDataChecker::ToPathString(fileName_, nest_));
 #else
@@ -35619,62 +35626,93 @@ ReadNode Miyajison::OpenRead(std::string const& fileName_, std::vector<std::stri
 WriteNode Miyajison::OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_)
 {
     nlohmann::json* current = &PullJsonData(fileName_);
-    //ファイル全体がオブジェクトでなければ、書き込めない
+    //ルートが{} 形式のオブジェクトでなければ書き込みを拒否
     if (!current->is_object())
     {
 #ifdef _DEBUG
         JsonDataChecker::ReportError(fileName_, "ファイル全体がオブジェクトではない");
-        return WriteNode(nullptr, JsonDataChecker::ToPathString(fileName_, nest_));
+        return WriteNode
+        (
+            nullptr, 
+            fileObserver->RefDirtyFlag(fileName_),
+            JsonDataChecker::ToPathString(fileName_, nest_)
+        );
 #else
-        return WriteNode(nullptr);
+        return WriteNode(nullptr, fileObserver->RefDirtyFlag(fileName_));
 #endif
     }
     for (auto const& key : nest_)
     {
-        current = JsonNodeManuplater::EnsureObjectChild(*current, key);
+        current = JsonNodeManiplater::EnsureObjectChild(*current, key);
         if (!current)
         {
 #ifdef _DEBUG
             JsonDataChecker::ReportError(JsonDataChecker::ToPathString(fileName_, nest_), "途中の階層(" + key + ")がオブジェクトではない");
-            return WriteNode(nullptr, JsonDataChecker::ToPathString(fileName_, nest_));
+            return WriteNode
+            (
+                nullptr,
+                fileObserver->RefDirtyFlag(fileName_),
+                JsonDataChecker::ToPathString(fileName_, nest_)
+            );
 #else
-            return WriteNode(nullptr);
+            return WriteNode(nullptr, fileObserver->RefDirtyFlag(fileName_));
 #endif
         }
     }
-    //開いた時点で、そのファイルをSave()の対象にする
-    MarkDirty(fileName_);
+    //そのファイルをSave()の対象にする
+    AddToSaveList(fileName_);
 #ifdef _DEBUG
-    return WriteNode(current, JsonDataChecker::ToPathString(fileName_, nest_));
+    return WriteNode
+    (
+        current, 
+        fileObserver->RefDirtyFlag(fileName_),
+        JsonDataChecker::ToPathString(fileName_, nest_)
+    );
 #else
-    return WriteNode(current);
+    return WriteNode(current, fileObserver->RefDirtyFlag(fileName_));
 #endif
 }
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+void Miyajison::MarkDirty(std::string const& fileName_)
+{
+    fileObserver->RefDirtyFlag(fileName_) = true;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\Miyajison.h ===
 ========================================
 #pragma once
-#include "NodeManuplater/JsonNodeManuplater.h"
+#include "NodeManiplater/JsonNodeManiplater.h"
 #include "ReadNode/ReadNode.h"
 #include "WriteNode/WriteNode.h"
+//ジェーソンファイル名(「.json」省略！！！！)
+//ファイル名はすべてAssets/Registryにあるからそこを見るべし
 class Miyajison
 {
+	//ジェーソンファイルのルートを管理している
 	class DataLibrary;
+	//ファイルが更新されたか追跡する
+	class FileObserver;
+	//書き込み更新のあったジェーソンファイルをセーブする
+	class DataSaver;
 public:
 	static Miyajison* Get();
 	Miyajison(const Miyajison&) = delete;
 	Miyajison& operator=(const Miyajison&) = delete;
 	Miyajison(Miyajison&&) = delete;
 	Miyajison& operator=(Miyajison&&) = delete;
-	///ジェーソンファイル名(「.json」省略！！！！)、グループ名とキーを入力し目的のデータを引っ張る
-	///ファイル名はすべてAssets/Registryにあるからそこを見るべし
+	//nest_で指した階層を読み取り用のハンドルにして返す
+	//nest_が空ならファイル全体を指す。存在しない階層だったら、ReadNodeのIsValid()がfalseのを返す
+	ReadNode OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
+	//nest_で指した階層を書き込み用のハンドルにして返す
+	//存在しない階層は空のオブジェクトとして作成する
+	//途中にオブジェクトではない値があった場合は、データを消さずにWriteNodeのIsValid()がfalseを返す
+	WriteNode OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
+	//dataSaverがsaveListにため込んだ全てのジェーソンデータをファイルに記録する
+	void SaveAll();
+	//単発セーブ
+	void Save(std::string const& fileName_);
+	//以下読み書きメソッドは古い構造のなごり。少量のデータのケースなどでどうぞ
+	///グループ名とキーを入力し目的のデータを引っ張る
 	///存在しなかったり型が合わない場合は、デバッグではエラーを通知してDataType{}を返す
 	template<typename DataType>
 	DataType LoadData(std::string const& fileName_, std::vector<std::string> const& nest_)
@@ -35683,7 +35721,7 @@ public:
 		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
 #endif
 		DataType result{};
-		nlohmann::json const* node = JsonNodeManuplater::FindNode(PullJsonData(fileName_), nest_);
+		nlohmann::json const* node = JsonNodeManiplater::FindNode(PullJsonData(fileName_), nest_);
 		if (!JsonDataChecker::TryGet(node, result))
 		{
 #ifdef _DEBUG
@@ -35694,8 +35732,6 @@ public:
 		return result;
 	}
 	///既定値つきバージョン。存在しないときは、エラーにせず黙って既定値を返す
-	///(後から足したパラメーターなど、無いことが想定内のデータ用)
-	///存在するが型が合わない場合は、デバッグではエラーを通知して既定値を返す
 	template<typename DataType>
 	DataType LoadData
 	(
@@ -35707,7 +35743,7 @@ public:
 #ifdef _DEBUG
 		JsonDataChecker::CheckSimply<DataType>(fileName_, nest_);
 #endif
-		nlohmann::json const* node = JsonNodeManuplater::FindNode(PullJsonData(fileName_), nest_);
+		nlohmann::json const* node = JsonNodeManiplater::FindNode(PullJsonData(fileName_), nest_);
 		if (!node) return default_;
 		DataType result{};
 		if (!JsonDataChecker::TryGet(node, result))
@@ -35743,33 +35779,26 @@ public:
 		//最後の階層にデータを書き込む
 		(*current)[nest_.back()] = data_;
 		//保存リストに追加
-		MarkDirty(fileName_);
+		AddToSaveList(fileName_);
+		//ダーティフラグを付与
+		MarkAsDirty(fileName_);
 	}
-	//nest_で指した階層を読み取り用のハンドルにして返す
-	//nest_が空ならファイル全体を指す。存在しない階層だった場合はIsValid()がfalseのハンドルが返る
-	ReadNode OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
-	//nest_で指した階層を書き込み用のハンドルにして返す。
-	//存在しない階層は、空のオブジェクトとして作成する
-	//途中にオブジェクトではない値があった場合は、データを消さずにIsValid()がfalseのハンドルを返す
-	WriteNode OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
-	//ジェーソンファイルに実際にwrittenFilePathCacheをもとに書き込んでいく
-	void Save();
 private:
 	Miyajison();
 	std::unique_ptr<DataLibrary> jsonDataLibrary;
-	//データが書き込まれたファイルパスのキャッシュ
-	std::vector<std::string> saveList;
+	std::unique_ptr<FileObserver> fileObserver;
+	std::unique_ptr<DataSaver> dataSaver;
 	///ファイル名からジェーソンデータをライブラリーから引っ張り、返す
 	nlohmann::json& PullJsonData(std::string const& fileName_);
-	//ファイル名→ファイルパス
-	std::string const& ToFilePath(std::string const& fileName_);
 	//パスからジェーソンファイルを読み込んでジェーソンデータを返す
 	nlohmann::json LoadJsonFile(std::string const& filePath_);
 	//ジェーソンファイルレジストリーから全てのジェーソンファイルのパスを取得して読み込み、
 	///ライブラリーに詰めていく
 	void LoadAllJsonFiles();
-	//ファイルをSave()の対象にする(登録済みなら何もしない)
-	void MarkDirty(std::string const& fileName_);
+	//ファイルをSave()の対象にする
+	void AddToSaveList(std::string const& fileName_);
+	//古い読み書きメソッド用。
+	void MarkAsDirty(std::string const& fileName_);
 };
 
 ========================================
@@ -35867,6 +35896,178 @@ class JsonDataChecker
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\DataSaver\JsonDataSaver.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "JsonDataSaver.h"
+#include "../JsonDataLibrary/JsonDataLibrary.h"
+#include "../FileObserver/JsonFileObserver.h"
+Miyajison::DataSaver::DataSaver
+(
+    MiyajisonProof proof_,
+    DataLibrary& lib_,
+    FileObserver& fileObserver_
+)
+	:lib(lib_), fileObserver(fileObserver_)
+{
+}
+void Miyajison::DataSaver::SaveAll()
+{
+    for (auto const& fileName : saveList)
+    {
+        WriteInFile(fileName);
+    }
+    saveList.clear();
+}
+void Miyajison::DataSaver::WriteInFile(std::string const& fileName_)
+{
+    //ダーティじゃなければスルー
+    if (fileObserver.IsDirty(fileName_)) return;
+    auto const& path = lib.ToPath(fileName_);
+    auto& jsonRoot = lib.Export(fileName_);
+    std::ofstream ofs(path);
+    ErrorMessageOutput::Abort::DetectError
+    (
+        ofs.is_open(),
+        path + "が開けない",
+        "JsonDataSaver.cpp"
+    );
+    ofs << jsonRoot.dump(4);
+    ErrorMessageOutput::Abort::DetectError
+    (
+        ofs.good(),
+        path + "への書き込みに失敗",
+        "JsonDataSaver.cpp"
+    );
+    Logger::ConsoleLog<Logger::kSystemLike>("Saved Json File: \"" + fileName_ + "\"" );
+}
+void Miyajison::DataSaver::Save(std::string const& fileName_)
+{
+    auto it = std::find(saveList.begin(), saveList.end(), fileName_);
+#ifdef _DEBUG
+    ErrorMessageOutput::Assert::DetectError
+    (
+        it != saveList.end(),
+        fileName_ + ": saveListにこんなファイルが無い(えんじんのせい)",
+        "JsonFileObserver.cpp"
+    );
+#endif // _DEBUG
+    WriteInFile((*it));
+}
+void Miyajison::DataSaver::Add(std::string const& fileName_)
+{
+    //重複していなければ追加
+    if (std::find(saveList.begin(), saveList.end(), fileName_) == saveList.end())
+    {
+        saveList.emplace_back(fileName_);
+    }
+}
+void Miyajison::DataSaver::Reserve(size_t numJsonFiles_)
+{
+    saveList.reserve(numJsonFiles_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\DataSaver\JsonDataSaver.h ===
+========================================
+#pragma once
+#include "../Miyajison.h"
+class Miyajison::DataSaver
+{
+public:
+	struct MiyajisonProof;
+	DataSaver
+	(
+		MiyajisonProof proof_,
+		DataLibrary& lib_, 
+		FileObserver& fileObserver_
+	);
+	void SaveAll();
+	void Add(std::string const& fileName_);
+	void Save(std::string const& fileName_);
+	void Reserve(size_t numJsonFiles_);
+private:
+	//実際にファイルに書き込む
+	void WriteInFile(std::string const& fileName_);
+	//データが書き込まれたファイルパスのキャッシュ
+	std::vector<std::string> saveList;
+	DataLibrary& lib;
+	FileObserver& fileObserver;
+};
+struct Miyajison::DataSaver::MiyajisonProof
+{
+private:
+	friend class Miyajison;
+	explicit MiyajisonProof() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\FileObserver\JsonFileObserver.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "JsonFileObserver.h"
+#include "../JsonDataLibrary/JsonDataLibrary.h"
+Miyajison::FileObserver::FileObserver(MiyajisonProof proof_)
+{
+}
+bool Miyajison::FileObserver::IsDirty(std::string const& fileName_)
+{
+	auto& ref = RefDirtyFlag(fileName_);
+	bool isDirty = ref;
+	ref  = false;
+	return isDirty;
+}
+bool& Miyajison::FileObserver::RefDirtyFlag(std::string const& fileName_)
+{
+#ifdef _DEBUG
+	auto it = dirtyMap.find(fileName_);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		it != dirtyMap.end(),
+		fileName_ + ": dirtyMapにこんなファイルが無い(えんじんのせい)",
+		"JsonFileObserver.cpp"
+	);
+	return it->second;
+#endif // _DEBUG
+	return dirtyMap[fileName_];
+}
+void Miyajison::FileObserver::SetDirtyMap(DataLibrary& lib_)
+{
+	auto const& jsonDataLib = lib_.WatchLib();
+	for (auto const& [name, data] : jsonDataLib)
+	{
+		dirtyMap[name] = false;
+	}
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h ===
+========================================
+#pragma once
+#include "../Miyajison.h"
+class Miyajison::FileObserver
+{
+public:
+	struct MiyajisonProof;
+	FileObserver(MiyajisonProof proof_);
+	//ジェーソンファイルがダーティかどうか返す。そのあとに、
+	//該当のフラグのダーティをファルスにする
+	bool IsDirty(std::string const& fileName_);
+	void SetDirtyMap(DataLibrary& lib_);
+	//追跡のためにダーティフラグをうえつける
+	bool& RefDirtyFlag(std::string const& fileName_);
+private:
+	//ジェーソンファイルのダーティ追跡用
+	std::unordered_map<std::string, bool> dirtyMap;
+};
+struct Miyajison::FileObserver::MiyajisonProof
+{
+private:
+	friend class Miyajison;
+	explicit MiyajisonProof() = default;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\JsonDataLibrary\JsonDataLibrary.cpp ===
 ========================================
 #include "PreCompileHeader.h"
@@ -35875,9 +36076,11 @@ namespace
 {
 	auto const fileName = "JsonDataLibrary.cpp";
 }
+Miyajison::DataLibrary::DataLibrary(MiyajisonProof proof_)
+{
+}
 void Miyajison::DataLibrary::Import
 (
-	HandleLicence licence_,
 	std::string const& fileName_,
 	nlohmann::json const& jsonData_,
 	std::string const& filePath_
@@ -35895,19 +36098,15 @@ void Miyajison::DataLibrary::Import
 	fileName_Path[fileName_] = filePath_;
 	Logger::Log("Import: " + fileName_, fileName);
 }
-std::string const& Miyajison::DataLibrary::ToPath(std::string const& fileName_)
+std::string const& Miyajison::DataLibrary::ToPath(std::string const& fileName_)const
 {
-#ifdef _DEBUG
-	ErrorMessageOutput::Assert::DetectError
-	(
-		lib.find(fileName_) != lib.end(),
-		fileName_ + "\nがジェーソンファイルレジストリーに無い",
-		fileName
-	);
-#endif // DEBUG
-	return fileName_Path[fileName_];
+	return fileName_Path.at(fileName_);
 }
-nlohmann::json& Miyajison::DataLibrary::Export(HandleLicence licence_, std::string const& fileName_)
+std::map<std::string, nlohmann::json> const& Miyajison::DataLibrary::WatchLib()const
+{
+	return lib;
+}
+nlohmann::json& Miyajison::DataLibrary::Export(std::string const& fileName_)
 {
 	//さすがにジェーソンファイルが無いのはデバッグで確認するべきなので
 #ifdef _DEBUG
@@ -35929,33 +36128,34 @@ nlohmann::json& Miyajison::DataLibrary::Export(HandleLicence licence_, std::stri
 class Miyajison::DataLibrary
 {
 public:
-	struct HandleLicence;
-	nlohmann::json& Export(HandleLicence licence_, std::string const& fileName_);
+	struct MiyajisonProof;
+	DataLibrary(MiyajisonProof proof_);
+	nlohmann::json& Export(std::string const& fileName_);
 	void Import
 	(
-		HandleLicence licence_, 
 		std::string const& fileName_, 
 		nlohmann::json const& jsonData_, 
 		std::string const& filePath_
 	);
-	std::string const& ToPath(std::string const& fileName_);
+	std::string const& ToPath(std::string const& fileName_)const;
+	std::map<std::string, nlohmann::json> const& WatchLib()const;
 private:
 	std::map<std::string, nlohmann::json> lib;
 	std::unordered_map<std::string, std::string> fileName_Path;
 };
-struct Miyajison::DataLibrary::HandleLicence
+struct Miyajison::DataLibrary::MiyajisonProof
 {
 private:
 	friend class Miyajison;
-	explicit HandleLicence() = default;
+	explicit MiyajisonProof() = default;
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\NodeManuplater\JsonNodeManuplater.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.cpp ===
 ========================================
 #include "PreCompileHeader.h"
-#include "JsonNodeManuplater.h"
-nlohmann::json* JsonNodeManuplater::EnsureObjectChild(nlohmann::json& parent_, std::string const& key_)
+#include "JsonNodeManiplater.h"
+nlohmann::json* JsonNodeManiplater::EnsureObjectChild(nlohmann::json& parent_, std::string const& key_)
 {
     auto it = parent_.find(key_);
     //存在しない、またはnull(過去に読み取りで挿入されてしまったもの)なら、空のオブジェクトにする
@@ -35963,41 +36163,56 @@ nlohmann::json* JsonNodeManuplater::EnsureObjectChild(nlohmann::json& parent_, s
     {
         return &(parent_[key_] = nlohmann::json::object());
     }
-    //オブジェクトではない値は、消さずに諦める
+    //オブジェクトではない値は消さずに諦める
     return it->is_object() ? &(*it) : nullptr;
 }
-nlohmann::json const* JsonNodeManuplater::FindNode
+nlohmann::json const* JsonNodeManiplater::FindChild
+(
+    nlohmann::json const* parent_,
+    std::string const& key_
+)
+{
+    //オブジェクトでなければリターン
+    if (!parent_ || !parent_->is_object()) return nullptr;
+    auto it = parent_->find(key_);
+    if (it == parent_->end()) return nullptr;
+    return &(*it);
+}
+nlohmann::json const* JsonNodeManiplater::FindNode
 (
     nlohmann::json const& root_,
     std::vector<std::string> const& nest_
 )
 {
+    //1段ずつFindChild()で辿る。途中で見つからなければnullをかえす
     nlohmann::json const* current = &root_;
     for (auto const& key : nest_)
     {
-        //オブジェクトでなければリターン
-        if (!current->is_object()) return nullptr;
-        auto it = current->find(key);
-        if (it == current->end()) return nullptr;
-        current = &(*it);
+        current = FindChild(current, key);
+        if (!current) return nullptr;
     }
     return current;
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\NodeManuplater\JsonNodeManuplater.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.h ===
 ========================================
 #pragma once
 #include "../../../../External/nlohmann/json.hpp"
 class ReadNode;
 class WriteNode;
 class Miyajison;
-class JsonNodeManuplater
+class JsonNodeManiplater
 {
 	friend class ReadNode;
 	friend class WriteNode;
 	friend class Miyajison;
+	//parent_直下のkey_を探す。1段だけ(読む側)
+	//見つからない、parent_がnullptr、またはparent_がオブジェクトではない場合はnullptrを返す
+	//ジェーソンには何も挿入しない
+	static nlohmann::json const* FindChild(nlohmann::json const* parent_, std::string const& key_);
 	//ノードを探す。もし見つからなければnullptrを返す(読む側)
+	//ジェーソンには何も挿入しない
 	static nlohmann::json const* FindNode(nlohmann::json const& root_, std::vector<std::string> const& nest_);
 	//親直下のkey_をオブジェクトとして返す(書く側)
 	//無い、またはnullなら空のオブジェクトを作って返す
@@ -36010,6 +36225,7 @@ class JsonNodeManuplater
 ========================================
 #include "PreCompileHeader.h"
 #include "ReadNode.h"
+#include "../NodeManiplater/JsonNodeManiplater.h"
 #ifdef _DEBUG
 ReadNode::ReadNode(nlohmann::json const* node_, std::string path_)
     :node(node_), path(std::move(path_))
@@ -36040,10 +36256,7 @@ ReadNode ReadNode::Child(std::string const& key_)const
 }
 nlohmann::json const* ReadNode::FindChild(std::string const& key_)const
 {
-    if (!node || !node->is_object()) return nullptr;
-    auto it = node->find(key_);
-    if (it == node->end()) return nullptr;
-    return &(*it);
+    return JsonNodeManiplater::FindChild(node, key_);
 }
 
 ========================================
@@ -36052,9 +36265,6 @@ nlohmann::json const* ReadNode::FindChild(std::string const& key_)const
 #pragma once
 #include "../DataChecker/JsonDataChecker.h"
 class Miyajison;
-//ハンドルが指しているノードは、ジェーソンの中の実体(std::mapの要素)なので、
-//兄弟の追加ではアドレスが変わらない。無効になるのは、そのノードや親が消されたり、
-//別の値で置き換えられた場合だけ(今のMiyajisonにはそういう操作は無い)
 class ReadNode
 {
 public:
@@ -36102,19 +36312,20 @@ public:
 		}
 		return result;
 	}
-	//この階層の直下のkey_を、新しいハンドルにして返す。存在しなければIsValid()がfalse
+	//この階層の直下のkey_を新しいハンドルにして返す。存在しなければIsValid()がfalse
 	ReadNode Child(std::string const& key_)const;
 private:
 	friend class Miyajison;
 #ifdef _DEBUG
 	ReadNode(nlohmann::json const* node_, std::string path_);
 #else
-	explicit ReadNode(nlohmann::json const* node_);
+	ReadNode(nlohmann::json const* node_);
 #endif
 	nlohmann::json const* FindChild(std::string const& key_)const;
+	//Miyajisonから受け取った参照先ノード
 	nlohmann::json const* node = nullptr;
 #ifdef _DEBUG
-	//エラーメッセージ用
+	//エラーが起きたときにどこで起きたか表記するため
 	std::string path;
 #endif
 };
@@ -36124,16 +36335,15 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "WriteNode.h"
-#include "../Miyajison.h"
-#include "../NodeManuplater/JsonNodeManuplater.h"
+#include "../NodeManiplater/JsonNodeManiplater.h"
 #ifdef _DEBUG
-WriteNode::WriteNode(nlohmann::json* node_, std::string path_)
-    :node(node_), path(std::move(path_))
+WriteNode::WriteNode(nlohmann::json* node_, bool& dirtyFlag_ ,std::string path_)
+    :node(node_), dirtyFlag(dirtyFlag_) , path(std::move(path_))
 {
 }
 #else
-WriteNode::WriteNode(nlohmann::json* node_)
-    : node(node_)
+WriteNode::WriteNode(nlohmann::json* node_, bool& dirtyFlag_)
+    : node(node_), dirtyFlag(dirtyFlag_)
 {
 }
 #endif
@@ -36141,17 +36351,17 @@ bool WriteNode::IsValid()const
 {
     return node != nullptr;
 }
-WriteNode WriteNode::Child(std::string const& key_)
+WriteNode WriteNode::CreateChild(std::string const& key_)
 {
-    nlohmann::json* next = node ? JsonNodeManuplater::EnsureObjectChild(*node, key_) : nullptr;
+    nlohmann::json* next = node ? JsonNodeManiplater::EnsureObjectChild(*node, key_) : nullptr;
 #ifdef _DEBUG
     if (node && !next)
     {
         JsonDataChecker::ReportError(path + "/" + key_, "オブジェクトではない値が入っているので階層を作れない");
     }
-    return WriteNode(next, path + "/" + key_);
+    return WriteNode(next, dirtyFlag ,path + "/" + key_);
 #else
-    return WriteNode(next);
+    return WriteNode(next, dirtyFlag);
 #endif
 }
 
@@ -36165,42 +36375,44 @@ class Miyajison;
 class WriteNode
 {
 public:
-	//指している階層が有効か。falseのとき、Writeは何もしない
+	//指している階層が有効かどうか
 	bool IsValid()const;
-	//この階層の直下のkey_にdata_を書く(既にあれば上書き)
+	//この階層の直下のkey_にdata_を書く
+	//もしkey_に対するオブジェクトが無ければなにもせん
 	template<typename DataType>
-	void Write(std::string const& key_, DataType const& data_);
+	void Write(std::string const& key_, DataType const& data_)
+	{
+#ifdef _DEBUG
+		JsonDataChecker::CheckDataType<DataType>();
+#endif
+		if (!node)
+		{
+#ifdef _DEBUG
+			JsonDataChecker::ReportError(path + "/" + key_, "無効なハンドルへの書き込み");
+#endif
+			return;
+		}
+		(*node)[key_] = data_;
+		dirtyFlag = true;
+	}
 	//この階層の直下のkey_を、新しいハンドルにして返す。存在しなければ空のオブジェクトを作る
-	//オブジェクトではない値が入っていた場合は、それを消さずにIsValid()がfalseのハンドルを返す
-	WriteNode Child(std::string const& key_);
+	WriteNode CreateChild(std::string const& key_);
 private:
 	friend class Miyajison;
 #ifdef _DEBUG
-	WriteNode(nlohmann::json* node_, std::string path_);
+	WriteNode(nlohmann::json* node_, bool& dirtyFlag_ , std::string path_);
 #else
-	explicit WriteNode(nlohmann::json* node_);
+	WriteNode(nlohmann::json* node_, bool& dirtyFlag_);
 #endif
+	//Miyajisonから受け取った、書き込み先ノード
 	nlohmann::json* node = nullptr;
+	//FileObserverからわたされるダーティー判定
+	bool& dirtyFlag;
 #ifdef _DEBUG
-	//エラーメッセージ用
+	//エラーが起きたときにどこで起きたか表記するため
 	std::string path;
 #endif
 };
-template<typename DataType>
-void WriteNode::Write(std::string const& key_, DataType const& data_)
-{
-#ifdef _DEBUG
-	JsonDataChecker::CheckDataType<DataType>();
-#endif
-	if (!node)
-	{
-#ifdef _DEBUG
-		JsonDataChecker::ReportError(path + "/" + key_, "無効なハンドルへの書き込み");
-#endif
-		return;
-	}
-	(*node)[key_] = data_;
-}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\RegistryLoader\RegistryLoader.h ===
@@ -36537,5 +36749,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 719
-Effective Lines  : 27246
+Total Files      : 725
+Effective Lines  : 27405

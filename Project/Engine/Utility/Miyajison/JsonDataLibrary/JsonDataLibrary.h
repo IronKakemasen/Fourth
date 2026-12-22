@@ -6,33 +6,33 @@ class Miyajison::DataLibrary
 {
 public:
 
-	struct HandleLicence;
+	struct MiyajisonProof;
 
-	nlohmann::json& Export(HandleLicence licence_, std::string const& fileName_);
-	
+	DataLibrary(MiyajisonProof proof_);
+
+	nlohmann::json& Export(std::string const& fileName_);
+
 	void Import
 	(
-		HandleLicence licence_, 
 		std::string const& fileName_, 
 		nlohmann::json const& jsonData_, 
 		std::string const& filePath_
 	);
 
-	std::string const& ToPath(std::string const& fileName_);
+	std::string const& ToPath(std::string const& fileName_)const;
+
+	std::map<std::string, nlohmann::json> const& WatchLib()const;
 
 private:
+
 	std::map<std::string, nlohmann::json> lib;
 	std::unordered_map<std::string, std::string> fileName_Path;
 };
 
 
-struct Miyajison::DataLibrary::HandleLicence
+struct Miyajison::DataLibrary::MiyajisonProof
 {
 private:
-
 	friend class Miyajison;
-
-	explicit HandleLicence() = default;
+	explicit MiyajisonProof() = default;
 };
-
-

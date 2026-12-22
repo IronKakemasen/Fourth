@@ -1,5 +1,6 @@
 #include "PreCompileHeader.h"
 #include "ReadNode.h"
+#include "../NodeManiplater/JsonNodeManiplater.h"
 
 
 #ifdef _DEBUG
@@ -46,13 +47,7 @@ ReadNode ReadNode::Child(std::string const& key_)const
 
 nlohmann::json const* ReadNode::FindChild(std::string const& key_)const
 {
-    if (!node || !node->is_object()) return nullptr;
-
-    auto it = node->find(key_);
-
-    if (it == node->end()) return nullptr;
-
-    return &(*it);
+    return JsonNodeManiplater::FindChild(node, key_);
 }
 
 

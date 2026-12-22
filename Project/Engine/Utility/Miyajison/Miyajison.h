@@ -4,9 +4,16 @@
 #include "WriteNode/WriteNode.h"
 
 
+//ジェーソンファイル名(「.json」省略！！！！)
+//ファイル名はすべてAssets/Registryにあるからそこを見るべし
 class Miyajison
 {
+	//ジェーソンファイルのルートを管理している
 	class DataLibrary;
+	//ファイルが更新されたか追跡する
+	class FileObserver;
+	//書き込み更新のあったジェーソンファイルをセーブする
+	class DataSaver;
 
 public:
 
@@ -17,8 +24,23 @@ public:
 	Miyajison(Miyajison&&) = delete;
 	Miyajison& operator=(Miyajison&&) = delete;
 
-	///ジェーソンファイル名(「.json」省略！！！！)、グループ名とキーを入力し目的のデータを引っ張る
-	///ファイル名はすべてAssets/Registryにあるからそこを見るべし
+	//nest_で指した階層を読み取り用のハンドルにして返す
+	//nest_が空ならファイル全体を指す。存在しない階層だったら、ReadNodeのIsValid()がfalseのを返す
+	ReadNode OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
+
+	//nest_で指した階層を書き込み用のハンドルにして返す
+	//存在しない階層は空のオブジェクトとして作成する
+	//途中にオブジェクトではない値があった場合は、データを消さずにWriteNodeのIsValid()がfalseを返す
+	WriteNode OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
+
+	//dataSaverがsaveListにため込んだ全てのジェーソンデータをファイルに記録する
+	void SaveAll();
+	//単発セーブ
+	void Save(std::string const& fileName_);
+
+	//以下読み書きメソッドは古い構造のなごり。少量のデータのケースなどでどうぞ
+
+	///グループ名とキーを入力し目的のデータを引っ張る
 	///存在しなかったり型が合わない場合は、デバッグではエラーを通知してDataType{}を返す
 	template<typename DataType>
 	DataType LoadData(std::string const& fileName_, std::vector<std::string> const& nest_)
@@ -49,8 +71,6 @@ public:
 	}
 
 	///既定値つきバージョン。存在しないときは、エラーにせず黙って既定値を返す
-	///(後から足したパラメーターなど、無いことが想定内のデータ用)
-	///存在するが型が合わない場合は、デバッグではエラーを通知して既定値を返す
 	template<typename DataType>
 	DataType LoadData
 	(
@@ -116,34 +136,20 @@ public:
 
 		//保存リストに追加
 		AddToSaveList(fileName_);
+		//ダーティフラグを付与
+		MarkAsDirty(fileName_);
 	}
-
-	//nest_で指した階層を読み取り用のハンドルにして返す
-	//nest_が空ならファイル全体を指す。存在しない階層だったら、ReadNodeのIsValid()がfalseのを返す
-	ReadNode OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
-
-	//nest_で指した階層を書き込み用のハンドルにして返す
-	//存在しない階層は空のオブジェクトとして作成する
-	//途中にオブジェクトではない値があった場合は、データを消さずにWriteNodeのIsValid()がfalseを返す
-	WriteNode OpenWrite(std::string const& fileName_, std::vector<std::string> const& nest_ = {});
-
-	//saveListをもとに、実際にジェーソンファイルに書き込んでいく
-	void SaveAll();
 
 private:
 
 	Miyajison();
 
-	//ジェーソンファイルのルートを管理している
 	std::unique_ptr<DataLibrary> jsonDataLibrary;
-	//データが書き込まれたファイルパスのキャッシュ
-	std::vector<std::string> saveList;
+	std::unique_ptr<FileObserver> fileObserver;
+	std::unique_ptr<DataSaver> dataSaver;
 
 	///ファイル名からジェーソンデータをライブラリーから引っ張り、返す
 	nlohmann::json& PullJsonData(std::string const& fileName_);
-
-	//ファイル名→ファイルパス
-	std::string const& ToFilePath(std::string const& fileName_);
 
 	//パスからジェーソンファイルを読み込んでジェーソンデータを返す
 	nlohmann::json LoadJsonFile(std::string const& filePath_);
@@ -154,6 +160,9 @@ private:
 
 	//ファイルをSave()の対象にする
 	void AddToSaveList(std::string const& fileName_);
+
+	//古い読み書きメソッド用。
+	void MarkAsDirty(std::string const& fileName_);
 };
 
 

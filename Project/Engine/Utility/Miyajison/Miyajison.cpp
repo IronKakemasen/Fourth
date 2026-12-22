@@ -3,7 +3,8 @@
 #include "JsonDataLibrary/JsonDataLibrary.h"
 #include "RegistryLoader/RegistryLoader.h"
 #include "DataChecker/JsonDataChecker.h"
-
+#include "FileObserver/JsonFileObserver.h"
+#include "DataSaver/JsonDataSaver.h"
 
 namespace
 {
@@ -12,9 +13,23 @@ namespace
 
 Miyajison::Miyajison()
 {
-    jsonDataLibrary.reset(new DataLibrary());
+    jsonDataLibrary = std::make_unique<DataLibrary>(DataLibrary::MiyajisonProof{});
     Logger::Log("Instantiate: jsonDataLibrary", fileName);
+
+    fileObserver = std::make_unique<FileObserver>(FileObserver::MiyajisonProof{});
+    Logger::Log("Instantiate: FileObserver", fileName);
+
+    dataSaver = std::make_unique<DataSaver>
+    (
+        DataSaver::MiyajisonProof{} ,
+        *jsonDataLibrary,
+        *fileObserver
+    );
+    Logger::Log("Instantiate: DataSaver", fileName);
+
+    //レジストリーに登録してある全てのファイルを読み込み、そのルートを所持しておく
     LoadAllJsonFiles();
+
 }
 
 Miyajison* Miyajison::Get()
@@ -31,13 +46,19 @@ void Miyajison::LoadAllJsonFiles()
     //レジストリーファイルに登録されているジェーソンファイルを読み込む
     std::unordered_map<std::string, std::string> fileName_Path =
         RegistryLoader::Load<RegistryLoader::RegistryFileType::kJsonFiles>();
+
     //変更保存リストのサイズを確保しておく
-    saveList.reserve(fileName_Path.size());
-    DataLibrary::HandleLicence licence;
+    dataSaver->Reserve(fileName_Path.size());
+
+    //レジストリーに登録してあるジェーソンファイルを取り込む
     for (const auto& [key, value] : fileName_Path)
     {
-        jsonDataLibrary->Import(licence, key, LoadJsonFile(value), value);
+        jsonDataLibrary->Import(key, LoadJsonFile(value), value);
     }
+
+    //オブザーバーのダーティマップをセットする
+    fileObserver->SetDirtyMap(*jsonDataLibrary);
+
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -51,8 +72,10 @@ nlohmann::json Miyajison::LoadJsonFile(std::string const& filePath_)
         filePath_ + "こんなファイルはねぇよ！他所をあたりな",
         fileName
     );
+
     nlohmann::json jsonData;
     file >> jsonData;
+
     return jsonData;
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -60,51 +83,23 @@ nlohmann::json Miyajison::LoadJsonFile(std::string const& filePath_)
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 nlohmann::json& Miyajison::PullJsonData(std::string const& fileName_)
 {
-    return jsonDataLibrary->Export(DataLibrary::HandleLicence{}, fileName_);
-}
-
-std::string const& Miyajison::ToFilePath(std::string const& fileName_)
-{
-    return jsonDataLibrary->ToPath(fileName_);
+    return jsonDataLibrary->Export(fileName_);
 }
 
 void Miyajison::SaveAll()
 {
-    for (auto const& fileName : saveList)
-    {
-        auto const& path = ToFilePath(fileName);
-        auto& jsonRoot = PullJsonData(fileName);
-        
-        std::ofstream ofs(path);
-        
-        ErrorMessageOutput::Abort::DetectError
-        (
-            ofs.is_open(),
-            path + "が開けない",
-            "Miyajison.h"
-        );
-        
-        ofs << jsonRoot.dump(4);
-        
-        ErrorMessageOutput::Abort::DetectError
-        (
-            ofs.good(),
-            path + "への書き込みに失敗",
-            "Miyajison.h"
-        );
-    }
+    dataSaver->SaveAll();
+}
 
-    saveList.clear();
+void Miyajison::Save(std::string const& fileName_)
+{
+    dataSaver->Save(fileName_);
 }
 
 void Miyajison::AddToSaveList(std::string const& fileName_)
 {
-    if (std::find(saveList.begin(), saveList.end(), fileName_) == saveList.end())
-    {
-        saveList.emplace_back(fileName_);
-    }
+    dataSaver->Add(fileName_);
 }
-
 
 ReadNode Miyajison::OpenRead(std::string const& fileName_, std::vector<std::string> const& nest_)
 {
@@ -128,14 +123,20 @@ WriteNode Miyajison::OpenWrite(std::string const& fileName_, std::vector<std::st
     //ルートが{} 形式のオブジェクトでなければ書き込みを拒否
     if (!current->is_object())
     {
+
 #ifdef _DEBUG
 
         JsonDataChecker::ReportError(fileName_, "ファイル全体がオブジェクトではない");
-        return WriteNode(nullptr, JsonDataChecker::ToPathString(fileName_, nest_));
+        return WriteNode
+        (
+            nullptr, 
+            fileObserver->RefDirtyFlag(fileName_),
+            JsonDataChecker::ToPathString(fileName_, nest_)
+        );
 
 #else
 
-        return WriteNode(nullptr);
+        return WriteNode(nullptr, fileObserver->RefDirtyFlag(fileName_));
 
 #endif
 
@@ -147,17 +148,24 @@ WriteNode Miyajison::OpenWrite(std::string const& fileName_, std::vector<std::st
       
         if (!current)
         {
+
 #ifdef _DEBUG
 
             JsonDataChecker::ReportError(JsonDataChecker::ToPathString(fileName_, nest_), "途中の階層(" + key + ")がオブジェクトではない");
 
-            return WriteNode(nullptr, JsonDataChecker::ToPathString(fileName_, nest_));
+            return WriteNode
+            (
+                nullptr,
+                fileObserver->RefDirtyFlag(fileName_),
+                JsonDataChecker::ToPathString(fileName_, nest_)
+            );
 
 #else
 
-            return WriteNode(nullptr);
+            return WriteNode(nullptr, fileObserver->RefDirtyFlag(fileName_));
 
 #endif
+
         }
     }
     
@@ -166,11 +174,21 @@ WriteNode Miyajison::OpenWrite(std::string const& fileName_, std::vector<std::st
 
 #ifdef _DEBUG
 
-    return WriteNode(current, JsonDataChecker::ToPathString(fileName_, nest_));
+    return WriteNode
+    (
+        current, 
+        fileObserver->RefDirtyFlag(fileName_),
+        JsonDataChecker::ToPathString(fileName_, nest_)
+    );
 
 #else
 
-    return WriteNode(current);
+    return WriteNode(current, fileObserver->RefDirtyFlag(fileName_));
 
 #endif
+}
+
+void Miyajison::MarkAsDirty(std::string const& fileName_)
+{
+    fileObserver->RefDirtyFlag(fileName_) = true;
 }

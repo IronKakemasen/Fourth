@@ -12,8 +12,24 @@ nlohmann::json* JsonNodeManiplater::EnsureObjectChild(nlohmann::json& parent_, s
         return &(parent_[key_] = nlohmann::json::object());
     }
 
-    //オブジェクトではない値は、消さずに諦める
+    //オブジェクトではない値は消さずに諦める
     return it->is_object() ? &(*it) : nullptr;
+}
+
+
+nlohmann::json const* JsonNodeManiplater::FindChild
+(
+    nlohmann::json const* parent_,
+    std::string const& key_
+)
+{
+    //オブジェクトでなければリターン
+    if (!parent_ || !parent_->is_object()) return nullptr;
+    auto it = parent_->find(key_);
+    
+    if (it == parent_->end()) return nullptr;
+    
+    return &(*it);
 }
 
 nlohmann::json const* JsonNodeManiplater::FindNode
@@ -22,17 +38,13 @@ nlohmann::json const* JsonNodeManiplater::FindNode
     std::vector<std::string> const& nest_
 )
 {
+    //1段ずつFindChild()で辿る。途中で見つからなければnullをかえす
     nlohmann::json const* current = &root_;
 
     for (auto const& key : nest_)
     {
-        //オブジェクトでなければリターン
-        if (!current->is_object()) return nullptr;
-
-        auto it = current->find(key);
-        if (it == current->end()) return nullptr;
-
-        current = &(*it);
+        current = FindChild(current, key);
+        if (!current) return nullptr;
     }
 
     return current;
