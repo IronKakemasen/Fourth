@@ -3,7 +3,8 @@
 #include "SceneController/SceneController.h"
 #include "SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 #include "SceneLibrary/SceneLibrary.h"
-#include "FrontlineSystems/SceneFrontlineSystems.h"
+#include "../FrontlineSystems/SceneFrontlineSystems.h"
+#include "SceneDataManager/SceneDataManager.h"
 
 namespace
 {

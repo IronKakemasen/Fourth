@@ -115,13 +115,13 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
     <ClCompile Include="Engine\Utility\Counter\Counter.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\AudioContext.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\InputInterface\GamePad\GamePad.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneDebugger.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneLibrary\SceneLibrary.cpp">
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneDebugger.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneWorkspaceWindow.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneLibrary\SceneLibrary.cpp">
       <ObjectFileName>$(IntDir)SceneContextRuntime_SceneLibrary.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="External\AI\ImGui\CameraNodeEditor.cpp" />
@@ -497,13 +497,13 @@
     <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ToolLender\SwapChainContextToolLender.cpp" />
     <ClCompile Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ExecutionAgent\SwapChainExecutionAgent.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneContext.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneController.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneController.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneStructure\SceneBehavior.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Diplomat\SceneContextDiplomat.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Diplomat\ExecutionAgent\SceneExecutionAgent.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\SceneDataBatchingPlace\SceneDataBatchingPlace.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataBatchingPlace\SceneDataBatchingPlace.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\ScenePipeline.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelFrontlineSystems.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\RenderingTestScene\RenderingTestScene.cpp" />
@@ -539,7 +539,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\SoundDebugger.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\ReadNode\ReadNode.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\WriteNode\WriteNode.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
@@ -566,8 +566,8 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\InputInterface\GamePad\PadButton.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\InputInterface\InputDetection.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\InputInterface\KeyBoard\KeyType.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneDebugger\SceneDebugger.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\SceneLibrary\SceneLibrary.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneDebugger.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneLibrary\SceneLibrary.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneSpecification\SceneSpecification.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneSystems.h" />
     <ClInclude Include="External\AI\ImGui\CameraNodeEditor.h" />
@@ -902,13 +902,13 @@
     <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ToolLender\SwapChainContextToolLender.h" />
     <ClInclude Include="Engine\LowerLayer\Dx12\SwapChain\Diplomat\ExecutionAgent\SwapChainExecutionAgent.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneContext.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\SceneController\SceneController.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneController.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneStructure\SceneBehavior.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\Diplomat\SceneContextDiplomat.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\Diplomat\ExecutionAgent\SceneExecutionAgent.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\SceneDataBatchingPlace\SceneDataBatchingPlace.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataBatchingPlace\SceneDataBatchingPlace.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\ScenePipeline.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelFrontlineSystems.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Model\FSDispatcher\ModelFSDispatcher.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\RenderingTestScene\RenderingTestScene.h" />
@@ -985,7 +985,7 @@
     <ClInclude Include="Engine\Utility\Miyajison\WriteNode\WriteNode.h" />
     <ClInclude Include="Engine\Utility\Miyajison\DataChecker\JsonDataChecker.h" />
     <ClInclude Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneDataManager\SceneDataManager.h" />
+    <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.h" />
     <ClInclude Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.h" />
     <ClInclude Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h" />
   </ItemGroup>

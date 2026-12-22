@@ -1,6 +1,6 @@
 #pragma once
 #include "../ScenePipeline.h"
-#include "../../SceneStructure/SceneBehavior.h"
+#include "../../../SceneStructure/SceneBehavior.h"
 
 class SceneContext::ScenePipeline::SceneController
 {

@@ -71,15 +71,7 @@ void CameraBehavior::CameraTransform::UpdateMatrices()
 	RotationUpdate();
 
 	//位置行列
-	if (base.followTarget)
-	{
-		Vector3 worldPos = base.followTarget->WatchWorldPos() + base.pos;
-		matrices.world = Matrix4x4::CreateTranslation(worldPos);
-	}
-	else
-	{
-		matrices.world = Matrix4x4::CreateTranslation(base.pos);
-	}
+	matrices.world = Matrix4x4::CreateTranslation(base.pos);
 
 	//回転・位置行列
 	matrices.world = base.quaternion.GetRotateMatrix().GetMultiply(matrices.world);
@@ -144,7 +136,7 @@ void CameraBehavior::CameraTransform::BeChild(Transform* parent_)
 	base.parent = parent_;
 }
 
-void CameraBehavior::CameraTransform::Follow(Transform* followTarget_)
+void CameraBehavior::CameraTransform::Follow(Transform const* followTarget_)
 {
 	ErrorMessageOutput::Assert::DetectError
 	(
@@ -155,6 +147,14 @@ void CameraBehavior::CameraTransform::Follow(Transform* followTarget_)
 
 	base.followTarget = followTarget_;
 }
+
+Vector3 CameraBehavior::CameraTransform::WatchFollowTargetWorldPos()const
+{
+	if (!base.followTarget) return {};
+
+	return base.followTarget->WatchWorldPos();
+}
+
 
 void CameraBehavior::CameraTransform::TranslatePosition(const Vector3& dstPos_)
 {
