@@ -4,7 +4,7 @@ class RegistryLoader
 {
 public:
 
-    enum class RegistryFileType
+    enum class FileType
     {
         kMSFiles,
         kPSFiles,
@@ -17,13 +17,13 @@ public:
         , kCount
     };
 
-    template<RegistryFileType type>
-    struct RegistryFileTypeTraits;
-
 private:
 
+    template<FileType type>
+    struct RegistryFileTypeTraits;
+
     //レジストリーファイルのテーブル
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::string FilePathtable()
     {
         return RegistryFileTypeTraits<fileType>::kFilePath;
@@ -32,7 +32,7 @@ private:
 public:
     
     ///キーとバリューを取得
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::unordered_map<std::string, std::string > Load()
     {
         std::string const registryFilePath = FilePathtable<fileType>();
@@ -105,7 +105,7 @@ public:
     }
 
     ///キーのみ取得
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::vector<std::string> LoadRegistryKeys()
     {
         std::string const registryFilePath = FilePathtable<fileType>();
@@ -154,7 +154,7 @@ public:
     }
 
     //バリューからキーを検索
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::string ValueToKey(std::string const& value_)
     {
         std::string filekKey;
@@ -186,43 +186,43 @@ public:
 
 
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kJsonFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kJsonFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/JsonFiles.txt";
 };
 
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kMSFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kMSFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/MSFiles.txt";
 };
 
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kPSFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kPSFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/PSFiles.txt";
 };
 
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kCSFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kCSFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/CSFiles.txt";
 };
 
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kModelFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kModelFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/ModelFiles.txt";
 };
 
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kTextureFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kTextureFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/TextureFiles.txt";
 };
 
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kSoundFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kSoundFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/SoundFiles.txt";
 };

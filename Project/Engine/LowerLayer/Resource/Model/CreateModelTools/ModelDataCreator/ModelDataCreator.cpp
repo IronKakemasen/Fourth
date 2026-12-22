@@ -162,7 +162,7 @@ std::unordered_map<std::string , ModelContext::ModelDataFromFile*> ModelContext:
 {
     std::unordered_map<std::string, ModelDataFromFile*> modelDataLib;
 
-    auto modelFileName_pathLib = RegistryLoader::Load<RegistryLoader::RegistryFileType::kModelFiles>();
+    auto modelFileName_pathLib = RegistryLoader::Load<RegistryLoader::FileType::kModelFiles>();
 
     for (const auto& [key, value] : modelFileName_pathLib)
     {

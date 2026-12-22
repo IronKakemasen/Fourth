@@ -77,13 +77,19 @@ public:
 		);
 
 		ImportScene(std::move(scene), sceneName_);
+		InputSceneName(sceneName_);
 
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
 	}
 
+	//全てのシーンを作成した後に呼ぶ、シーンパイプラインの初期化
+	void Init(NexusFieldProof proof_, AgentKey key_);
+
+
 private:
 
 	void ImportScene(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_);
+	void InputSceneName(std::string const& sceneName_);
 
 	std::unique_ptr<SceneLibrary> sceneLibrary;
 	std::unique_ptr<SceneController> sceneController;

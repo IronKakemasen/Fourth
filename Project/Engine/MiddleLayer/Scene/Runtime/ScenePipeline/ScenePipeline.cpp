@@ -61,6 +61,12 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 
 }
 
+void SceneContext::ScenePipeline::InputSceneName(std::string const& sceneName_)
+{
+	sceneDataIOHelper->InputSceneName(sceneName_);
+}
+
+
 void SceneContext::ScenePipeline::Update
 (
 	NexusFieldProof proof_,
@@ -94,7 +100,10 @@ void SceneContext::ScenePipeline::BatchSceneData
 		bufferContextDiplomat_,
 		materialContextDiplomat_
 	);
-
 }
 
 
+void SceneContext::ScenePipeline::Init(NexusFieldProof proof_, AgentKey key_)
+{
+	sceneDataIOHelper->InputAllSceneJsonFileNames();
+}

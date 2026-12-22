@@ -71,7 +71,6 @@ void Miyajison::DataSaver::Save(std::string const& fileName_)
 #endif // _DEBUG
 
     WriteInFile((*it));
-
 }
 
 

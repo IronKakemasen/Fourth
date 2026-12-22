@@ -28,7 +28,7 @@ SRVHeapIndex TextureContext::TextureLibrary::Export(std::string const& name_)con
 	if (data.find(name_) == data.end())
 	{
 		//もしかしたら、引数がパスの可能性もあるので、その場合はパス→名前変換
-		actualName = RegistryLoader::ValueToKey<RegistryLoader::RegistryFileType::kTextureFiles>(name_);
+		actualName = RegistryLoader::ValueToKey<RegistryLoader::FileType::kTextureFiles>(name_);
 	}
 
 	ErrorMessageOutput::Assert::DetectError
