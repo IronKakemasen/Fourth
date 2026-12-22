@@ -27398,10 +27398,12 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "ObjDataLoader.h"
-std::vector<std::string> GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::ObjDataLoader::LoadUpdatePriority(std::string const& sceneName_)
+std::vector<std::string> GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::ObjDataLoader::LoadUpdatePriority
+(std::string const& sceneName_)
 {
+	std::string registryFileName = sceneName_ + "/" + DataKey::kFileName;
 	auto* miyajison = Miyajison::Get();
-	return miyajison->LoadData<std::vector<std::string>>(sceneName_, { DataKey::kGameObjectUpdatePriority });
+	return miyajison->LoadData<std::vector<std::string>>(registryFileName, { DataKey::kGameObjectUpdatePriority });
 }
 
 ========================================
@@ -27415,6 +27417,7 @@ class GameObjectContext::FrontlineSystems::FrontlineSystems::GameObjController::
 	static std::vector<std::string> LoadUpdatePriority(std::string const& sceneName_);
 	struct DataKey
 	{
+		static inline std::string const kFileName = "GameObjectConfig";
 		static inline std::string const kGameObjectUpdatePriority = "GameObjectUpdatePriority";
 	};
 };
@@ -32981,10 +32984,11 @@ AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Audio
 std::unique_ptr<SceneBehavior::SceneConfig> 
 SceneContext::SceneCreator::SceneConfigLoder::Load(std::string const& sceneName_)
 {
+	std::string registryFileName = sceneName_ + "/" + DataKey::kFileName;
 	auto* miyajison = Miyajison::Get();
 	return std::make_unique<SceneBehavior::SceneConfig>
 	(
-		miyajison->LoadData<bool>(sceneName_, { DataKey::kAlwaysUpdateStaticB })
+		miyajison->LoadData<bool>(registryFileName, { DataKey::kAlwaysUpdateStaticB })
 	);
 }
 
@@ -33000,6 +33004,7 @@ class SceneContext::SceneCreator::SceneConfigLoder
 private:
 	struct DataKey
 	{
+		static inline const std::string kFileName = "SceneConfig";
 		static inline const std::string kAlwaysUpdateStaticB = "alwaysUpdateStatic";
 	};
 };
@@ -35672,7 +35677,7 @@ WriteNode Miyajison::OpenWrite(std::string const& fileName_, std::vector<std::st
     return WriteNode(current, fileObserver->RefDirtyFlag(fileName_));
 #endif
 }
-void Miyajison::MarkDirty(std::string const& fileName_)
+void Miyajison::MarkAsDirty(std::string const& fileName_)
 {
     fileObserver->RefDirtyFlag(fileName_) = true;
 }
@@ -35922,13 +35927,13 @@ void Miyajison::DataSaver::SaveAll()
 void Miyajison::DataSaver::WriteInFile(std::string const& fileName_)
 {
     //ダーティじゃなければスルー
-    if (fileObserver.IsDirty(fileName_)) return;
+    if (!fileObserver.IsDirty(fileName_)) return;
     auto const& path = lib.ToPath(fileName_);
     auto& jsonRoot = lib.Export(fileName_);
     std::ofstream ofs(path);
     ErrorMessageOutput::Abort::DetectError
     (
-        ofs.is_open(),
+        ofs.is_open(),  
         path + "が開けない",
         "JsonDataSaver.cpp"
     );
@@ -35949,7 +35954,7 @@ void Miyajison::DataSaver::Save(std::string const& fileName_)
     (
         it != saveList.end(),
         fileName_ + ": saveListにこんなファイルが無い(えんじんのせい)",
-        "JsonFileObserver.cpp"
+        "JsonDataSaver.cpp"
     );
 #endif // _DEBUG
     WriteInFile((*it));
@@ -36378,7 +36383,8 @@ public:
 	//指している階層が有効かどうか
 	bool IsValid()const;
 	//この階層の直下のkey_にdata_を書く
-	//もしkey_に対するオブジェクトが無ければなにもせん
+	//ハンドルが無効な時はなにもせん。
+	//key_ に対するオブジェクトが無ければ粗に作成する
 	template<typename DataType>
 	void Write(std::string const& key_, DataType const& data_)
 	{
@@ -36750,4 +36756,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 725
-Effective Lines  : 27405
+Effective Lines  : 27410

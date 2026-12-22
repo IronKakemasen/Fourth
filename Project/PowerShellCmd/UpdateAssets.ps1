@@ -238,23 +238,43 @@ if (Test-Path -LiteralPath $ModelFolder) {
 # ==============================================================================
 
 $OutputFileJson = Join-Path $RegistryFolder "JsonFiles.txt"
+$SceneDataFolder = Join-Path $JsonFolder "SceneData"
 
 if (Test-Path -LiteralPath $JsonFolder) {
-    Get-ChildItem -Path $JsonFolder -Recurse -File |
+    Get-ChildItem -LiteralPath $JsonFolder -Recurse -File |
         Where-Object {
             $_.Extension.ToLowerInvariant() -eq ".json"
         } |
         ForEach-Object {
-            # JsonFiles.txt へのパス登録のみ実施
-            $key = $_.BaseName
-            $relativePath = $_.FullName.Substring($projectFolder.Length + 1).Replace("\", "/")
+
+            # Projectフォルダからの相対パス
+            $relativePath = $_.FullName.Substring(
+                $projectFolder.Length + 1
+            ).Replace("\", "/")
+
+            # SceneData配下のみ特殊なキーを生成
+            if ($_.FullName.StartsWith(
+                $SceneDataFolder + "\",
+                [System.StringComparison]::OrdinalIgnoreCase
+            )) {
+                # SceneDataからの相対パスを取得
+                $key = $_.FullName.Substring(
+                    $SceneDataFolder.Length + 1
+                ).Replace("\", "/")
+
+                # 拡張子を除去
+                $key = $key.Substring(0, $key.Length - 5)
+            }
+            else {
+                # その他のJSONは従来どおりファイル名のみ
+                $key = $_.BaseName
+            }
 
             Add-Content `
                 -Path $OutputFileJson `
                 -Value "key: `"$key`" , value: `"$relativePath`""
         }
 }
-
 # ==============================================================================
 # Texture Compile (Original & Model -> Compiled)
 # ==============================================================================
