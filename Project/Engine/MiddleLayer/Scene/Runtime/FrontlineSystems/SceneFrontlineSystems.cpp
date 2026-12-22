@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "SceneFrontlineSystems.h"
-#include "../SceneController/SceneController.h"
+#include "..//ScenePipeline/SceneController/SceneController.h"
 
 
 SceneContext::FrontlineSystems::FrontlineSystems

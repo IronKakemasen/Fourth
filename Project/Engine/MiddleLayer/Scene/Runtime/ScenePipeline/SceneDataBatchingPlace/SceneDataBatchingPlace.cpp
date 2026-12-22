@@ -1,14 +1,14 @@
 #include "PreCompileHeader.h"
 #include "SceneDataBatchingPlace.h"
-#include "../../SceneStructure/SceneOutput/SceneOutput.h"
+#include "../../../SceneStructure/SceneOutput/SceneOutput.h"
 
 //外部
-#include "../../../../LowerLayer/Resource/Camera/CameraContextDiplomats.h"
+#include "../../../../../LowerLayer/Resource/Camera/CameraContextDiplomats.h"
 
-#include "../../../../LowerLayer/Resource/Model/ModelContextDiplomatIncludes.h"
-#include "../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelContainer/ModelContainer.h"
+#include "../../../../../LowerLayer/Resource/Model/ModelContextDiplomatIncludes.h"
+#include "../../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelContainer/ModelContainer.h"
 
-#include "../../../../LowerLayer/Resource/Material/MaterialContextDiplomats.h"
+#include "../../../../../LowerLayer/Resource/Material/MaterialContextDiplomats.h"
 
 using namespace ProjectConfig::Render;
 

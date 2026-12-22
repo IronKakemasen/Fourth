@@ -29,7 +29,7 @@ private:
 		Quaternion quaternion;
 		float rotationInterpolationCoe{};
 		//ポジションのみを追跡したい場合
-		Transform* followTarget = nullptr;
+		Transform const* followTarget = nullptr;
 		Transform* parent = nullptr;
 	};
 
@@ -49,8 +49,11 @@ public:
 	void Clear();
 	//ペアレント化
 	void BeChild(Transform* parent_);
-	//フォロー
-	void Follow(Transform* followTarget_);
+	//フォロー。追跡対象を追加するだけで、どう活用するかは使い手次第
+	void Follow(Transform const* followTarget_);
+	//追跡対象のトランスフォームのワールド座標を見る
+	Vector3 WatchFollowTargetWorldPos()const;
+
 
 	//パラメータ変動
 	void TranslatePosition(const Vector3& dstPos_);

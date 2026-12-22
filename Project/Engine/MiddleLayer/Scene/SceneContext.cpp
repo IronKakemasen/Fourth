@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "SceneContext.h"
-#include "Runtime/ScenePipeline.h"
-#include "Runtime/SceneDataBatchingPlace/SceneDataBatchingPlace.h"
+#include "Runtime/ScenePipeline/ScenePipeline.h"
+#include "Runtime/ScenePipeline/SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 
 #include "Diplomat/SceneContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/SceneExecutionAgent.h"

@@ -1,5 +1,5 @@
 #pragma once
-#include "../SceneCreator/SceneCreator.h"
+#include "../../SceneCreator/SceneCreator.h"
 
 
 class BufferContextDiplomat;
@@ -10,6 +10,8 @@ class SceneContext::ScenePipeline
 	class SceneDataBatchingPlace;
 	//シーンのユニークを管理
 	class SceneLibrary;
+	//シーンデータのinOutのインターフェースを用意する
+	class SceneDataManager;
 
 public:
 

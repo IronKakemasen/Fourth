@@ -1,5 +1,5 @@
 #pragma once
-#include "../../Runtime/ScenePipeline.h"
+#include "../../Runtime/ScenePipeline/ScenePipeline.h"
 
 
 class ModelContextDiplomat;

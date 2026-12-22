@@ -1,11 +1,9 @@
 #pragma once
-#include "../ScenePipeline.h"
+#include "../ScenePipeline/ScenePipeline.h"
 
 
 class SceneContext::FrontlineSystems
 {
-	//シーンデータの管理を行う
-	class SceneDataManager;
 
 public:
 
