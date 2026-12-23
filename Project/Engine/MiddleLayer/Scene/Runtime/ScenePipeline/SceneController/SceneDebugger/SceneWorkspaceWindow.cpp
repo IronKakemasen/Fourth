@@ -2,7 +2,7 @@
 #include "../../SceneLibrary/SceneLibrary.h"
 
 //外部
-#include "../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 
 void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindow::ExpandDebugToolsInWindow
 (
@@ -73,12 +73,10 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
             )
         )
         {
-            if (!isCurrent)
-            {
-                sceneController_.InputNextSceneName(sceneName);
+            if (isCurrent) continue;
 
-                break;
-            }
+            sceneController_.InputNextSceneName(sceneName);
+            break;
         }
     }
 }

@@ -10,13 +10,13 @@ public:
 
 	//シーンのインターフェスに組み込むメソッド群
 	//シーン名とサブフォルダとファイル名をくっつけてキーにし、返す
-	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_);
-	ReadNode OpenReadNode(std::string const& jsonName_,std::vector<std::string> nest_ = {})const;
-	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> nest_ = {})const;
+	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+	ReadNode OpenReadNode(std::string const& jsonName_,std::vector<std::string> const& nest_)const;
+	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const;
 	void Save(std::string const& jsonName_)const;
 	void SaveButton(std::string const& jsonName_)const;
 
-	//対象シーンの全てのジェーソンファイルを問答無用で保存する
+	//対象シーンの全てのダーティーなジェーソンファイルを問答無用で保存する
 	void SaveAll(std::string const& sceneName_)const;
 
 	//稼働中のシーン名に合わせる

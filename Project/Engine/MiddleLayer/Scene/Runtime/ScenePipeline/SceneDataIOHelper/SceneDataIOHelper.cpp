@@ -21,7 +21,7 @@ void SceneContext::ScenePipeline::SceneDataIOHelper::ChangeSceneName(std::string
 ReadNode SceneContext::ScenePipeline::SceneDataIOHelper::OpenReadNode
 (
 	std::string const& jsonName_,
-	std::vector<std::string> nest_
+	std::vector<std::string> const& nest_
 )const
 {
 	return Miyajison::Get()->OpenRead(jsonName_, nest_);
@@ -30,7 +30,7 @@ ReadNode SceneContext::ScenePipeline::SceneDataIOHelper::OpenReadNode
 WriteNode SceneContext::ScenePipeline::SceneDataIOHelper::OpenWriteNode
 (
 	std::string const& jsonName_,
-	std::vector<std::string> nest_
+	std::vector<std::string> const& nest_
 )const
 {
 	return Miyajison::Get()->OpenWrite(jsonName_, nest_);
@@ -61,7 +61,7 @@ std::string SceneContext::ScenePipeline::SceneDataIOHelper::GetJsonFileName
 (
 	std::vector<std::string> const& subFolders_,
 	std::string const& fileName_
-)
+)const
 {
 	std::string jsonFileName = curSceneName;
 	for (auto const& subFolder : subFolders_)

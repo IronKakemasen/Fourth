@@ -1,5 +1,5 @@
 #include "SceneInitInterface.h"
-
+#include "../../../Runtime/FrontlineSystems/SceneFrontlineSystems.h"
 
 
 //外部
@@ -14,7 +14,8 @@ SceneInitInterface::SceneInitInterface
 	CameraContext::FrontlineSystems& cameraSystems_,
 	ModelContext::FrontlineSystems& modelSystems_,
 	GameObjectContext::FrontlineSystems& objSystems_,
-	MaterialContext::FrontlineSystems& materialSystems_
+	MaterialContext::FrontlineSystems& materialSystems_,
+	SceneContext::FrontlineSystems& sceneSystems_
 ) 
 {
 	std::get<std::unique_ptr<SceneInitInterface::GameObject>>(systems) =
@@ -27,8 +28,17 @@ SceneInitInterface::SceneInitInterface
 	);
 	Logger::Log("Instantiate: SceneInitInterface::GameObject", "SceneInitInterface.cpp");
 
+	std::get<std::unique_ptr<SceneInitInterface::FileLoad>>(systems) =
+		std::make_unique<SceneInitInterface::FileLoad>(sceneSystems_);
+	Logger::Log("Instantiate: SceneInitInterface::FileLoad", "SceneInitInterface.cpp");
+
 }
 
+SceneInitInterface::FileLoad::FileLoad(SceneContext::FrontlineSystems& sceneSystems_)
+	:sceneSystems(sceneSystems_)
+{
+
+}
 
 SceneInitInterface::GameObject::GameObject
 (
@@ -40,6 +50,24 @@ SceneInitInterface::GameObject::GameObject
 objSystems(objSystems_), materialSystems(materialSystems_)
 {
 
+}
+
+[[nodiscard]] std::string SceneInitInterface::FileLoad::GetJsonFileName
+(
+	std::vector<std::string> const& subFolders_, 
+	std::string const& fileName_
+)const
+{
+	return sceneSystems.GetJsonFileName(subFolders_, fileName_);
+}
+
+[[nodiscard]] ReadNode SceneInitInterface::FileLoad::OpenReadNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenReadNode(jsonFileName_, nest_);
 }
 
 template<Model::MeshUpdateType meshUpdateType, Materials::UpdateType materialUpdateType>

@@ -1,5 +1,5 @@
 #pragma once
-
+#include "../../../SceneContext.h"
 
 //外部
 #include "../../../../../LowerLayer/Resource/Model/ModelContext.h"
@@ -17,18 +17,21 @@
 class SceneInitInterface
 {
 public:
+
 	SceneInitInterface
 	(
 		CameraContext::FrontlineSystems& cameraSystems_,
 		ModelContext::FrontlineSystems& modelSystems_,
 		GameObjectContext::FrontlineSystems& objSystems_,
-		MaterialContext::FrontlineSystems& materialSystems_
+		MaterialContext::FrontlineSystems& materialSystems_,
+		SceneContext::FrontlineSystems& sceneSystems_
 	);
 
 	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
-		kGameObject
+		kGameObject,
+		kFileLoad
 
 	};
 
@@ -39,6 +42,23 @@ public:
 	}
 
 private:
+
+	class FileLoad
+	{
+	public:
+
+		FileLoad(SceneContext::FrontlineSystems& sceneSystems_);
+
+		//読み込む対象のジェーソンファイルのサブフォルダとファイル名を引数へ
+		//戻り値をOpenReadNode()にいれてください
+		std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+		//対象のジェーソンファイルからnest_分掘ったノードを返します。
+		ReadNode OpenReadNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+
+	private:
+		SceneContext::FrontlineSystems& sceneSystems;
+
+	};
 
 	class GameObject
 	{
@@ -82,14 +102,20 @@ private:
 
 	std::tuple
 	<
-		std::unique_ptr<GameObject>
+		std::unique_ptr<GameObject>,
+		std::unique_ptr<FileLoad>
 	> systems;
 
 };
-
 
 template<>
 struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
 {
 	using ClassType = GameObject;
+};
+
+template<>
+struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kFileLoad>
+{
+	using ClassType = FileLoad;
 };

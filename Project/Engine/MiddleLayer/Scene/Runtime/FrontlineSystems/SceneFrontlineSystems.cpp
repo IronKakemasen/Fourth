@@ -22,17 +22,17 @@ void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
 }
 
 
-std::string SceneContext::FrontlineSystems::GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)
+std::string SceneContext::FrontlineSystems::GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const
 {
 	return sceneDataIOHelper.GetJsonFileName(subFolders_, fileName_);
 }
 
-ReadNode SceneContext::FrontlineSystems::OpenReadNode(std::string const& jsonName_, std::vector<std::string> nest_)const
+ReadNode SceneContext::FrontlineSystems::OpenReadNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const
 {
 	return sceneDataIOHelper.OpenReadNode(jsonName_, nest_);
 }
 
-WriteNode SceneContext::FrontlineSystems::OpenWriteNode(std::string const& jsonName_, std::vector<std::string> nest_)const
+WriteNode SceneContext::FrontlineSystems::OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const
 {
 	return sceneDataIOHelper.OpenWriteNode(jsonName_, nest_);
 }

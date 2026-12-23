@@ -62,6 +62,8 @@ public:
 	{
 		SceneCreator sceneCreator;
 
+		InputSceneName(sceneName_);
+
 		//シーンの作成から、そのシーンの初期化までこの中で行っている
 		std::unique_ptr<SceneType> scene = sceneCreator.Create<SceneType>
 		(
@@ -77,7 +79,6 @@ public:
 		);
 
 		ImportScene(std::move(scene), sceneName_);
-		InputSceneName(sceneName_);
 
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
 	}

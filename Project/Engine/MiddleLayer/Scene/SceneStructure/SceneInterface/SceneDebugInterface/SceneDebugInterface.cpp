@@ -1,16 +1,57 @@
 #include "SceneDebugInterface.h"
 #include "ImGuiInterface.h"
+#include "../../../Runtime/FrontlineSystems/SceneFrontlineSystems.h"
 
 
-SceneDebugInterface::SceneDebugInterface()
+SceneDebugInterface::SceneDebugInterface(SceneContext::FrontlineSystems& sceneSystems_)
 {
 	std::get<std::unique_ptr<SceneDebugInterface::ImGuiWrapper>>(systems) =
 		std::make_unique<SceneDebugInterface::ImGuiWrapper>();
 	Logger::Log("Instantiate: DebugInterface::ImGuiWrapper", "SceneDebugInterface.cpp");
 
+	std::get<std::unique_ptr<SceneDebugInterface::FileIO>>(systems) =
+		std::make_unique<SceneDebugInterface::FileIO>(sceneSystems_);
+	Logger::Log("Instantiate: FileIORuntimeInterface", "SceneDebugInterface.cpp");
 
 }
 
+SceneDebugInterface::FileIO::FileIO(SceneContext::FrontlineSystems& sceneSystems_)
+	:sceneSystems(sceneSystems_)
+{
+
+}
+
+[[nodiscard]] std::string SceneDebugInterface::FileIO::GetJsonFileName
+(
+	std::vector<std::string> const& subFolders_,
+	std::string const& fileName_
+)const
+{
+	return sceneSystems.GetJsonFileName(subFolders_, fileName_);
+}
+
+[[nodiscard]] ReadNode SceneDebugInterface::FileIO::OpenReadNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenReadNode(jsonFileName_, nest_);
+}
+
+[[nodiscard]] WriteNode SceneDebugInterface::FileIO::OpenWriteNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenWriteNode(jsonFileName_, nest_);
+}
+
+void SceneDebugInterface::FileIO::SaveButton(std::string const& jsonFileName_)const
+{
+	sceneSystems.SaveButton(jsonFileName_);
+}
 
 void SceneDebugInterface::ImGuiWrapper::Text(const char* text_)
 {

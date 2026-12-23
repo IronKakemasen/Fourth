@@ -4,7 +4,7 @@
 
 
 //外部
-#include "../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 
 void SceneContext::ScenePipeline::SceneController::SceneDebugger::MiniWindow::ResetCurScene
 (
