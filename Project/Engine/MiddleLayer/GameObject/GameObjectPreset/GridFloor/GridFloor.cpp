@@ -17,7 +17,7 @@ void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 
 	}
 
-	if (input.HasActionActivated("test"))
+	if (input.HasActionActivated("Attack"))
 	{
 		Logger::ConsoleLog < Logger::kError > ("uoooo");
 	}

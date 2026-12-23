@@ -32,6 +32,7 @@ public:
 		//他コンテキストのシステムをセット
 		sceneUnique->SetSystems
 		(
+			sceneName_,
 			std::make_tuple
 			(
 				ReceiveSystems<CameraContext::FrontlineSystems>(cameraContextDiplomat_),

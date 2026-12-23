@@ -1,1 +1,144 @@
-{}
+{
+    "ActionNames": [
+        "Jump",
+        "Move",
+        "Attack",
+        "Interact"
+    ],
+    "Keyboard": {
+        "Jump": {
+            "Inputs": [
+                [
+                    "kSPACE"
+                ],
+                [
+                    "kW",
+                    "kSHIFT"
+                ]
+            ],
+            "Detections": [
+                [
+                    "kTrigger"
+                ],
+                [
+                    "kPress",
+                    "kPress"
+                ]
+            ]
+        },
+        "Move": {
+            "Inputs": [
+                [
+                    "kW"
+                ],
+                [
+                    "kA"
+                ],
+                [
+                    "kS"
+                ],
+                [
+                    "kD"
+                ]
+            ],
+            "Detections": [
+                [
+                    "kPress"
+                ],
+                [
+                    "kPress"
+                ],
+                [
+                    "kPress"
+                ],
+                [
+                    "kPress"
+                ]
+            ]
+        },
+        "Attack": {
+            "Inputs": [
+                [
+                    "kJ",
+                    "kK"
+                ]
+            ],
+            "Detections": [
+                [
+                    "kTrigger",
+                    "kPress"
+                ]
+            ]
+        },
+        "Interact": {
+            "Inputs": [
+                [
+                    "kE"
+                ]
+            ],
+            "Detections": [
+                [
+                    "kTrigger"
+                ]
+            ]
+        }
+    },
+    "GamePad": {
+        "Jump": {
+            "Inputs": [
+                [
+                    "kA"
+                ]
+            ],
+            "Detections": [
+                [
+                    "kTrigger"
+                ]
+            ]
+        },
+        "Move": {
+            "Inputs": [
+                [
+                    "kDPadUp"
+                ],
+                [
+                    "kDPadLeft"
+                ],
+                [
+                    "kDPadDown"
+                ],
+                [
+                    "kDPadRight"
+                ]
+            ],
+            "Detections": [
+                [
+                    "kPress"
+                ],
+                [
+                    "kPress"
+                ],
+                [
+                    "kPress"
+                ],
+                [
+                    "kPress"
+                ]
+            ]
+        },
+        "Attack": {
+            "Inputs": [
+                [
+                    "kX",
+                    "kRB"
+                ]
+            ],
+            "Detections": [
+                [
+                    "kTrigger",
+                    "kPress"
+                ]
+            ]
+        }
+    }
+}

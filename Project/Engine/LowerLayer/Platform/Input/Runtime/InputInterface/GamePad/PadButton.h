@@ -31,6 +31,38 @@ namespace InputTag
 		kRight
 	};
 
+	inline PadButton ToPadButton(std::string const& name_)
+	{
+		static const std::unordered_map<std::string, InputTag::PadButton> table =
+		{
+			{ "kDPadUp", InputTag::PadButton::kDPadUp },
+			{ "kDPadDown", InputTag::PadButton::kDPadDown },
+			{ "kDPadLeft", InputTag::PadButton::kDPadLeft },
+			{ "kDPadRight", InputTag::PadButton::kDPadRight },
+			{ "kStart", InputTag::PadButton::kStart },
+			{ "kBack", InputTag::PadButton::kBack },
+			{ "kLeftStick", InputTag::PadButton::kLeftStick },
+			{ "kRightStick", InputTag::PadButton::kRightStick },
+			{ "kLB", InputTag::PadButton::kLB },
+			{ "kRB", InputTag::PadButton::kRB },
+			{ "kA", InputTag::PadButton::kA },
+			{ "kB", InputTag::PadButton::kB },
+			{ "kX", InputTag::PadButton::kX },
+			{ "kY", InputTag::PadButton::kY },
+			{ "kNone", InputTag::PadButton::kNone }
+		};
+
+		auto it = table.find(name_);
+		ErrorMessageOutput::Assert::DetectError
+		(
+			it != table.end(),
+			name_ + "は対応してない",
+			"PadButton.h"
+		);
+
+		return it->second;
+	}
+
 	inline std::string const& PadButtonNameTable(PadButton type_)
 	{
 		static std::unordered_map<PadButton, std::string> table =

@@ -51,7 +51,9 @@ class JsonDataChecker
 			std::is_same_v<DataType, std::vector<bool>>			||
 			std::is_same_v<DataType, std::vector<double>>		||
 			std::is_same_v<DataType, std::vector<float>>		||
-			std::is_same_v<DataType, std::vector<std::vector<float>>>,
+			std::is_same_v<DataType, std::vector<std::vector<float>>> ||
+			std::is_same_v<DataType, std::vector<std::vector<std::string>>>,
+
 			"Invalid data type detected"
 		);
 	}

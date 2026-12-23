@@ -33,7 +33,13 @@ public:
 	template<InputTag::Dir dir>
 	float PadTrigger(UINT padIndex_)const;
 
+	//InputMappingManagerの初期化
+	void InitInputMappingManager(std::string const& sceneName_);
+
 private:
+
+	//編集したマッピング設定をJsonへ書き出す
+	void Save();
 
 	//action_でマッピングした入力のまとまりのうち1つでも成立していればtrueを返す
 	template<typename InputType>
@@ -55,6 +61,8 @@ private:
 	std::unique_ptr<MappedInput> mappedInput;
 
 };
+
+
 template<>
 InputContext::MappedAction<InputTag::PadButton>::ActionToInputsMap const&
 InputContext::FrontlineSystems::WatchActionToInputsMap<InputTag::PadButton>()const;
