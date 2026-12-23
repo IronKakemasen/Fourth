@@ -48,6 +48,7 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 	if (sceneName_ == ProjectConfig::Window::FirstSceneDebug())
 	{
 		sceneController->InputNextSceneName(sceneName_);
+		sceneDataIOHelper->ChangeSceneName(sceneName_);
 	}
 
 #else

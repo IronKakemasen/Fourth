@@ -50,6 +50,10 @@ SceneRuntimeInterface::SceneRuntimeInterface
 		std::make_unique<SceneRuntimeInterface::Audio>(audioSystems_);
 	Logger::Log("Instantiate: AudioRuntimeInterface", fileName);
 
+	std::get<std::unique_ptr<SceneRuntimeInterface::FileIO>>(systems) =
+		std::make_unique<SceneRuntimeInterface::FileIO>(sceneSystems_);
+	Logger::Log("Instantiate: FileIORuntimeInterface", fileName);
+
 }
 
 SceneRuntimeInterface::Audio::Audio(AudioContext::FrontlineSystems& audioSystems_)
@@ -58,13 +62,17 @@ SceneRuntimeInterface::Audio::Audio(AudioContext::FrontlineSystems& audioSystems
 
 }
 
+SceneRuntimeInterface::FileIO::FileIO(SceneContext::FrontlineSystems& sceneSystems_)
+	:sceneSystems(sceneSystems_)
+{
+
+}
 
 SceneRuntimeInterface::Frame::Frame(FrameContext::FrontlineSystems& frameSystems_)
 	:frameSystems(frameSystems_)
 {
 
 }
-
 
 SceneRuntimeInterface::Input::Input(InputContext::FrontlineSystems& inputSystems_)
 	:inputSystems(inputSystems_)
@@ -90,6 +98,37 @@ SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSys
 
 }
 
+[[nodiscard]] std::string SceneRuntimeInterface::FileIO::GetJsonFileName
+(
+	std::vector<std::string> const& subFolders_, 
+	std::string const& fileName_
+)const
+{
+	return sceneSystems.GetJsonFileName(subFolders_, fileName_);
+}
+
+[[nodiscard]] ReadNode SceneRuntimeInterface::FileIO::OpenReadNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenReadNode(jsonFileName_, nest_);
+}
+
+[[nodiscard]] WriteNode SceneRuntimeInterface::FileIO::OpenWriteNode
+(
+	std::string const& jsonFileName_, 
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenWriteNode(jsonFileName_, nest_);
+}
+
+void SceneRuntimeInterface::FileIO::Save(std::string const& jsonFileName_)const
+{
+	sceneSystems.Save(jsonFileName_);
+}
 
 PlaybackId SceneRuntimeInterface::Audio::PlaySE(std::string const& soundName_, float volume_)
 {

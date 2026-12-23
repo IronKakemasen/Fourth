@@ -31,7 +31,8 @@ public:
 		kScene,
 		kInput,
 		kFrame,
-		kAudio
+		kAudio,
+		kFileIO
 	};
 
 	SceneRuntimeInterface
@@ -51,6 +52,25 @@ public:
 	}
 
 private:
+
+	class FileIO
+	{
+	public:
+
+		FileIO(SceneContext::FrontlineSystems& sceneSystems_);
+
+		//読み込む対象のジェーソンファイルのサブフォルダとファイル名を引数へ
+		//戻り値をOpenReadNode()とかに入れてください
+		std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+		//対象のジェーソンファイルからnest_分掘ったノードを返します。
+		ReadNode OpenReadNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		WriteNode OpenWriteNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		void Save(std::string const& jsonFileName_)const;
+
+	private:
+
+		SceneContext::FrontlineSystems& sceneSystems;
+	};
 
 	class Audio
 	{
@@ -192,7 +212,9 @@ private:
 		std::unique_ptr<Scene>,
 		std::unique_ptr<Input>,
 		std::unique_ptr<Frame>,
-		std::unique_ptr<Audio>
+		std::unique_ptr<Audio>,
+		std::unique_ptr<FileIO>
+
 	> systems;
 
 };
@@ -231,4 +253,10 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kAudio>
 {
 	using ClassType = Audio;
+};
+
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kFileIO>
+{
+	using ClassType = FileIO;
 };

@@ -61,17 +61,7 @@ void Miyajison::DataSaver::WriteInFile(std::string const& fileName_)
 void Miyajison::DataSaver::Save(std::string const& fileName_)
 {
     auto it = std::find(saveList.begin(), saveList.end(), fileName_);
-
-#ifdef _DEBUG
-
-    ErrorMessageOutput::Assert::DetectError
-    (
-        it != saveList.end(),
-        fileName_ + ": saveListにこんなファイルが無い(えんじんのせい)",
-        "JsonDataSaver.cpp"
-    );
-
-#endif // _DEBUG
+    if (it == saveList.end()) return;
 
     WriteInFile((*it));
 }

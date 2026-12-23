@@ -191,7 +191,8 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 		*cameraSystems,
 		*modelSystems,
 		*objSystems,
-		*materialSystems
+		*materialSystems,
+		*sceneSystems
 	);
 	Logger::Log("Instantiate: SceneInitInterface", fileName);
 
@@ -208,7 +209,7 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 
 	std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
-		std::make_unique<SceneDebugInterface>();
+	std::make_unique<SceneDebugInterface>(*sceneSystems);
 	Logger::Log("Instantiate: SceneDebugInterface", fileName);
 
 	//全描画対象のマテリアルバッチング用データのアドレスを渡す

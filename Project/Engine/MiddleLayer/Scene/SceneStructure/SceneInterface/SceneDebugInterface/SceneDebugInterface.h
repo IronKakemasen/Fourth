@@ -1,4 +1,6 @@
 #pragma once
+#include "../../../SceneContext.h"
+
 struct Vector3;
 
 template<typename T>
@@ -11,10 +13,11 @@ public:
 	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
-		kImgui
+		kImgui,
+		kFileIO
 	};
 
-	SceneDebugInterface();
+	SceneDebugInterface(SceneContext::FrontlineSystems& sceneSystems_);
 
 	template<SystemTag tag>
 	auto& RefSystem()
@@ -23,6 +26,25 @@ public:
 	}
 
 private:
+
+	class FileIO
+	{
+	public:
+
+		FileIO(SceneContext::FrontlineSystems& sceneSystems_);
+
+		//読み込む対象のジェーソンファイルのサブフォルダとファイル名を引数へ
+		//戻り値をOpenReadNode()とかに入れてください
+		std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+		//対象のジェーソンファイルからnest_分掘ったノードを返します。
+		ReadNode OpenReadNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		WriteNode OpenWriteNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		void SaveButton(std::string const& jsonFileName_)const;
+
+	private:
+
+		SceneContext::FrontlineSystems& sceneSystems;
+	};
 
 	class ImGuiWrapper
 	{
@@ -43,18 +65,24 @@ private:
 
 	std::tuple
 	<
-		std::unique_ptr<ImGuiWrapper>
+		std::unique_ptr<ImGuiWrapper>,
+		std::unique_ptr<FileIO>
 	> systems;
 
 	template<SystemTag tag>
 	struct TagTraits;
 };
 
-
 template<>
 struct SceneDebugInterface::TagTraits<SceneDebugInterface::SystemTag::kImgui>
 {
 	using ClassType = ImGuiWrapper;
+};
+
+template<>
+struct SceneDebugInterface::TagTraits<SceneDebugInterface::SystemTag::kFileIO>
+{
+	using ClassType = FileIO;
 };
 
 template<>

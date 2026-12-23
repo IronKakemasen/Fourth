@@ -199,6 +199,7 @@ private:
 			), 
 			...
 		);	
+		correspondedSceneNames.clear();
 	}
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -6304,10 +6305,7 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
 )
 {
     //ラジオボタンで選択されていなければリターン
-    if (radioButton != tag)
-    {
-        return;
-    }
+    if (radioButton != tag) return;
     //アクティブリストの表示
     auto const& dstActiveList = activeListArr.at((UINT)tag);
     ImGuiInterface::TextColoredFormatable
@@ -6339,7 +6337,6 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow
         }
     }
     ImGuiInterface::EndChild();
-    ImGuiInterface::Separator();
     //非アクティブリストの表示
     auto const& dstInActiveList = inActiveListArr.at((UINT)tag);
     ImGuiInterface::TextColoredFormatable
@@ -6479,16 +6476,15 @@ private:
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>
 {
-	static constexpr UINT kListSize = 1000;
+	static constexpr UINT kListSize = 150;
 	static inline char const* kName = "Obj";
 };
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>
 {
-	static constexpr UINT kListSize = 10;
+	static constexpr UINT kListSize = 8;
 	static inline char const* kName = "Camera";
 };
-/////////////////////////////////////////////////////////////////////////////////////////////////
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<GameObjectBehavior>
 {
@@ -7711,7 +7707,7 @@ void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
     //ファイル書き込みボタン
     if (ImGuiInterface::Button("Output"))
     {
-        Logger::ConsoleLog<Logger::kSystemLike>("Console Log File has Outputted( " + consoleLogFileName + " )");
+        Logger::ConsoleLog<Logger::kInfo>("Console Log File has Outputted: \"" + consoleLogFileName + "\"");
         Logger::OutputConsoleLog(consoleLogFileName);
     }
     auto const& consoleLogs = Logger::WatchConsoleLogTexts();
@@ -13020,7 +13016,7 @@ void AudioContext::SoundDataCreator::LoadAllSoundFile
 	SoundLoaderAI::MediaFoundationSession mediaFoundationSession;
 	//ジェーソンファイル一覧を取得
 	std::unordered_map<std::string, std::string> soundRegistry =
-		RegistryLoader::Load<RegistryLoader::RegistryFileType::kSoundFiles>();
+		RegistryLoader::Load<RegistryLoader::FileType::kSoundFiles>();
 	//レジストリーに登録してあるサウンドファイル名からbgmなのかseなのかを解析する
 	//そのファイルパスをもとにSoundDataAIを作成してライブラリーにぶっこむ
 	for(auto const& [name, path]: soundRegistry)
@@ -13553,7 +13549,6 @@ void FrameContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDi
 void FrameContext::FrontlineSystems::Reset()
 {
 	frameRateScaler->Reset();
-	Logger::ConsoleLog<Logger::kInfo>("Reset FrameRateScaler");
 }
 void FrameContext::FrontlineSystems::SetTimeScale(float scale_)
 {
@@ -13984,6 +13979,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::Reset()
 #ifndef NDEBUG
 	status = Status::kPause;
 #endif // !NDEBUG
+	Logger::ConsoleLog<Logger::kSystemLike>("Reset FrameRateScaler");
 }
 
 ========================================
@@ -17455,7 +17451,7 @@ void CameraContext::FrontlineSystems::CameraController::ResetAllCamera
 	{
 		camera->Reset(runtimeInterface_);
 	}
-	Logger::ConsoleLog<Logger::kInfo>("Reset All Camera");
+	Logger::ConsoleLog<Logger::kSystemLike>("Reset All Camera");
 }
 std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::CameraController::RunAllCamera
 (
@@ -19848,7 +19844,7 @@ void ModelContext::ModelDataCreator::CreateAllModelData
 std::unordered_map<std::string , ModelContext::ModelDataFromFile*> ModelContext::ModelDataCreator::LoadAllModelFiles(ModelDataLoader& modelDataLoader_)
 {
     std::unordered_map<std::string, ModelDataFromFile*> modelDataLib;
-    auto modelFileName_pathLib = RegistryLoader::Load<RegistryLoader::RegistryFileType::kModelFiles>();
+    auto modelFileName_pathLib = RegistryLoader::Load<RegistryLoader::FileType::kModelFiles>();
     for (const auto& [key, value] : modelFileName_pathLib)
     {
         //チェック
@@ -24788,10 +24784,10 @@ void ShaderContext::ShaderLoader::CompileAllShaderFiles(NexusFieldProof proof_, 
     static auto const msProfile = L"ms_6_6";
     //メッシュシェーダーファイル名とそのパスが登録されているファイル
     std::unordered_map<std::string, std::string> shaderRegistryMS =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kMSFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kMSFiles>();
     //そのピクセルシェーダーバージョン
     std::unordered_map<std::string, std::string> shaderRegistryPS =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kPSFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kPSFiles>();
     //シェーダのargmentsが詰まってる
     auto shaderFileNameToArgs = GetArgs();
     for (const auto& [key, value] : shaderRegistryMS)
@@ -24814,13 +24810,13 @@ std::unordered_map<std::string, std::vector<std::wstring>> ShaderContext::Shader
     std::unordered_map<std::string, std::vector<std::wstring>> shaderArgs;
     //ジェーソンファイル一覧を取得
     std::unordered_map<std::string, std::string> jsonRegistry =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kJsonFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kJsonFiles>();
     //メッシュシェーダーのキーのベクター
     std::vector<std::string> msShaderFileNames =
-        RegistryLoader::LoadRegistryKeys<RegistryLoader::RegistryFileType::kMSFiles>();
+        RegistryLoader::LoadRegistryKeys<RegistryLoader::FileType::kMSFiles>();
     //ピクセルシェーダーのキーのベクター
     std::vector<std::string> psShaderFileNames =
-        RegistryLoader::LoadRegistryKeys<RegistryLoader::RegistryFileType::kPSFiles>();
+        RegistryLoader::LoadRegistryKeys<RegistryLoader::FileType::kPSFiles>();
     //結合
     std::vector<std::string> allShaderFileNames;
     allShaderFileNames.reserve(msShaderFileNames.size() + psShaderFileNames.size());
@@ -25379,7 +25375,7 @@ TextureContext::TextureBufferCreator::TextureBufferCreator
 	std::map<std::string, DescEntry> descEntries;
 	std::vector<SRVHeapIndex> tmpIndices;
 	//Registryに登録されているテクスチャファイルのキーを走査する
-	auto const allKey_values = RegistryLoader::Load<RegistryLoader::RegistryFileType::kTextureFiles>();
+	auto const allKey_values = RegistryLoader::Load<RegistryLoader::FileType::kTextureFiles>();
 	for (auto const& [key, value] : allKey_values)
 	{
 		//まずテクスチャファイルのジェーソンファイルからデータを読む
@@ -25736,7 +25732,7 @@ SRVHeapIndex TextureContext::TextureLibrary::Export(std::string const& name_)con
 	if (data.find(name_) == data.end())
 	{
 		//もしかしたら、引数がパスの可能性もあるので、その場合はパス→名前変換
-		actualName = RegistryLoader::ValueToKey<RegistryLoader::RegistryFileType::kTextureFiles>(name_);
+		actualName = RegistryLoader::ValueToKey<RegistryLoader::FileType::kTextureFiles>(name_);
 	}
 	ErrorMessageOutput::Assert::DetectError
 	(
@@ -27338,7 +27334,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::Reset
 	{
 		obj->Reset(runtimeInterface_);
 	}
-	Logger::ConsoleLog<Logger::kInfo>("Reset All GameObj");
+	Logger::ConsoleLog<Logger::kSystemLike>("Reset All GameObj");
 }
 
 ========================================
@@ -32091,6 +32087,10 @@ void SceneContext::ExecutionAgent::BatchSceneData
 		materialContextDiplomat_
 	);
 }
+void SceneContext::ExecutionAgent::InitScenePipeline(NexusFieldProof proof_)
+{
+	scenePipeline.Init(proof_, AgentKey{});
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Diplomat\ExecutionAgent\SceneExecutionAgent.h ===
@@ -32148,6 +32148,7 @@ public:
 			audioContextDiplomat_
 		);
 	}
+	void InitScenePipeline(NexusFieldProof proof_);
 private:
 	ScenePipeline& scenePipeline;
 };
@@ -32180,16 +32181,38 @@ private:
 #include "PreCompileHeader.h"
 #include "SceneFrontlineSystems.h"
 #include "..//ScenePipeline/SceneController/SceneController.h"
+#include "../ScenePipeline/SceneDataIOHelper/SceneDataIOHelper.h"
 SceneContext::FrontlineSystems::FrontlineSystems
 (
 	NexusFieldProof proof_,
-	ScenePipeline::SceneController& sceneController_
-):sceneController(sceneController_)
+	ScenePipeline::SceneController& sceneController_,
+	ScenePipeline::SceneDataIOHelper& sceneDataIOHelper_
+):sceneController(sceneController_), sceneDataIOHelper(sceneDataIOHelper_)
 {
 }
 void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
 {
 	sceneController.InputNextSceneName(sceneName_);
+}
+std::string SceneContext::FrontlineSystems::GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)
+{
+	return sceneDataIOHelper.GetJsonFileName(subFolders_, fileName_);
+}
+ReadNode SceneContext::FrontlineSystems::OpenReadNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const
+{
+	return sceneDataIOHelper.OpenReadNode(jsonName_, nest_);
+}
+WriteNode SceneContext::FrontlineSystems::OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const
+{
+	return sceneDataIOHelper.OpenWriteNode(jsonName_, nest_);
+}
+void SceneContext::FrontlineSystems::Save(std::string const& jsonName_)const
+{
+	sceneDataIOHelper.Save(jsonName_);
+}
+void SceneContext::FrontlineSystems::SaveButton(std::string const& jsonName_)const
+{
+	sceneDataIOHelper.SaveButton(jsonName_);
 }
 
 ========================================
@@ -32203,11 +32226,19 @@ public:
 	FrontlineSystems
 	(
 		NexusFieldProof proof_,
-		ScenePipeline::SceneController& sceneController_
+		ScenePipeline::SceneController& sceneController_,
+		ScenePipeline::SceneDataIOHelper& sceneDataIOHelper_
 	);
 	void ChangeScene(std::string const& sceneName_);
+	//SceneDataIOHelperからのシーン用インターフェース群
+	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_);
+	ReadNode OpenReadNode(std::string const& jsonName_, std::vector<std::string> const& nest_ = {})const;
+	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_ = {})const;
+	void Save(std::string const& jsonName_)const;
+	void SaveButton(std::string const& jsonName_)const;
 private:
 	ScenePipeline::SceneController& sceneController;
+	ScenePipeline::SceneDataIOHelper& sceneDataIOHelper;
 };
 
 ========================================
@@ -32219,7 +32250,7 @@ private:
 #include "SceneDataBatchingPlace/SceneDataBatchingPlace.h"
 #include "SceneLibrary/SceneLibrary.h"
 #include "../FrontlineSystems/SceneFrontlineSystems.h"
-#include "SceneDataManager/SceneDataManager.h"
+#include "SceneDataIOHelper/SceneDataIOHelper.h"
 namespace
 {
 	auto const fileName = "ScenePipeline.cpp";
@@ -32230,7 +32261,9 @@ SceneContext::ScenePipeline::ScenePipeline(NexusFieldProof proof_)
 	Logger::Log("Instantiate: SceneLibrary", fileName);
 	sceneController = std::make_unique<SceneController>(proof_, *sceneLibrary);
 	Logger::Log("Instantiate: SceneController", fileName);
-	frontlineSystems = std::make_unique<FrontlineSystems>(proof_,*sceneController);
+	sceneDataIOHelper = std::make_unique<SceneDataIOHelper>(proof_);
+	Logger::Log("Instantiate: SceneDataIOHelper", fileName);
+	frontlineSystems = std::make_unique<FrontlineSystems>(proof_,*sceneController,*sceneDataIOHelper);
 	Logger::Log("Instantiate: FrontlineSystems", fileName);
 }
 SceneContext::ScenePipeline::~ScenePipeline()
@@ -32256,6 +32289,10 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 	}
 #endif // DEBUG
 }
+void SceneContext::ScenePipeline::InputSceneName(std::string const& sceneName_)
+{
+	sceneDataIOHelper->InputSceneName(sceneName_);
+}
 void SceneContext::ScenePipeline::Update
 (
 	NexusFieldProof proof_,
@@ -32264,7 +32301,7 @@ void SceneContext::ScenePipeline::Update
 )
 {
 	//シーンの制御、更新処理
-	sceneController->Update(debugContextDiplomat_);
+	sceneController->Update(*sceneDataIOHelper,debugContextDiplomat_);
 }
 void SceneContext::ScenePipeline::BatchSceneData
 (
@@ -32289,6 +32326,10 @@ void SceneContext::ScenePipeline::BatchSceneData
 		materialContextDiplomat_
 	);
 }
+void SceneContext::ScenePipeline::Init(NexusFieldProof proof_, AgentKey key_)
+{
+	sceneDataIOHelper->InputAllSceneJsonFileNames();
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\ScenePipeline.h ===
@@ -32302,11 +32343,11 @@ class SceneContext::ScenePipeline
 	class SceneDataBatchingPlace;
 	//シーンのユニークを管理
 	class SceneLibrary;
-	//シーンデータのinOutのインターフェースを用意する
-	class SceneDataManager;
 public:
 	//ランタイムでシーンの制御を行う
 	class SceneController;
+	//シーンデータのinOutのインターフェースを用意する
+	class SceneDataIOHelper;
 	ScenePipeline(NexusFieldProof proof_);
 	~ScenePipeline();
 	SceneBehavior::Output const& WatchCurSceneOutput(AgentKey key_);
@@ -32359,13 +32400,18 @@ public:
 			audioContextDiplomat_
 		);
 		ImportScene(std::move(scene), sceneName_);
+		InputSceneName(sceneName_);
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
 	}
+	//全てのシーンを作成した後に呼ぶ、シーンパイプラインの初期化
+	void Init(NexusFieldProof proof_, AgentKey key_);
 private:
 	void ImportScene(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_);
+	void InputSceneName(std::string const& sceneName_);
 	std::unique_ptr<SceneLibrary> sceneLibrary;
 	std::unique_ptr<SceneController> sceneController;
 	std::unique_ptr<FrontlineSystems> frontlineSystems;
+	std::unique_ptr<SceneDataIOHelper> sceneDataIOHelper;
 };
 
 ========================================
@@ -32375,6 +32421,7 @@ private:
 #include "SceneController.h"
 #include "../SceneLibrary/SceneLibrary.h"
 #include "SceneDebugger/SceneDebugger.h"
+#include "../SceneDataIOHelper/SceneDataIOHelper.h"
 namespace
 {
 	auto const fileName = "SceneController.cpp";
@@ -32391,10 +32438,14 @@ SceneContext::ScenePipeline::SceneController::SceneController
 SceneContext::ScenePipeline::SceneController::~SceneController()
 {
 }
-void SceneContext::ScenePipeline::SceneController::Update(DebugContextDiplomat& debugContextDiplomat_)
+void SceneContext::ScenePipeline::SceneController::Update
+(
+	SceneDataIOHelper& sceneDataIOHelper_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
 	//シーンの切り替え(中に名前が入っていれば)
-	ChangeScene();
+	ChangeScene(sceneDataIOHelper_);
 	//シーンのデバッグ
 	sceneDebugger->Update(*this, sceneLib, curScene, debugContextDiplomat_);
 	//シーンの更新処理を呼ぶ
@@ -32408,7 +32459,7 @@ void SceneContext::ScenePipeline::SceneController::InputNextSceneName(std::strin
 {
 	nextSceneName = next_;
 }
-void SceneContext::ScenePipeline::SceneController::ChangeScene()
+void SceneContext::ScenePipeline::SceneController::ChangeScene(SceneDataIOHelper& sceneDataIOHelper_)
 {
 	//移行するシーン名が空ならリターン
 	if (nextSceneName.size() == 0) return;
@@ -32419,7 +32470,9 @@ void SceneContext::ScenePipeline::SceneController::ChangeScene()
 		nextSceneName + "で検索したシーンがぬるです",
 		fileName
 	);
-	Logger::ConsoleLog<Logger::kInfo>("Changed Scene -> " + nextSceneName);
+	//sceneDataIOHelperにも切り替わったシーン名を教える
+	sceneDataIOHelper_.ChangeSceneName(nextSceneName);
+	Logger::ConsoleLog<Logger::kSystemLike>("Changed Scene -> " + nextSceneName);
 	//切り替えた先のシーンのリセットを呼ぶ
 	curScene->Reset();
 	nextSceneName.clear();
@@ -32445,14 +32498,18 @@ public:
 		SceneLibrary& sceneLib_
 	);
 	~SceneController();
-	void Update(DebugContextDiplomat& debugContextDiplomat_);
+	void Update
+	(
+		SceneDataIOHelper& sceneDataIOHelper_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
 	//稼働中シーンの出力物を返す
 	SceneBehavior::Output const& WatchCurrentSceneOutput()const;
 	//切り替え先のシーンを指定する
 	void InputNextSceneName(std::string const& next_);
 private:
 	//実際にシーンを切り替える
-	void ChangeScene();
+	void ChangeScene(SceneDataIOHelper& sceneDataIOHelper_);
 	//シーンの制御、更新処理
 	void RunScene(DebugContextDiplomat& debugContextDiplomat_);
 	//現在稼働しているシーン
@@ -32545,7 +32602,7 @@ private:
 #include "SceneDebugger.h"
 #include "../../SceneLibrary/SceneLibrary.h"
 //外部
-#include "../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../../LowerLayer/DebugSystem/DebugContextDiplomats.h"
 void SceneContext::ScenePipeline::SceneController::SceneDebugger::MiniWindow::ResetCurScene
 (
 	SceneController& sceneController_,
@@ -32578,7 +32635,7 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::MiniWindow::Re
 #include "SceneDebugger.h"
 #include "../../SceneLibrary/SceneLibrary.h"
 //外部
-#include "../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+#include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindow::ExpandDebugToolsInWindow
 (
 	SceneController& sceneController_,
@@ -32739,31 +32796,139 @@ public:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp ===
 ========================================
 #include "PreCompileHeader.h"
-#include "SceneDataManager.h"
-SceneContext::ScenePipeline::SceneDataManager::SceneDataManager(NexusFieldProof proof_)
+#include "SceneDataIOHelper.h"
+//外部
+#include "RegistryLoader/RegistryLoader.h"
+#include "StringProcessing/StringProcessing.h"
+#include "ImGuiInterface.h"
+SceneContext::ScenePipeline::SceneDataIOHelper::SceneDataIOHelper(NexusFieldProof proof_)
 {
 }
-void SceneContext::ScenePipeline::SceneDataManager::ChangeSceneName(std::string const& curSceneName_)
+void SceneContext::ScenePipeline::SceneDataIOHelper::ChangeSceneName(std::string const& curSceneName_)
 {
 	curSceneName = curSceneName_;
 }
+ReadNode SceneContext::ScenePipeline::SceneDataIOHelper::OpenReadNode
+(
+	std::string const& jsonName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return Miyajison::Get()->OpenRead(jsonName_, nest_);
+}
+WriteNode SceneContext::ScenePipeline::SceneDataIOHelper::OpenWriteNode
+(
+	std::string const& jsonName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return Miyajison::Get()->OpenWrite(jsonName_, nest_);
+}
+void SceneContext::ScenePipeline::SceneDataIOHelper::Save(std::string const& jsonName_)const
+{
+	Miyajison::Get()->Save(jsonName_);
+}
+void SceneContext::ScenePipeline::SceneDataIOHelper::SaveButton(std::string const& jsonName_)const
+{
+	if (ImGuiInterface::Button(("Save##" + jsonName_).c_str()))
+	{
+		Save(jsonName_);
+	}
+	ImGuiInterface::TextColored
+	(
+		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+		(": \"" + jsonName_ + "\"").c_str()
+	);
+}
+std::string SceneContext::ScenePipeline::SceneDataIOHelper::GetJsonFileName
+(
+	std::vector<std::string> const& subFolders_,
+	std::string const& fileName_
+)
+{
+	std::string jsonFileName = curSceneName;
+	for (auto const& subFolder : subFolders_)
+	{
+		jsonFileName += "/" + subFolder;
+	}
+	jsonFileName += "/" + fileName_;
+	return jsonFileName;
+}
+void SceneContext::ScenePipeline::SceneDataIOHelper::InputSceneName(std::string const& sceneName_)
+{
+	allSceneJsonNames[sceneName_];
+}
+void SceneContext::ScenePipeline::SceneDataIOHelper::InputAllSceneJsonFileNames()
+{
+	auto jsonNameRegistry = RegistryLoader::LoadRegistryKeys<RegistryLoader::FileType::kJsonFiles>();
+	//シーン名がプレフィクスとしてついているはずなので、それでシーンに関するジェーソンファイルなのか照会する
+	for (auto const& jsonName : jsonNameRegistry)
+	{
+		for (auto const& [sceneName, sceneJsonNames] : allSceneJsonNames)
+		{
+			std::string prefix = StringProcessing::FetchBefore(jsonName, '/');
+			if (prefix == sceneName)
+			{
+				allSceneJsonNames[sceneName].emplace_back(jsonName);
+			}
+		}
+	}
+	Logger::Log("Input All Scene Json File Names", "SceneDataIOHelper.cpp");
+}
+std::map<std::string, std::vector<std::string>> const& SceneContext::ScenePipeline::SceneDataIOHelper::WatchAllSceneJsonNames() const
+{
+	return allSceneJsonNames;
+}
+void SceneContext::ScenePipeline::SceneDataIOHelper::SaveAll(std::string const& sceneName_)const
+{
+	auto it = allSceneJsonNames.find(sceneName_);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		it != allSceneJsonNames.end(),
+		sceneName_ + "こんなやつぁ知らねぇ(えんじんのせい)",
+		"SceneDataIOHelper.cpp"
+	);
+	for (auto const& jsonFileName : it->second)
+	{
+		Save(jsonFileName);
+	}
+}
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataManager\SceneDataManager.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.h ===
 ========================================
 #pragma once
 #include "../ScenePipeline.h"
-class SceneContext::ScenePipeline::SceneDataManager
+class SceneContext::ScenePipeline::SceneDataIOHelper
 {
 public:
-	SceneDataManager(NexusFieldProof proof_);
+	SceneDataIOHelper(NexusFieldProof proof_);
+	//シーンのインターフェスに組み込むメソッド群
+	//シーン名とサブフォルダとファイル名をくっつけてキーにし、返す
+	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_);
+	ReadNode OpenReadNode(std::string const& jsonName_,std::vector<std::string> const& nest_ = {})const;
+	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_ = {})const;
+	void Save(std::string const& jsonName_)const;
+	void SaveButton(std::string const& jsonName_)const;
+	//対象シーンの全てのジェーソンファイルを問答無用で保存する
+	void SaveAll(std::string const& sceneName_)const;
+	//稼働中のシーン名に合わせる
 	void ChangeSceneName(std::string const& curSceneName_);
+	//シーン名を記録する
+	void InputSceneName(std::string const& sceneName_);
+	//ジェーソンファイルのレジストリーから、全てのシーンのジェーソンファイル名を取得する
+	void InputAllSceneJsonFileNames();
+	std::map<std::string, std::vector<std::string>> const& WatchAllSceneJsonNames() const;
 private:
 	//ジェーソンファイルを指定するときにシーン名が必要になるので
 	std::string curSceneName{};
+	//全シーンのJsonファイル名を所持しておく
+	//セーブせずに閉じようとしたときに忠告をするため
+	//シーン名＿ジェーソンファイル名
+	std::map<std::string, std::vector<std::string>> allSceneJsonNames;
 };
 
 ========================================
@@ -34215,6 +34380,7 @@ void Nexus::PrimaryInit()
 //2次初期化
 void Nexus::SecondaryInit(aFourthProof proof_)
 {
+	InitializeInSequence<InitSequence::kInitScenePipeline>();
 	InitializeInSequence<InitSequence::kRenderContext>();
 	InitializeInSequence<InitSequence::InstantiateImguiDebugger>();
 	InitializeInSequence<InitSequence::kUploadAllResources>();
@@ -34307,6 +34473,7 @@ private:
 		kSceneContext,
 		//ここまではNexusのコンストラクタ
 		//ここまでに、シーンの作成が完了してなければならない
+		kInitScenePipeline,
 		kRenderContext,
 		InstantiateImguiDebugger,
 		kUploadAllResources,
@@ -34462,6 +34629,8 @@ void Nexus::Init<Nexus::InitSequence::kAudioContext>();
 template<>
 void Nexus::Init<Nexus::InitSequence::kFrameContext>();
 template<>
+void Nexus::Init<Nexus::InitSequence::kInitScenePipeline>();
+template<>
 void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>();
 template<>
 void Nexus::Finalize<Nexus::FinalizeSequence::kCommandContext>();
@@ -34543,7 +34712,9 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>()
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Render/RenderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include "../MiddleLayer/Scene/SceneContext.h"
+#include "../MiddleLayer/Scene/Diplomat/SceneContextDiplomat.h"
+#include "../MiddleLayer/Scene/Diplomat/ExecutionAgent/SceneExecutionAgent.h"
+#include "../MiddleLayer/Scene/Diplomat/ExecutionAgent/SceneExecutionAgentLicences.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/GameObject/GameObjectContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -34898,6 +35069,15 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>()
 {
 	frameContext = std::make_unique<FrameContext>(FrameContext::NexusFieldProof{});
 	Logger::Log("Instantiate: FrameContext", fileName);
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kInitScenePipeline>()
+{
+	sceneContext->RefDiplomat().Access<SceneContext::ExecutionAgent>().
+		InitScenePipeline(SceneContext::NexusFieldProof{});
 }
 
 ========================================
@@ -35583,7 +35763,7 @@ void Miyajison::LoadAllJsonFiles()
 {
     //レジストリーファイルに登録されているジェーソンファイルを読み込む
     std::unordered_map<std::string, std::string> fileName_Path =
-        RegistryLoader::Load<RegistryLoader::RegistryFileType::kJsonFiles>();
+        RegistryLoader::Load<RegistryLoader::FileType::kJsonFiles>();
     //変更保存リストのサイズを確保しておく
     dataSaver->Reserve(fileName_Path.size());
     //レジストリーに登録してあるジェーソンファイルを取り込む
@@ -35691,6 +35871,10 @@ void Miyajison::MarkAsDirty(std::string const& fileName_)
 {
     fileObserver->RefDirtyFlag(fileName_) = true;
 }
+bool Miyajison::IsDirty(std::string const& fileName_)const
+{
+    return fileObserver->IsDirty(fileName_);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\Miyajison.h ===
@@ -35726,6 +35910,8 @@ public:
 	void SaveAll();
 	//単発セーブ
 	void Save(std::string const& fileName_);
+	//該当ファイルがダーティーかどうか
+	bool IsDirty(std::string const& fileName_)const;
 	//以下読み書きメソッドは古い構造のなごり。少量のデータのケースなどでどうぞ
 	///グループ名とキーを入力し目的のデータを引っ張る
 	///存在しなかったり型が合わない場合は、デバッグではエラーを通知してDataType{}を返す
@@ -35938,6 +36124,8 @@ void Miyajison::DataSaver::WriteInFile(std::string const& fileName_)
 {
     //ダーティじゃなければスルー
     if (!fileObserver.IsDirty(fileName_)) return;
+    //ダーティフラグを消す
+    fileObserver.Clean(fileName_);
     auto const& path = lib.ToPath(fileName_);
     auto& jsonRoot = lib.Export(fileName_);
     std::ofstream ofs(path);
@@ -35954,19 +36142,12 @@ void Miyajison::DataSaver::WriteInFile(std::string const& fileName_)
         path + "への書き込みに失敗",
         "JsonDataSaver.cpp"
     );
-    Logger::ConsoleLog<Logger::kSystemLike>("Saved Json File: \"" + fileName_ + "\"" );
+    Logger::ConsoleLog<Logger::kInfo>("Saved Json File: \"" + fileName_ + "\"" );
 }
 void Miyajison::DataSaver::Save(std::string const& fileName_)
 {
     auto it = std::find(saveList.begin(), saveList.end(), fileName_);
-#ifdef _DEBUG
-    ErrorMessageOutput::Assert::DetectError
-    (
-        it != saveList.end(),
-        fileName_ + ": saveListにこんなファイルが無い(えんじんのせい)",
-        "JsonDataSaver.cpp"
-    );
-#endif // _DEBUG
+    if (it == saveList.end()) return;
     WriteInFile((*it));
 }
 void Miyajison::DataSaver::Add(std::string const& fileName_)
@@ -36025,12 +36206,23 @@ private:
 Miyajison::FileObserver::FileObserver(MiyajisonProof proof_)
 {
 }
-bool Miyajison::FileObserver::IsDirty(std::string const& fileName_)
+bool Miyajison::FileObserver::IsDirty(std::string const& fileName_)const
 {
-	auto& ref = RefDirtyFlag(fileName_);
-	bool isDirty = ref;
-	ref  = false;
-	return isDirty;
+#ifdef _DEBUG
+	auto it = dirtyMap.find(fileName_);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		it != dirtyMap.end(),
+		fileName_ + ": dirtyMapにこんなファイルが無い(えんじんのせい)",
+		"JsonFileObserver.cpp"
+	);
+	return it->second;
+#endif // _DEBUG
+	return dirtyMap.at(fileName_);
+}
+void Miyajison::FileObserver::Clean(std::string const& fileName_)
+{
+	RefDirtyFlag(fileName_) = false;
 }
 bool& Miyajison::FileObserver::RefDirtyFlag(std::string const& fileName_)
 {
@@ -36067,7 +36259,9 @@ public:
 	FileObserver(MiyajisonProof proof_);
 	//ジェーソンファイルがダーティかどうか返す。そのあとに、
 	//該当のフラグのダーティをファルスにする
-	bool IsDirty(std::string const& fileName_);
+	bool IsDirty(std::string const& fileName_)const;
+	//ダーティフラグを消す
+	void Clean(std::string const& fileName_);
 	void SetDirtyMap(DataLibrary& lib_);
 	//追跡のためにダーティフラグをうえつける
 	bool& RefDirtyFlag(std::string const& fileName_);
@@ -36256,7 +36450,7 @@ bool ReadNode::IsValid()const
 {
     return node != nullptr;
 }
-bool ReadNode::Has(std::string const& key_)const
+bool ReadNode::HasChild(std::string const& key_)const
 {
     return FindChild(key_) != nullptr;
 }
@@ -36286,7 +36480,7 @@ public:
 	//指している階層が存在するか。falseのとき、Load系は既定値(DataType{}かdefault_)を返す
 	bool IsValid()const;
 	//この階層の直下にkey_が存在するか
-	bool Has(std::string const& key_)const;
+	bool HasChild(std::string const& key_)const;
 	//この階層の直下のkey_を読む
 	//存在しない、または型が合わない場合は、デバッグではエラーを通知してDataType{}を返す
 	template<typename DataType>
@@ -36394,7 +36588,7 @@ public:
 	bool IsValid()const;
 	//この階層の直下のkey_にdata_を書く
 	//ハンドルが無効な時はなにもせん。
-	//key_ に対するオブジェクトが無ければ粗に作成する
+	//key_ に対するオブジェクトが無ければ作成する
 	template<typename DataType>
 	void Write(std::string const& key_, DataType const& data_)
 	{
@@ -36437,7 +36631,7 @@ private:
 class RegistryLoader
 {
 public:
-    enum class RegistryFileType
+    enum class FileType
     {
         kMSFiles,
         kPSFiles,
@@ -36448,18 +36642,18 @@ public:
         kSoundFiles
         , kCount
     };
-    template<RegistryFileType type>
-    struct RegistryFileTypeTraits;
 private:
+    template<FileType type>
+    struct RegistryFileTypeTraits;
     //レジストリーファイルのテーブル
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::string FilePathtable()
     {
         return RegistryFileTypeTraits<fileType>::kFilePath;
     }
 public:
     ///キーとバリューを取得
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::unordered_map<std::string, std::string > Load()
     {
         std::string const registryFilePath = FilePathtable<fileType>();
@@ -36514,7 +36708,7 @@ public:
         return keyToPath;
     }
     ///キーのみ取得
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::vector<std::string> LoadRegistryKeys()
     {
         std::string const registryFilePath = FilePathtable<fileType>();
@@ -36551,7 +36745,7 @@ public:
         return keys;
     }
     //バリューからキーを検索
-    template<RegistryFileType fileType>
+    template<FileType fileType>
     static std::string ValueToKey(std::string const& value_)
     {
         std::string filekKey;
@@ -36576,37 +36770,37 @@ public:
     }
 };
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kJsonFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kJsonFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/JsonFiles.txt";
 };
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kMSFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kMSFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/MSFiles.txt";
 };
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kPSFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kPSFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/PSFiles.txt";
 };
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kCSFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kCSFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/CSFiles.txt";
 };
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kModelFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kModelFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/ModelFiles.txt";
 };
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kTextureFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kTextureFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/TextureFiles.txt";
 };
 template<>
-struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::RegistryFileType::kSoundFiles>
+struct RegistryLoader::RegistryFileTypeTraits<RegistryLoader::FileType::kSoundFiles>
 {
     static inline std::string const kFilePath = "Assets/Registry/SoundFiles.txt";
 };
@@ -36708,7 +36902,7 @@ namespace StringConverter
 #pragma once
 namespace StringProcessing
 {
-	///文字列の中の特定の文字の後ろの文字列を返す
+	///文字列の中の特定の文字の ”後ろ” の文字列を返す
     inline std::string SkipFetch(std::string const& srcString_, char const signalChar_)
     {
         auto pos = srcString_.find(signalChar_);
@@ -36720,6 +36914,14 @@ namespace StringProcessing
         );
         //シグナルの文字から隣の文字を返す
         return srcString_.substr(pos + 1);
+    }
+    ///文字列の中の特定の文字より "前" の文字列を返す
+    inline std::string FetchBefore(std::string const& srcString_, char const signalChar_)
+    {
+        auto pos = srcString_.find(signalChar_);
+        if (pos == std::string::npos) return {};
+        //シグナルの文字より前の文字列を返す
+        return srcString_.substr(0, pos);
     }
 	///引数のファイル指定子かどうかをチェック
     inline bool CheckFileExtension(std::string const& path_, std::string const& extension_)
@@ -36766,4 +36968,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 725
-Effective Lines  : 27417
+Effective Lines  : 27591
