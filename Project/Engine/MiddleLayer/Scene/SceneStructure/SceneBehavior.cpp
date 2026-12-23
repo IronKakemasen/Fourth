@@ -107,7 +107,7 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 	DeleteInitInterface();
 }
 
-void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
+void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems sceneSystems_)
 {
 	sceneSystems = sceneSystems_; 
 
@@ -214,6 +214,9 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 
 	//全描画対象のマテリアルバッチング用データのアドレスを渡す
 	output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
+
+	//InputMappingManagerの初期化。主に、入力マッピングの設定をジェーソンファイルから読み込む
+	inputSystems->InitInputMappingManager(sceneName_);
 
 #ifndef NDEBUG
 

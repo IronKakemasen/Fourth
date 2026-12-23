@@ -376,6 +376,7 @@
     <ClCompile Include="Engine\Utility\Miyajison\NodeManiplater\JsonNodeManiplater.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -988,6 +989,7 @@
     <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.h" />
     <ClInclude Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.h" />
     <ClInclude Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

@@ -10,8 +10,13 @@ public:
 	InputMappingManager(NexusFieldProof proof_);
 	
 	void Update(MappedInput& mappedInput_);
+	//そのシーンで設定されているアクションをジェーソンファイルから読み込む
+	void Init(std::string const& sceneName_, MappedInput& mappedInput_);
 
 private:
+
+	//マッピング設定ファイルへの読み書きを行う
+	class FileHandler;
 
 	enum InputDeviceType
 	{
@@ -82,7 +87,10 @@ private:
 	//選択しているアクション名を保存するため
 	std::string selectedActionName;
 
+	//ファイル書き出しのために記録
+	std::string sceneName;
+
 	//MapAction（）で使う、キー、ボタンの一覧を1行に並べる数
-	static constexpr UINT kNumColumns = 8;
+	static constexpr UINT kNumColumns = 8;	
 };
 

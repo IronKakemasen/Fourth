@@ -112,7 +112,7 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
 
         if (!dirtyList.empty())
         {
-            if (ImGuiInterface::Button(("SaveAll##" + sceneName).c_str()))
+            if (ImGuiInterface::Button(("SaveScene##" + sceneName).c_str()))
             {
                 sceneDataIOHelper_.SaveAll(sceneName);
             }

@@ -1065,6 +1065,9 @@
     <ClCompile Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\LowerLayer\Platform\Window\WindowContext.h">
@@ -2403,6 +2406,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

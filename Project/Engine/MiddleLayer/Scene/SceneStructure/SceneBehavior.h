@@ -65,7 +65,7 @@ private:
 	void SeparateModels();
 
 	//シーンクリエイターがインスタンス化後に呼び出す
-	void SetSystems(SceneSystems sceneSystems_);
+	void SetSystems(std::string const& sceneName_, SceneSystems sceneSystems_);
 
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
 	void InitAllGameObj(std::string const& sceneName_);

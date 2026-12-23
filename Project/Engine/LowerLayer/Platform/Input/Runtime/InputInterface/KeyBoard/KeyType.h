@@ -75,6 +75,56 @@ namespace InputTag
         return allKeyTypes;
     }
 
+    inline KeyType ToKeyType(std::string const& name_)
+    {
+        static const std::unordered_map<std::string, InputTag::KeyType> table =
+        {
+            { "kESCAPE", InputTag::KeyType::kESCAPE },
+            { "kQ", InputTag::KeyType::kQ },
+            { "kW", InputTag::KeyType::kW },
+            { "kE", InputTag::KeyType::kE },
+            { "kR", InputTag::KeyType::kR },
+            { "kT", InputTag::KeyType::kT },
+            { "kY", InputTag::KeyType::kY },
+            { "kU", InputTag::KeyType::kU },
+            { "kI", InputTag::KeyType::kI },
+            { "kO", InputTag::KeyType::kO },
+            { "kP", InputTag::KeyType::kP },
+            { "kA", InputTag::KeyType::kA },
+            { "kS", InputTag::KeyType::kS },
+            { "kD", InputTag::KeyType::kD },
+            { "kF", InputTag::KeyType::kF },
+            { "kG", InputTag::KeyType::kG },
+            { "kH", InputTag::KeyType::kH },
+            { "kJ", InputTag::KeyType::kJ },
+            { "kK", InputTag::KeyType::kK },
+            { "kL", InputTag::KeyType::kL },
+            { "kZ", InputTag::KeyType::kZ },
+            { "kX", InputTag::KeyType::kX },
+            { "kC", InputTag::KeyType::kC },
+            { "kV", InputTag::KeyType::kV },
+            { "kB", InputTag::KeyType::kB },
+            { "kN", InputTag::KeyType::kN },
+            { "kM", InputTag::KeyType::kM },
+            { "kUP", InputTag::KeyType::kUP },
+            { "kDOWN", InputTag::KeyType::kDOWN },
+            { "kLEFT", InputTag::KeyType::kLEFT },
+            { "kRIGHT", InputTag::KeyType::kRIGHT },
+            { "kSPACE", InputTag::KeyType::kSPACE },
+            { "kSHIFT", InputTag::KeyType::kSHIFT },
+            { "kNone", InputTag::KeyType::kNone }
+        };
+
+        auto it = table.find(name_);
+        ErrorMessageOutput::Assert::DetectError
+        (
+            it != table.end(),
+            name_ + "は対応してない",
+            "KeyType.h"
+        );
+
+        return it->second;
+    }
 
     inline std::string const& KeyNameTable(KeyType type_)
     {

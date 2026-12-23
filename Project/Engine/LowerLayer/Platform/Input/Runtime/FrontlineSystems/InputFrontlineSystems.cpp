@@ -4,6 +4,7 @@
 #include "InputMappingManager/InputMappingManager.h"
 #include "MappedInput/MappedInput.h"
 
+
 using namespace InputTag;
 
 namespace
@@ -27,6 +28,11 @@ InputContext::FrontlineSystems::FrontlineSystems
 InputContext::FrontlineSystems::~FrontlineSystems()
 {
 
+}
+
+void InputContext::FrontlineSystems::InitInputMappingManager(std::string const& sceneName_)
+{
+	inputMappingManager->Init(sceneName_, *mappedInput);
 }
 
 void InputContext::FrontlineSystems::Update()

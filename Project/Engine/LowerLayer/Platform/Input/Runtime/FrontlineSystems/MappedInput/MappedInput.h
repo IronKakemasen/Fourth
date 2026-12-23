@@ -1,5 +1,7 @@
 #pragma once
 #include "../InputFrontlineSystems.h"
+
+
 class InputContext::FrontlineSystems::MappedInput
 {
 	struct Actions

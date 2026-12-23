@@ -1,6 +1,7 @@
 #include "PreCompileHeader.h"
 #include "InputMappingManager.h"
 #include "../MappedInput/MappedInput.h"
+#include "FileHandler/InputMappingFileHandler.h"
 
 
 
@@ -13,6 +14,20 @@ InputContext::FrontlineSystems::InputMappingManager::InputMappingManager(NexusFi
 {
 
 }
+
+void InputContext::FrontlineSystems::InputMappingManager::Init
+(
+	std::string const& sceneName_,
+	MappedInput& mappedInput_
+)
+{
+	sceneName = sceneName_;
+
+	//ジェーソンファイルからマッピング設定を読み込む
+	FileHandler::Load(sceneName_, mappedInput_);
+
+}
+
 
 void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& mappedInput_)
 {
