@@ -3,7 +3,7 @@
 
 
 //外部
-#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiInclude.h"
 
 
 using namespace InputTag;

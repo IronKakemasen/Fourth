@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include "../../../Engine/LowerLayer/DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+#include "../../../Engine/LowerLayer/DebugSystem/Runtime/ImGuiInclude.h"
 
 //2026/12/13 AIに作成してもらったImGuiを用いたスタートストップボタンの描画
 //https://chatgpt.com/share/6b1ebb30-c80c-83ee-8193-40d22eec2176

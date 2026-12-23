@@ -1,8 +1,8 @@
 #pragma once
 
 //外部
-#include "../../../../../Math/Vector/Vector4.h"
-#include "../../../../../Math/Vector/Vector2.h"
+#include "../../../../Math/Vector/Vector4.h"
+#include "../../../../Math/Vector/Vector2.h"
 
 struct Vector3;
 

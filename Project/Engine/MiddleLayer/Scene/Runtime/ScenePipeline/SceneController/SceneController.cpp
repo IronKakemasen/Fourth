@@ -37,7 +37,7 @@ void SceneContext::ScenePipeline::SceneController::Update
 	ChangeScene(sceneDataIOHelper_);
 
 	//シーンのデバッグ
-	sceneDebugger->Update(*this, sceneLib, curScene, debugContextDiplomat_);
+	sceneDebugger->Update(*this, sceneLib, curScene, sceneDataIOHelper_,debugContextDiplomat_);
 
 	//シーンの更新処理を呼ぶ
 	RunScene(debugContextDiplomat_);

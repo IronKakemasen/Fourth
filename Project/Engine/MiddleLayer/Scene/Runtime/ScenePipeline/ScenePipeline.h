@@ -62,7 +62,8 @@ public:
 	{
 		SceneCreator sceneCreator;
 
-		InputSceneName(sceneName_);
+		//SceneDataIOHelperがシーン名を記録する
+		RegisterSceneName(sceneName_);
 
 		//シーンの作成から、そのシーンの初期化までこの中で行っている
 		std::unique_ptr<SceneType> scene = sceneCreator.Create<SceneType>
@@ -90,7 +91,7 @@ public:
 private:
 
 	void ImportScene(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_);
-	void InputSceneName(std::string const& sceneName_);
+	void RegisterSceneName(std::string const& sceneName_);
 
 	std::unique_ptr<SceneLibrary> sceneLibrary;
 	std::unique_ptr<SceneController> sceneController;

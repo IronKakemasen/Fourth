@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "ImGuiDebugger.h"
 #include "ImGuiSetUpper/ImGuiSetUpper.h"
-#include "ImGuiInclude.h"
+#include "../ImGuiInclude.h"
 #include "HierarchyWindow/HierarchyWindow.h"
 #include "SceneViewWindow/SceneViewWindow.h"
 #include "InspectorWindow/InspectorWindow.h"

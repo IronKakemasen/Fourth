@@ -2,7 +2,7 @@
 #include "PreCompileHeader.h"
 #include "HierarchyWindow.h"
 
-#include "../ImGuiInterface/ImGuiInterface.h"
+#include "ImGuiInterface.h"
 
 using namespace ProjectConfig::Debug;
 
