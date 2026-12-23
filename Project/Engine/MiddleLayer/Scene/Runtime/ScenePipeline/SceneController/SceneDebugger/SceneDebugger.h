@@ -3,6 +3,11 @@
 
 class SceneContext::ScenePipeline::SceneController::SceneDebugger
 {
+	//class FileSavingManager
+	//{
+
+	//};
+
 	class WorkspaceWindow
 	{
 	public:
@@ -12,9 +17,9 @@ class SceneContext::ScenePipeline::SceneController::SceneDebugger
 		(
 			SceneController& sceneController_,
 			SceneLibrary& sceneLib_,
-			SceneBehavior* curScene_
+			SceneBehavior* curScene_,
+			SceneDataIOHelper& sceneDataIOHelper_
 		);
-
 
 	private:
 
@@ -25,6 +30,15 @@ class SceneContext::ScenePipeline::SceneController::SceneDebugger
 			SceneLibrary& sceneLib_,
 			SceneBehavior* curScene_
 		);
+
+		//シーンのファイル保存ツール
+		void SaveSceneFiles
+		(
+			SceneController& sceneController_,
+			SceneDataIOHelper& sceneDataIOHelper_
+		);
+
+		std::vector<std::string> dirtyList;
 	};
 
 	class MiniWindow
@@ -52,6 +66,7 @@ public:
 		SceneController& sceneController_,
 		SceneLibrary& sceneLib_,
 		SceneBehavior* curScene_,
+		SceneDataIOHelper& sceneDataIOHelper_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 

@@ -1,15 +1,7 @@
 #pragma once
 
-#ifndef NDEBUG
-
 #include "../../../Assets/Shared/StructuredBufferCameraData.h"
-#include "../../../Engine/LowerLayer/DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
-
-#endif // !NDEBUG
-
-
-
-
+#include "../../../Engine/LowerLayer/DebugSystem/Runtime/ImGuiInclude.h"
 
 
 //12/06チャットGPTに作成してもらった、ImGuiによるノードエディタ

@@ -66,7 +66,7 @@
       <TreatWarningAsError>true</TreatWarningAsError>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>PreCompileHeader.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface;$(ProjectDir)\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>PreCompileHeader.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
     </ClCompile>
     <Link>
@@ -92,7 +92,7 @@
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>PreCompileHeader.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface;$(ProjectDir)\Engine\LowerLayer\DebugSystem\ImGuiDebugger\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>PreCompileHeader.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
@@ -351,7 +351,7 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.cpp" />
     <ClCompile Include="Engine\LowerLayer\Dx12\Device\Commands\InitImGui\InitImGui.cpp" />
-    <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.cpp" />
+    <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface\ImGuiInterface.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\HierarchyWindow\HierarchyWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\FrameContext.cpp" />
@@ -579,7 +579,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Diplomat\DebugContextDiplomat.h" />
     <ClInclude Include="Engine\EngineInstanceLimiter.h" />
     <ClInclude Include="Engine\EngineInterface.h" />
-    <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInclude.h" />
+    <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiInclude.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiWndProcHandler.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Camera\CameraCreator\CameraCreator.h" />
     <ClInclude Include="Engine\LowerLayer\Dx12\Command\CommandContextBuilder\CommandContextBuilder.h" />
@@ -944,7 +944,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.h" />
     <ClInclude Include="Engine\LowerLayer\Dx12\Device\Commands\InitImGui\InitImGui.h" />
-    <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h" />
+    <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface\ImGuiInterface.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDebugger\ObjDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\HierarchyWindow\HierarchyWindow.h" />

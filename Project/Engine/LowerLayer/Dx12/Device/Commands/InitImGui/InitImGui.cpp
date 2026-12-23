@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "InitImGui.h"
-#include "../../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+#include "../../../../DebugSystem/Runtime/ImGuiInclude.h"
 
 
 InitImGui::InitImGui(DeviceContext::GenerateKey generateKey_)

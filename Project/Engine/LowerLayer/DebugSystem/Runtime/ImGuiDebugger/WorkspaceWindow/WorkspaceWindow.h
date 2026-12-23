@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../ImGuiDebugger.h"
-#include "../ImGuiInterface/ImGuiInterface.h"
+#include "ImGuiInterface.h"
 
 
 struct SoundDataAI;

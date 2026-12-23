@@ -22,7 +22,7 @@ public:
 	//稼働中のシーン名に合わせる
 	void ChangeSceneName(std::string const& curSceneName_);
 	//シーン名を記録する
-	void InputSceneName(std::string const& sceneName_);
+	void RegisterSceneName(std::string const& sceneName_);
 	//ジェーソンファイルのレジストリーから、全てのシーンのジェーソンファイル名を取得する
 	void InputAllSceneJsonFileNames();
 	std::map<std::string, std::vector<std::string>> const& WatchAllSceneJsonNames() const;

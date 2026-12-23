@@ -74,7 +74,7 @@ std::string SceneContext::ScenePipeline::SceneDataIOHelper::GetJsonFileName
 	return jsonFileName;
 }
 
-void SceneContext::ScenePipeline::SceneDataIOHelper::InputSceneName(std::string const& sceneName_)
+void SceneContext::ScenePipeline::SceneDataIOHelper::RegisterSceneName(std::string const& sceneName_)
 {
 	allSceneJsonNames[sceneName_];
 }

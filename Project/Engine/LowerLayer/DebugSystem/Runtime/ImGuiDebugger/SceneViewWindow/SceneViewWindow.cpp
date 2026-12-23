@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "SceneViewWindow.h"
-#include "../ImGuiInterface/ImGuiInterface.h"
+#include "ImGuiInterface.h"
 
 
 using namespace ProjectConfig;

@@ -62,9 +62,9 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 
 }
 
-void SceneContext::ScenePipeline::InputSceneName(std::string const& sceneName_)
+void SceneContext::ScenePipeline::RegisterSceneName(std::string const& sceneName_)
 {
-	sceneDataIOHelper->InputSceneName(sceneName_);
+	sceneDataIOHelper->RegisterSceneName(sceneName_);
 }
 
 
