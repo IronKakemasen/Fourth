@@ -27,6 +27,8 @@ class JsonNodeManiplater
 	//オブジェクト以外の値が入っている場合は消さずにnullptrを返す
 	static nlohmann::json* EnsureObjectChild(nlohmann::json& parent_, std::string const& key_);
 
-
+	//取得したノードを空オブジェクトにして返す
+	//書き込み用に使用
+	static nlohmann::json* ClearObjectChild(nlohmann::json& parent_, std::string const& key_);
 };
 
