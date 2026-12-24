@@ -41,6 +41,8 @@
 
 		inline static Quaternion CreateQuaternion(Vector3 const& lookDir_)
 		{
+			constexpr float kDotThreshold = 1.0f - 1.0e-4f;
+
 			DirectX::XMVECTOR xAxis;
 			DirectX::XMVECTOR yAxis;
 			DirectX::XMVECTOR zAxis;
@@ -53,7 +55,7 @@
 			float dot = DirectX::XMVectorGetX(DirectX::XMVector3Dot(zAxis, up));
 
 			//真下か真上を向いている場合を回避
-			if (fabsf(dot) > 0.99f)
+			if (fabsf(dot) > kDotThreshold)
 			{
 				//代わりの上方向として前を垂直軸として作る
 				vertical = DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);

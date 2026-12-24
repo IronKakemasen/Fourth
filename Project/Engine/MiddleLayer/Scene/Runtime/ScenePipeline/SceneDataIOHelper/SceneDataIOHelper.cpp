@@ -128,7 +128,7 @@ void SceneContext::ScenePipeline::SceneDataIOHelper::SaveScene(std::string const
 	if (dirtyCnt > 0) 
 	{
 		Logger::ConsoleLog<Logger::kSystemLike>
-			("Saved: \"" + sceneName_ + "\" " + std::to_string(dirtyCnt) + "Items");
+			("Saved: \"" + sceneName_ + "\" " + std::to_string(dirtyCnt) + " Items");
 	}
 
 }

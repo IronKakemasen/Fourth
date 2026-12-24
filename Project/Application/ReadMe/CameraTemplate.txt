@@ -4,7 +4,7 @@ class Template :public CameraBehavior
 {
 public:
 
-	Template(InstantiateLicence licence_) :CameraBehavior(licence_) {}
+	Template(InstantiateLicence licence_) :CameraBehavior(licence_);
 
 	//お好きなように更新処理をどうぞ
 	virtual void Update(SceneRuntimeInterface& runtimeInterface_)override;
@@ -22,6 +22,14 @@ public:
 ★cppでインクルードして
 #include "CameraSpecification.h"
 
+
+DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_) 
+	:CameraBehavior(licence_)
+{
+    //初期Transform設定
+	RefTransform().TranslatePosition(kFirstPos);
+	RefTransform().LookAt({ kFirstDir });
+}
 
 void Template::Update(SceneRuntimeInterface& runtimeInterface_)
 {

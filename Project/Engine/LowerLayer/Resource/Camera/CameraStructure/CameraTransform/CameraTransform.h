@@ -24,10 +24,10 @@ private:
 	struct Base
 	{
 		Vector3 pos;
-		Vector3 lookDir{};
+		Vector3 lookDir;
 		float rotationZ{};
 		Quaternion quaternion;
-		float rotationInterpolationCoe{};
+		float rotationInterpolationCoe = 0.15f;
 		//ポジションのみを追跡したい場合
 		Transform const* followTarget = nullptr;
 		Transform* parent = nullptr;
@@ -59,8 +59,8 @@ public:
 	void TranslatePosition(const Vector3& dstPos_);
 	void LookAt(const Vector3& dstDirection_);
 	void RotateZ(float dstRotation_);
-	void ChangeRotationInterpolationCoe(float dst_);
-	void ChangeFovY(float dst_);
+	void RotationInterpolationCoe(float dst_);
+	void FovY(float dst_);
 
 private:
 
