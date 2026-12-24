@@ -6,7 +6,8 @@
         "DC_R",
         "DC_B",
         "DC_U",
-        "DC_D"
+        "DC_D",
+        "DC_C"
     ],
     "GamePad": {},
     "Keyboard": {
@@ -21,6 +22,20 @@
                 [
                     "CTRL",
                     "X"
+                ]
+            ]
+        },
+        "DC_C": {
+            "Detections": [
+                [
+                    "Press",
+                    "Trigger"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "C"
                 ]
             ]
         },

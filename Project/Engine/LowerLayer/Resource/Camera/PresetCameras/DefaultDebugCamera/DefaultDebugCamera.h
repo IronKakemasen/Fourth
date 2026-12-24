@@ -19,17 +19,35 @@ public:
 
 private:
 
+	enum class Type
+	{
+		kSpherical,
+		kFree
+	};
+
 	//移動、回転
+	template<Type type>
 	void Maniplate(SceneRuntimeInterface& runtimeInterface_);
+
+	void ChangeMode(SceneRuntimeInterface& runtimeInterface_);
+
+	Vector3 dstLook;
+
+	Type type = Type::kSpherical;
 
 	//球面座標系のパラメーター
 	SphericalCoords sphericalCoords;
 
 	static constexpr float kSphericalRad = 7.5f;
-	static constexpr float kAzimuthY = 0.0f;
+	static constexpr float kAzimuthY = -180.0f * MathConstants::kInv_Radian;
 	static constexpr float kPolarY = 45.0f * MathConstants::kInv_Radian;
 	static constexpr float kRotateSpeed = 2.5f;
+	static constexpr float kRadiusChangeSpeed = 8.0f;
 	static constexpr float kRotateInterpolationCoe = 0.1f;
 
 };
 
+template<>
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRuntimeInterface& runtimeInterface_);
+template<>
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntimeInterface& runtimeInterface_);
