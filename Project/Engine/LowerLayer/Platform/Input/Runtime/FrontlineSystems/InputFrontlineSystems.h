@@ -2,6 +2,8 @@
 #include "../../InputContext.h"
 #include "../MappedAction/MappedAction.h"
 #include "../../../../../Math/Vector/Vector2.h"
+
+
 class InputContext::FrontlineSystems
 {
 	//そのシーンのキーのマッピングを担当する

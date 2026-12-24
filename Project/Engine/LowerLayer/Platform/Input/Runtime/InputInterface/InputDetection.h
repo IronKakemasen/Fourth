@@ -17,9 +17,9 @@ namespace InputTag
 	{
 		static const std::unordered_map<std::string, InputTag::InputDetection> table =
 		{
-			{ "kTrigger", InputTag::InputDetection::kTrigger },
-			{ "kRelease", InputTag::InputDetection::kRelease },
-			{ "kPress",   InputTag::InputDetection::kPress }
+			{ "Trigger", InputTag::InputDetection::kTrigger },
+			{ "Release", InputTag::InputDetection::kRelease },
+			{ "Press",   InputTag::InputDetection::kPress }
 		};
 
 		auto it = table.find(name_);

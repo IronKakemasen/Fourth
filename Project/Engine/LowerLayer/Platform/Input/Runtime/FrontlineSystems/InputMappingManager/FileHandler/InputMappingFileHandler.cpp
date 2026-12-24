@@ -18,7 +18,7 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 	if (!root.IsValid()) return;
 
 	//Action一覧を取得
-	auto actionNames = root.Load<std::vector<std::string>>(kKeyActionNames);
+	auto actionNames = root.Load<std::vector<std::string>>(kKeyActionNames, {});
 
 	for (auto const& actionName : actionNames)
 	{
@@ -120,7 +120,7 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 
 }
 
-void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Save
+void InputContext::FrontlineSystems::InputMappingManager::FileHandler::WriteIn
 (
 	std::string const& sceneName_,
 	MappedInput& mappedInput_
@@ -128,4 +128,85 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Save
 {
 	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
 
+	auto miyajison = Miyajison::Get();
+
+	auto root = miyajison->OpenWrite(jsonFileName);
+
+	if (!root.IsValid()) return;
+
+	//アクションネーム一覧
+	auto const& actionNames = mappedInput_.WatchAllCreatedActions();
+	root.Write(kKeyActionNames, actionNames);
+	
+	//キーボード
+	auto keyboardNode = root.CreateChild(kKeyboard);
+
+	auto const& keyMap =
+		mappedInput_.WatchActionToInputsMap<InputTag::KeyType>();
+
+	for (auto const& [actionName, inputGroups] : keyMap)
+	{
+		auto actionNode = keyboardNode.CreateChild(actionName);
+
+		std::vector<std::vector<std::string>> inputArrays;
+		std::vector<std::vector<std::string>> detectionArrays;
+
+		for (auto const& inputGroup : inputGroups)
+		{
+			std::vector<std::string> inputs;
+			std::vector<std::string> detections;
+
+			for (auto const& [key, detection] : inputGroup)
+			{
+				inputs.emplace_back(KeyNameTable(key));
+				detections.emplace_back(DetectionName(detection));
+			}
+
+			inputArrays.emplace_back(std::move(inputs));
+			detectionArrays.emplace_back(std::move(detections));
+		}
+
+		actionNode.Write(kKeyInputs, inputArrays);
+		actionNode.Write(kKeyDetections, detectionArrays);
+	}
+
+	//パッド
+	auto gamePadNode = root.CreateChild(kKeyPad);
+
+	auto const& padMap = mappedInput_.WatchActionToInputsMap<InputTag::PadButton>();
+
+	for (auto const& [actionName, inputGroups] : padMap)
+	{
+		auto actionNode = gamePadNode.CreateChild(actionName);
+
+		std::vector<std::vector<std::string>> inputArrays;
+		std::vector<std::vector<std::string>> detectionArrays;
+
+		for (auto const& inputGroup : inputGroups)
+		{
+			std::vector<std::string> inputs;
+			std::vector<std::string> detections;
+
+			for (auto const& [button, detection] : inputGroup)
+			{
+				inputs.emplace_back(PadButtonNameTable(button));
+				detections.emplace_back(DetectionName(detection));
+			}
+
+			inputArrays.emplace_back(std::move(inputs));
+			detectionArrays.emplace_back(std::move(detections));
+		}
+
+		actionNode.Write(kKeyInputs, inputArrays);
+		actionNode.Write(kKeyDetections, detectionArrays);
+	}
+
+}
+
+void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Save(std::string const& sceneName_)
+{
+
+	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
+	//保存
+	Miyajison::Get()->Save(jsonFileName);
 }

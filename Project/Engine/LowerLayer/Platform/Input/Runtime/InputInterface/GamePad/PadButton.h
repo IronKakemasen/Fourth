@@ -35,21 +35,21 @@ namespace InputTag
 	{
 		static const std::unordered_map<std::string, InputTag::PadButton> table =
 		{
-			{ "kDPadUp", InputTag::PadButton::kDPadUp },
-			{ "kDPadDown", InputTag::PadButton::kDPadDown },
-			{ "kDPadLeft", InputTag::PadButton::kDPadLeft },
-			{ "kDPadRight", InputTag::PadButton::kDPadRight },
-			{ "kStart", InputTag::PadButton::kStart },
-			{ "kBack", InputTag::PadButton::kBack },
-			{ "kLeftStick", InputTag::PadButton::kLeftStick },
-			{ "kRightStick", InputTag::PadButton::kRightStick },
-			{ "kLB", InputTag::PadButton::kLB },
-			{ "kRB", InputTag::PadButton::kRB },
-			{ "kA", InputTag::PadButton::kA },
-			{ "kB", InputTag::PadButton::kB },
-			{ "kX", InputTag::PadButton::kX },
-			{ "kY", InputTag::PadButton::kY },
-			{ "kNone", InputTag::PadButton::kNone }
+			{ "DPadUp", InputTag::PadButton::kDPadUp },
+			{ "DPadDown", InputTag::PadButton::kDPadDown },
+			{ "DPadLeft", InputTag::PadButton::kDPadLeft },
+			{ "DPadRight", InputTag::PadButton::kDPadRight },
+			{ "Start", InputTag::PadButton::kStart },
+			{ "Back", InputTag::PadButton::kBack },
+			{ "LeftStick", InputTag::PadButton::kLeftStick },
+			{ "RightStick", InputTag::PadButton::kRightStick },
+			{ "LB", InputTag::PadButton::kLB },
+			{ "RB", InputTag::PadButton::kRB },
+			{ "A", InputTag::PadButton::kA },
+			{ "B", InputTag::PadButton::kB },
+			{ "X", InputTag::PadButton::kX },
+			{ "Y", InputTag::PadButton::kY },
+			{ "None", InputTag::PadButton::kNone }
 		};
 
 		auto it = table.find(name_);

@@ -5962,12 +5962,25 @@ public:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInclude.h ===
+========================================
+#pragma once
+#ifndef NDEBUG
+#define IMGUI_DEFINE_MATH_OPERATORS
+#include "../../../../../External/imgui/imgui.h"
+#include "../../../../../External/imgui/imgui_impl_dx12.h"
+#include "../../../../../External/imgui/imgui_impl_win32.h"
+#include "../../../../../External/imgui/imgui_stdlib.h"
+#include "../../../../../External/imgui/imgui_internal.h"
+#endif
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiDebugger.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "ImGuiDebugger.h"
 #include "ImGuiSetUpper/ImGuiSetUpper.h"
-#include "ImGuiInclude.h"
+#include "../ImGuiInclude.h"
 #include "HierarchyWindow/HierarchyWindow.h"
 #include "SceneViewWindow/SceneViewWindow.h"
 #include "InspectorWindow/InspectorWindow.h"
@@ -6180,23 +6193,10 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInclude.h ===
-========================================
-#pragma once
-#ifndef NDEBUG
-#define IMGUI_DEFINE_MATH_OPERATORS
-#include "../../../../../External/imgui/imgui.h"
-#include "../../../../../External/imgui/imgui_impl_dx12.h"
-#include "../../../../../External/imgui/imgui_impl_win32.h"
-#include "../../../../../External/imgui/imgui_stdlib.h"
-#include "../../../../../External/imgui/imgui_internal.h"
-#endif
-
-========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiWndProcHandler.h ===
 ========================================
 #pragma once
-#include "ImGuiInclude.h"
+#include "../ImGuiInclude.h"
 #ifndef NDEBUG
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler
 (
@@ -6212,7 +6212,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler
 ========================================
 #include "PreCompileHeader.h"
 #include "HierarchyWindow.h"
-#include "../ImGuiInterface/ImGuiInterface.h"
+#include "ImGuiInterface.h"
 using namespace ProjectConfig::Debug;
 namespace
 {
@@ -6497,15 +6497,440 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<CameraBe
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "ImGuiSetUpper.h"
+#include "../ImGuiInclude.h"
+//外部
+#include "../../../../Platform/Window/Diplomat/WindowContextDiplomat.h"
+#include "../../../../Platform/Window/Diplomat/ToolLender/WindowContextToolLender.h"
+#include "../../../../Platform/Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
+#include "../../../../Dx12/Device/Diplomat/DeviceContextDiplomat.h"
+#include "../../../../Dx12/Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
+#include "../../../../Dx12/Device/Diplomat/CommandExecutor/DeviceCmdExecutorLicences.h"
+#include "../../../../Dx12/DescriptorHeap/Diplomat/DescriptorHeapContextDiplomat.h"
+#include "../../../../Dx12/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLender.h"
+#include "../../../../Dx12/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLenderLicences.h"
+#include "../../../../Dx12/DescriptorHeap/ViewCreator/ViewCreator.h"
+#include "../../../../../../External/AI/ImGui/ImGuiVisual.h"
+void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
+(
+	NexusFieldProof proof_,
+	WindowContextDiplomat& windowContextDip_,
+	DeviceContextDiplomat& deviceContextDip_,
+	DescriptorHeapContextDiplomat& descriptorHeapContextDip_
+)
+{
+#ifndef NDEBUG
+	//ウィンドウのハンドルを借りる
+	auto& windowHandle = windowContextDip_.Access<WindowContext::ToolLender>().
+		Lend<HWND>(WindowContext::ToolLender::LicenceType<HWND>{});
+	//srvUavのディスクリプタヒープとビュークリエイターを借りる
+	auto& descriptorHeapToolLender = 
+		descriptorHeapContextDip_.Access<DescriptorHeapContext::ToolLender>();
+	auto* srvDescriptorHeap = 
+		&descriptorHeapToolLender.Lend<ID3D12DescriptorHeap>(DescriptorHeapContext::ToolLender::LicenceType<ID3D12DescriptorHeap>{});
+	auto& viewCreator = 
+		descriptorHeapToolLender.Lend<DescriptorHeapContext::ViewCreator>(DescriptorHeapContext::ToolLender::LicenceType<DescriptorHeapContext::ViewCreator>{});
+	//予約しておいたImGui用のdescriptorHeapのハンドル
+	auto const& imguiHandle = viewCreator.WatchReservedHeapHandles
+		<DescriptorHeapContext::ViewCreator::HeapType::kSRVUAV>((UINT)DescriptorHeapContext::ViewCreator::ReservedSrvIndex::kImGui);
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGui_ImplWin32_Init(windowHandle);
+	//deviceが必要なImGui初期化関数を呼んでもらう
+	deviceContextDip_.Access<DeviceContext::CommandExecutor>().
+	CallImGuiInit
+	(
+		DeviceContext::CommandExecutor::DebugContextProof{},
+		ProjectConfig::Render::kSwapChainBufferFormat,
+		srvDescriptorHeap,
+		imguiHandle.cpu,
+		imguiHandle.gpu
+	);
+	//AIに書いてもらったビジュアル設定
+	ImGuiVisualAI::ApplyModernStyle();
+	Logger::Log("Complete ImGui Initializing", "ImGuiSetUpper.cpp");
+#endif
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+class DebugContext::ImGuiDebugger::SetUpper
+{
+	friend class ImGuiDebugger;
+	static void InitializeImGui
+	(
+		NexusFieldProof proof_,
+		WindowContextDiplomat& windowContextDip_,
+		DeviceContextDiplomat& deviceContextDip_,
+		DescriptorHeapContextDiplomat& descriptorHeapContextDip_
+	);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InspectorWindow.h"
+using namespace ProjectConfig::Debug;
+DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof proof_)
+{
+}
+void DebugContext::ImGuiDebugger::InspectorWindow::Show
+(
+	[[maybe_unused]]std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_
+)
+{
+#ifndef NDEBUG
+	if(currentSelectTagName_.second.size() > 0) curSelectTagName = currentSelectTagName_;
+	//ウィンドウの位置とサイズを決定
+	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);
+	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
+	//最終描画結果をImGUiウィンドウで描画
+	ImGuiInterface::Window window(kWindowName, kWindowAttach);
+	if (curSelectTagName.second.size() > 0)
+	{
+		//リストの種類を表示
+		ImGuiInterface::Separator();
+		ImGuiInterface::Text(NameTable(curSelectTagName.first));
+		ImGuiInterface::Separator();
+		//フォーカスしているものの名前を表示
+		std::string const nameCnv = "\"" + curSelectTagName.second + "\"";
+		ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kYellow>(), nameCnv.c_str());
+	}
+#endif
+}
+char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDealClasses type_)const
+{
+	static char const* nameTable[(UINT)InspectorDealClasses::kCount] =
+	{
+		"< GameObject >",
+		"< Camera >",
+		"< Sound >"
+	};
+	return nameTable[UINT(type_)];
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+#include "../ImGuiInterface/ImGuiInterface.h"
+class GameObjectBehavior;
+class CameraBehavior;
+struct SoundDataAI;
+class DebugContext::ImGuiDebugger::InspectorWindow
+{
+public:
+	InspectorWindow(NexusFieldProof proof_);
+	void Show(std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_);
+	//他クラスでインスペクターウィンドウ設定の共有のため
+	static inline char const* kWindowName = "--- Inspector ---";
+	static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
+	//指定したクラスが選択されているのなら名前が帰ってくる
+	template<typename ClassType>
+	std::string WatchCurSelectName(AgentKey key_)
+	{
+		//現在選択しているクラスのタグと一致している場合は名前が帰ってくる
+		if (curSelectTagName.first == DisplayClassTraits<ClassType>::kTag)
+		{
+			return curSelectTagName.second;
+		}
+		return "";
+	}
+private:
+	//ヒエラルキーウィンドウに表示したいクラスからタグへ
+	template<typename DisplayClass>
+	struct DisplayClassTraits;
+	char const* NameTable(InspectorDealClasses type_)const;
+	std::pair<InspectorDealClasses, std::string> curSelectTagName;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<GameObjectBehavior>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kGameObject;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBehavior>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kCamera;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<SoundDataAI>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kSound;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "MiniWindow.h"
+//外部
+#include "../../../../../../External/AI/ImGui/FrameButtons.h"
+using namespace ProjectConfig::Debug;
+DebugContext::ImGuiDebugger::MiniWindow::MiniWindow(NexusFieldProof proof_)
+{
+	frameButtons = std::make_unique<FrameButtons>();
+	Logger::Log("Instantiate: frameButtons", "MiniWindow.cpp");
+}
+DebugContext::ImGuiDebugger::MiniWindow::~MiniWindow()
+{
+}
+bool DebugContext::ImGuiDebugger::MiniWindow::IsPlaying() const
+{
+	return frameButtons->IsPlaying();
+}
+bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeStepRequest()
+{
+	return frameButtons->ConsumeStepRequest();
+}
+bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeResetRequest()
+{
+	return frameButtons->ConsumeResetRequest();
+}
+void DebugContext::ImGuiDebugger::MiniWindow::Show()
+{
+#ifndef NDEBUG
+    ImGuiInterface::Window window(kWindowName, kWindowAttach);
+	frameButtons->Render();
+#endif // !NDEBUG
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+#include "ImGuiInterface.h"
+class FrameButtons;
+class DebugContext::ImGuiDebugger::MiniWindow
+{
+public:
+	MiniWindow(NexusFieldProof proof_);
+	~MiniWindow();
+	void Show();
+	//再生中か
+	bool IsPlaying() const;
+	//1フレーム進むボタンを押したかどうか
+	bool ConsumeStepRequest();
+	//リセットボタンを押したかどうか
+	bool ConsumeResetRequest();
+	//他クラスでミニウィンドウ設定の共有のため
+	static inline char const* kWindowName = "##MiniWindow";
+	static constexpr ImGuiInterface::WindowAttach kWindowAttach =
+	ImGuiInterface::WindowAttach::kNoResize   | 
+	ImGuiInterface::WindowAttach::kAutoResize | 
+	ImGuiInterface::WindowAttach::kNoTitleBar | 
+	ImGuiInterface::WindowAttach::kNoCollapse;
+private:
+	std::unique_ptr<FrameButtons> frameButtons;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneViewWindow.h"
+#include "ImGuiInterface.h"
+using namespace ProjectConfig;
+using namespace ProjectConfig::Debug;
+DebugContext::ImGuiDebugger::SceneViewWindow::SceneViewWindow(NexusFieldProof proof_)
+{
+}
+void DebugContext::ImGuiDebugger::SceneViewWindow::Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_)
+{
+#ifndef NDEBUG
+	static float const imageWidth = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
+	static float const imageHeight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
+	//ウィンドウの位置とサイズを決定
+	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kSceneViewWindowRateX, ImGuiLayout::kSceneViewWindowRateY);
+	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kSceneViewWindowPosX, ImGuiLayout::kSceneViewWindowPosY);
+	//最終描画結果をImGUiウィンドウで描画
+	ImGuiInterface::Window window
+	(
+		kWindowName,
+		ImGuiInterface::WindowAttach::kNoMove     |
+		ImGuiInterface::WindowAttach::kNoCollapse |
+		ImGuiInterface::WindowAttach::kNoResize
+	);
+	ImGuiInterface::Image(finalColorBufferGpuHandle_, imageWidth, imageHeight);
+#endif // !NDEBUG
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+class DebugContext::ImGuiDebugger::SceneViewWindow
+{
+public:
+	SceneViewWindow(NexusFieldProof proof_);
+	void Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_);
+private:
+	static inline char const* kWindowName = "--- SceneView ---";
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "WorkspaceWindow.h"
+//外部
+#include "../../../../../Math/Vector/Vector4.h"
+using namespace ProjectConfig::Debug;
+DebugContext::ImGuiDebugger::WorkspaceWindow::WorkspaceWindow(NexusFieldProof proof_)
+{
+}
+void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
+{
+#ifndef NDEBUG
+    //ウィンドウの位置とサイズを決定
+    ImGuiInterface::SetNextWindowSize(ImGuiLayout::kWorkspaceWindowRateX, ImGuiLayout::kWorkspaceWindowRateY);
+    ImGuiInterface::SetNextWindowPos(ImGuiLayout::kWorkspaceWindowPosX, ImGuiLayout::kWorkspaceWindowPosY);
+    //最終描画結果をImGUiウィンドウで描画
+    ImGuiInterface::Window window
+    (
+        kWindowName,
+        ImGuiInterface::WindowAttach::kNoMove     |
+        ImGuiInterface::WindowAttach::kNoCollapse |
+        ImGuiInterface::WindowAttach::kNoResize
+    );
+    //こちら側で制御するタブの表示
+    DefaultTabs();
+#endif // !NDEBUG
+}
+std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string>
+DebugContext::ImGuiDebugger::WorkspaceWindow::PassFocuedTagName()
+{
+    std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> tmp;
+    if (!focusedTagName.second.empty()) 
+    {
+        tmp = focusedTagName;
+        //毎フレームフォーカスせんように
+        focusedTagName.second.clear();
+    }
+    return tmp;
+}
+void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
+{
+    if (ImGuiInterface::BeginTabBarBool(kTabBarName))
+    {
+        if (ImGuiInterface::BeginTabItemBool("Log"))
+        {
+            ShowConsoleLog();
+            ImGuiInterface::EndTabItem();
+        }
+        ImGuiInterface::EndTabBar();
+    }
+}
+void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
+{
+    ImGuiInterface::TextDisabled("File Name: ");
+    ImGuiInterface::SameLine();
+    ImGuiInterface::InputText("##File Name", consoleLogFileName);
+    ImGuiInterface::SameLine();
+    //クリアボタン
+    if (ImGuiInterface::Button("Clear"))
+    {
+        Logger::ClearConsoleLog();
+    }
+    ImGuiInterface::SameLine();
+    //ファイル書き込みボタン
+    if (ImGuiInterface::Button("Output"))
+    {
+        Logger::ConsoleLog<Logger::kInfo>("Console Log File has Outputted: \"" + consoleLogFileName + "\"");
+        Logger::OutputConsoleLog(consoleLogFileName);
+    }
+    auto const& consoleLogs = Logger::WatchConsoleLogTexts();
+    //ログコンソールの描画
+    ImGuiInterface::BeginChild("Log");
+    for (auto const& log : consoleLogs)
+    {
+        ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
+    }
+    //スクロールの下端を見るように
+    if (ImGuiInterface::IsScrollAtBottom())
+    {
+        ImGuiInterface::ScrollToBottom();
+    }
+    ImGuiInterface::EndChild();
+}
+Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
+{
+    static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
+    {
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
+        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGray>()
+    };
+    return colTable[(UINT)priority_];
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h ===
+========================================
+#pragma once
+#include "../ImGuiDebugger.h"
+#include "ImGuiInterface.h"
+struct SoundDataAI;
+//ワークスペースウィンドウでフォーカスしてインスペクターウィンドウに表示できるクラスのコンセプト
+template<typename T>
+concept FocusableClass =
+std::same_as<T, SoundDataAI>;
+class DebugContext::ImGuiDebugger::WorkspaceWindow
+{
+public:
+	WorkspaceWindow(NexusFieldProof proof_);
+	void Show();
+	template<FocusableClass T>
+	void Focus(std::string const& name_)
+	{
+		focusedTagName = std::make_pair(DealClassTraits<T>::kTag, name_);
+	}
+	//現在フォーカスしている者の情報をパスする。呼び終わったら中身はクリアされる
+	std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> PassFocuedTagName();
+	//書き込む先のウィンドウを共有するためにパブリック
+	static inline char const* kWindowName = "--- Workspace ---";
+	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
+    static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
+private:
+	//扱えるクラスとタグを結び付ける
+	template<typename DealClass>
+	struct DealClassTraits;
+	//このクラスで制御するログコンソールの描画を行う
+	void DefaultTabs();
+	void ShowConsoleLog();
+	Vector4<float> const& LogColorTable(Logger::Priority priority_);
+    //保存するコンソールログファイル名の記録用
+    std::string consoleLogFileName{};
+	//ワークスペースウィンドウで選択したものの名前を保管して、インスペクターウィンドウへ渡す
+	std::pair<WorkspaceDealClasses, std::string> focusedTagName;
+};
+template<>
+struct DebugContext::ImGuiDebugger::WorkspaceWindow::DealClassTraits<SoundDataAI>
+{
+	static constexpr WorkspaceDealClasses kTag = WorkspaceDealClasses::kSound;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface\ImGuiInterface.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "ImGuiInterface.h"
 #include "../ImGuiInclude.h"
 //外部
-#include "../../../../../Math/Vector/Vector3.h"
-#include "../../../../../Math/Vector/Vector4.h"
-#include "../../../../../Math/Matrix/Matrix4x4.h"
+#include "../../../../Math/Vector/Vector3.h"
+#include "../../../../Math/Vector/Vector4.h"
+#include "../../../../Math/Matrix/Matrix4x4.h"
 namespace
 {
 	auto const fileName = "ImGuiInterface.cpp";
@@ -7145,12 +7570,12 @@ bool ImGuiInterface::IsItemActive()
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiInterface\ImGuiInterface.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface\ImGuiInterface.h ===
 ========================================
 #pragma once
 //外部
-#include "../../../../../Math/Vector/Vector4.h"
-#include "../../../../../Math/Vector/Vector2.h"
+#include "../../../../Math/Vector/Vector4.h"
+#include "../../../../Math/Vector/Vector2.h"
 struct Vector3;
 template<typename T>
 struct Vector4;
@@ -7355,431 +7780,6 @@ template<>
 struct ImGuiInterface::ColorTable<ImGuiInterface::FavoriteColor::kGray>
 {
 	static constexpr Vector4<float> kCol = { 0.35f, 0.35f, 0.35f, 1.0f };
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "ImGuiSetUpper.h"
-#include "../ImGuiInclude.h"
-//外部
-#include "../../../../Platform/Window/Diplomat/WindowContextDiplomat.h"
-#include "../../../../Platform/Window/Diplomat/ToolLender/WindowContextToolLender.h"
-#include "../../../../Platform/Window/Diplomat/ToolLender/WindowContextToolLenderLicences.h"
-#include "../../../../Dx12/Device/Diplomat/DeviceContextDiplomat.h"
-#include "../../../../Dx12/Device/Diplomat/CommandExecutor/DeviceContextCommandExecutor.h"
-#include "../../../../Dx12/Device/Diplomat/CommandExecutor/DeviceCmdExecutorLicences.h"
-#include "../../../../Dx12/DescriptorHeap/Diplomat/DescriptorHeapContextDiplomat.h"
-#include "../../../../Dx12/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLender.h"
-#include "../../../../Dx12/DescriptorHeap/Diplomat/ToolLender/DescriptorHeapToolLenderLicences.h"
-#include "../../../../Dx12/DescriptorHeap/ViewCreator/ViewCreator.h"
-#include "../../../../../../External/AI/ImGui/ImGuiVisual.h"
-void DebugContext::ImGuiDebugger::SetUpper::InitializeImGui
-(
-	NexusFieldProof proof_,
-	WindowContextDiplomat& windowContextDip_,
-	DeviceContextDiplomat& deviceContextDip_,
-	DescriptorHeapContextDiplomat& descriptorHeapContextDip_
-)
-{
-#ifndef NDEBUG
-	//ウィンドウのハンドルを借りる
-	auto& windowHandle = windowContextDip_.Access<WindowContext::ToolLender>().
-		Lend<HWND>(WindowContext::ToolLender::LicenceType<HWND>{});
-	//srvUavのディスクリプタヒープとビュークリエイターを借りる
-	auto& descriptorHeapToolLender = 
-		descriptorHeapContextDip_.Access<DescriptorHeapContext::ToolLender>();
-	auto* srvDescriptorHeap = 
-		&descriptorHeapToolLender.Lend<ID3D12DescriptorHeap>(DescriptorHeapContext::ToolLender::LicenceType<ID3D12DescriptorHeap>{});
-	auto& viewCreator = 
-		descriptorHeapToolLender.Lend<DescriptorHeapContext::ViewCreator>(DescriptorHeapContext::ToolLender::LicenceType<DescriptorHeapContext::ViewCreator>{});
-	//予約しておいたImGui用のdescriptorHeapのハンドル
-	auto const& imguiHandle = viewCreator.WatchReservedHeapHandles
-		<DescriptorHeapContext::ViewCreator::HeapType::kSRVUAV>((UINT)DescriptorHeapContext::ViewCreator::ReservedSrvIndex::kImGui);
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGui_ImplWin32_Init(windowHandle);
-	//deviceが必要なImGui初期化関数を呼んでもらう
-	deviceContextDip_.Access<DeviceContext::CommandExecutor>().
-	CallImGuiInit
-	(
-		DeviceContext::CommandExecutor::DebugContextProof{},
-		ProjectConfig::Render::kSwapChainBufferFormat,
-		srvDescriptorHeap,
-		imguiHandle.cpu,
-		imguiHandle.gpu
-	);
-	//AIに書いてもらったビジュアル設定
-	ImGuiVisualAI::ApplyModernStyle();
-	Logger::Log("Complete ImGui Initializing", "ImGuiSetUpper.cpp");
-#endif
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\ImGuiSetUpper\ImGuiSetUpper.h ===
-========================================
-#pragma once
-#include "../ImGuiDebugger.h"
-class DebugContext::ImGuiDebugger::SetUpper
-{
-	friend class ImGuiDebugger;
-	static void InitializeImGui
-	(
-		NexusFieldProof proof_,
-		WindowContextDiplomat& windowContextDip_,
-		DeviceContextDiplomat& deviceContextDip_,
-		DescriptorHeapContextDiplomat& descriptorHeapContextDip_
-	);
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "InspectorWindow.h"
-using namespace ProjectConfig::Debug;
-DebugContext::ImGuiDebugger::InspectorWindow::InspectorWindow(NexusFieldProof proof_)
-{
-}
-void DebugContext::ImGuiDebugger::InspectorWindow::Show
-(
-	[[maybe_unused]]std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_
-)
-{
-#ifndef NDEBUG
-	if(currentSelectTagName_.second.size() > 0) curSelectTagName = currentSelectTagName_;
-	//ウィンドウの位置とサイズを決定
-	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kInspectorWindowRateX, ImGuiLayout::kInspectorWindowRateY);
-	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kInspectorWindowPosX, ImGuiLayout::kInspectorWindowPosY);
-	//最終描画結果をImGUiウィンドウで描画
-	ImGuiInterface::Window window(kWindowName, kWindowAttach);
-	if (curSelectTagName.second.size() > 0)
-	{
-		//リストの種類を表示
-		ImGuiInterface::Separator();
-		ImGuiInterface::Text(NameTable(curSelectTagName.first));
-		ImGuiInterface::Separator();
-		//フォーカスしているものの名前を表示
-		std::string const nameCnv = "\"" + curSelectTagName.second + "\"";
-		ImGuiInterface::TextColored(ImGuiInterface::Color<ImGuiInterface::kYellow>(), nameCnv.c_str());
-	}
-#endif
-}
-char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDealClasses type_)const
-{
-	static char const* nameTable[(UINT)InspectorDealClasses::kCount] =
-	{
-		"< GameObject >",
-		"< Camera >",
-		"< Sound >"
-	};
-	return nameTable[UINT(type_)];
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.h ===
-========================================
-#pragma once
-#include "../ImGuiDebugger.h"
-#include "../ImGuiInterface/ImGuiInterface.h"
-class GameObjectBehavior;
-class CameraBehavior;
-struct SoundDataAI;
-class DebugContext::ImGuiDebugger::InspectorWindow
-{
-public:
-	InspectorWindow(NexusFieldProof proof_);
-	void Show(std::pair<InspectorDealClasses, std::string> const& currentSelectTagName_);
-	//他クラスでインスペクターウィンドウ設定の共有のため
-	static inline char const* kWindowName = "--- Inspector ---";
-	static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
-	//指定したクラスが選択されているのなら名前が帰ってくる
-	template<typename ClassType>
-	std::string WatchCurSelectName(AgentKey key_)
-	{
-		//現在選択しているクラスのタグと一致している場合は名前が帰ってくる
-		if (curSelectTagName.first == DisplayClassTraits<ClassType>::kTag)
-		{
-			return curSelectTagName.second;
-		}
-		return "";
-	}
-private:
-	//ヒエラルキーウィンドウに表示したいクラスからタグへ
-	template<typename DisplayClass>
-	struct DisplayClassTraits;
-	char const* NameTable(InspectorDealClasses type_)const;
-	std::pair<InspectorDealClasses, std::string> curSelectTagName;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<GameObjectBehavior>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kGameObject;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBehavior>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kCamera;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<SoundDataAI>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kSound;
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "MiniWindow.h"
-//外部
-#include "../../../../../../External/AI/ImGui/FrameButtons.h"
-using namespace ProjectConfig::Debug;
-DebugContext::ImGuiDebugger::MiniWindow::MiniWindow(NexusFieldProof proof_)
-{
-	frameButtons = std::make_unique<FrameButtons>();
-	Logger::Log("Instantiate: frameButtons", "MiniWindow.cpp");
-}
-DebugContext::ImGuiDebugger::MiniWindow::~MiniWindow()
-{
-}
-bool DebugContext::ImGuiDebugger::MiniWindow::IsPlaying() const
-{
-	return frameButtons->IsPlaying();
-}
-bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeStepRequest()
-{
-	return frameButtons->ConsumeStepRequest();
-}
-bool DebugContext::ImGuiDebugger::MiniWindow::ConsumeResetRequest()
-{
-	return frameButtons->ConsumeResetRequest();
-}
-void DebugContext::ImGuiDebugger::MiniWindow::Show()
-{
-#ifndef NDEBUG
-    ImGuiInterface::Window window(kWindowName, kWindowAttach);
-	frameButtons->Render();
-#endif // !NDEBUG
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.h ===
-========================================
-#pragma once
-#include "../ImGuiDebugger.h"
-#include "ImGuiInterface.h"
-class FrameButtons;
-class DebugContext::ImGuiDebugger::MiniWindow
-{
-public:
-	MiniWindow(NexusFieldProof proof_);
-	~MiniWindow();
-	void Show();
-	//再生中か
-	bool IsPlaying() const;
-	//1フレーム進むボタンを押したかどうか
-	bool ConsumeStepRequest();
-	//リセットボタンを押したかどうか
-	bool ConsumeResetRequest();
-	//他クラスでミニウィンドウ設定の共有のため
-	static inline char const* kWindowName = "##MiniWindow";
-	static constexpr ImGuiInterface::WindowAttach kWindowAttach =
-	ImGuiInterface::WindowAttach::kNoResize   | 
-	ImGuiInterface::WindowAttach::kAutoResize | 
-	ImGuiInterface::WindowAttach::kNoTitleBar | 
-	ImGuiInterface::WindowAttach::kNoCollapse;
-private:
-	std::unique_ptr<FrameButtons> frameButtons;
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "SceneViewWindow.h"
-#include "../ImGuiInterface/ImGuiInterface.h"
-using namespace ProjectConfig;
-using namespace ProjectConfig::Debug;
-DebugContext::ImGuiDebugger::SceneViewWindow::SceneViewWindow(NexusFieldProof proof_)
-{
-}
-void DebugContext::ImGuiDebugger::SceneViewWindow::Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_)
-{
-#ifndef NDEBUG
-	static float const imageWidth = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
-	static float const imageHeight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
-	//ウィンドウの位置とサイズを決定
-	ImGuiInterface::SetNextWindowSize(ImGuiLayout::kSceneViewWindowRateX, ImGuiLayout::kSceneViewWindowRateY);
-	ImGuiInterface::SetNextWindowPos(ImGuiLayout::kSceneViewWindowPosX, ImGuiLayout::kSceneViewWindowPosY);
-	//最終描画結果をImGUiウィンドウで描画
-	ImGuiInterface::Window window
-	(
-		kWindowName,
-		ImGuiInterface::WindowAttach::kNoMove     |
-		ImGuiInterface::WindowAttach::kNoCollapse |
-		ImGuiInterface::WindowAttach::kNoResize
-	);
-	ImGuiInterface::Image(finalColorBufferGpuHandle_, imageWidth, imageHeight);
-#endif // !NDEBUG
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h ===
-========================================
-#pragma once
-#include "../ImGuiDebugger.h"
-class DebugContext::ImGuiDebugger::SceneViewWindow
-{
-public:
-	SceneViewWindow(NexusFieldProof proof_);
-	void Show(D3D12_GPU_DESCRIPTOR_HANDLE finalColorBufferGpuHandle_);
-private:
-	static inline char const* kWindowName = "--- SceneView ---";
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "WorkspaceWindow.h"
-//外部
-#include "../../../../../Math/Vector/Vector4.h"
-using namespace ProjectConfig::Debug;
-DebugContext::ImGuiDebugger::WorkspaceWindow::WorkspaceWindow(NexusFieldProof proof_)
-{
-}
-void DebugContext::ImGuiDebugger::WorkspaceWindow::Show()
-{
-#ifndef NDEBUG
-    //ウィンドウの位置とサイズを決定
-    ImGuiInterface::SetNextWindowSize(ImGuiLayout::kWorkspaceWindowRateX, ImGuiLayout::kWorkspaceWindowRateY);
-    ImGuiInterface::SetNextWindowPos(ImGuiLayout::kWorkspaceWindowPosX, ImGuiLayout::kWorkspaceWindowPosY);
-    //最終描画結果をImGUiウィンドウで描画
-    ImGuiInterface::Window window
-    (
-        kWindowName,
-        ImGuiInterface::WindowAttach::kNoMove     |
-        ImGuiInterface::WindowAttach::kNoCollapse |
-        ImGuiInterface::WindowAttach::kNoResize
-    );
-    //こちら側で制御するタブの表示
-    DefaultTabs();
-#endif // !NDEBUG
-}
-std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string>
-DebugContext::ImGuiDebugger::WorkspaceWindow::PassFocuedTagName()
-{
-    std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> tmp;
-    if (!focusedTagName.second.empty()) 
-    {
-        tmp = focusedTagName;
-        //毎フレームフォーカスせんように
-        focusedTagName.second.clear();
-    }
-    return tmp;
-}
-void DebugContext::ImGuiDebugger::WorkspaceWindow::DefaultTabs()
-{
-    if (ImGuiInterface::BeginTabBarBool(kTabBarName))
-    {
-        if (ImGuiInterface::BeginTabItemBool("Log"))
-        {
-            ShowConsoleLog();
-            ImGuiInterface::EndTabItem();
-        }
-        ImGuiInterface::EndTabBar();
-    }
-}
-void DebugContext::ImGuiDebugger::WorkspaceWindow::ShowConsoleLog()
-{
-    ImGuiInterface::TextDisabled("File Name: ");
-    ImGuiInterface::SameLine();
-    ImGuiInterface::InputText("##File Name", consoleLogFileName);
-    ImGuiInterface::SameLine();
-    //クリアボタン
-    if (ImGuiInterface::Button("Clear"))
-    {
-        Logger::ClearConsoleLog();
-    }
-    ImGuiInterface::SameLine();
-    //ファイル書き込みボタン
-    if (ImGuiInterface::Button("Output"))
-    {
-        Logger::ConsoleLog<Logger::kInfo>("Console Log File has Outputted: \"" + consoleLogFileName + "\"");
-        Logger::OutputConsoleLog(consoleLogFileName);
-    }
-    auto const& consoleLogs = Logger::WatchConsoleLogTexts();
-    //ログコンソールの描画
-    ImGuiInterface::BeginChild("Log");
-    for (auto const& log : consoleLogs)
-    {
-        ImGuiInterface::TextColored(LogColorTable(log.first), log.second.c_str());
-    }
-    //スクロールの下端を見るように
-    if (ImGuiInterface::IsScrollAtBottom())
-    {
-        ImGuiInterface::ScrollToBottom();
-    }
-    ImGuiInterface::EndChild();
-}
-Vector4<float> const& DebugContext::ImGuiDebugger::WorkspaceWindow::LogColorTable(Logger::Priority priority_)
-{
-    static Vector4<float> colTable[(UINT)Logger::Priority::kCount]
-    {
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGreen>(),
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kYellow>(),
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kRed>(),
-        ImGuiInterface::Color<ImGuiInterface::FavoriteColor::kGray>()
-    };
-    return colTable[(UINT)priority_];
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h ===
-========================================
-#pragma once
-#include "../ImGuiDebugger.h"
-#include "../ImGuiInterface/ImGuiInterface.h"
-struct SoundDataAI;
-//ワークスペースウィンドウでフォーカスしてインスペクターウィンドウに表示できるクラスのコンセプト
-template<typename T>
-concept FocusableClass =
-std::same_as<T, SoundDataAI>;
-class DebugContext::ImGuiDebugger::WorkspaceWindow
-{
-public:
-	WorkspaceWindow(NexusFieldProof proof_);
-	void Show();
-	template<FocusableClass T>
-	void Focus(std::string const& name_)
-	{
-		focusedTagName = std::make_pair(DealClassTraits<T>::kTag, name_);
-	}
-	//現在フォーカスしている者の情報をパスする。呼び終わったら中身はクリアされる
-	std::pair<DebugContext::ImGuiDebugger::WorkspaceDealClasses, std::string> PassFocuedTagName();
-	//書き込む先のウィンドウを共有するためにパブリック
-	static inline char const* kWindowName = "--- Workspace ---";
-	static inline char const* kTabBarName = "WorkspaceWindowTabBar";
-    static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
-private:
-	//扱えるクラスとタグを結び付ける
-	template<typename DealClass>
-	struct DealClassTraits;
-	//このクラスで制御するログコンソールの描画を行う
-	void DefaultTabs();
-	void ShowConsoleLog();
-	Vector4<float> const& LogColorTable(Logger::Priority priority_);
-    //保存するコンソールログファイル名の記録用
-    std::string consoleLogFileName{};
-	//ワークスペースウィンドウで選択したものの名前を保管して、インスペクターウィンドウへ渡す
-	std::pair<WorkspaceDealClasses, std::string> focusedTagName;
-};
-template<>
-struct DebugContext::ImGuiDebugger::WorkspaceWindow::DealClassTraits<SoundDataAI>
-{
-	static constexpr WorkspaceDealClasses kTag = WorkspaceDealClasses::kSound;
 };
 
 ========================================
@@ -10073,7 +10073,7 @@ void CommandCreateView::CreateView(ID3D12Device8* device_, ID3D12Resource* resou
 ========================================
 #include "PreCompileHeader.h"
 #include "InitImGui.h"
-#include "../../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+#include "../../../../DebugSystem/Runtime/ImGuiInclude.h"
 InitImGui::InitImGui(DeviceContext::GenerateKey generateKey_)
 	:DeviceContextCommandBehavior(generateKey_)
 {
@@ -14315,6 +14315,10 @@ InputContext::FrontlineSystems::FrontlineSystems
 InputContext::FrontlineSystems::~FrontlineSystems()
 {
 }
+void InputContext::FrontlineSystems::InitInputMappingManager(std::string const& sceneName_)
+{
+	inputMappingManager->Init(sceneName_, *mappedInput);
+}
 void InputContext::FrontlineSystems::Update()
 {
 	inputMappingManager->Update(*mappedInput);
@@ -14463,7 +14467,11 @@ public:
 	//ゲームパッドのトリガーボタンの押し込みを返す
 	template<InputTag::Dir dir>
 	float PadTrigger(UINT padIndex_)const;
+	//InputMappingManagerの初期化
+	void InitInputMappingManager(std::string const& sceneName_);
 private:
+	//編集したマッピング設定をJsonへ書き出す
+	void Save();
 	//action_でマッピングした入力のまとまりのうち1つでも成立していればtrueを返す
 	template<typename InputType>
 	bool InquiryWithDeviceInputs(std::string const& action_, UINT padIndex_)const;
@@ -14492,11 +14500,22 @@ InputContext::FrontlineSystems::WatchActionToInputsMap<InputTag::KeyType>()const
 #include "PreCompileHeader.h"
 #include "InputMappingManager.h"
 #include "../MappedInput/MappedInput.h"
+#include "FileHandler/InputMappingFileHandler.h"
 //外部
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 using namespace InputTag;
 InputContext::FrontlineSystems::InputMappingManager::InputMappingManager(NexusFieldProof proof_)
 {
+}
+void InputContext::FrontlineSystems::InputMappingManager::Init
+(
+	std::string const& sceneName_,
+	MappedInput& mappedInput_
+)
+{
+	sceneName = sceneName_;
+	//ジェーソンファイルからマッピング設定を読み込む
+	FileHandler::Load(sceneName_, mappedInput_);
 }
 void InputContext::FrontlineSystems::InputMappingManager::Update(MappedInput& mappedInput_)
 {
@@ -14554,6 +14573,11 @@ void InputContext::FrontlineSystems::InputMappingManager::ValidateSelectedAction
 }
 void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInput& mappedInput_)
 {
+	//これ見よがしにセーブボタンを露出
+	if (ImGuiInterface::Button("Save"))
+	{
+		FileHandler::Save(sceneName);
+	}
 	//アクションの追加
 	ImGuiInterface::TextDisabled("Action Name: ");
 	ImGuiInterface::SameLine();
@@ -14605,6 +14629,11 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 }
 void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput& mappedInput_)
 {
+	//これ見よがしにセーブボタンを露出
+	if (ImGuiInterface::Button("Save"))
+	{
+		FileHandler::Save(sceneName);
+	}
 	if (selectedActionName.empty())
 	{
 		ImGuiInterface::TextDisabled("Select an action in CreateAction tab");
@@ -14681,6 +14710,11 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 	{
 		ImGuiInterface::TextDisabled("No Actions have been Created yet");
 		return;
+	}
+	//これ見よがしにセーブボタンを露出
+	if (ImGuiInterface::Button("Save"))
+	{
+		FileHandler::Save(sceneName);
 	}
 	//アクションに対してマップしたもの(キーボード)
 	auto const& keyMap = mappedInput_.WatchActionToInputsMap<KeyType>();
@@ -14781,6 +14815,8 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
 	{
 		mappedInput_.MapInput<InputType>(staged_, selectedActionName);
 		staged_.clear();
+		//ジェーソンデータに書き込む。まだファイルに書き出していない
+		FileHandler::WriteIn(sceneName, mappedInput_);
 	}
 	ImGuiInterface::SameLine();
 	if (ImGuiInterface::Button(("Clear##" + idSuffix_).c_str()))
@@ -14835,7 +14871,11 @@ class InputContext::FrontlineSystems::InputMappingManager
 public:
 	InputMappingManager(NexusFieldProof proof_);
 	void Update(MappedInput& mappedInput_);
+	//そのシーンで設定されているアクションをジェーソンファイルから読み込む
+	void Init(std::string const& sceneName_, MappedInput& mappedInput_);
 private:
+	//マッピング設定ファイルへの読み書きを行う
+	class FileHandler;
 	enum InputDeviceType
 	{
 		kKeyBoard,
@@ -14890,8 +14930,193 @@ private:
 	std::string newActionName;
 	//選択しているアクション名を保存するため
 	std::string selectedActionName;
+	//ファイル書き出しのために記録
+	std::string sceneName;
 	//MapAction（）で使う、キー、ボタンの一覧を1行に並べる数
-	static constexpr UINT kNumColumns = 8;
+	static constexpr UINT kNumColumns = 8;	
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputMappingFileHandler.h"
+#include "../../MappedInput/MappedInput.h"
+using namespace InputTag;
+void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
+(
+	std::string const& sceneName_,
+	MappedInput& mappedInput_
+)
+{
+	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
+	auto root = Miyajison::Get()->OpenRead(jsonFileName);
+	if (!root.IsValid()) return;
+	//Action一覧を取得
+	auto actionNames = root.Load<std::vector<std::string>>(kKeyActionNames, {});
+	for (auto const& actionName : actionNames)
+	{
+		mappedInput_.CreateAction(actionName);
+	}
+	//Keyboard読み込み
+	auto keyboardNode = root.Child(kKeyboard);
+	if (keyboardNode.IsValid())
+	{
+		for (auto const& actionName : actionNames)
+		{
+			auto actionNode = keyboardNode.Child(actionName);
+			if (!actionNode.IsValid()) continue;
+			auto inputArrays =
+				actionNode.Load<std::vector<std::vector<std::string>>>(kKeyInputs);
+			auto detectionArrays =
+				actionNode.Load<std::vector<std::vector<std::string>>>(kKeyDetections);
+			if (inputArrays.size() != detectionArrays.size()) continue;
+			for (size_t i = 0; i < inputArrays.size(); ++i)
+			{
+				if (inputArrays[i].size() != detectionArrays[i].size()) continue;
+				MappedAction<InputTag::KeyType>::Inputs inputs;
+				for (size_t j = 0; j < inputArrays[i].size(); ++j)
+				{
+					auto key = ToKeyType(inputArrays[i][j]);
+					auto detection = ToInputDetection(detectionArrays[i][j]);
+					if (key == InputTag::KeyType::kNone ||
+						detection == InputTag::InputDetection::kCount)
+					{
+						inputs.clear();
+						break;
+					}
+					inputs.emplace_back(key, detection);
+				}
+				if (!inputs.empty())
+				{
+					mappedInput_.MapInput<InputTag::KeyType>(
+						std::move(inputs), actionName);
+				}
+			}
+		}
+	}
+	//Pad読み込み
+	auto gamePadNode = root.Child(kKeyPad);
+	if (gamePadNode.IsValid())
+	{
+		for (auto const& actionName : actionNames)
+		{
+			auto actionNode = gamePadNode.Child(actionName);
+			if (!actionNode.IsValid()) continue;
+			auto inputArrays = actionNode.Load<std::vector<std::vector<std::string>>>(kKeyInputs);
+			auto detectionArrays = actionNode.Load<std::vector<std::vector<std::string>>>(kKeyDetections);
+			if (inputArrays.size() != detectionArrays.size()) continue;
+			for (size_t i = 0; i < inputArrays.size(); ++i)
+			{
+				if (inputArrays[i].size() != detectionArrays[i].size()) continue;
+				MappedAction<InputTag::PadButton>::Inputs inputs;
+				for (size_t j = 0; j < inputArrays[i].size(); ++j)
+				{
+					auto button = ToPadButton(inputArrays[i][j]);
+					auto detection = ToInputDetection(detectionArrays[i][j]);
+					if (button == InputTag::PadButton::kNone || detection == InputTag::InputDetection::kCount)
+					{
+						inputs.clear();
+						break;
+					}
+					inputs.emplace_back(button, detection);
+				}
+				if (!inputs.empty())
+				{
+					mappedInput_.MapInput<InputTag::PadButton>(std::move(inputs), actionName);
+				}
+			}
+		}
+	}
+}
+void InputContext::FrontlineSystems::InputMappingManager::FileHandler::WriteIn
+(
+	std::string const& sceneName_,
+	MappedInput& mappedInput_
+)
+{
+	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
+	auto miyajison = Miyajison::Get();
+	auto root = miyajison->OpenWrite(jsonFileName);
+	if (!root.IsValid()) return;
+	//アクションネーム一覧
+	auto const& actionNames = mappedInput_.WatchAllCreatedActions();
+	root.Write(kKeyActionNames, actionNames);
+	//キーボード
+	auto keyboardNode = root.CreateChild(kKeyboard);
+	auto const& keyMap =
+		mappedInput_.WatchActionToInputsMap<InputTag::KeyType>();
+	for (auto const& [actionName, inputGroups] : keyMap)
+	{
+		auto actionNode = keyboardNode.CreateChild(actionName);
+		std::vector<std::vector<std::string>> inputArrays;
+		std::vector<std::vector<std::string>> detectionArrays;
+		for (auto const& inputGroup : inputGroups)
+		{
+			std::vector<std::string> inputs;
+			std::vector<std::string> detections;
+			for (auto const& [key, detection] : inputGroup)
+			{
+				inputs.emplace_back(KeyNameTable(key));
+				detections.emplace_back(DetectionName(detection));
+			}
+			inputArrays.emplace_back(std::move(inputs));
+			detectionArrays.emplace_back(std::move(detections));
+		}
+		actionNode.Write(kKeyInputs, inputArrays);
+		actionNode.Write(kKeyDetections, detectionArrays);
+	}
+	//パッド
+	auto gamePadNode = root.CreateChild(kKeyPad);
+	auto const& padMap = mappedInput_.WatchActionToInputsMap<InputTag::PadButton>();
+	for (auto const& [actionName, inputGroups] : padMap)
+	{
+		auto actionNode = gamePadNode.CreateChild(actionName);
+		std::vector<std::vector<std::string>> inputArrays;
+		std::vector<std::vector<std::string>> detectionArrays;
+		for (auto const& inputGroup : inputGroups)
+		{
+			std::vector<std::string> inputs;
+			std::vector<std::string> detections;
+			for (auto const& [button, detection] : inputGroup)
+			{
+				inputs.emplace_back(PadButtonNameTable(button));
+				detections.emplace_back(DetectionName(detection));
+			}
+			inputArrays.emplace_back(std::move(inputs));
+			detectionArrays.emplace_back(std::move(detections));
+		}
+		actionNode.Write(kKeyInputs, inputArrays);
+		actionNode.Write(kKeyDetections, detectionArrays);
+	}
+}
+void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Save(std::string const& sceneName_)
+{
+	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
+	//保存
+	Miyajison::Get()->Save(jsonFileName);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.h ===
+========================================
+#pragma once
+#include "../InputMappingManager.h"
+class InputContext::FrontlineSystems::InputMappingManager::FileHandler
+{
+	friend class InputMappingManager;
+	static void Load(std::string const& sceneName_, MappedInput& mappedInput_);
+	static void WriteIn(std::string const& sceneName_, MappedInput& mappedInput_);
+	static void Save(std::string const& sceneName_);
+private:
+	//アクションでマッピング入力の設定が詰まったジェーソンファイル名
+	static inline std::string const kActionConfigJsonName = "MappedAction";
+	//ジェーソンファイルに記録するキー名
+	static inline std::string const kKeyActionNames = "ActionNames";
+	static inline std::string const kKeyInputs = "Inputs";
+	static inline std::string const kKeyDetections = "Detections";
+	static inline std::string const kKeyboard = "Keyboard";
+	static inline std::string const kKeyPad = "GamePad";
 };
 
 ========================================
@@ -15029,6 +15254,23 @@ namespace InputTag
 		kPress,
 		kCount
 	};
+	inline InputDetection ToInputDetection(std::string const& name_)
+	{
+		static const std::unordered_map<std::string, InputTag::InputDetection> table =
+		{
+			{ "Trigger", InputTag::InputDetection::kTrigger },
+			{ "Release", InputTag::InputDetection::kRelease },
+			{ "Press",   InputTag::InputDetection::kPress }
+		};
+		auto it = table.find(name_);
+		ErrorMessageOutput::Assert::DetectError
+		(
+			it != table.end(),
+			name_ + "は対応してない",
+			"InputDetection.h"
+		);
+		return it->second;
+	}
 	inline std::string const& DetectionName(InputDetection type_)
 	{
 		static std::string table[UINT(InputDetection::kCount)]
@@ -15458,6 +15700,35 @@ namespace InputTag
 		kLeft,
 		kRight
 	};
+	inline PadButton ToPadButton(std::string const& name_)
+	{
+		static const std::unordered_map<std::string, InputTag::PadButton> table =
+		{
+			{ "DPadUp", InputTag::PadButton::kDPadUp },
+			{ "DPadDown", InputTag::PadButton::kDPadDown },
+			{ "DPadLeft", InputTag::PadButton::kDPadLeft },
+			{ "DPadRight", InputTag::PadButton::kDPadRight },
+			{ "Start", InputTag::PadButton::kStart },
+			{ "Back", InputTag::PadButton::kBack },
+			{ "LeftStick", InputTag::PadButton::kLeftStick },
+			{ "RightStick", InputTag::PadButton::kRightStick },
+			{ "LB", InputTag::PadButton::kLB },
+			{ "RB", InputTag::PadButton::kRB },
+			{ "A", InputTag::PadButton::kA },
+			{ "B", InputTag::PadButton::kB },
+			{ "X", InputTag::PadButton::kX },
+			{ "Y", InputTag::PadButton::kY },
+			{ "None", InputTag::PadButton::kNone }
+		};
+		auto it = table.find(name_);
+		ErrorMessageOutput::Assert::DetectError
+		(
+			it != table.end(),
+			name_ + "は対応してない",
+			"PadButton.h"
+		);
+		return it->second;
+	}
 	inline std::string const& PadButtonNameTable(PadButton type_)
 	{
 		static std::unordered_map<PadButton, std::string> table =
@@ -15626,7 +15897,7 @@ class InputContext::InputInterface::Setupper
 #include "PreCompileHeader.h"
 #include "KeyBoard.h"
 //外部
-#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/ImGuiInclude.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiInclude.h"
 using namespace InputTag;
 InputContext::InputInterface::KeyBoard::KeyBoard
 (
@@ -15788,6 +16059,7 @@ namespace InputTag
         kRIGHT = 0xCD,
         kSPACE = 0x39,
         kSHIFT = 0x2A,
+        kCTRL = 0x1D,
         kNone = 0xffff
     };
     inline std::vector<KeyType> const& WatchAllKeyTypes()
@@ -15808,9 +16080,59 @@ namespace InputTag
             KeyType::kLEFT,
             KeyType::kRIGHT,
             KeyType::kSPACE,
-            KeyType::kSHIFT
+            KeyType::kSHIFT,
+            KeyType::kCTRL
         };
         return allKeyTypes;
+    }
+    inline KeyType ToKeyType(std::string const& name_)
+    {
+        static const std::unordered_map<std::string, InputTag::KeyType> table =
+        {
+            { "ESCAPE", InputTag::KeyType::kESCAPE },
+            { "Q", InputTag::KeyType::kQ },
+            { "W", InputTag::KeyType::kW },
+            { "E", InputTag::KeyType::kE },
+            { "R", InputTag::KeyType::kR },
+            { "T", InputTag::KeyType::kT },
+            { "Y", InputTag::KeyType::kY },
+            { "U", InputTag::KeyType::kU },
+            { "I", InputTag::KeyType::kI },
+            { "O", InputTag::KeyType::kO },
+            { "P", InputTag::KeyType::kP },
+            { "A", InputTag::KeyType::kA },
+            { "S", InputTag::KeyType::kS },
+            { "D", InputTag::KeyType::kD },
+            { "F", InputTag::KeyType::kF },
+            { "G", InputTag::KeyType::kG },
+            { "H", InputTag::KeyType::kH },
+            { "J", InputTag::KeyType::kJ },
+            { "K", InputTag::KeyType::kK },
+            { "L", InputTag::KeyType::kL },
+            { "Z", InputTag::KeyType::kZ },
+            { "X", InputTag::KeyType::kX },
+            { "C", InputTag::KeyType::kC },
+            { "V", InputTag::KeyType::kV },
+            { "B", InputTag::KeyType::kB },
+            { "N", InputTag::KeyType::kN },
+            { "M", InputTag::KeyType::kM },
+            { "UP", InputTag::KeyType::kUP },
+            { "DOWN", InputTag::KeyType::kDOWN },
+            { "LEFT", InputTag::KeyType::kLEFT },
+            { "RIGHT", InputTag::KeyType::kRIGHT },
+            { "SPACE", InputTag::KeyType::kSPACE },
+            { "SHIFT", InputTag::KeyType::kSHIFT },
+            { "Ctrl", InputTag::KeyType::kCTRL },
+            { "None", InputTag::KeyType::kNone }
+        };
+        auto it = table.find(name_);
+        ErrorMessageOutput::Assert::DetectError
+        (
+            it != table.end(),
+            name_ + "は対応してない",
+            "KeyType.h"
+        );
+        return it->second;
     }
     inline std::string const& KeyNameTable(KeyType type_)
     {
@@ -15849,6 +16171,7 @@ namespace InputTag
             {KeyType::kRIGHT, "RIGHT"},
             {KeyType::kSPACE, "SPACE"},
             {KeyType::kSHIFT, "SHIFT"},
+            { KeyType::kCTRL, "Ctrl" },
             {KeyType::kNone, "None"}
         };
         return table[type_];
@@ -15890,6 +16213,7 @@ namespace InputTag
             KeyNameTable(KeyType::kRIGHT),
             KeyNameTable(KeyType::kSPACE),
             KeyNameTable(KeyType::kSHIFT),
+            KeyNameTable(KeyType::kCTRL),
             KeyNameTable(KeyType::kNone)
         };
         return allNames;
@@ -26880,7 +27204,7 @@ void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 		//audio.PlayBGM("440_BPM180");
 		audio.PlaySE("yoroshiku");
 	}
-	if (input.HasActionActivated("test"))
+	if (input.HasActionActivated("Attack"))
 	{
 		Logger::ConsoleLog < Logger::kError > ("uoooo");
 	}
@@ -32194,7 +32518,7 @@ void SceneContext::FrontlineSystems::ChangeScene(std::string const& sceneName_)
 {
 	sceneController.InputNextSceneName(sceneName_);
 }
-std::string SceneContext::FrontlineSystems::GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)
+std::string SceneContext::FrontlineSystems::GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const
 {
 	return sceneDataIOHelper.GetJsonFileName(subFolders_, fileName_);
 }
@@ -32231,9 +32555,9 @@ public:
 	);
 	void ChangeScene(std::string const& sceneName_);
 	//SceneDataIOHelperからのシーン用インターフェース群
-	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_);
-	ReadNode OpenReadNode(std::string const& jsonName_, std::vector<std::string> const& nest_ = {})const;
-	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_ = {})const;
+	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+	ReadNode OpenReadNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const;
+	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const;
 	void Save(std::string const& jsonName_)const;
 	void SaveButton(std::string const& jsonName_)const;
 private:
@@ -32281,6 +32605,7 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 	if (sceneName_ == ProjectConfig::Window::FirstSceneDebug())
 	{
 		sceneController->InputNextSceneName(sceneName_);
+		sceneDataIOHelper->ChangeSceneName(sceneName_);
 	}
 #else
 	if (sceneName_ == ProjectConfig::Window::FirstSceneRelease())
@@ -32289,9 +32614,9 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 	}
 #endif // DEBUG
 }
-void SceneContext::ScenePipeline::InputSceneName(std::string const& sceneName_)
+void SceneContext::ScenePipeline::RegisterSceneName(std::string const& sceneName_)
 {
-	sceneDataIOHelper->InputSceneName(sceneName_);
+	sceneDataIOHelper->RegisterSceneName(sceneName_);
 }
 void SceneContext::ScenePipeline::Update
 (
@@ -32386,6 +32711,8 @@ public:
 	)
 	{
 		SceneCreator sceneCreator;
+		//SceneDataIOHelperがシーン名を記録する
+		RegisterSceneName(sceneName_);
 		//シーンの作成から、そのシーンの初期化までこの中で行っている
 		std::unique_ptr<SceneType> scene = sceneCreator.Create<SceneType>
 		(
@@ -32400,14 +32727,13 @@ public:
 			audioContextDiplomat_
 		);
 		ImportScene(std::move(scene), sceneName_);
-		InputSceneName(sceneName_);
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
 	}
 	//全てのシーンを作成した後に呼ぶ、シーンパイプラインの初期化
 	void Init(NexusFieldProof proof_, AgentKey key_);
 private:
 	void ImportScene(std::unique_ptr<SceneBehavior>&& scene_, std::string const& sceneName_);
-	void InputSceneName(std::string const& sceneName_);
+	void RegisterSceneName(std::string const& sceneName_);
 	std::unique_ptr<SceneLibrary> sceneLibrary;
 	std::unique_ptr<SceneController> sceneController;
 	std::unique_ptr<FrontlineSystems> frontlineSystems;
@@ -32447,7 +32773,7 @@ void SceneContext::ScenePipeline::SceneController::Update
 	//シーンの切り替え(中に名前が入っていれば)
 	ChangeScene(sceneDataIOHelper_);
 	//シーンのデバッグ
-	sceneDebugger->Update(*this, sceneLib, curScene, debugContextDiplomat_);
+	sceneDebugger->Update(*this, sceneLib, curScene, sceneDataIOHelper_,debugContextDiplomat_);
 	//シーンの更新処理を呼ぶ
 	RunScene(debugContextDiplomat_);
 }
@@ -32533,12 +32859,13 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
 	[[maybe_unused]] SceneController& sceneController_,
 	[[maybe_unused]] SceneLibrary& sceneLib_,
 	[[maybe_unused]] SceneBehavior* curScene_,
+	[[maybe_unused]] SceneDataIOHelper& sceneDataIOHelper_,
 	[[maybe_unused]] DebugContextDiplomat& debugContextDiplomat_
 )
 {
 #ifndef NDEBUG
 	//ワークスペースウィンドウにツールを展開
-	workspaceWindow.ExpandDebugToolsInWindow(sceneController_, sceneLib_, curScene_);
+	workspaceWindow.ExpandDebugToolsInWindow(sceneController_, sceneLib_, curScene_, sceneDataIOHelper_);
 	//ミニウィンドウでの操作を反映(リセット)
 	miniWindow.ResetCurScene(sceneController_, sceneLib_, curScene_, debugContextDiplomat_);
 #endif // !NDEBUG
@@ -32551,6 +32878,9 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
 #include "../SceneController.h"
 class SceneContext::ScenePipeline::SceneController::SceneDebugger
 {
+	//class FileSavingManager
+	//{
+	//};
 	class WorkspaceWindow
 	{
 	public:
@@ -32559,7 +32889,8 @@ class SceneContext::ScenePipeline::SceneController::SceneDebugger
 		(
 			SceneController& sceneController_,
 			SceneLibrary& sceneLib_,
-			SceneBehavior* curScene_
+			SceneBehavior* curScene_,
+			SceneDataIOHelper& sceneDataIOHelper_
 		);
 	private:
 		//シーン切り替えツール
@@ -32569,6 +32900,13 @@ class SceneContext::ScenePipeline::SceneController::SceneDebugger
 			SceneLibrary& sceneLib_,
 			SceneBehavior* curScene_
 		);
+		//シーンのファイル保存ツール
+		void SaveSceneFiles
+		(
+			SceneController& sceneController_,
+			SceneDataIOHelper& sceneDataIOHelper_
+		);
+		std::vector<std::string> dirtyList;
 	};
 	class MiniWindow
 	{
@@ -32589,6 +32927,7 @@ public:
 		SceneController& sceneController_,
 		SceneLibrary& sceneLib_,
 		SceneBehavior* curScene_,
+		SceneDataIOHelper& sceneDataIOHelper_,
 		DebugContextDiplomat& debugContextDiplomat_
 	);
 private:
@@ -32634,13 +32973,15 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::MiniWindow::Re
 ========================================
 #include "SceneDebugger.h"
 #include "../../SceneLibrary/SceneLibrary.h"
+#include "../../SceneDataIOHelper/SceneDataIOHelper.h"
 //外部
 #include "../../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
 void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindow::ExpandDebugToolsInWindow
 (
 	SceneController& sceneController_,
 	SceneLibrary& sceneLib_,
-	SceneBehavior* curScene_
+	SceneBehavior* curScene_,
+    SceneDataIOHelper& sceneDataIOHelper_
 )
 {
 	//ワークスペースウィンドウに書き込んでいく
@@ -32658,12 +32999,13 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
                 if (ImGuiInterface::BeginTabItemBool("AllScene"))
                 {
                     //シーン切り替え
-                    ToolChangeScene
-                    (
-                        sceneController_,
-                        sceneLib_,
-                        curScene_
-                    );
+                    ToolChangeScene(sceneController_, sceneLib_, curScene_);
+                    ImGuiInterface::EndTabItem();
+                }
+                if (ImGuiInterface::BeginTabItemBool("JsonFiles"))
+                {
+                    //シーン保存
+                    SaveSceneFiles(sceneController_, sceneDataIOHelper_);
                     ImGuiInterface::EndTabItem();
                 }
                 ImGuiInterface::EndTabBar();
@@ -32694,12 +33036,58 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
             )
         )
         {
-            if (!isCurrent)
-            {
-                sceneController_.InputNextSceneName(sceneName);
-                break;
-            }
+            if (isCurrent) continue;
+            sceneController_.InputNextSceneName(sceneName);
+            break;
         }
+    }
+}
+void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindow::SaveSceneFiles
+(
+    SceneController& sceneController_,
+    SceneDataIOHelper& sceneDataIOHelper_
+) 
+{
+    auto const& allSceneJsonNames = sceneDataIOHelper_.WatchAllSceneJsonNames();
+    for (auto const& [sceneName, jsonFileNames] : allSceneJsonNames)
+    {
+        ImGuiInterface::TextColored
+        (
+            ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+            ("\""  + sceneName + "\"").c_str()
+        );
+        for (auto const& jsonFileName : jsonFileNames)
+        {
+            if (!Miyajison::Get()->IsDirty(jsonFileName))
+            {
+                continue;
+            }
+            dirtyList.emplace_back(jsonFileName);
+        }
+        if (!dirtyList.empty())
+        {
+            if (ImGuiInterface::Button(("SaveScene##" + sceneName).c_str()))
+            {
+                sceneDataIOHelper_.SaveAll(sceneName);
+            }
+            ImGuiInterface::BeginChild(("##" + sceneName).c_str());
+            for (auto const& dirtyFile : dirtyList)
+            {
+                ImGuiInterface::Text(dirtyFile.c_str());
+                ImGuiInterface::SameLine();
+                if (ImGuiInterface::Button(("Save##" + dirtyFile).c_str()))
+                {
+                    sceneDataIOHelper_.Save(dirtyFile);
+                }
+            }
+            ImGuiInterface::EndChild();
+        }
+        else
+        {
+            ImGuiInterface::TextDisabled("No Dirty Files");
+        }
+        ImGuiInterface::Separator();
+        dirtyList.clear();
     }
 }
 
@@ -32847,7 +33235,7 @@ std::string SceneContext::ScenePipeline::SceneDataIOHelper::GetJsonFileName
 (
 	std::vector<std::string> const& subFolders_,
 	std::string const& fileName_
-)
+)const
 {
 	std::string jsonFileName = curSceneName;
 	for (auto const& subFolder : subFolders_)
@@ -32857,7 +33245,7 @@ std::string SceneContext::ScenePipeline::SceneDataIOHelper::GetJsonFileName
 	jsonFileName += "/" + fileName_;
 	return jsonFileName;
 }
-void SceneContext::ScenePipeline::SceneDataIOHelper::InputSceneName(std::string const& sceneName_)
+void SceneContext::ScenePipeline::SceneDataIOHelper::RegisterSceneName(std::string const& sceneName_)
 {
 	allSceneJsonNames[sceneName_];
 }
@@ -32908,17 +33296,17 @@ public:
 	SceneDataIOHelper(NexusFieldProof proof_);
 	//シーンのインターフェスに組み込むメソッド群
 	//シーン名とサブフォルダとファイル名をくっつけてキーにし、返す
-	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_);
-	ReadNode OpenReadNode(std::string const& jsonName_,std::vector<std::string> const& nest_ = {})const;
-	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_ = {})const;
+	std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+	ReadNode OpenReadNode(std::string const& jsonName_,std::vector<std::string> const& nest_)const;
+	WriteNode OpenWriteNode(std::string const& jsonName_, std::vector<std::string> const& nest_)const;
 	void Save(std::string const& jsonName_)const;
 	void SaveButton(std::string const& jsonName_)const;
-	//対象シーンの全てのジェーソンファイルを問答無用で保存する
+	//対象シーンの全てのダーティーなジェーソンファイルを問答無用で保存する
 	void SaveAll(std::string const& sceneName_)const;
 	//稼働中のシーン名に合わせる
 	void ChangeSceneName(std::string const& curSceneName_);
 	//シーン名を記録する
-	void InputSceneName(std::string const& sceneName_);
+	void RegisterSceneName(std::string const& sceneName_);
 	//ジェーソンファイルのレジストリーから、全てのシーンのジェーソンファイル名を取得する
 	void InputAllSceneJsonFileNames();
 	std::map<std::string, std::vector<std::string>> const& WatchAllSceneJsonNames() const;
@@ -33104,6 +33492,7 @@ public:
 		//他コンテキストのシステムをセット
 		sceneUnique->SetSystems
 		(
+			sceneName_,
 			std::make_tuple
 			(
 				ReceiveSystems<CameraContext::FrontlineSystems>(cameraContextDiplomat_),
@@ -33355,7 +33744,7 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 	//初期化用インターフェースは不要になるので削除
 	DeleteInitInterface();
 }
-void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
+void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems sceneSystems_)
 {
 	sceneSystems = sceneSystems_; 
 	auto* cameraSystems		= GetSystem<CameraContext::FrontlineSystems>();
@@ -33425,7 +33814,8 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 		*cameraSystems,
 		*modelSystems,
 		*objSystems,
-		*materialSystems
+		*materialSystems,
+		*sceneSystems
 	);
 	Logger::Log("Instantiate: SceneInitInterface", fileName);
 	std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
@@ -33440,10 +33830,12 @@ void SceneBehavior::SetSystems(SceneSystems sceneSystems_)
 	);
 	Logger::Log("Instantiate: SceneRuntimeInterface", fileName);
 	std::get<std::unique_ptr<SceneDebugInterface>>(interfaces) =
-		std::make_unique<SceneDebugInterface>();
+	std::make_unique<SceneDebugInterface>(*sceneSystems);
 	Logger::Log("Instantiate: SceneDebugInterface", fileName);
 	//全描画対象のマテリアルバッチング用データのアドレスを渡す
 	output->materialBatchFormatsPtr = &materialSystems->RefMaterialBatchFormatsArr();
+	//InputMappingManagerの初期化。主に、入力マッピングの設定をジェーソンファイルから読み込む
+	inputSystems->InitInputMappingManager(sceneName_);
 #ifndef NDEBUG
 	frameSystems->ToggleStatus<FrameContext::FrontlineSystems::Status::kPause>();
 #endif // !NDEBUG
@@ -33572,7 +33964,7 @@ private:
 	//シーンのInit()の後に一括で一度だけ呼ばれる
 	void SeparateModels();
 	//シーンクリエイターがインスタンス化後に呼び出す
-	void SetSystems(SceneSystems sceneSystems_);
+	void SetSystems(std::string const& sceneName_, SceneSystems sceneSystems_);
 	//ゲームオブジェクトの初期化。その後、ゲームオブジェクトのInitInterfaceを削除する
 	void InitAllGameObj(std::string const& sceneName_);
 	//シーンクリエイターがプリセットカメラを備え付ける
@@ -33654,11 +34046,47 @@ struct SceneBehavior::SceneConfig
 ========================================
 #include "SceneDebugInterface.h"
 #include "ImGuiInterface.h"
-SceneDebugInterface::SceneDebugInterface()
+#include "../../../Runtime/FrontlineSystems/SceneFrontlineSystems.h"
+SceneDebugInterface::SceneDebugInterface(SceneContext::FrontlineSystems& sceneSystems_)
 {
 	std::get<std::unique_ptr<SceneDebugInterface::ImGuiWrapper>>(systems) =
 		std::make_unique<SceneDebugInterface::ImGuiWrapper>();
 	Logger::Log("Instantiate: DebugInterface::ImGuiWrapper", "SceneDebugInterface.cpp");
+	std::get<std::unique_ptr<SceneDebugInterface::FileIO>>(systems) =
+		std::make_unique<SceneDebugInterface::FileIO>(sceneSystems_);
+	Logger::Log("Instantiate: FileIORuntimeInterface", "SceneDebugInterface.cpp");
+}
+SceneDebugInterface::FileIO::FileIO(SceneContext::FrontlineSystems& sceneSystems_)
+	:sceneSystems(sceneSystems_)
+{
+}
+[[nodiscard]] std::string SceneDebugInterface::FileIO::GetJsonFileName
+(
+	std::vector<std::string> const& subFolders_,
+	std::string const& fileName_
+)const
+{
+	return sceneSystems.GetJsonFileName(subFolders_, fileName_);
+}
+[[nodiscard]] ReadNode SceneDebugInterface::FileIO::OpenReadNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenReadNode(jsonFileName_, nest_);
+}
+[[nodiscard]] WriteNode SceneDebugInterface::FileIO::OpenWriteNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenWriteNode(jsonFileName_, nest_);
+}
+void SceneDebugInterface::FileIO::SaveButton(std::string const& jsonFileName_)const
+{
+	sceneSystems.SaveButton(jsonFileName_);
 }
 void SceneDebugInterface::ImGuiWrapper::Text(const char* text_)
 {
@@ -33709,6 +34137,7 @@ void SceneDebugInterface::ImGuiWrapper::ColorEdit4
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneDebugInterface\SceneDebugInterface.h ===
 ========================================
 #pragma once
+#include "../../../SceneContext.h"
 struct Vector3;
 template<typename T>
 struct Vector4;
@@ -33718,15 +34147,30 @@ public:
 	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
-		kImgui
+		kImgui,
+		kFileIO
 	};
-	SceneDebugInterface();
+	SceneDebugInterface(SceneContext::FrontlineSystems& sceneSystems_);
 	template<SystemTag tag>
 	auto& RefSystem()
 	{
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
+	class FileIO
+	{
+	public:
+		FileIO(SceneContext::FrontlineSystems& sceneSystems_);
+		//読み込む対象のジェーソンファイルのサブフォルダとファイル名を引数へ
+		//戻り値をOpenReadNode()とかに入れてください
+		std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+		//対象のジェーソンファイルからnest_分掘ったノードを返します。
+		ReadNode OpenReadNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		WriteNode OpenWriteNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		void SaveButton(std::string const& jsonFileName_)const;
+	private:
+		SceneContext::FrontlineSystems& sceneSystems;
+	};
 	class ImGuiWrapper
 	{
 	public:
@@ -33742,7 +34186,8 @@ private:
 	};
 	std::tuple
 	<
-		std::unique_ptr<ImGuiWrapper>
+		std::unique_ptr<ImGuiWrapper>,
+		std::unique_ptr<FileIO>
 	> systems;
 	template<SystemTag tag>
 	struct TagTraits;
@@ -33753,6 +34198,11 @@ struct SceneDebugInterface::TagTraits<SceneDebugInterface::SystemTag::kImgui>
 	using ClassType = ImGuiWrapper;
 };
 template<>
+struct SceneDebugInterface::TagTraits<SceneDebugInterface::SystemTag::kFileIO>
+{
+	using ClassType = FileIO;
+};
+template<>
 void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, int& value_, int min_, int max_);
 template<>
 void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, float& value_, float min_, float max_);
@@ -33761,6 +34211,7 @@ void SceneDebugInterface::ImGuiWrapper::Slider(const char* label_, float& value_
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.cpp ===
 ========================================
 #include "SceneInitInterface.h"
+#include "../../../Runtime/FrontlineSystems/SceneFrontlineSystems.h"
 //外部
 #include "../../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 #include "../../../../../LowerLayer/Resource/Material/Runtime/FrontSystems/MaterialFrontlineSystems.h"
@@ -33770,7 +34221,8 @@ SceneInitInterface::SceneInitInterface
 	CameraContext::FrontlineSystems& cameraSystems_,
 	ModelContext::FrontlineSystems& modelSystems_,
 	GameObjectContext::FrontlineSystems& objSystems_,
-	MaterialContext::FrontlineSystems& materialSystems_
+	MaterialContext::FrontlineSystems& materialSystems_,
+	SceneContext::FrontlineSystems& sceneSystems_
 ) 
 {
 	std::get<std::unique_ptr<SceneInitInterface::GameObject>>(systems) =
@@ -33782,6 +34234,13 @@ SceneInitInterface::SceneInitInterface
 		materialSystems_
 	);
 	Logger::Log("Instantiate: SceneInitInterface::GameObject", "SceneInitInterface.cpp");
+	std::get<std::unique_ptr<SceneInitInterface::FileLoad>>(systems) =
+		std::make_unique<SceneInitInterface::FileLoad>(sceneSystems_);
+	Logger::Log("Instantiate: SceneInitInterface::FileLoad", "SceneInitInterface.cpp");
+}
+SceneInitInterface::FileLoad::FileLoad(SceneContext::FrontlineSystems& sceneSystems_)
+	:sceneSystems(sceneSystems_)
+{
 }
 SceneInitInterface::GameObject::GameObject
 (
@@ -33792,6 +34251,22 @@ SceneInitInterface::GameObject::GameObject
 ) :cameraSystems(cameraSystems_), modelSystems(modelSystems_),
 objSystems(objSystems_), materialSystems(materialSystems_)
 {
+}
+[[nodiscard]] std::string SceneInitInterface::FileLoad::GetJsonFileName
+(
+	std::vector<std::string> const& subFolders_, 
+	std::string const& fileName_
+)const
+{
+	return sceneSystems.GetJsonFileName(subFolders_, fileName_);
+}
+[[nodiscard]] ReadNode SceneInitInterface::FileLoad::OpenReadNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenReadNode(jsonFileName_, nest_);
 }
 template<Model::MeshUpdateType meshUpdateType, Materials::UpdateType materialUpdateType>
 std::vector<Model*> SceneInitInterface::GameObject::CreateModel
@@ -33857,6 +34332,7 @@ std::vector<Model*> SceneInitInterface::GameObject::CreateModel<Model::MeshUpdat
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneStructure\SceneInterface\SceneInitInterface\SceneInitInterface.h ===
 ========================================
 #pragma once
+#include "../../../SceneContext.h"
 //外部
 #include "../../../../../LowerLayer/Resource/Model/ModelContext.h"
 #include "../../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
@@ -33872,12 +34348,14 @@ public:
 		CameraContext::FrontlineSystems& cameraSystems_,
 		ModelContext::FrontlineSystems& modelSystems_,
 		GameObjectContext::FrontlineSystems& objSystems_,
-		MaterialContext::FrontlineSystems& materialSystems_
+		MaterialContext::FrontlineSystems& materialSystems_,
+		SceneContext::FrontlineSystems& sceneSystems_
 	);
 	//触りやすいようにタグを定義
 	enum class SystemTag
 	{
-		kGameObject
+		kGameObject,
+		kFileLoad
 	};
 	template<SystemTag tag>
 	auto& RefSystem()
@@ -33885,6 +34363,18 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
+	class FileLoad
+	{
+	public:
+		FileLoad(SceneContext::FrontlineSystems& sceneSystems_);
+		//読み込む対象のジェーソンファイルのサブフォルダとファイル名を引数へ
+		//戻り値をOpenReadNode()にいれてください
+		std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+		//対象のジェーソンファイルからnest_分掘ったノードを返します。
+		ReadNode OpenReadNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+	private:
+		SceneContext::FrontlineSystems& sceneSystems;
+	};
 	class GameObject
 	{
 	public:
@@ -33920,13 +34410,19 @@ private:
 	struct TagTraits;
 	std::tuple
 	<
-		std::unique_ptr<GameObject>
+		std::unique_ptr<GameObject>,
+		std::unique_ptr<FileLoad>
 	> systems;
 };
 template<>
 struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kGameObject>
 {
 	using ClassType = GameObject;
+};
+template<>
+struct SceneInitInterface::TagTraits<SceneInitInterface::SystemTag::kFileLoad>
+{
+	using ClassType = FileLoad;
 };
 
 ========================================
@@ -33971,9 +34467,16 @@ SceneRuntimeInterface::SceneRuntimeInterface
 	std::get<std::unique_ptr<SceneRuntimeInterface::Audio>>(systems) =
 		std::make_unique<SceneRuntimeInterface::Audio>(audioSystems_);
 	Logger::Log("Instantiate: AudioRuntimeInterface", fileName);
+	std::get<std::unique_ptr<SceneRuntimeInterface::FileIO>>(systems) =
+		std::make_unique<SceneRuntimeInterface::FileIO>(sceneSystems_);
+	Logger::Log("Instantiate: FileIORuntimeInterface", fileName);
 }
 SceneRuntimeInterface::Audio::Audio(AudioContext::FrontlineSystems& audioSystems_)
 	:audioSystems(audioSystems_)
+{
+}
+SceneRuntimeInterface::FileIO::FileIO(SceneContext::FrontlineSystems& sceneSystems_)
+	:sceneSystems(sceneSystems_)
 {
 }
 SceneRuntimeInterface::Frame::Frame(FrameContext::FrontlineSystems& frameSystems_)
@@ -33995,6 +34498,34 @@ SceneRuntimeInterface::GameObject::GameObject(GameObjectContext::FrontlineSystem
 SceneRuntimeInterface::Camera::Camera(CameraContext::FrontlineSystems& cameraSystems_)
 	:cameraSystems(cameraSystems_)
 {
+}
+[[nodiscard]] std::string SceneRuntimeInterface::FileIO::GetJsonFileName
+(
+	std::vector<std::string> const& subFolders_, 
+	std::string const& fileName_
+)const
+{
+	return sceneSystems.GetJsonFileName(subFolders_, fileName_);
+}
+[[nodiscard]] ReadNode SceneRuntimeInterface::FileIO::OpenReadNode
+(
+	std::string const& jsonFileName_,
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenReadNode(jsonFileName_, nest_);
+}
+[[nodiscard]] WriteNode SceneRuntimeInterface::FileIO::OpenWriteNode
+(
+	std::string const& jsonFileName_, 
+	std::vector<std::string> const& nest_
+)const
+{
+	return sceneSystems.OpenWriteNode(jsonFileName_, nest_);
+}
+void SceneRuntimeInterface::FileIO::Save(std::string const& jsonFileName_)const
+{
+	sceneSystems.Save(jsonFileName_);
 }
 PlaybackId SceneRuntimeInterface::Audio::PlaySE(std::string const& soundName_, float volume_)
 {
@@ -34108,7 +34639,8 @@ public:
 		kScene,
 		kInput,
 		kFrame,
-		kAudio
+		kAudio,
+		kFileIO
 	};
 	SceneRuntimeInterface
 	(
@@ -34125,6 +34657,20 @@ public:
 		return *std::get<std::unique_ptr<typename TagTraits<tag>::ClassType>>(systems);
 	}
 private:
+	class FileIO
+	{
+	public:
+		FileIO(SceneContext::FrontlineSystems& sceneSystems_);
+		//読み込む対象のジェーソンファイルのサブフォルダとファイル名を引数へ
+		//戻り値をOpenReadNode()とかに入れてください
+		std::string GetJsonFileName(std::vector<std::string> const& subFolders_, std::string const& fileName_)const;
+		//対象のジェーソンファイルからnest_分掘ったノードを返します。
+		ReadNode OpenReadNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		WriteNode OpenWriteNode(std::string const& jsonFileName_, std::vector<std::string> const& nest_ = {})const;
+		void Save(std::string const& jsonFileName_)const;
+	private:
+		SceneContext::FrontlineSystems& sceneSystems;
+	};
 	class Audio
 	{
 	public:
@@ -34234,7 +34780,8 @@ private:
 		std::unique_ptr<Scene>,
 		std::unique_ptr<Input>,
 		std::unique_ptr<Frame>,
-		std::unique_ptr<Audio>
+		std::unique_ptr<Audio>,
+		std::unique_ptr<FileIO>
 	> systems;
 };
 template<>
@@ -34266,6 +34813,11 @@ template<>
 struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kAudio>
 {
 	using ClassType = Audio;
+};
+template<>
+struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kFileIO>
+{
+	using ClassType = FileIO;
 };
 
 ========================================
@@ -36070,7 +36622,8 @@ class JsonDataChecker
 			std::is_same_v<DataType, std::vector<bool>>			||
 			std::is_same_v<DataType, std::vector<double>>		||
 			std::is_same_v<DataType, std::vector<float>>		||
-			std::is_same_v<DataType, std::vector<std::vector<float>>>,
+			std::is_same_v<DataType, std::vector<std::vector<float>>> ||
+			std::is_same_v<DataType, std::vector<std::vector<std::string>>>,
 			"Invalid data type detected"
 		);
 	}
@@ -36967,5 +37520,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 725
-Effective Lines  : 27591
+Total Files      : 727
+Effective Lines  : 28090
