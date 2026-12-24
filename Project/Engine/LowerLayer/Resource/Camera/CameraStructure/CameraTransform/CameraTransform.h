@@ -62,6 +62,8 @@ public:
 	void RotationInterpolationCoe(float dst_);
 	void FovY(float dst_);
 
+	Vector3 const& WatchLookDir()const;
+
 private:
 
 	Base base;

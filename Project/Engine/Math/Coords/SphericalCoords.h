@@ -10,10 +10,11 @@ struct SphericalCoords
 	inline Vector3 ToCartesian()
 	{
 		//0とπにならんための微小値
-		static float kPolarAngleLimit = 1.0f * MathConstants::kInv_Radian;
+		constexpr float kPolarAngleLimit = 1.0f * MathConstants::kInv_Radian;
+		constexpr float kRadMin = 0.2f;
 
 		polarY = Comparison::Clamp(polarY, kPolarAngleLimit, MathConstants::kPi - kPolarAngleLimit);
-		radius = Comparison::Max(radius, 0.0f);
+		radius = Comparison::Max(radius, kRadMin);
 
 		//xz平面への投影距離
 		float horizontalRadius = sinf(polarY) * radius;

@@ -171,6 +171,7 @@ void CameraBehavior::CameraTransform::TranslatePosition(const Vector3& dstPos_)
 void CameraBehavior::CameraTransform::LookAt(const Vector3& dstDirection_)
 {
 	base.lookDir = dstDirection_;
+	base.lookDir = dstDirection_.GetNormalize();
 }
 
 void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
@@ -188,7 +189,10 @@ void CameraBehavior::CameraTransform::FovY(float dst_)
 	projection.fovY = dst_;
 }
 
-
+Vector3 const& CameraBehavior::CameraTransform::WatchLookDir()const
+{
+	return base.lookDir;
+}
 
 void CameraBehavior::CameraTransform::Debug()
 {

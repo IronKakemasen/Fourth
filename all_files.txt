@@ -17272,8 +17272,15 @@ void CameraBehavior::CameraTransform::SetDesc(std::optional<CameraDesc> const& d
 	if (desc_.has_value())
 	{
 		cameraDesc = std::make_unique<CameraDesc>(*desc_);
+		base.pos = cameraDesc->pos;
+		base.rotationZ = cameraDesc->rotationZ;
+		base.lookDir = cameraDesc->lookDir;
+		base.rotationInterpolationCoe = cameraDesc->rotationInterpolationCoe;
+		projection.farClip = cameraDesc->farClip;
+		projection.nearClip = cameraDesc->nearClip;
+		projection.fovY = cameraDesc->fovY;
+		projection.aspectRatio = cameraDesc->aspectRatio;
 	}
-	Clear();
 }
 void CameraBehavior::CameraTransform::Clear()
 {
@@ -17386,11 +17393,11 @@ void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
 {
 	base.rotationZ = dstRotation_;
 }
-void CameraBehavior::CameraTransform::ChangeRotationInterpolationCoe(float dst_)
+void CameraBehavior::CameraTransform::RotationInterpolationCoe(float dst_)
 {
 	base.rotationInterpolationCoe = dst_;
 }
-void CameraBehavior::CameraTransform::ChangeFovY(float dst_)
+void CameraBehavior::CameraTransform::FovY(float dst_)
 {
 	projection.fovY = dst_;
 }
@@ -17508,10 +17515,10 @@ private:
 	struct Base
 	{
 		Vector3 pos;
-		Vector3 lookDir{};
+		Vector3 lookDir;
 		float rotationZ{};
 		Quaternion quaternion;
-		float rotationInterpolationCoe{};
+		float rotationInterpolationCoe = 0.15f;
 		//ポジションのみを追跡したい場合
 		Transform const* followTarget = nullptr;
 		Transform* parent = nullptr;
@@ -17537,8 +17544,8 @@ public:
 	void TranslatePosition(const Vector3& dstPos_);
 	void LookAt(const Vector3& dstDirection_);
 	void RotateZ(float dstRotation_);
-	void ChangeRotationInterpolationCoe(float dst_);
-	void ChangeFovY(float dst_);
+	void RotationInterpolationCoe(float dst_);
+	void FovY(float dst_);
 private:
 	Base base;
 	Projection projection;
@@ -17747,15 +17754,58 @@ private:
 #include "PreCompileHeader.h"
 #include "DefaultDebugCamera.h"
 #include "CameraSpecification.h"
+DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_) 
+	:CameraBehavior(licence_)
+{
+	sphericalCoords.radius = kSphericalRad;
+	sphericalCoords.azimuthY = kAzimuthY;
+	sphericalCoords.polarY = kPolarY;
+	RefTransform().RotationInterpolationCoe(kRotateInterpolationCoe);
+}
 void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 {
+	Maniplate(runtimeInterface_);
 }
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
 	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
 }
-void DefaultDebugCamera::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
+void DefaultDebugCamera::Reset(SceneRuntimeInterface& runtimeInterface_)
 {
+}
+void DefaultDebugCamera::Maniplate(SceneRuntimeInterface& runtimeInterface_)
+{
+	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
+	auto& trans = RefTransform();
+	float deltaTime = frame.WatchDeltaTime();
+	float const rotateSpeed =  kRotateSpeed * deltaTime;
+	if (input.Action("DC_L"))
+	{
+		sphericalCoords.azimuthY += rotateSpeed;
+	}
+	if (input.Action("DC_R"))
+	{
+		sphericalCoords.azimuthY -= rotateSpeed;
+	}
+	if (input.Action("DC_D"))
+	{
+		sphericalCoords.polarY += rotateSpeed;
+	}
+	if (input.Action("DC_U"))
+	{
+		sphericalCoords.polarY -= rotateSpeed;
+	}
+	if (input.Action("DC_F"))
+	{
+	}
+	if (input.Action("DC_B"))
+	{
+	}
+	Vector3 cartesianCoord = sphericalCoords.ToCartesian();
+	trans.TranslatePosition(cartesianCoord);
+	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalize();
+	trans.LookAt(lookDir);
 }
 
 ========================================
@@ -17763,16 +17813,27 @@ void DefaultDebugCamera::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
 ========================================
 #pragma once
 #include "../../CameraStructure/CameraBehavior.h"
+#include "../../../../../Math/Coords/SphericalCoords.h"
 class DefaultDebugCamera :public CameraBehavior
 {
 public:
-	DefaultDebugCamera(InstantiateLicence licence_) :CameraBehavior(licence_) {}
+	DefaultDebugCamera(InstantiateLicence licence_);
 	//お好きなように更新処理をどうぞ
 	virtual void Update(SceneRuntimeInterface& runtimeInterface_)override;
 	//ここで書いたデバッグUIはインスペクターウィンドウで表示される
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
 	//カメラのリセット。シーン切り替えの時などに呼ばれます
-	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+	virtual void Reset(SceneRuntimeInterface& runtimeInterface_)override;
+private:
+	//移動、回転
+	void Maniplate(SceneRuntimeInterface& runtimeInterface_);
+	//球面座標系のパラメーター
+	SphericalCoords sphericalCoords;
+	static constexpr float kSphericalRad = 7.5f;
+	static constexpr float kAzimuthY = 0.0f;
+	static constexpr float kPolarY = 45.0f * MathConstants::kInv_Radian;
+	static constexpr float kRotateSpeed = 2.5f;
+	static constexpr float kRotateInterpolationCoe = 0.1f;
 };
 
 ========================================
@@ -26309,6 +26370,41 @@ namespace MathConstants
 }
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Coords\SphericalCoords.h ===
+========================================
+#pragma once
+#include "../Vector/Vector3.h"
+#include "../Vector/Vector2.h"
+struct SphericalCoords
+{
+	//デカルト座標系へ変換
+	//polarY_(0 ～ π) , radius_( >= 0)
+	inline Vector3 ToCartesian()
+	{
+		//0とπにならんための微小値
+		static float kPolarAngleLimit = 1.0f * MathConstants::kInv_Radian;
+		polarY = Comparison::Clamp(polarY, kPolarAngleLimit, MathConstants::kPi - kPolarAngleLimit);
+		radius = Comparison::Max(radius, 0.0f);
+		//xz平面への投影距離
+		float horizontalRadius = sinf(polarY) * radius;
+		return center + 
+		Vector3
+		{
+			sinf(azimuthY) * horizontalRadius,
+			cosf(polarY) * radius,
+			cosf(azimuthY) * horizontalRadius
+		};
+	}
+	//中心座標
+	Vector3 center{};
+	//Y軸を回転軸とした、XZ平面上の回転角（方位角）
+	float azimuthY{};
+	//+Z方向を0とし、+X方向に向かって正の角度が増加
+	float polarY{};
+	float radius{};
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Matrix\Matrix4x4.h ===
 ========================================
 #pragma once
@@ -26428,6 +26524,7 @@ struct Matrix4x4
 		}
 		inline static Quaternion CreateQuaternion(Vector3 const& lookDir_)
 		{
+			constexpr float kDotThreshold = 1.0f - 1.0e-4f;
 			DirectX::XMVECTOR xAxis;
 			DirectX::XMVECTOR yAxis;
 			DirectX::XMVECTOR zAxis;
@@ -26437,7 +26534,7 @@ struct Matrix4x4
 			DirectX::XMVECTOR up = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 			float dot = DirectX::XMVectorGetX(DirectX::XMVector3Dot(zAxis, up));
 			//真下か真上を向いている場合を回避
-			if (fabsf(dot) > 0.99f)
+			if (fabsf(dot) > kDotThreshold)
 			{
 				//代わりの上方向として前を垂直軸として作る
 				vertical = DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
@@ -27394,10 +27491,6 @@ void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 		//audio.PlayBGM("440_BPM180");
 		audio.PlaySE("yoroshiku");
 	}
-	if (input.HasActionActivated("Attack"))
-	{
-		Logger::ConsoleLog < Logger::kError > ("uoooo");
-	}
 }
 //ゲームオブジェクトのリセットに使用。シーンが切り替わった時に呼ばれる
 void GridFloor::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
@@ -27411,7 +27504,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	RenderState renderState;
 	renderState.blendModes.emplace_back(BlendMode::kOpaque);
 	renderState.pass = Pass::kSceneOpaque;	
-	renderState.cullMode = CullMode::kBack;
+	renderState.cullMode = CullMode::kNone;
 	renderState.meshType = MeshType::kStatic;
 	renderState.materialTypes.emplace_back(Material::Type::kGridLine);
 	renderState.materialTypes.emplace_back(Material::Type::kStandard);
@@ -33527,7 +33620,7 @@ void SceneContext::ScenePipeline::SceneDataIOHelper::SaveScene(std::string const
 	if (dirtyCnt > 0) 
 	{
 		Logger::ConsoleLog<Logger::kSystemLike>
-			("Saved: \"" + sceneName_ + "\" " + std::to_string(dirtyCnt) + "Items");
+			("Saved: \"" + sceneName_ + "\" " + std::to_string(dirtyCnt) + " Items");
 	}
 }
 
@@ -33856,9 +33949,7 @@ public:
 void TestScene::Init()
 {
 	CreateObj<GridFloor>("GridFloor");
-	CameraDesc desc;
-	desc.pos = { 0.0f,10.0f,-5.0f };
-	CreateCamera<SocketTag::kNone,DefaultDebugCamera>(desc,"TestCam");
+	CreateCamera<SocketTag::kNone,DefaultDebugCamera>("TestCam");
 }
 
 ========================================
@@ -34096,12 +34187,9 @@ void SceneBehavior::CreatePresetCamera()
 {
 //リリース以外はデバッグカメラを生成しておく
 #ifndef NDEBUG
-	CameraDesc desc;
-	desc.pos = { 0,5,-3 };
-	desc.lookDir = { 0.0f,-0.75f,1.0f };
 	//各シーンに1つは存在するデバッグカメラを作成
 	//Mainソケットに接続しておく
-	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>(desc, "DefaultDebug");
+	CreateCamera<StructuredBufferCameraData::SocketTag::kMain, DefaultDebugCamera>("DefaultDebug");
 #endif // !NDEBUG
 }
 void SceneBehavior::ResetAllTransformFrameFlags()
@@ -34198,8 +34286,8 @@ protected:
 	template<StructuredBufferCameraData::SocketTag dstSocket, typename CameraType>
 	CameraType* CreateCamera
 	(
-		std::optional<CameraDesc> const& cameraDesc_,
-		std::string const& name_
+		std::string const& name_,
+		std::optional<CameraDesc> const& cameraDesc_ = std::nullopt
 	)
 	{
 		return GetSystem<CameraContext::FrontlineSystems>()->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);
@@ -34845,7 +34933,7 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 {
 	return gameObjSystems.FindObjects(objName_);
 }
-bool SceneRuntimeInterface::Input::HasActionActivated(std::string const& action_, UINT padIndex_)const
+bool SceneRuntimeInterface::Input::Action(std::string const& action_, UINT padIndex_)const
 {
 	return inputSystems.Action(action_, padIndex_);
 }
@@ -34970,7 +35058,7 @@ private:
 	public:
 		Input(InputContext::FrontlineSystems& inputSystems_);
 		//アクションでマッピングされた入力の検知結果を返す
-		bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
+		bool Action(std::string const& action_, UINT padIndex_ = 0)const;
 		//パッドスティックの倒し込み具合を返す
 		template<InputTag::Dir dir>
 		Vector2 PadStick(UINT padIndex_ = 0)const;
@@ -36323,22 +36411,22 @@ private:
 namespace Comparison
 {
 	template<typename ValueType>
-	ValueType Max(ValueType const lVal_, ValueType const rVal_)
+	[[nodiscard]] ValueType Max(ValueType const lVal_, ValueType const rVal_)
 	{
 		return (lVal_ >= rVal_) ? lVal_ : rVal_;
 	}
 	template<typename ValueType>
-	ValueType Min(ValueType const lVal_, ValueType const rVal_)
+	[[nodiscard]] ValueType Min(ValueType const lVal_, ValueType const rVal_)
 	{
 		return (lVal_ <= rVal_) ? lVal_ : rVal_;
 	}
 	template<typename ValueType>
-	int Sign(ValueType const val_)
+	[[nodiscard]] int Sign(ValueType const val_)
 	{
 		return (val_ > 0) - (val_ < 0);
 	}
 	template<typename ValueType>
-	ValueType Clamp(ValueType const val_, ValueType const min_, ValueType const max_)
+	[[nodiscard]] ValueType Clamp(ValueType const val_, ValueType const min_, ValueType const max_)
 	{
 		if (val_ < min_) return min_;
 		if (val_ > max_) return max_;
@@ -37788,5 +37876,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 733
-Effective Lines  : 28294
+Total Files      : 734
+Effective Lines  : 28365
