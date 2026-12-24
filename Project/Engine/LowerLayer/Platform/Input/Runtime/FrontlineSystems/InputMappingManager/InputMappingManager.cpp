@@ -25,7 +25,6 @@ void InputContext::FrontlineSystems::InputMappingManager::Init
 
 	//ジェーソンファイルからマッピング設定を読み込む
 	FileHandler::Load(sceneName_, mappedInput_);
-
 }
 
 
@@ -101,9 +100,12 @@ void InputContext::FrontlineSystems::InputMappingManager::ValidateSelectedAction
 void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInput& mappedInput_)
 {
 	//これ見よがしにセーブボタンを露出
-	if (ImGuiInterface::Button("Save"))
+	if (FileHandler::IsDirty(sceneName))
 	{
-		FileHandler::Save(sceneName);
+		if (ImGuiInterface::Button("Save"))
+		{
+			FileHandler::Save(sceneName);
+		}
 	}
 
 	//アクションの追加
@@ -144,13 +146,15 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 			std::string const deleteName = action;
 			mappedInput_.DeleteAction(deleteName);
 			
+			//ジェーソンデータに書き込む。まだファイルに書き出していない
+			FileHandler::WriteIn(sceneName, mappedInput_);
+
 			if (selectedActionName == deleteName)
 			{
 				selectedActionName.clear();
 				ClearStagedInputs();
-				//ジェーソンデータに書き込む。まだファイルに書き出していない
-				FileHandler::WriteIn(sceneName, mappedInput_);
 			}
+
 			break;
 		}
 
@@ -176,9 +180,12 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput& mappedInput_)
 {
 	//これ見よがしにセーブボタンを露出
-	if (ImGuiInterface::Button("Save"))
+	if (FileHandler::IsDirty(sceneName))
 	{
-		FileHandler::Save(sceneName);
+		if (ImGuiInterface::Button("Save"))
+		{
+			FileHandler::Save(sceneName);
+		}
 	}
 
 	if (selectedActionName.empty())
@@ -202,17 +209,8 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 		{
 			selectedDevice = InputDeviceType(i);
 		}
-	}
+		if (i == 0) ImGuiInterface::SameLine();
 
-	//ボタンの検知方法
-	for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
-	{
-		if (i != 0) ImGuiInterface::SameLine();
-		
-		if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
-		{
-			selectedDetection = InputDetection(i);
-		}
 	}
 
 	ImGuiInterface::Separator();
@@ -222,9 +220,19 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 	{
 		//作成中の同時押しの表示と確定
 		ShowStagedInputs<KeyType>(mappedInput_, stagedKeyInputs, "Key");
-		
 		ImGuiInterface::Separator();
 		
+		//ボタンの検知方法
+		for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
+		{
+			if (i != 0) ImGuiInterface::SameLine();
+
+			if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
+			{
+				selectedDetection = InputDetection(i);
+			}
+		}
+
 		auto const& keyTypes = WatchAllKeyTypes();
 		for (UINT i{}; i < keyTypes.size(); ++i)
 		{
@@ -246,9 +254,19 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 		ImGuiInterface::Text("GamePad Buttons");
 		
 		ShowStagedInputs<PadButton>(mappedInput_, stagedPadInputs, "Pad");
-		
 		ImGuiInterface::Separator();
 		
+		//ボタンの検知方法
+		for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
+		{
+			if (i != 0) ImGuiInterface::SameLine();
+
+			if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
+			{
+				selectedDetection = InputDetection(i);
+			}
+		}
+
 		auto const& padButtons = WatchAllPadButtons();
 		for (UINT i{}; i < padButtons.size(); ++i)
 		{
@@ -277,9 +295,12 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 	}
 
 	//これ見よがしにセーブボタンを露出
-	if (ImGuiInterface::Button("Save"))
+	if (FileHandler::IsDirty(sceneName))
 	{
-		FileHandler::Save(sceneName);
+		if (ImGuiInterface::Button("Save"))
+		{
+			FileHandler::Save(sceneName);
+		}
 	}
 
 	//アクションに対してマップしたもの(キーボード)
@@ -387,8 +408,27 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
 	std::string const& idSuffix_
 )
 {
+
+	if (!staged_.empty())
+	{
+		if (ImGuiInterface::Button(("Confirm##" + idSuffix_).c_str()))
+		{
+			mappedInput_.MapInput<InputType>(staged_, selectedActionName);
+			staged_.clear();
+
+			//ジェーソンデータに書き込む。まだファイルに書き出していない
+			FileHandler::WriteIn(sceneName, mappedInput_);
+		}
+
+		ImGuiInterface::SameLine();
+		if (ImGuiInterface::Button(("Clear##" + idSuffix_).c_str()))
+		{
+			staged_.clear();
+		}
+	}
+
 	auto const label = CompositeLabel<InputType>(staged_);
-	
+
 	ImGuiInterface::TextColoredFormatable
 	(
 		ImGuiInterface::Color<ImGuiInterface::kYellow>(),
@@ -396,19 +436,6 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
 		label.c_str()
 	);
 
-	if (ImGuiInterface::Button(("Confirm##" + idSuffix_).c_str()))
-	{
-		mappedInput_.MapInput<InputType>(staged_, selectedActionName);
-		staged_.clear();
-
-		//ジェーソンデータに書き込む。まだファイルに書き出していない
-		FileHandler::WriteIn(sceneName, mappedInput_);
-	}
-	ImGuiInterface::SameLine();
-	if (ImGuiInterface::Button(("Clear##" + idSuffix_).c_str()))
-	{
-		staged_.clear();
-	}
 }
 
 template<typename InputType>

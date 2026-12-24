@@ -31,12 +31,11 @@ InputContext::FrontlineSystems::~FrontlineSystems()
 
 }
 
-bool InputContext::FrontlineSystems::HasActionActivated(std::string const& action_, UINT padIndex_)const
+bool InputContext::FrontlineSystems::Action(std::string const& action_, UINT padIndex_)const
 {
 	ActionDetector actionDetector;
 
 	return actionDetector.HasActionActivated(*mappedInput, inputInterface, action_, padIndex_);
-
 }
 
 

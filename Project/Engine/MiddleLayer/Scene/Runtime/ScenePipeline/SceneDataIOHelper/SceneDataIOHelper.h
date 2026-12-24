@@ -17,7 +17,7 @@ public:
 	void SaveButton(std::string const& jsonName_)const;
 
 	//対象シーンの全てのダーティーなジェーソンファイルを問答無用で保存する
-	void SaveAll(std::string const& sceneName_)const;
+	void SaveScene(std::string const& sceneName_)const;
 
 	//稼働中のシーン名に合わせる
 	void ChangeSceneName(std::string const& curSceneName_);

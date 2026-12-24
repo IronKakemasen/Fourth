@@ -109,6 +109,7 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 
 void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems sceneSystems_)
 {
+	name = sceneName_;
 	sceneSystems = sceneSystems_; 
 
 	auto* cameraSystems		= GetSystem<CameraContext::FrontlineSystems>();
@@ -294,6 +295,11 @@ void SceneBehavior::UpdateTransform()
 	{
 		modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
 	}
+}
+
+std::string const& SceneBehavior::WatchSceneName()const
+{
+	return name;
 }
 
 void SceneBehavior::Reset()

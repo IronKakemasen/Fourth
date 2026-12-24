@@ -33,7 +33,7 @@ public:
 	float PadTrigger(UINT padIndex_)const;
 
 	//アクション名でマッピングした入力の反応を返す
-	bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
+	bool Action(std::string const& action_, UINT padIndex_ = 0)const;
 
 	//InputMappingManagerの初期化
 	void InitInputMappingManager(std::string const& sceneName_);
