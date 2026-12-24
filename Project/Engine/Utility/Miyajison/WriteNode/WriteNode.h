@@ -43,6 +43,9 @@ public:
 	//この階層の直下のkey_を、新しいハンドルにして返す。存在しなければ空のオブジェクトを作る
 	WriteNode CreateChild(std::string const& key_);
 
+	//key_で指定された子ノードを空のオブジェクトに初期化して返す
+	WriteNode ClearObjectChild(std::string const& key_);
+
 private:
 
 	friend class Miyajison;

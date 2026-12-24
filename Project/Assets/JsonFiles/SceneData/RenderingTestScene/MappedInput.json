@@ -17,18 +17,6 @@
                     "S"
                 ]
             ]
-        },
-        "test": {
-            "Detections": [
-                [
-                    "Trigger"
-                ]
-            ],
-            "Inputs": [
-                [
-                    "W"
-                ]
-            ]
         }
     }
 }

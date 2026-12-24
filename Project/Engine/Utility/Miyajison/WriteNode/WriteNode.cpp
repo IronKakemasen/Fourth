@@ -45,3 +45,10 @@ WriteNode WriteNode::CreateChild(std::string const& key_)
 #endif
 
 }
+
+WriteNode WriteNode::ClearObjectChild(std::string const& key_)
+{
+    nlohmann::json* next = node ? JsonNodeManiplater::ClearObjectChild(*node, key_) : nullptr;
+
+    return WriteNode(next, dirtyFlag, path + "/" + key_);
+}

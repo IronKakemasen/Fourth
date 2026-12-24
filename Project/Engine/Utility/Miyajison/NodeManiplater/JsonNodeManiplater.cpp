@@ -16,6 +16,10 @@ nlohmann::json* JsonNodeManiplater::EnsureObjectChild(nlohmann::json& parent_, s
     return it->is_object() ? &(*it) : nullptr;
 }
 
+nlohmann::json* JsonNodeManiplater::ClearObjectChild(nlohmann::json& parent_, std::string const& key_)
+{
+    return &(parent_[key_] = nlohmann::json::object());
+}
 
 nlohmann::json const* JsonNodeManiplater::FindChild
 (
