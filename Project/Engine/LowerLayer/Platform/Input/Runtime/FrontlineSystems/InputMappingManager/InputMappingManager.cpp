@@ -100,6 +100,12 @@ void InputContext::FrontlineSystems::InputMappingManager::ValidateSelectedAction
 
 void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInput& mappedInput_)
 {
+	//これ見よがしにセーブボタンを露出
+	if (ImGuiInterface::Button("Save"))
+	{
+		FileHandler::Save(sceneName);
+	}
+
 	//アクションの追加
 	ImGuiInterface::TextDisabled("Action Name: ");
 	ImGuiInterface::SameLine();
@@ -166,6 +172,12 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 
 void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput& mappedInput_)
 {
+	//これ見よがしにセーブボタンを露出
+	if (ImGuiInterface::Button("Save"))
+	{
+		FileHandler::Save(sceneName);
+	}
+
 	if (selectedActionName.empty())
 	{
 		ImGuiInterface::TextDisabled("Select an action in CreateAction tab");
@@ -259,6 +271,12 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 	{
 		ImGuiInterface::TextDisabled("No Actions have been Created yet");
 		return;
+	}
+
+	//これ見よがしにセーブボタンを露出
+	if (ImGuiInterface::Button("Save"))
+	{
+		FileHandler::Save(sceneName);
 	}
 
 	//アクションに対してマップしたもの(キーボード)
@@ -379,6 +397,9 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
 	{
 		mappedInput_.MapInput<InputType>(staged_, selectedActionName);
 		staged_.clear();
+
+		//ジェーソンデータに書き込む。まだファイルに書き出していない
+		FileHandler::WriteIn(sceneName, mappedInput_);
 	}
 	ImGuiInterface::SameLine();
 	if (ImGuiInterface::Button(("Clear##" + idSuffix_).c_str()))

@@ -42,6 +42,7 @@ namespace InputTag
 
         kSPACE = 0x39,
         kSHIFT = 0x2A,
+        kCTRL = 0x1D,
 
         kNone = 0xffff
     };
@@ -69,7 +70,8 @@ namespace InputTag
             KeyType::kRIGHT,
 
             KeyType::kSPACE,
-            KeyType::kSHIFT
+            KeyType::kSHIFT,
+            KeyType::kCTRL
         };
 
         return allKeyTypes;
@@ -79,40 +81,41 @@ namespace InputTag
     {
         static const std::unordered_map<std::string, InputTag::KeyType> table =
         {
-            { "kESCAPE", InputTag::KeyType::kESCAPE },
-            { "kQ", InputTag::KeyType::kQ },
-            { "kW", InputTag::KeyType::kW },
-            { "kE", InputTag::KeyType::kE },
-            { "kR", InputTag::KeyType::kR },
-            { "kT", InputTag::KeyType::kT },
-            { "kY", InputTag::KeyType::kY },
-            { "kU", InputTag::KeyType::kU },
-            { "kI", InputTag::KeyType::kI },
-            { "kO", InputTag::KeyType::kO },
-            { "kP", InputTag::KeyType::kP },
-            { "kA", InputTag::KeyType::kA },
-            { "kS", InputTag::KeyType::kS },
-            { "kD", InputTag::KeyType::kD },
-            { "kF", InputTag::KeyType::kF },
-            { "kG", InputTag::KeyType::kG },
-            { "kH", InputTag::KeyType::kH },
-            { "kJ", InputTag::KeyType::kJ },
-            { "kK", InputTag::KeyType::kK },
-            { "kL", InputTag::KeyType::kL },
-            { "kZ", InputTag::KeyType::kZ },
-            { "kX", InputTag::KeyType::kX },
-            { "kC", InputTag::KeyType::kC },
-            { "kV", InputTag::KeyType::kV },
-            { "kB", InputTag::KeyType::kB },
-            { "kN", InputTag::KeyType::kN },
-            { "kM", InputTag::KeyType::kM },
-            { "kUP", InputTag::KeyType::kUP },
-            { "kDOWN", InputTag::KeyType::kDOWN },
-            { "kLEFT", InputTag::KeyType::kLEFT },
-            { "kRIGHT", InputTag::KeyType::kRIGHT },
-            { "kSPACE", InputTag::KeyType::kSPACE },
-            { "kSHIFT", InputTag::KeyType::kSHIFT },
-            { "kNone", InputTag::KeyType::kNone }
+            { "ESCAPE", InputTag::KeyType::kESCAPE },
+            { "Q", InputTag::KeyType::kQ },
+            { "W", InputTag::KeyType::kW },
+            { "E", InputTag::KeyType::kE },
+            { "R", InputTag::KeyType::kR },
+            { "T", InputTag::KeyType::kT },
+            { "Y", InputTag::KeyType::kY },
+            { "U", InputTag::KeyType::kU },
+            { "I", InputTag::KeyType::kI },
+            { "O", InputTag::KeyType::kO },
+            { "P", InputTag::KeyType::kP },
+            { "A", InputTag::KeyType::kA },
+            { "S", InputTag::KeyType::kS },
+            { "D", InputTag::KeyType::kD },
+            { "F", InputTag::KeyType::kF },
+            { "G", InputTag::KeyType::kG },
+            { "H", InputTag::KeyType::kH },
+            { "J", InputTag::KeyType::kJ },
+            { "K", InputTag::KeyType::kK },
+            { "L", InputTag::KeyType::kL },
+            { "Z", InputTag::KeyType::kZ },
+            { "X", InputTag::KeyType::kX },
+            { "C", InputTag::KeyType::kC },
+            { "V", InputTag::KeyType::kV },
+            { "B", InputTag::KeyType::kB },
+            { "N", InputTag::KeyType::kN },
+            { "M", InputTag::KeyType::kM },
+            { "UP", InputTag::KeyType::kUP },
+            { "DOWN", InputTag::KeyType::kDOWN },
+            { "LEFT", InputTag::KeyType::kLEFT },
+            { "RIGHT", InputTag::KeyType::kRIGHT },
+            { "SPACE", InputTag::KeyType::kSPACE },
+            { "SHIFT", InputTag::KeyType::kSHIFT },
+            { "Ctrl", InputTag::KeyType::kCTRL },
+            { "None", InputTag::KeyType::kNone }
         };
 
         auto it = table.find(name_);
@@ -168,7 +171,7 @@ namespace InputTag
 
             {KeyType::kSPACE, "SPACE"},
             {KeyType::kSHIFT, "SHIFT"},
-
+            { KeyType::kCTRL, "Ctrl" },
             {KeyType::kNone, "None"}
         };
 
@@ -217,6 +220,7 @@ namespace InputTag
 
             KeyNameTable(KeyType::kSPACE),
             KeyNameTable(KeyType::kSHIFT),
+            KeyNameTable(KeyType::kCTRL),
 
             KeyNameTable(KeyType::kNone)
         };

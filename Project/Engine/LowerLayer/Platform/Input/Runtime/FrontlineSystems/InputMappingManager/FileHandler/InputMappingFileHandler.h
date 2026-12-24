@@ -6,7 +6,8 @@ class InputContext::FrontlineSystems::InputMappingManager::FileHandler
 	friend class InputMappingManager;
 
 	static void Load(std::string const& sceneName_, MappedInput& mappedInput_);
-	static void Save(std::string const& sceneName_, MappedInput& mappedInput_);
+	static void WriteIn(std::string const& sceneName_, MappedInput& mappedInput_);
+	static void Save(std::string const& sceneName_);
 
 
 private:
