@@ -957,7 +957,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp">
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Platform\Input\FSDispatcher\InputFSDispatcher.cpp">
@@ -1066,6 +1066,15 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneFileSaver.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -2294,7 +2303,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\Input\FSDispatcher\InputFSDispatcher.h">
@@ -2303,7 +2312,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ExecutionAgent\InputAgentLicences.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\MappedAction\MappedAction.h">
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\ActionInput.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\Runtime\FrameController\FrameController.h">
@@ -2409,6 +2418,15 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputToolLenderLicences.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

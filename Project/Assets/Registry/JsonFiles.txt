@@ -4,5 +4,5 @@ key: "RenderGraphSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderG
 key: "RenderPassSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderPassSettings.json"
 key: "RenderPathSettings" , value: "Assets/JsonFiles/EngineCoreJsonFile/RenderPathSettings.json"
 key: "RenderingTestScene/GameObjectConfig" , value: "Assets/JsonFiles/SceneData/RenderingTestScene/GameObjectConfig.json"
-key: "RenderingTestScene/MappedAction" , value: "Assets/JsonFiles/SceneData/RenderingTestScene/MappedAction.json"
+key: "RenderingTestScene/MappedInput" , value: "Assets/JsonFiles/SceneData/RenderingTestScene/MappedInput.json"
 key: "RenderingTestScene/SceneConfig" , value: "Assets/JsonFiles/SceneData/RenderingTestScene/SceneConfig.json"

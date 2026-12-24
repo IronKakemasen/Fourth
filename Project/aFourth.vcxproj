@@ -104,6 +104,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\FSDispatcher\AudioFSDispatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\FrontlineSystems\AudioFrontlineSystems.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Diplomat\AudioContextDiplomat.cpp" />
@@ -115,6 +116,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneFileSaver.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
     <ClCompile Include="Engine\Utility\Counter\Counter.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\AudioContext.cpp" />
@@ -377,6 +379,7 @@
     <ClCompile Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -531,7 +534,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp" />
     <ClCompile Include="External\AI\Audio\SoundLoader.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\SoundLibrary\SoundLibrary.cpp" />
@@ -543,6 +546,7 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.h" />
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
     <ClInclude Include="Assets\BAKA\StructuredBuffer.h" />
     <ClInclude Include="Assets\Shared\ConstantBuffers.h" />
@@ -559,6 +563,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\Core\AudioCore.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\Audio.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\SoundType.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputToolLenderLicences.h" />
     <ClInclude Include="Engine\Utility\Counter\Counter.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\AudioContext.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\Diplomat\ExecutionAgent\FrameExecutionAgentLicences.h" />
@@ -964,9 +969,9 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ExecutionAgent\InputExecutionAgent.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputFrontlineSystems.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.h" />
-    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\FSDispatcher\InputFSDispatcher.h" />
-    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\MappedAction\MappedAction.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\ActionInput.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\Runtime\FrameController\FrameController.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\Diplomat\FrameContextDiplomat.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\Diplomat\ExecutionAgent\FrameExecutionAgent.h" />
@@ -990,6 +995,7 @@
     <ClInclude Include="Engine\Utility\Miyajison\DataSaver\JsonDataSaver.h" />
     <ClInclude Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.h" />
+    <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

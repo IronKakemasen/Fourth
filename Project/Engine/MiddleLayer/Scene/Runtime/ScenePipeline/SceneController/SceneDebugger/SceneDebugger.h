@@ -3,10 +3,26 @@
 
 class SceneContext::ScenePipeline::SceneController::SceneDebugger
 {
-	//class FileSavingManager
-	//{
+	class FileSaver
+	{
+	public:
 
-	//};
+		void Update
+		(
+			SceneDataIOHelper& sceneDataIOHelper_,
+			InputContextDiplomat& inputContextDiplomat_
+		);
+
+	private:
+
+		//シーンのファイルをセーブする
+		void SaveSceneFile
+		(
+			SceneDataIOHelper& sceneDataIOHelper_,
+			InputContextDiplomat& inputContextDiplomat_
+		);
+
+	};
 
 	class WorkspaceWindow
 	{

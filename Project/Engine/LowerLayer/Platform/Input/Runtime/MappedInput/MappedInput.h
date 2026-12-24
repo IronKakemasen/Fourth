@@ -1,8 +1,8 @@
 #pragma once
-#include "../InputFrontlineSystems.h"
+#include "ActionInput.h"
 
 
-class InputContext::FrontlineSystems::MappedInput
+class InputContext::MappedInput
 {
 	struct Actions
 	{
@@ -21,28 +21,28 @@ public:
 	
 	//アクション(文字列)と入力のまとまりを結び付ける
 	template<typename InputType>
-	void MapInput(typename MappedAction<InputType>::Inputs inputs_, std::string const& actionName_)
+	void MapInput(typename ActionInput<InputType>::Inputs inputs_, std::string const& actionName_)
 	{
 		//該当入力インターフェスのマッピング先を取得
-		auto& mappedAction = *std::get<std::unique_ptr<MappedAction<InputType>>>(mappedActions);
+		auto& actionInput = *std::get<std::unique_ptr<ActionInput<InputType>>>(mappedActions);
 		
 		//そもそも引数のアクションを事前に作成していなかったらリターン
 		if (!actions.IsActionExisting(actionName_)) return;
 		
-		mappedAction.MapInput(std::move(inputs_), actionName_);
+		actionInput.MapInput(std::move(inputs_), actionName_);
 	}
 
 	//その解除バージョン
 	template<typename InputType>
-	void UnMapInput(typename MappedAction<InputType>::Inputs inputs_, std::string const& actionName_)
+	void UnMapInput(typename ActionInput<InputType>::Inputs inputs_, std::string const& actionName_)
 	{
 		//該当入力インターフェスのマッピング先を取得
-		auto& mappedAction = *std::get<std::unique_ptr<MappedAction<InputType>>>(mappedActions);
+		auto& actionInput = *std::get<std::unique_ptr<ActionInput<InputType>>>(mappedActions);
 		
 		//そもそも引数のアクションを事前に作成していなかったらリターン
 		if (!actions.IsActionExisting(actionName_)) return;
 		
-		mappedAction.UnMapInput(std::move(inputs_), actionName_);
+		actionInput.UnMapInput(std::move(inputs_), actionName_);
 	}
 
 	//アクションを作成する
@@ -57,7 +57,7 @@ public:
 	template<typename InputType>
 	auto const& WatchActionToInputsMap()const
 	{
-		return std::get<std::unique_ptr<MappedAction<InputType>>>(mappedActions)->actionToInputsMap;
+		return std::get<std::unique_ptr<ActionInput<InputType>>>(mappedActions)->actionToInputsMap;
 	}
 
 private:
@@ -68,8 +68,8 @@ private:
 	//アクションのマッピング先。対応している入力インターフェース分用意してる
 	std::tuple
 	<
-		std::unique_ptr<MappedAction<InputTag::PadButton>>,
-		std::unique_ptr<MappedAction<InputTag::KeyType>>
+		std::unique_ptr<ActionInput<InputTag::PadButton>>,
+		std::unique_ptr<ActionInput<InputTag::KeyType>>
 	>mappedActions;
 };
 

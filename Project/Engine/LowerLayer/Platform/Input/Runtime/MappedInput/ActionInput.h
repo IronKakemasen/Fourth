@@ -6,7 +6,7 @@
 
 
 template<typename T>
-class InputContext::MappedAction
+class InputContext::ActionInput
 {
 public:
 
@@ -16,7 +16,7 @@ public:
 	using Inputs = std::vector<Input>;
 	using ActionToInputsMap = std::map<std::string, std::vector<Inputs>>;
 
-	MappedAction(NexusFieldProof proof_) {};
+	ActionInput(NexusFieldProof proof_) {};
 
 	//アクションに同時押しのまとまりを結びつける
 	void MapInput(Inputs inputs_, std::string const& actionName_)
