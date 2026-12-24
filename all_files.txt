@@ -14587,6 +14587,8 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 	{
 		mappedInput_.CreateAction(newActionName);
 		newActionName.clear();
+		//ジェーソンデータに書き込む。まだファイルに書き出していない
+		FileHandler::WriteIn(sceneName, mappedInput_);
 	}
 	ImGuiInterface::Separator();
 	//アクション一覧を表示し削除選択をボタンを表示
@@ -14609,6 +14611,8 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 			{
 				selectedActionName.clear();
 				ClearStagedInputs();
+				//ジェーソンデータに書き込む。まだファイルに書き出していない
+				FileHandler::WriteIn(sceneName, mappedInput_);
 			}
 			break;
 		}
@@ -15708,10 +15712,10 @@ namespace InputTag
 			{ "DPadDown", InputTag::PadButton::kDPadDown },
 			{ "DPadLeft", InputTag::PadButton::kDPadLeft },
 			{ "DPadRight", InputTag::PadButton::kDPadRight },
-			{ "Start", InputTag::PadButton::kStart },
-			{ "Back", InputTag::PadButton::kBack },
-			{ "LeftStick", InputTag::PadButton::kLeftStick },
-			{ "RightStick", InputTag::PadButton::kRightStick },
+			{ "START", InputTag::PadButton::kStart },
+			{ "BACK", InputTag::PadButton::kBack },
+			{ "L3", InputTag::PadButton::kLeftStick },
+			{ "R3", InputTag::PadButton::kRightStick },
 			{ "LB", InputTag::PadButton::kLB },
 			{ "RB", InputTag::PadButton::kRB },
 			{ "A", InputTag::PadButton::kA },
@@ -16089,7 +16093,7 @@ namespace InputTag
     {
         static const std::unordered_map<std::string, InputTag::KeyType> table =
         {
-            { "ESCAPE", InputTag::KeyType::kESCAPE },
+            { "ESC", InputTag::KeyType::kESCAPE },
             { "Q", InputTag::KeyType::kQ },
             { "W", InputTag::KeyType::kW },
             { "E", InputTag::KeyType::kE },
@@ -16122,7 +16126,7 @@ namespace InputTag
             { "RIGHT", InputTag::KeyType::kRIGHT },
             { "SPACE", InputTag::KeyType::kSPACE },
             { "SHIFT", InputTag::KeyType::kSHIFT },
-            { "Ctrl", InputTag::KeyType::kCTRL },
+            { "CTRL", InputTag::KeyType::kCTRL },
             { "None", InputTag::KeyType::kNone }
         };
         auto it = table.find(name_);
@@ -16171,7 +16175,7 @@ namespace InputTag
             {KeyType::kRIGHT, "RIGHT"},
             {KeyType::kSPACE, "SPACE"},
             {KeyType::kSHIFT, "SHIFT"},
-            { KeyType::kCTRL, "Ctrl" },
+            { KeyType::kCTRL, "CTRL" },
             {KeyType::kNone, "None"}
         };
         return table[type_];
@@ -37521,4 +37525,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 727
-Effective Lines  : 28090
+Effective Lines  : 28092

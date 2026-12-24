@@ -117,6 +117,8 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 	{
 		mappedInput_.CreateAction(newActionName);
 		newActionName.clear();
+		//ジェーソンデータに書き込む。まだファイルに書き出していない
+		FileHandler::WriteIn(sceneName, mappedInput_);
 	}
 	
 	ImGuiInterface::Separator();
@@ -146,7 +148,8 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 			{
 				selectedActionName.clear();
 				ClearStagedInputs();
-			
+				//ジェーソンデータに書き込む。まだファイルに書き出していない
+				FileHandler::WriteIn(sceneName, mappedInput_);
 			}
 			break;
 		}

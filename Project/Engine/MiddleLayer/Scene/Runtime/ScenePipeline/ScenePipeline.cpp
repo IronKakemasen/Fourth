@@ -42,13 +42,13 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 {
 	sceneLibrary->Import(std::move(scene_), sceneName_);
 
+
 	//スタートアップシーンを設定
 #ifdef _DEBUG
 
 	if (sceneName_ == ProjectConfig::Window::FirstSceneDebug())
 	{
 		sceneController->InputNextSceneName(sceneName_);
-		sceneDataIOHelper->ChangeSceneName(sceneName_);
 	}
 
 #else
@@ -64,6 +64,10 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 
 void SceneContext::ScenePipeline::RegisterSceneName(std::string const& sceneName_)
 {
+	//ゲームオブジェクトなどの初期化フェーズが終わるまで、作成中のシーン名をセットしておく
+	sceneDataIOHelper->ChangeSceneName(sceneName_);
+
+	//全シーン名を記録する必要があるため
 	sceneDataIOHelper->RegisterSceneName(sceneName_);
 }
 
