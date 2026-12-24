@@ -1,6 +1,7 @@
 #pragma once
 #include "../InputFrontlineSystems.h"
 #include "../../InputInterface/InputDetection.h"
+#include "../../MappedInput/ActionInput.h"
 
 
 class InputContext::FrontlineSystems::InputMappingManager
@@ -45,18 +46,18 @@ private:
 	
 	//入力のまとまりを文字列表記する
 	template<typename InputType>
-	std::string CompositeLabel(typename MappedAction<InputType>::Inputs const& inputs_)const;
+	std::string CompositeLabel(typename ActionInput<InputType>::Inputs const& inputs_)const;
 	
 	//作成中の入力のまとまりに入力を追加する。同じキーが既にあれば検知方法だけ差し替える
 	template<typename InputType>
-	void StageInput(typename MappedAction<InputType>::Inputs& staged_, InputType input_)const;
+	void StageInput(typename ActionInput<InputType>::Inputs& staged_, InputType input_)const;
 	
 	//作成中の入力のまとまりの表示と、確定・破棄ボタン
 	template<typename InputType>
 	void ShowStagedInputs
 	(
 		MappedInput& mappedInput_,
-		typename MappedAction<InputType>::Inputs& staged_,
+		typename ActionInput<InputType>::Inputs& staged_,
 		std::string const& idSuffix_
 	);
 
@@ -66,7 +67,7 @@ private:
 	(
 		MappedInput& mappedInput_,
 		std::string const& actionName_,
-		typename MappedAction<InputType>::ActionToInputsMap const& actionToInputs_,
+		typename ActionInput<InputType>::ActionToInputsMap const& actionToInputs_,
 		std::string const& idPrefix_
 	);
 
@@ -74,8 +75,8 @@ private:
 	void ClearStagedInputs();
 		
 	//入力デバイスごとの作成中の入力のまとまり
-	MappedAction<InputTag::KeyType>::Inputs stagedKeyInputs;
-	MappedAction<InputTag::PadButton>::Inputs stagedPadInputs;
+	ActionInput<InputTag::KeyType>::Inputs stagedKeyInputs;
+	ActionInput<InputTag::PadButton>::Inputs stagedPadInputs;
 	
 	//選択した入力デバイス
 	InputDeviceType selectedDevice = kKeyBoard;

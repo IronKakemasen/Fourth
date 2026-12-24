@@ -10,16 +10,24 @@ class InputContext
 	class FSDispatcher;
 	//アクションと入力を紐づけるクラス
 	template<typename T>
-	class MappedAction;
+	class ActionInput;
+	//そのシーンでマッピングするインプットの情報を所持する
+	class MappedInput;
 
 public:
 
 	//入力のインターフェース
 	class InputInterface;
+	//アクション(文字列)でマッピングした入力反応を検知する
+	class ActionDetector;
+
+
 	//シーンが1つ所持する入力のインターフェースクラス
 	class FrontlineSystems;
+	
 	//代行者
 	class ExecutionAgent;
+	class ToolLender;
 
 	struct NexusFieldProof;
 	struct AgentKey;

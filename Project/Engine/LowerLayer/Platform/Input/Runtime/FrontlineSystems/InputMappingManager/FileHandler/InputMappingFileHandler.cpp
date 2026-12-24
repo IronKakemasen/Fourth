@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "InputMappingFileHandler.h"
-#include "../../MappedInput/MappedInput.h"
+#include "../../../MappedInput/MappedInput.h"
 
 using namespace InputTag;
 
@@ -48,7 +48,7 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 			{
 				if (inputArrays[i].size() != detectionArrays[i].size()) continue;
 
-				MappedAction<InputTag::KeyType>::Inputs inputs;
+				ActionInput<InputTag::KeyType>::Inputs inputs;
 
 				for (size_t j = 0; j < inputArrays[i].size(); ++j)
 				{
@@ -94,7 +94,7 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 			{
 				if (inputArrays[i].size() != detectionArrays[i].size()) continue;
 
-				MappedAction<InputTag::PadButton>::Inputs inputs;
+				ActionInput<InputTag::PadButton>::Inputs inputs;
 
 				for (size_t j = 0; j < inputArrays[i].size(); ++j)
 				{

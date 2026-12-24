@@ -4,7 +4,7 @@
 #include "Diplomat/InputContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/InputExecutionAgent.h"
 #include "FSDispatcher/InputFSDispatcher.h"
-
+#include "Diplomat/ToolLender/InputContextToolLender.h"
 
 
 namespace
@@ -38,11 +38,12 @@ InputContext::InputContext
 	diplomat = std::make_unique<InputContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*fsDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*fsDispatcher),
+		std::make_unique<ToolLender>(proof_, inputInterface.get())
 	);
 	Logger::Log("Instantiate: InputContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
-
+	Logger::Log("Instantiate: ToolLender", fileName);
 
 
 	Logger::End("InputContext: Constructor");

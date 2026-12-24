@@ -1,6 +1,6 @@
 #include "PreCompileHeader.h"
 #include "InputMappingManager.h"
-#include "../MappedInput/MappedInput.h"
+#include "../../MappedInput/MappedInput.h"
 #include "FileHandler/InputMappingFileHandler.h"
 
 
@@ -348,7 +348,7 @@ std::string const& InputContext::FrontlineSystems::InputMappingManager::InputNam
 template<typename InputType>
 std::string InputContext::FrontlineSystems::InputMappingManager::CompositeLabel
 (
-	typename MappedAction<InputType>::Inputs const& inputs_
+	typename ActionInput<InputType>::Inputs const& inputs_
 )const
 {
 	std::string label;
@@ -363,7 +363,7 @@ std::string InputContext::FrontlineSystems::InputMappingManager::CompositeLabel
 template<typename InputType>
 void InputContext::FrontlineSystems::InputMappingManager::StageInput
 (
-	typename MappedAction<InputType>::Inputs& staged_,
+	typename ActionInput<InputType>::Inputs& staged_,
 	InputType input_
 )const
 {
@@ -383,7 +383,7 @@ template<typename InputType>
 void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
 (
 	MappedInput& mappedInput_,
-	typename MappedAction<InputType>::Inputs& staged_,
+	typename ActionInput<InputType>::Inputs& staged_,
 	std::string const& idSuffix_
 )
 {
@@ -416,7 +416,7 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedInputs
 (
 	MappedInput& mappedInput_,
 	std::string const& actionName_,
-	typename MappedAction<InputType>::ActionToInputsMap const& actionToInputs_,
+	typename ActionInput<InputType>::ActionToInputsMap const& actionToInputs_,
 	std::string const& idPrefix_
 )
 {

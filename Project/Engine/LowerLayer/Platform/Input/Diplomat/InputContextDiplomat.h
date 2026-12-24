@@ -8,7 +8,8 @@ public:
 	InputContextDiplomat
 	(
 		InputContext::NexusFieldProof proof_,
-		std::unique_ptr<InputContext::ExecutionAgent>&& agent_
+		std::unique_ptr<InputContext::ExecutionAgent>&& agent_,
+		std::unique_ptr<InputContext::ToolLender>&& toolLender_
 	);
 
 	template<typename ToolType>
@@ -21,8 +22,9 @@ private:
 
 	std::tuple
 	<
-		std::unique_ptr<InputContext::ExecutionAgent>
+		std::unique_ptr<InputContext::ExecutionAgent>,
+		std::unique_ptr<InputContext::ToolLender>
 	>tools;
-
+	
 };
 

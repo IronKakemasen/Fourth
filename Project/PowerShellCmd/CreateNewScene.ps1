@@ -84,7 +84,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 # 各JSONファイルのパス
 $sceneConfigPath = Join-Path $sceneDir "SceneConfig.json"
 $gameObjectConfigPath = Join-Path $sceneDir "GameObjectConfig.json"
-$mappedActionPath = Join-Path $sceneDir "MappedAction.json"
+$mappedActionPath = Join-Path $sceneDir "MappedInput.json"
 
 # JSONファイルを作成
 [System.IO.File]::WriteAllText(

@@ -13,7 +13,7 @@ class InputContext::FrontlineSystems::InputMappingManager::FileHandler
 private:
 
 	//アクションでマッピング入力の設定が詰まったジェーソンファイル名
-	static inline std::string const kActionConfigJsonName = "MappedAction";
+	static inline std::string const kActionConfigJsonName = "MappedInput";
 	//ジェーソンファイルに記録するキー名
 	static inline std::string const kKeyActionNames = "ActionNames";
 	static inline std::string const kKeyInputs = "Inputs";
