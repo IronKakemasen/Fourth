@@ -81,7 +81,7 @@ namespace InputTag
     {
         static const std::unordered_map<std::string, InputTag::KeyType> table =
         {
-            { "ESCAPE", InputTag::KeyType::kESCAPE },
+            { "ESC", InputTag::KeyType::kESCAPE },
             { "Q", InputTag::KeyType::kQ },
             { "W", InputTag::KeyType::kW },
             { "E", InputTag::KeyType::kE },
@@ -114,7 +114,7 @@ namespace InputTag
             { "RIGHT", InputTag::KeyType::kRIGHT },
             { "SPACE", InputTag::KeyType::kSPACE },
             { "SHIFT", InputTag::KeyType::kSHIFT },
-            { "Ctrl", InputTag::KeyType::kCTRL },
+            { "CTRL", InputTag::KeyType::kCTRL },
             { "None", InputTag::KeyType::kNone }
         };
 
@@ -171,7 +171,7 @@ namespace InputTag
 
             {KeyType::kSPACE, "SPACE"},
             {KeyType::kSHIFT, "SHIFT"},
-            { KeyType::kCTRL, "Ctrl" },
+            { KeyType::kCTRL, "CTRL" },
             {KeyType::kNone, "None"}
         };
 

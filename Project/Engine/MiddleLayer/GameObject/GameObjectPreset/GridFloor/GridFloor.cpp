@@ -32,6 +32,9 @@ void GridFloor::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
 //実質、コンストラクタの代わり
 void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 {
+	auto& fileLoad = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kFileLoad>();
+
+
 	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
 
 	RenderState renderState;
