@@ -25,9 +25,16 @@ void CameraBehavior::CameraTransform::SetDesc(std::optional<CameraDesc> const& d
 	if (desc_.has_value())
 	{
 		cameraDesc = std::make_unique<CameraDesc>(*desc_);
-	}
+		base.pos = cameraDesc->pos;
+		base.rotationZ = cameraDesc->rotationZ;
+		base.lookDir = cameraDesc->lookDir;
+		base.rotationInterpolationCoe = cameraDesc->rotationInterpolationCoe;
 
-	Clear();
+		projection.farClip = cameraDesc->farClip;
+		projection.nearClip = cameraDesc->nearClip;
+		projection.fovY = cameraDesc->fovY;
+		projection.aspectRatio = cameraDesc->aspectRatio;
+	}
 }
 
 void CameraBehavior::CameraTransform::Clear()
@@ -171,12 +178,12 @@ void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
 	base.rotationZ = dstRotation_;
 }
 
-void CameraBehavior::CameraTransform::ChangeRotationInterpolationCoe(float dst_)
+void CameraBehavior::CameraTransform::RotationInterpolationCoe(float dst_)
 {
 	base.rotationInterpolationCoe = dst_;
 }
 
-void CameraBehavior::CameraTransform::ChangeFovY(float dst_)
+void CameraBehavior::CameraTransform::FovY(float dst_)
 {
 	projection.fovY = dst_;
 }

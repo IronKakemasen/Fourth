@@ -42,8 +42,8 @@ protected:
 	template<StructuredBufferCameraData::SocketTag dstSocket, typename CameraType>
 	CameraType* CreateCamera
 	(
-		std::optional<CameraDesc> const& cameraDesc_,
-		std::string const& name_
+		std::string const& name_,
+		std::optional<CameraDesc> const& cameraDesc_ = std::nullopt
 	)
 	{
 		return GetSystem<CameraContext::FrontlineSystems>()->CreateCamera<dstSocket, CameraType>(cameraDesc_, name_);

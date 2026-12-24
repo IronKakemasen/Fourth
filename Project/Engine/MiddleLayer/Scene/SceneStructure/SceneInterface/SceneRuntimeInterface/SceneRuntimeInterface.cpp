@@ -212,7 +212,7 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 }
 
 
-bool SceneRuntimeInterface::Input::HasActionActivated(std::string const& action_, UINT padIndex_)const
+bool SceneRuntimeInterface::Input::Action(std::string const& action_, UINT padIndex_)const
 {
 	return inputSystems.Action(action_, padIndex_);
 }

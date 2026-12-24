@@ -105,8 +105,8 @@ bool InputContext::ActionDetector::InquiryWithDeviceInputs<InputTag::KeyType>
 		);
 
 		if (isSatisfied) return true;
-
 	}
+
 	return false;
 }
 

@@ -129,7 +129,7 @@ private:
 		Input(InputContext::FrontlineSystems& inputSystems_);
 
 		//アクションでマッピングされた入力の検知結果を返す
-		bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
+		bool Action(std::string const& action_, UINT padIndex_ = 0)const;
 		//パッドスティックの倒し込み具合を返す
 		template<InputTag::Dir dir>
 		Vector2 PadStick(UINT padIndex_ = 0)const;

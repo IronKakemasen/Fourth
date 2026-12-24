@@ -11,9 +11,7 @@ void TestScene::Init()
 {
 	CreateObj<GridFloor>("GridFloor");
 
-	CameraDesc desc;
-	desc.pos = { 0.0f,10.0f,-5.0f };
-	CreateCamera<SocketTag::kNone,DefaultDebugCamera>(desc,"TestCam");
+	CreateCamera<SocketTag::kNone,DefaultDebugCamera>("TestCam");
 
 }
 

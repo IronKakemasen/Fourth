@@ -33,10 +33,10 @@ namespace
         IM_COL32(255, 255, 255, 15);
 
     constexpr ImU32 kItemActiveColor =
-        IM_COL32(45, 115, 155, 65);
+        IM_COL32(200, 50, 50, 65);
 
     constexpr ImU32 kPanelBackground =
-        IM_COL32(37, 45, 54, 255);
+        IM_COL32(10, 25, 40, 255);
 
     constexpr ImU32 kPanelBorder =
         IM_COL32(77, 255, 107, 255);

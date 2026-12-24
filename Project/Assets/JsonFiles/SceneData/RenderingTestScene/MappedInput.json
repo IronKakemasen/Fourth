@@ -1,9 +1,99 @@
 {
     "ActionNames": [
-        "SaveScene"
+        "SaveScene",
+        "DC_F",
+        "DC_L",
+        "DC_R",
+        "DC_B",
+        "DC_U",
+        "DC_D"
     ],
     "GamePad": {},
     "Keyboard": {
+        "DC_B": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "X"
+                ]
+            ]
+        },
+        "DC_D": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "DOWN"
+                ]
+            ]
+        },
+        "DC_F": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "Z"
+                ]
+            ]
+        },
+        "DC_L": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "LEFT"
+                ]
+            ]
+        },
+        "DC_R": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "RIGHT"
+                ]
+            ]
+        },
+        "DC_U": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "UP"
+                ]
+            ]
+        },
         "SaveScene": {
             "Detections": [
                 [

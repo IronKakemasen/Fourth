@@ -14045,6 +14045,7 @@ void FrameContext::FrontlineSystems::FrameRateScaler::ToggleStatus
 #include "Diplomat/InputContextDiplomat.h"
 #include "Diplomat/ExecutionAgent/InputExecutionAgent.h"
 #include "FSDispatcher/InputFSDispatcher.h"
+#include "Diplomat/ToolLender/InputContextToolLender.h"
 namespace
 {
 	auto const fileName = "InputContext.cpp";
@@ -14071,10 +14072,12 @@ InputContext::InputContext
 	diplomat = std::make_unique<InputContextDiplomat>
 	(
 		proof_,
-		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*fsDispatcher)
+		std::make_unique<ExecutionAgent>(proof_, *inputInterface,*fsDispatcher),
+		std::make_unique<ToolLender>(proof_, inputInterface.get())
 	);
 	Logger::Log("Instantiate: InputContextDiplomat", fileName);
 	Logger::Log("Instantiate: ExecutionAgent", fileName);
+	Logger::Log("Instantiate: ToolLender", fileName);
 	Logger::End("InputContext: Constructor");
 }
 InputContext::~InputContext()
@@ -14094,14 +14097,19 @@ class InputContext
 	class FSDispatcher;
 	//アクションと入力を紐づけるクラス
 	template<typename T>
-	class MappedAction;
+	class ActionInput;
+	//そのシーンでマッピングするインプットの情報を所持する
+	class MappedInput;
 public:
 	//入力のインターフェース
 	class InputInterface;
+	//アクション(文字列)でマッピングした入力反応を検知する
+	class ActionDetector;
 	//シーンが1つ所持する入力のインターフェースクラス
 	class FrontlineSystems;
 	//代行者
 	class ExecutionAgent;
+	class ToolLender;
 	struct NexusFieldProof;
 	struct AgentKey;
 	InputContext
@@ -14135,13 +14143,16 @@ private:
 #include "PreCompileHeader.h"
 #include "InputContextDiplomat.h"
 #include "ExecutionAgent/InputExecutionAgent.h"
+#include "ToolLender/InputContextToolLender.h"
 InputContextDiplomat::InputContextDiplomat
 (
 	InputContext::NexusFieldProof proof_,
-	std::unique_ptr<InputContext::ExecutionAgent>&& agent_
+	std::unique_ptr<InputContext::ExecutionAgent>&& agent_,
+	std::unique_ptr<InputContext::ToolLender>&& toolLender_
 )
 {
 	std::get<std::unique_ptr<InputContext::ExecutionAgent>>(tools) = std::move(agent_);
+	std::get<std::unique_ptr<InputContext::ToolLender>>(tools) = std::move(toolLender_);
 }
 
 ========================================
@@ -14155,7 +14166,8 @@ public:
 	InputContextDiplomat
 	(
 		InputContext::NexusFieldProof proof_,
-		std::unique_ptr<InputContext::ExecutionAgent>&& agent_
+		std::unique_ptr<InputContext::ExecutionAgent>&& agent_,
+		std::unique_ptr<InputContext::ToolLender>&& toolLender_
 	);
 	template<typename ToolType>
 	auto& Access()
@@ -14165,7 +14177,8 @@ public:
 private:
 	std::tuple
 	<
-		std::unique_ptr<InputContext::ExecutionAgent>
+		std::unique_ptr<InputContext::ExecutionAgent>,
+		std::unique_ptr<InputContext::ToolLender>
 	>tools;
 };
 
@@ -14233,6 +14246,60 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "InputContextToolLender.h"
+InputContext::ToolLender::ToolLender(NexusFieldProof proof_, InputInterface* inputInterface_)
+{
+	std::get<InputInterface*>(tools) = inputInterface_;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.h ===
+========================================
+#pragma once
+#include "../../InputContext.h"
+class InputContext::ToolLender
+{
+	template<typename ToolType>
+	struct ToolTypeLicence;
+	struct UsesInputInterfaceLicence;
+public:
+	template<typename ToolType>
+	using Licence = typename ToolTypeLicence<ToolType>::Licence;
+	ToolLender(NexusFieldProof proof_, InputInterface* inputInterface_);
+	template<typename ToolType>
+	auto& Lend(typename ToolTypeLicence<ToolType>::Licence licence_)
+	{
+		return *std::get<ToolType*>(tools);
+	}
+private:
+	std::tuple
+	<
+		InputInterface*
+	>tools;
+};
+template<>
+struct InputContext::ToolLender::ToolTypeLicence<InputContext::InputInterface>
+{
+	using Licence = UsesInputInterfaceLicence;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputToolLenderLicences.h ===
+========================================
+#pragma once
+#include "InputContextToolLender.h"
+class SceneContext;
+struct InputContext::ToolLender::UsesInputInterfaceLicence
+{
+private:
+	friend class SceneContext;
+	explicit UsesInputInterfaceLicence() = default;
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\FSDispatcher\InputFSDispatcher.cpp ===
 ========================================
 #include "PreCompileHeader.h"
@@ -14289,13 +14356,209 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "ActionDetector.h"
+#include "../InputInterface/InputInterface.h"
+#include "../MappedInput/MappedInput.h"
+using namespace InputTag;
+bool InputContext::ActionDetector::HasActionActivated
+(
+	MappedInput const& mappedInput_,
+	InputInterface const& inputInterface_,
+	std::string const& action_,
+	UINT padIndex_
+)const
+{
+	//そもそもそのアクション作成したのか
+	auto const& createdActions = mappedInput_.WatchAllCreatedActions();
+	//してなければリターン
+	if (std::find(createdActions.begin(), createdActions.end(), action_) == createdActions.end())
+		return false;
+	//action_と結び付けられてる入力タイプとその入力方法が、実際に入力デバイスではどうなのか
+	//InputInterfaceで調べる。入力デバイス問わず一つでもヒットしたら終了
+	//まずはキーボードから
+	if (InquiryWithDeviceInputs<InputTag::KeyType>(mappedInput_, inputInterface_,action_, padIndex_)) return true;
+	//次はゲームパッド
+	if (InquiryWithDeviceInputs<InputTag::PadButton>(mappedInput_, inputInterface_,action_, padIndex_)) return true;
+	//どの入力デバイスでも検知なし
+	return false;
+}
+template<>
+bool InputContext::ActionDetector::InquiryWithDeviceInputs<InputTag::PadButton>
+(
+	MappedInput const& mappedInput_,
+	InputInterface const& inputInterface_,
+	std::string const& action_, 
+	UINT padIndex_
+)const
+{
+	auto const& actionToInputs = mappedInput_.WatchActionToInputsMap<InputTag::PadButton>();
+	auto itr = actionToInputs.find(action_);
+	if (itr == actionToInputs.end()) return false;
+	//まとまり同士はOR。1つでも成立したら終わり
+	//action_{[0](いろんな入力基準),[1](いろんな入力基準)}みたいになってて、
+	//0番または１番を満たしてたらおっけいってこと
+	for (auto const& inputs : itr->second)
+	{
+		//中身が空ならスルー
+		if (inputs.empty()) continue;
+		//全要素がそれぞれの検知基準を同一フレームで満たしたらtrue
+		//[0]("A" Press) [1]("B" Release)だったら、両方満たしていたらおっけいってこと
+		bool const isSatisfied = std::all_of
+		(
+			inputs.begin(), inputs.end(),
+			[&](auto const& input_)
+			{
+				return DetectPadInput(inputInterface_ , input_.first, input_.second, padIndex_);
+			}
+		);
+		if (isSatisfied) return true;
+	}
+	return false;
+}
+template<>
+bool InputContext::ActionDetector::InquiryWithDeviceInputs<InputTag::KeyType>
+(
+	MappedInput const& mappedInput_,
+	InputInterface const& inputInterface_,
+	std::string const& action_,
+	UINT padIndex_
+)const
+{
+	auto const& actionToInputs = mappedInput_.WatchActionToInputsMap<InputTag::KeyType>();
+	auto itr = actionToInputs.find(action_);
+	if (itr == actionToInputs.end()) return false;
+	//まとまり同士はOR。1つでも成立したら終わり
+	//action_{[0](いろんな入力基準),[1](いろんな入力基準)}みたいになってて、
+	//0番または１番を満たしてたらおっけいってこと
+	for (auto const& inputs : itr->second)
+	{
+		//中身が空ならスルー
+		if (inputs.empty()) continue;
+		//全要素がそれぞれの検知基準を同一フレームで満たしたらtrue
+		//[0]("A" Press) [1]("B" Release)だったら、両方満たしていたらおっけいってこと
+		bool const isSatisfied = std::all_of
+		(
+			inputs.begin(), inputs.end(),
+			[&](auto const& input_)
+			{
+				return DetectKeyInput(inputInterface_, input_.first, input_.second);
+			}
+		);
+		if (isSatisfied) return true;
+	}
+	return false;
+}
+bool InputContext::ActionDetector::DetectKeyInput
+(
+	InputInterface const& inputInterface_,
+	InputTag::KeyType key_,
+	InputTag::InputDetection detection_
+)const
+{
+	switch (detection_)
+	{
+	case InputTag::InputDetection::kTrigger:
+		return inputInterface_.DetectKey<InputTag::InputDetection::kTrigger>(key_);
+	case InputTag::InputDetection::kPress:
+		return inputInterface_.DetectKey<InputTag::InputDetection::kPress>(key_);
+	case InputTag::InputDetection::kRelease:
+		return inputInterface_.DetectKey<InputTag::InputDetection::kRelease>(key_);
+	}
+	return false;
+}
+bool InputContext::ActionDetector::DetectPadInput
+(
+	InputInterface const& inputInterface_,
+	InputTag::PadButton button_,
+	InputTag::InputDetection detection_,
+	UINT padIndex_
+)const
+{
+	switch (detection_)
+	{
+	case InputTag::InputDetection::kTrigger:
+		return inputInterface_.DetectPad<InputTag::InputDetection::kTrigger>(button_, padIndex_);
+	case InputTag::InputDetection::kPress:
+		return inputInterface_.DetectPad<InputTag::InputDetection::kPress>(button_, padIndex_);
+	case InputTag::InputDetection::kRelease:
+		return inputInterface_.DetectPad<InputTag::InputDetection::kRelease>(button_, padIndex_);
+	}
+	return false;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.h ===
+========================================
+#pragma once
+#include "../../InputContext.h"
+#include "../InputInterface/GamePad/PadButton.h"
+#include "../InputInterface/KeyBoard/KeyType.h"
+#include "../InputInterface/InputDetection.h"
+class InputContext::ActionDetector
+{
+public:
+	//アクション名でマッピングした入力の反応を返す
+	bool HasActionActivated
+	(
+		MappedInput const& mappedInput_,
+		InputInterface const& inputInterface_,
+		std::string const& action_, 
+		UINT padIndex_
+	)const;
+private:
+	//action_でマッピングした入力のまとまりのうち1つでも成立していればtrueを返す
+	template<typename InputType>
+	bool InquiryWithDeviceInputs
+	(
+		MappedInput const& mappedInput_,
+		InputInterface const& inputInterface_,
+		std::string const& action_,
+		UINT padIndex_
+	)const;
+	//入力を指定された検知方法で判定する
+	bool DetectKeyInput
+	(
+		InputInterface const& inputInterface_, 
+		InputTag::KeyType key_, 
+		InputTag::InputDetection detection_
+	)const;
+	bool DetectPadInput
+	(
+		InputInterface const& inputInterface_, 
+		InputTag::PadButton button_,
+		InputTag::InputDetection detection_, 
+		UINT padIndex_
+	)const;
+};
+template<>
+bool InputContext::ActionDetector::InquiryWithDeviceInputs<InputTag::PadButton>
+(
+	MappedInput const& mappedInput_,
+	InputInterface const& inputInterface_,
+	std::string const& action_,
+	UINT padIndex_
+)const;
+template<>
+bool InputContext::ActionDetector::InquiryWithDeviceInputs<InputTag::KeyType>
+(
+	MappedInput const& mappedInput_,
+	InputInterface const& inputInterface_,
+	std::string const& action_,
+	UINT padIndex_
+)const;
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputFrontlineSystems.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputFrontlineSystems.h"
 #include "../InputInterface/InputInterface.h"
 #include "InputMappingManager/InputMappingManager.h"
-#include "MappedInput/MappedInput.h"
+#include "../ActionDetector/ActionDetector.h"
+#include "../MappedInput/MappedInput.h"
 using namespace InputTag;
 namespace
 {
@@ -14315,6 +14578,11 @@ InputContext::FrontlineSystems::FrontlineSystems
 InputContext::FrontlineSystems::~FrontlineSystems()
 {
 }
+bool InputContext::FrontlineSystems::Action(std::string const& action_, UINT padIndex_)const
+{
+	ActionDetector actionDetector;
+	return actionDetector.HasActionActivated(*mappedInput, inputInterface, action_, padIndex_);
+}
 void InputContext::FrontlineSystems::InitInputMappingManager(std::string const& sceneName_)
 {
 	inputMappingManager->Init(sceneName_, *mappedInput);
@@ -14322,101 +14590,6 @@ void InputContext::FrontlineSystems::InitInputMappingManager(std::string const& 
 void InputContext::FrontlineSystems::Update()
 {
 	inputMappingManager->Update(*mappedInput);
-}
-std::vector<std::string> const& InputContext::FrontlineSystems::WatchCreatedActions()const
-{
-	return mappedInput->WatchAllCreatedActions();
-}
-template<>
-InputContext::MappedAction<PadButton>::ActionToInputsMap const&
-InputContext::FrontlineSystems::WatchActionToInputsMap<PadButton>()const
-{
-	return mappedInput->WatchActionToInputsMap<PadButton>();
-}
-template<>
-InputContext::MappedAction<KeyType>::ActionToInputsMap const&
-InputContext::FrontlineSystems::WatchActionToInputsMap<KeyType>()const
-{
-	return mappedInput->WatchActionToInputsMap<KeyType>();
-}
-template<typename InputType>
-bool InputContext::FrontlineSystems::InquiryWithDeviceInputs(std::string const& action_, UINT padIndex_)const
-{
-	auto const& actionToInputs = WatchActionToInputsMap<InputType>();
-	auto itr = actionToInputs.find(action_);
-	if (itr == actionToInputs.end()) return false;
-	//まとまり同士はOR。1つでも成立したら終わり
-	//action_{[0](いろんな入力基準),[1](いろんな入力基準)}みたいになってて、
-	//0番または１番を満たしてたらおっけいってこと
-	for (auto const& inputs : itr->second)
-	{
-		//中身が空ならスルー
-		if (inputs.empty()) continue;
-		//全要素がそれぞれの検知基準を同一フレームで満たしたらtrue
-		//[0]("A" Press) [1]("B" Release)だったら、両方満たしていたらおっけいってこと
-		bool const isSatisfied = std::all_of
-		(
-			inputs.begin(), inputs.end(),
-			[&](auto const& input_)
-			{
-				return DetectInput(input_.first, input_.second, padIndex_);
-			}
-		);
-		if (isSatisfied) return true;
-	}
-	return false;
-}
-bool InputContext::FrontlineSystems::HasActionActivated(std::string const& action_, UINT padIndex_)const
-{
-	//そもそもそのアクション作成したのか
-	auto const& createdActions = WatchCreatedActions();
-	//してなければリターン
-	if (std::find(createdActions.begin(), createdActions.end(), action_) == createdActions.end())
-		return false;
-	//action_と結び付けられてる入力タイプとその入力方法が、実際に入力デバイスではどうなのか
-	//InputInterfaceで調べる。入力デバイス問わず一つでもヒットしたら終了
-	//まずはキーボードから
-	if (InquiryWithDeviceInputs<InputTag::KeyType>(action_, padIndex_)) return true;
-	//次はゲームパッド
-	if (InquiryWithDeviceInputs<InputTag::PadButton>(action_, padIndex_)) return true;
-	//どの入力デバイスでも検知なし
-	return false;
-}
-bool InputContext::FrontlineSystems::DetectInput
-(
-	InputTag::KeyType key_,
-	InputTag::InputDetection detection_,
-	UINT padIndex_
-)const
-{
-	switch (detection_)
-	{
-	case InputTag::InputDetection::kTrigger:
-		return inputInterface.DetectKey<InputTag::InputDetection::kTrigger>(key_);
-	case InputTag::InputDetection::kPress:
-		return inputInterface.DetectKey<InputTag::InputDetection::kPress>(key_);
-	case InputTag::InputDetection::kRelease:
-		return inputInterface.DetectKey<InputTag::InputDetection::kRelease>(key_);
-	}
-	return false;
-}
-bool InputContext::FrontlineSystems::DetectInput
-(
-	InputTag::PadButton button_,
-	InputTag::InputDetection detection_,
-	UINT padIndex_
-)const
-{
-	switch (detection_)
-	{
-	case InputTag::InputDetection::kTrigger:
-		return inputInterface.DetectPad<InputTag::InputDetection::kTrigger>(button_, padIndex_);
-	case InputTag::InputDetection::kPress:
-		return inputInterface.DetectPad<InputTag::InputDetection::kPress>(button_, padIndex_);
-	case InputTag::InputDetection::kRelease:
-		return inputInterface.DetectPad<InputTag::InputDetection::kRelease>(button_, padIndex_);
-	}
-	return false;
 }
 template<Dir dir>
 Vector2 InputContext::FrontlineSystems::PadStick(UINT padIndex_)const
@@ -14442,15 +14615,13 @@ float InputContext::FrontlineSystems::PadTrigger<InputTag::Dir::kRight>(UINT pad
 ========================================
 #pragma once
 #include "../../InputContext.h"
-#include "../MappedAction/MappedAction.h"
 #include "../../../../../Math/Vector/Vector2.h"
+#include "../InputInterface/GamePad/PadButton.h"
 class InputContext::FrontlineSystems
 {
 	//そのシーンのキーのマッピングを担当する
 	//ImGuiで操作するので、そこら辺の役割がメインかな
 	class InputMappingManager;
-	//そのシーンでマッピングするインプットの情報を所持する
-	class MappedInput;
 public:
 	FrontlineSystems
 	(
@@ -14459,47 +14630,28 @@ public:
 	);
 	~FrontlineSystems();
 	void Update();
-	//アクション名でマッピングした入力の反応を返す
-	bool HasActionActivated(std::string const& action_, UINT padIndex_ = 0)const;
 	//ゲームパッドのスティックの押し込みを返す
 	template<InputTag::Dir dir>
 	Vector2 PadStick(UINT padIndex_)const;
 	//ゲームパッドのトリガーボタンの押し込みを返す
 	template<InputTag::Dir dir>
 	float PadTrigger(UINT padIndex_)const;
+	//アクション名でマッピングした入力の反応を返す
+	bool Action(std::string const& action_, UINT padIndex_ = 0)const;
 	//InputMappingManagerの初期化
 	void InitInputMappingManager(std::string const& sceneName_);
 private:
-	//編集したマッピング設定をJsonへ書き出す
-	void Save();
-	//action_でマッピングした入力のまとまりのうち1つでも成立していればtrueを返す
-	template<typename InputType>
-	bool InquiryWithDeviceInputs(std::string const& action_, UINT padIndex_)const;
-	//入力を指定された検知方法で判定する
-	bool DetectInput(InputTag::KeyType key_, InputTag::InputDetection detection_, UINT padIndex_)const;
-	bool DetectInput(InputTag::PadButton button_, InputTag::InputDetection detection_, UINT padIndex_)const;
-	//アクションでマッピングした入力群を返す
-	template<typename InputType>
-	typename MappedAction<InputType>::ActionToInputsMap const& WatchActionToInputsMap()const;
-	//作成されたアクションを見る
-	std::vector<std::string> const& WatchCreatedActions()const;
-	InputInterface& inputInterface;
 	std::unique_ptr<InputMappingManager> inputMappingManager;
 	std::unique_ptr<MappedInput> mappedInput;
+	InputInterface& inputInterface;
 };
-template<>
-InputContext::MappedAction<InputTag::PadButton>::ActionToInputsMap const&
-InputContext::FrontlineSystems::WatchActionToInputsMap<InputTag::PadButton>()const;
-template<>
-InputContext::MappedAction<InputTag::KeyType>::ActionToInputsMap const&
-InputContext::FrontlineSystems::WatchActionToInputsMap<InputTag::KeyType>()const;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\InputMappingManager.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "InputMappingManager.h"
-#include "../MappedInput/MappedInput.h"
+#include "../../MappedInput/MappedInput.h"
 #include "FileHandler/InputMappingFileHandler.h"
 //外部
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
@@ -14574,9 +14726,12 @@ void InputContext::FrontlineSystems::InputMappingManager::ValidateSelectedAction
 void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInput& mappedInput_)
 {
 	//これ見よがしにセーブボタンを露出
-	if (ImGuiInterface::Button("Save"))
+	if (FileHandler::IsDirty(sceneName))
 	{
-		FileHandler::Save(sceneName);
+		if (ImGuiInterface::Button("Save"))
+		{
+			FileHandler::Save(sceneName);
+		}
 	}
 	//アクションの追加
 	ImGuiInterface::TextDisabled("Action Name: ");
@@ -14607,12 +14762,12 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 			//DeleteActionは一覧の要素そのものを消す
 			std::string const deleteName = action;
 			mappedInput_.DeleteAction(deleteName);
+			//ジェーソンデータに書き込む。まだファイルに書き出していない
+			FileHandler::WriteIn(sceneName, mappedInput_);
 			if (selectedActionName == deleteName)
 			{
 				selectedActionName.clear();
 				ClearStagedInputs();
-				//ジェーソンデータに書き込む。まだファイルに書き出していない
-				FileHandler::WriteIn(sceneName, mappedInput_);
 			}
 			break;
 		}
@@ -14634,9 +14789,12 @@ void InputContext::FrontlineSystems::InputMappingManager::CreateAction(MappedInp
 void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput& mappedInput_)
 {
 	//これ見よがしにセーブボタンを露出
-	if (ImGuiInterface::Button("Save"))
+	if (FileHandler::IsDirty(sceneName))
 	{
-		FileHandler::Save(sceneName);
+		if (ImGuiInterface::Button("Save"))
+		{
+			FileHandler::Save(sceneName);
+		}
 	}
 	if (selectedActionName.empty())
 	{
@@ -14657,15 +14815,7 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 		{
 			selectedDevice = InputDeviceType(i);
 		}
-	}
-	//ボタンの検知方法
-	for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
-	{
-		if (i != 0) ImGuiInterface::SameLine();
-		if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
-		{
-			selectedDetection = InputDetection(i);
-		}
+		if (i == 0) ImGuiInterface::SameLine();
 	}
 	ImGuiInterface::Separator();
 	//キーボード
@@ -14674,6 +14824,15 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 		//作成中の同時押しの表示と確定
 		ShowStagedInputs<KeyType>(mappedInput_, stagedKeyInputs, "Key");
 		ImGuiInterface::Separator();
+		//ボタンの検知方法
+		for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
+		{
+			if (i != 0) ImGuiInterface::SameLine();
+			if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
+			{
+				selectedDetection = InputDetection(i);
+			}
+		}
 		auto const& keyTypes = WatchAllKeyTypes();
 		for (UINT i{}; i < keyTypes.size(); ++i)
 		{
@@ -14693,6 +14852,15 @@ void InputContext::FrontlineSystems::InputMappingManager::MapAction(MappedInput&
 		ImGuiInterface::Text("GamePad Buttons");
 		ShowStagedInputs<PadButton>(mappedInput_, stagedPadInputs, "Pad");
 		ImGuiInterface::Separator();
+		//ボタンの検知方法
+		for (UINT i{}; i < (UINT)InputDetection::kCount; ++i)
+		{
+			if (i != 0) ImGuiInterface::SameLine();
+			if (ImGuiInterface::RadioButtonBool(DetectionName(InputDetection(i)).c_str(), (int)i, (int)selectedDetection))
+			{
+				selectedDetection = InputDetection(i);
+			}
+		}
 		auto const& padButtons = WatchAllPadButtons();
 		for (UINT i{}; i < padButtons.size(); ++i)
 		{
@@ -14716,9 +14884,12 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowMappedActions(Mapp
 		return;
 	}
 	//これ見よがしにセーブボタンを露出
-	if (ImGuiInterface::Button("Save"))
+	if (FileHandler::IsDirty(sceneName))
 	{
-		FileHandler::Save(sceneName);
+		if (ImGuiInterface::Button("Save"))
+		{
+			FileHandler::Save(sceneName);
+		}
 	}
 	//アクションに対してマップしたもの(キーボード)
 	auto const& keyMap = mappedInput_.WatchActionToInputsMap<KeyType>();
@@ -14771,7 +14942,7 @@ std::string const& InputContext::FrontlineSystems::InputMappingManager::InputNam
 template<typename InputType>
 std::string InputContext::FrontlineSystems::InputMappingManager::CompositeLabel
 (
-	typename MappedAction<InputType>::Inputs const& inputs_
+	typename ActionInput<InputType>::Inputs const& inputs_
 )const
 {
 	std::string label;
@@ -14785,7 +14956,7 @@ std::string InputContext::FrontlineSystems::InputMappingManager::CompositeLabel
 template<typename InputType>
 void InputContext::FrontlineSystems::InputMappingManager::StageInput
 (
-	typename MappedAction<InputType>::Inputs& staged_,
+	typename ActionInput<InputType>::Inputs& staged_,
 	InputType input_
 )const
 {
@@ -14804,10 +14975,25 @@ template<typename InputType>
 void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
 (
 	MappedInput& mappedInput_,
-	typename MappedAction<InputType>::Inputs& staged_,
+	typename ActionInput<InputType>::Inputs& staged_,
 	std::string const& idSuffix_
 )
 {
+	if (!staged_.empty())
+	{
+		if (ImGuiInterface::Button(("Confirm##" + idSuffix_).c_str()))
+		{
+			mappedInput_.MapInput<InputType>(staged_, selectedActionName);
+			staged_.clear();
+			//ジェーソンデータに書き込む。まだファイルに書き出していない
+			FileHandler::WriteIn(sceneName, mappedInput_);
+		}
+		ImGuiInterface::SameLine();
+		if (ImGuiInterface::Button(("Clear##" + idSuffix_).c_str()))
+		{
+			staged_.clear();
+		}
+	}
 	auto const label = CompositeLabel<InputType>(staged_);
 	ImGuiInterface::TextColoredFormatable
 	(
@@ -14815,25 +15001,13 @@ void InputContext::FrontlineSystems::InputMappingManager::ShowStagedInputs
 		"Composite: %s",
 		label.c_str()
 	);
-	if (ImGuiInterface::Button(("Confirm##" + idSuffix_).c_str()))
-	{
-		mappedInput_.MapInput<InputType>(staged_, selectedActionName);
-		staged_.clear();
-		//ジェーソンデータに書き込む。まだファイルに書き出していない
-		FileHandler::WriteIn(sceneName, mappedInput_);
-	}
-	ImGuiInterface::SameLine();
-	if (ImGuiInterface::Button(("Clear##" + idSuffix_).c_str()))
-	{
-		staged_.clear();
-	}
 }
 template<typename InputType>
 void InputContext::FrontlineSystems::InputMappingManager::ShowMappedInputs
 (
 	MappedInput& mappedInput_,
 	std::string const& actionName_,
-	typename MappedAction<InputType>::ActionToInputsMap const& actionToInputs_,
+	typename ActionInput<InputType>::ActionToInputsMap const& actionToInputs_,
 	std::string const& idPrefix_
 )
 {
@@ -14870,6 +15044,7 @@ void InputContext::FrontlineSystems::InputMappingManager::ClearStagedInputs()
 #pragma once
 #include "../InputFrontlineSystems.h"
 #include "../../InputInterface/InputDetection.h"
+#include "../../MappedInput/ActionInput.h"
 class InputContext::FrontlineSystems::InputMappingManager
 {
 public:
@@ -14900,16 +15075,16 @@ private:
 	std::string const& InputName(InputTag::PadButton button_)const;
 	//入力のまとまりを文字列表記する
 	template<typename InputType>
-	std::string CompositeLabel(typename MappedAction<InputType>::Inputs const& inputs_)const;
+	std::string CompositeLabel(typename ActionInput<InputType>::Inputs const& inputs_)const;
 	//作成中の入力のまとまりに入力を追加する。同じキーが既にあれば検知方法だけ差し替える
 	template<typename InputType>
-	void StageInput(typename MappedAction<InputType>::Inputs& staged_, InputType input_)const;
+	void StageInput(typename ActionInput<InputType>::Inputs& staged_, InputType input_)const;
 	//作成中の入力のまとまりの表示と、確定・破棄ボタン
 	template<typename InputType>
 	void ShowStagedInputs
 	(
 		MappedInput& mappedInput_,
-		typename MappedAction<InputType>::Inputs& staged_,
+		typename ActionInput<InputType>::Inputs& staged_,
 		std::string const& idSuffix_
 	);
 	//そのアクションにマッピングされている入力のまとまりの表示と、アンマッピングボタン
@@ -14918,14 +15093,14 @@ private:
 	(
 		MappedInput& mappedInput_,
 		std::string const& actionName_,
-		typename MappedAction<InputType>::ActionToInputsMap const& actionToInputs_,
+		typename ActionInput<InputType>::ActionToInputsMap const& actionToInputs_,
 		std::string const& idPrefix_
 	);
 	//作成中の入力のまとまりを破棄する
 	void ClearStagedInputs();
 	//入力デバイスごとの作成中の入力のまとまり
-	MappedAction<InputTag::KeyType>::Inputs stagedKeyInputs;
-	MappedAction<InputTag::PadButton>::Inputs stagedPadInputs;
+	ActionInput<InputTag::KeyType>::Inputs stagedKeyInputs;
+	ActionInput<InputTag::PadButton>::Inputs stagedPadInputs;
 	//選択した入力デバイス
 	InputDeviceType selectedDevice = kKeyBoard;
 	//選択している入力方法を保存するため
@@ -14945,7 +15120,7 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "InputMappingFileHandler.h"
-#include "../../MappedInput/MappedInput.h"
+#include "../../../MappedInput/MappedInput.h"
 using namespace InputTag;
 void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 (
@@ -14978,7 +15153,7 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 			for (size_t i = 0; i < inputArrays.size(); ++i)
 			{
 				if (inputArrays[i].size() != detectionArrays[i].size()) continue;
-				MappedAction<InputTag::KeyType>::Inputs inputs;
+				ActionInput<InputTag::KeyType>::Inputs inputs;
 				for (size_t j = 0; j < inputArrays[i].size(); ++j)
 				{
 					auto key = ToKeyType(inputArrays[i][j]);
@@ -15013,7 +15188,7 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 			for (size_t i = 0; i < inputArrays.size(); ++i)
 			{
 				if (inputArrays[i].size() != detectionArrays[i].size()) continue;
-				MappedAction<InputTag::PadButton>::Inputs inputs;
+				ActionInput<InputTag::PadButton>::Inputs inputs;
 				for (size_t j = 0; j < inputArrays[i].size(); ++j)
 				{
 					auto button = ToPadButton(inputArrays[i][j]);
@@ -15036,62 +15211,67 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Load
 void InputContext::FrontlineSystems::InputMappingManager::FileHandler::WriteIn
 (
 	std::string const& sceneName_,
-	MappedInput& mappedInput_
+	MappedInput const& mappedInput_
 )
 {
-	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
-	auto miyajison = Miyajison::Get();
-	auto root = miyajison->OpenWrite(jsonFileName);
-	if (!root.IsValid()) return;
-	//アクションネーム一覧
-	auto const& actionNames = mappedInput_.WatchAllCreatedActions();
+	// JSONファイル名を作成
+	std::string const jsonFileName =
+		sceneName_ + "/" + kActionConfigJsonName;
+	// 書き込み用ノードを取得
+	auto root = Miyajison::Get()->OpenWrite(jsonFileName);
+	if (!root.IsValid())
+	{
+		return;
+	}
+	// アクション一覧を書き込む
+	auto const& actionNames =
+		mappedInput_.WatchAllCreatedActions();
 	root.Write(kKeyActionNames, actionNames);
-	//キーボード
-	auto keyboardNode = root.CreateChild(kKeyboard);
-	auto const& keyMap =
-		mappedInput_.WatchActionToInputsMap<InputTag::KeyType>();
-	for (auto const& [actionName, inputGroups] : keyMap)
+	// Keyboardを初期化してから書き込む
+	auto keyboardNode = root.ClearObjectChild(kKeyboard);
+	for (auto const& [actionName, inputGroups]
+		: mappedInput_.WatchActionToInputsMap<KeyType>())
 	{
 		auto actionNode = keyboardNode.CreateChild(actionName);
-		std::vector<std::vector<std::string>> inputArrays;
-		std::vector<std::vector<std::string>> detectionArrays;
+		std::vector<std::vector<std::string>> inputs;
+		std::vector<std::vector<std::string>> detections;
 		for (auto const& inputGroup : inputGroups)
 		{
-			std::vector<std::string> inputs;
-			std::vector<std::string> detections;
-			for (auto const& [key, detection] : inputGroup)
+			std::vector<std::string> inputNames;
+			std::vector<std::string> detectionNames;
+			for (auto const& [input, detection] : inputGroup)
 			{
-				inputs.emplace_back(KeyNameTable(key));
-				detections.emplace_back(DetectionName(detection));
+				inputNames.emplace_back(KeyNameTable(input));
+				detectionNames.emplace_back(DetectionName(detection));
 			}
-			inputArrays.emplace_back(std::move(inputs));
-			detectionArrays.emplace_back(std::move(detections));
+			inputs.emplace_back(std::move(inputNames));
+			detections.emplace_back(std::move(detectionNames));
 		}
-		actionNode.Write(kKeyInputs, inputArrays);
-		actionNode.Write(kKeyDetections, detectionArrays);
+		actionNode.Write(kKeyInputs, inputs);
+		actionNode.Write(kKeyDetections, detections);
 	}
-	//パッド
-	auto gamePadNode = root.CreateChild(kKeyPad);
-	auto const& padMap = mappedInput_.WatchActionToInputsMap<InputTag::PadButton>();
-	for (auto const& [actionName, inputGroups] : padMap)
+	// GamePadを初期化してから書き込む
+	auto padNode = root.ClearObjectChild(kKeyPad);
+	for (auto const& [actionName, inputGroups]
+		: mappedInput_.WatchActionToInputsMap<PadButton>())
 	{
-		auto actionNode = gamePadNode.CreateChild(actionName);
-		std::vector<std::vector<std::string>> inputArrays;
-		std::vector<std::vector<std::string>> detectionArrays;
+		auto actionNode = padNode.CreateChild(actionName);
+		std::vector<std::vector<std::string>> inputs;
+		std::vector<std::vector<std::string>> detections;
 		for (auto const& inputGroup : inputGroups)
 		{
-			std::vector<std::string> inputs;
-			std::vector<std::string> detections;
-			for (auto const& [button, detection] : inputGroup)
+			std::vector<std::string> inputNames;
+			std::vector<std::string> detectionNames;
+			for (auto const& [input, detection] : inputGroup)
 			{
-				inputs.emplace_back(PadButtonNameTable(button));
-				detections.emplace_back(DetectionName(detection));
+				inputNames.emplace_back(PadButtonNameTable(input));
+				detectionNames.emplace_back(DetectionName(detection));
 			}
-			inputArrays.emplace_back(std::move(inputs));
-			detectionArrays.emplace_back(std::move(detections));
+			inputs.emplace_back(std::move(inputNames));
+			detections.emplace_back(std::move(detectionNames));
 		}
-		actionNode.Write(kKeyInputs, inputArrays);
-		actionNode.Write(kKeyDetections, detectionArrays);
+		actionNode.Write(kKeyInputs, inputs);
+		actionNode.Write(kKeyDetections, detections);
 	}
 }
 void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Save(std::string const& sceneName_)
@@ -15099,6 +15279,11 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Save(std:
 	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
 	//保存
 	Miyajison::Get()->Save(jsonFileName);
+}
+bool InputContext::FrontlineSystems::InputMappingManager::FileHandler::IsDirty(std::string const& sceneName_)
+{
+	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
+	return Miyajison::Get()->IsDirty(jsonFileName);
 }
 
 ========================================
@@ -15110,139 +15295,18 @@ class InputContext::FrontlineSystems::InputMappingManager::FileHandler
 {
 	friend class InputMappingManager;
 	static void Load(std::string const& sceneName_, MappedInput& mappedInput_);
-	static void WriteIn(std::string const& sceneName_, MappedInput& mappedInput_);
+	static void WriteIn(std::string const& sceneName_, MappedInput const& mappedInput_);
 	static void Save(std::string const& sceneName_);
+	static bool IsDirty(std::string const& sceneName_);
 private:
 	//アクションでマッピング入力の設定が詰まったジェーソンファイル名
-	static inline std::string const kActionConfigJsonName = "MappedAction";
+	static inline std::string const kActionConfigJsonName = "MappedInput";
 	//ジェーソンファイルに記録するキー名
 	static inline std::string const kKeyActionNames = "ActionNames";
 	static inline std::string const kKeyInputs = "Inputs";
 	static inline std::string const kKeyDetections = "Detections";
 	static inline std::string const kKeyboard = "Keyboard";
 	static inline std::string const kKeyPad = "GamePad";
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "MappedInput.h"
-using namespace InputTag;
-InputContext::FrontlineSystems::MappedInput::MappedInput(NexusFieldProof proof_)
-{
-	std::get<std::unique_ptr<MappedAction<PadButton>>>(mappedActions) =
-		std::make_unique<MappedAction<PadButton>>(proof_);
-	Logger::Log("Instantiate: MappedAction<PadButton>", "MappedInput.cpp");
-	std::get<std::unique_ptr<MappedAction<KeyType>>>(mappedActions) =
-		std::make_unique<MappedAction<KeyType>>(proof_);
-	Logger::Log("Instantiate: MappedAction<KeyType>", "MappedInput.cpp");
-}
-bool InputContext::FrontlineSystems::MappedInput::Actions::IsActionExisting(std::string const& actionName_)
-{
-	return (std::find(actionNames.begin(), actionNames.end(), actionName_) != actionNames.end());
-}
-void InputContext::FrontlineSystems::MappedInput::Actions::CreateAction(std::string const& actionName_)
-{
-	//作成済みのアクションだった場合はリターン
-	if (IsActionExisting(actionName_))
-	{
-		Logger::ConsoleLog<Logger::kWarning>(actionName_ + " is Already Existing");
-		return;
-	}
-	actionNames.emplace_back(actionName_);
-	Logger::ConsoleLog<Logger::kInfo>("Created Action: " + actionName_);
-}
-size_t InputContext::FrontlineSystems::MappedInput::Actions::DeleteAction(std::string const& actionName_)
-{
-	size_t numDeleted = std::erase(actionNames, actionName_);
-	if (numDeleted == 0)
-	{
-		Logger::ConsoleLog<Logger::kWarning>(actionName_ + " was not Existing");
-	}
-	else
-	{
-		Logger::ConsoleLog<Logger::kInfo>("Deleted Action: " + actionName_);
-	}
-	//削除した数を返す
-	return numDeleted;
-}
-void InputContext::FrontlineSystems::MappedInput::CreateAction(std::string const& actionName_)
-{
-	actions.CreateAction(actionName_);
-}
-void InputContext::FrontlineSystems::MappedInput::DeleteAction(std::string const& actionName_)
-{
-	auto numDeleted = actions.DeleteAction(actionName_);
-	//actionName_が存在してなくて何も削除していないならリターン
-	if (numDeleted == 0) return;
-	std::get<std::unique_ptr<MappedAction<PadButton>>>(mappedActions)->UnMapAll(actionName_);
-	std::get<std::unique_ptr<MappedAction<KeyType>>>(mappedActions)->UnMapAll(actionName_);
-}
-std::vector<std::string> const& InputContext::FrontlineSystems::MappedInput::WatchAllCreatedActions()const
-{
-	return actions.actionNames;
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\MappedInput\MappedInput.h ===
-========================================
-#pragma once
-#include "../InputFrontlineSystems.h"
-class InputContext::FrontlineSystems::MappedInput
-{
-	struct Actions
-	{
-		//そのシーンで定義されるアクション一覧
-		std::vector<std::string> actionNames;
-		//アクション作成
-		void CreateAction(std::string const& actionName_);
-		size_t DeleteAction(std::string const& actionName_);
-		//アクションが存在しているかどうか
-		bool IsActionExisting(std::string const& actionName_);
-	};
-public:
-	MappedInput(NexusFieldProof proof_);
-	//アクション(文字列)と入力のまとまりを結び付ける
-	template<typename InputType>
-	void MapInput(typename MappedAction<InputType>::Inputs inputs_, std::string const& actionName_)
-	{
-		//該当入力インターフェスのマッピング先を取得
-		auto& mappedAction = *std::get<std::unique_ptr<MappedAction<InputType>>>(mappedActions);
-		//そもそも引数のアクションを事前に作成していなかったらリターン
-		if (!actions.IsActionExisting(actionName_)) return;
-		mappedAction.MapInput(std::move(inputs_), actionName_);
-	}
-	//その解除バージョン
-	template<typename InputType>
-	void UnMapInput(typename MappedAction<InputType>::Inputs inputs_, std::string const& actionName_)
-	{
-		//該当入力インターフェスのマッピング先を取得
-		auto& mappedAction = *std::get<std::unique_ptr<MappedAction<InputType>>>(mappedActions);
-		//そもそも引数のアクションを事前に作成していなかったらリターン
-		if (!actions.IsActionExisting(actionName_)) return;
-		mappedAction.UnMapInput(std::move(inputs_), actionName_);
-	}
-	//アクションを作成する
-	void CreateAction(std::string const& actionName_);
-	//アクションを削除する。
-	//入力インターフェースが増えたら中に追記
-	void DeleteAction(std::string const& actionName_);
-	std::vector<std::string> const& WatchAllCreatedActions()const;
-	template<typename InputType>
-	auto const& WatchActionToInputsMap()const
-	{
-		return std::get<std::unique_ptr<MappedAction<InputType>>>(mappedActions)->actionToInputsMap;
-	}
-private:
-	//作成したアクション一覧。これは入力形式関係なく、そのシーンに1つ存在するもの
-	Actions actions;
-	//アクションのマッピング先。対応している入力インターフェース分用意してる
-	std::tuple
-	<
-		std::unique_ptr<MappedAction<InputTag::PadButton>>,
-		std::unique_ptr<MappedAction<InputTag::KeyType>>
-	>mappedActions;
 };
 
 ========================================
@@ -16225,7 +16289,7 @@ namespace InputTag
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\MappedAction\MappedAction.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\MappedInput\ActionInput.h ===
 ========================================
 #pragma once
 #include "../../InputContext.h"
@@ -16233,7 +16297,7 @@ namespace InputTag
 #include "../InputInterface/KeyBoard/KeyType.h"
 #include "../InputInterface/InputDetection.h"
 template<typename T>
-class InputContext::MappedAction
+class InputContext::ActionInput
 {
 public:
 	//入力1つ分。キー(ボタン)とその検知方法
@@ -16241,7 +16305,7 @@ public:
 	//入力のまとまり
 	using Inputs = std::vector<Input>;
 	using ActionToInputsMap = std::map<std::string, std::vector<Inputs>>;
-	MappedAction(NexusFieldProof proof_) {};
+	ActionInput(NexusFieldProof proof_) {};
 	//アクションに同時押しのまとまりを結びつける
 	void MapInput(Inputs inputs_, std::string const& actionName_)
 	{
@@ -16287,6 +16351,128 @@ private:
 		std::sort(inputs_.begin(), inputs_.end());
 		return true;
 	}
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "MappedInput.h"
+using namespace InputTag;
+InputContext::MappedInput::MappedInput(NexusFieldProof proof_)
+{
+	std::get<std::unique_ptr<ActionInput<PadButton>>>(mappedActions) =
+		std::make_unique<ActionInput<PadButton>>(proof_);
+	Logger::Log("Instantiate: ActionInput<PadButton>", "MappedInput.cpp");
+	std::get<std::unique_ptr<ActionInput<KeyType>>>(mappedActions) =
+		std::make_unique<ActionInput<KeyType>>(proof_);
+	Logger::Log("Instantiate: ActionInput<KeyType>", "MappedInput.cpp");
+}
+bool InputContext::MappedInput::Actions::IsActionExisting(std::string const& actionName_)
+{
+	return (std::find(actionNames.begin(), actionNames.end(), actionName_) != actionNames.end());
+}
+void InputContext::MappedInput::Actions::CreateAction(std::string const& actionName_)
+{
+	//作成済みのアクションだった場合はリターン
+	if (IsActionExisting(actionName_))
+	{
+		Logger::ConsoleLog<Logger::kWarning>(actionName_ + " is Already Existing");
+		return;
+	}
+	actionNames.emplace_back(actionName_);
+	Logger::ConsoleLog<Logger::kInfo>("Created Action: " + actionName_);
+}
+size_t InputContext::MappedInput::Actions::DeleteAction(std::string const& actionName_)
+{
+	size_t numDeleted = std::erase(actionNames, actionName_);
+	if (numDeleted == 0)
+	{
+		Logger::ConsoleLog<Logger::kWarning>(actionName_ + " was not Existing");
+	}
+	else
+	{
+		Logger::ConsoleLog<Logger::kInfo>("Deleted Action: " + actionName_);
+	}
+	//削除した数を返す
+	return numDeleted;
+}
+void InputContext::MappedInput::CreateAction(std::string const& actionName_)
+{
+	actions.CreateAction(actionName_);
+}
+void InputContext::MappedInput::DeleteAction(std::string const& actionName_)
+{
+	auto numDeleted = actions.DeleteAction(actionName_);
+	//actionName_が存在してなくて何も削除していないならリターン
+	if (numDeleted == 0) return;
+	std::get<std::unique_ptr<ActionInput<PadButton>>>(mappedActions)->UnMapAll(actionName_);
+	std::get<std::unique_ptr<ActionInput<KeyType>>>(mappedActions)->UnMapAll(actionName_);
+}
+std::vector<std::string> const& InputContext::MappedInput::WatchAllCreatedActions()const
+{
+	return actions.actionNames;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.h ===
+========================================
+#pragma once
+#include "ActionInput.h"
+class InputContext::MappedInput
+{
+	struct Actions
+	{
+		//そのシーンで定義されるアクション一覧
+		std::vector<std::string> actionNames;
+		//アクション作成
+		void CreateAction(std::string const& actionName_);
+		size_t DeleteAction(std::string const& actionName_);
+		//アクションが存在しているかどうか
+		bool IsActionExisting(std::string const& actionName_);
+	};
+public:
+	MappedInput(NexusFieldProof proof_);
+	//アクション(文字列)と入力のまとまりを結び付ける
+	template<typename InputType>
+	void MapInput(typename ActionInput<InputType>::Inputs inputs_, std::string const& actionName_)
+	{
+		//該当入力インターフェスのマッピング先を取得
+		auto& actionInput = *std::get<std::unique_ptr<ActionInput<InputType>>>(mappedActions);
+		//そもそも引数のアクションを事前に作成していなかったらリターン
+		if (!actions.IsActionExisting(actionName_)) return;
+		actionInput.MapInput(std::move(inputs_), actionName_);
+	}
+	//その解除バージョン
+	template<typename InputType>
+	void UnMapInput(typename ActionInput<InputType>::Inputs inputs_, std::string const& actionName_)
+	{
+		//該当入力インターフェスのマッピング先を取得
+		auto& actionInput = *std::get<std::unique_ptr<ActionInput<InputType>>>(mappedActions);
+		//そもそも引数のアクションを事前に作成していなかったらリターン
+		if (!actions.IsActionExisting(actionName_)) return;
+		actionInput.UnMapInput(std::move(inputs_), actionName_);
+	}
+	//アクションを作成する
+	void CreateAction(std::string const& actionName_);
+	//アクションを削除する。
+	//入力インターフェースが増えたら中に追記
+	void DeleteAction(std::string const& actionName_);
+	std::vector<std::string> const& WatchAllCreatedActions()const;
+	template<typename InputType>
+	auto const& WatchActionToInputsMap()const
+	{
+		return std::get<std::unique_ptr<ActionInput<InputType>>>(mappedActions)->actionToInputsMap;
+	}
+private:
+	//作成したアクション一覧。これは入力形式関係なく、そのシーンに1つ存在するもの
+	Actions actions;
+	//アクションのマッピング先。対応している入力インターフェース分用意してる
+	std::tuple
+	<
+		std::unique_ptr<ActionInput<InputTag::PadButton>>,
+		std::unique_ptr<ActionInput<InputTag::KeyType>>
+	>mappedActions;
 };
 
 ========================================
@@ -16710,7 +16896,7 @@ class WindowContext::Builder
 	//以下ヘルパー
 private:
 	static CoreParts CreateCoreParts();
-	static constexpr COLORREF kTitleBarColor = RGB(45, 45, 20);
+	static constexpr COLORREF kTitleBarColor = RGB(45, 20, 20);
 };
 
 ========================================
@@ -27220,6 +27406,7 @@ void GridFloor::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
 //実質、コンストラクタの代わり
 void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 {
+	auto& fileLoad = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kFileLoad>();
 	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
 	RenderState renderState;
 	renderState.blendModes.emplace_back(BlendMode::kOpaque);
@@ -32609,7 +32796,6 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 	if (sceneName_ == ProjectConfig::Window::FirstSceneDebug())
 	{
 		sceneController->InputNextSceneName(sceneName_);
-		sceneDataIOHelper->ChangeSceneName(sceneName_);
 	}
 #else
 	if (sceneName_ == ProjectConfig::Window::FirstSceneRelease())
@@ -32620,6 +32806,9 @@ void SceneContext::ScenePipeline::ImportScene(std::unique_ptr<SceneBehavior>&& s
 }
 void SceneContext::ScenePipeline::RegisterSceneName(std::string const& sceneName_)
 {
+	//ゲームオブジェクトなどの初期化フェーズが終わるまで、作成中のシーン名をセットしておく
+	sceneDataIOHelper->ChangeSceneName(sceneName_);
+	//全シーン名を記録する必要があるため
 	sceneDataIOHelper->RegisterSceneName(sceneName_);
 }
 void SceneContext::ScenePipeline::Update
@@ -32868,6 +33057,8 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
 )
 {
 #ifndef NDEBUG
+	//ファイルのセーブショートカット、警告など
+	fileSaver.Update(sceneDataIOHelper_, curScene_);
 	//ワークスペースウィンドウにツールを展開
 	workspaceWindow.ExpandDebugToolsInWindow(sceneController_, sceneLib_, curScene_, sceneDataIOHelper_);
 	//ミニウィンドウでの操作を反映(リセット)
@@ -32882,9 +33073,24 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::Update
 #include "../SceneController.h"
 class SceneContext::ScenePipeline::SceneController::SceneDebugger
 {
-	//class FileSavingManager
-	//{
-	//};
+	class FileSaver
+	{
+	public:
+		void Update
+		(
+			SceneDataIOHelper& sceneDataIOHelper_,
+			SceneBehavior* curScene_
+		);
+	private:
+		//シーンのファイルをセーブする
+		void SaveSceneFile
+		(
+			SceneDataIOHelper& sceneDataIOHelper_,
+			SceneBehavior* curScene_
+		);
+		//セーブシーンのアクション名
+		static inline std::string const kActionSaveScene = "SaveScene";
+	};
 	class WorkspaceWindow
 	{
 	public:
@@ -32937,7 +33143,36 @@ public:
 private:
 	WorkspaceWindow workspaceWindow;
 	MiniWindow miniWindow;
+	FileSaver fileSaver;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneFileSaver.cpp ===
+========================================
+#include "SceneDebugger.h"
+#include "../../SceneDataIOHelper/SceneDataIOHelper.h"
+//外部
+#include "../../../../../../LowerLayer/Platform/Input/Runtime/FrontlineSystems/InputFrontlineSystems.h"
+void SceneContext::ScenePipeline::SceneController::SceneDebugger::FileSaver::Update
+(
+	SceneDataIOHelper& sceneDataIOHelper_,
+	SceneBehavior* curScene_
+)
+{
+	SaveSceneFile(sceneDataIOHelper_, curScene_);
+}
+void SceneContext::ScenePipeline::SceneController::SceneDebugger::FileSaver::SaveSceneFile
+(
+	SceneDataIOHelper& sceneDataIOHelper_,
+	SceneBehavior* curScene_
+)
+{
+	//Cntr + S で稼働中シーンのファイルをすべてセーブする
+	if (curScene_->GetSystem<InputContext::FrontlineSystems>()->Action(kActionSaveScene))
+	{
+		sceneDataIOHelper_.SaveScene(curScene_->WatchSceneName());
+	}
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp ===
@@ -33072,7 +33307,7 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
         {
             if (ImGuiInterface::Button(("SaveScene##" + sceneName).c_str()))
             {
-                sceneDataIOHelper_.SaveAll(sceneName);
+                sceneDataIOHelper_.SaveScene(sceneName);
             }
             ImGuiInterface::BeginChild(("##" + sceneName).c_str());
             for (auto const& dirtyFile : dirtyList)
@@ -33274,7 +33509,7 @@ std::map<std::string, std::vector<std::string>> const& SceneContext::ScenePipeli
 {
 	return allSceneJsonNames;
 }
-void SceneContext::ScenePipeline::SceneDataIOHelper::SaveAll(std::string const& sceneName_)const
+void SceneContext::ScenePipeline::SceneDataIOHelper::SaveScene(std::string const& sceneName_)const
 {
 	auto it = allSceneJsonNames.find(sceneName_);
 	ErrorMessageOutput::Assert::DetectError
@@ -33283,9 +33518,16 @@ void SceneContext::ScenePipeline::SceneDataIOHelper::SaveAll(std::string const& 
 		sceneName_ + "こんなやつぁ知らねぇ(えんじんのせい)",
 		"SceneDataIOHelper.cpp"
 	);
+	UINT dirtyCnt{};
 	for (auto const& jsonFileName : it->second)
 	{
+		if (Miyajison::Get()->IsDirty(jsonFileName)) dirtyCnt++;
 		Save(jsonFileName);
+	}
+	if (dirtyCnt > 0) 
+	{
+		Logger::ConsoleLog<Logger::kSystemLike>
+			("Saved: \"" + sceneName_ + "\" " + std::to_string(dirtyCnt) + "Items");
 	}
 }
 
@@ -33306,7 +33548,7 @@ public:
 	void Save(std::string const& jsonName_)const;
 	void SaveButton(std::string const& jsonName_)const;
 	//対象シーンの全てのダーティーなジェーソンファイルを問答無用で保存する
-	void SaveAll(std::string const& sceneName_)const;
+	void SaveScene(std::string const& sceneName_)const;
 	//稼働中のシーン名に合わせる
 	void ChangeSceneName(std::string const& curSceneName_);
 	//シーン名を記録する
@@ -33750,6 +33992,7 @@ void SceneBehavior::InitAllGameObj(std::string const& sceneName_)
 }
 void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems sceneSystems_)
 {
+	name = sceneName_;
 	sceneSystems = sceneSystems_; 
 	auto* cameraSystems		= GetSystem<CameraContext::FrontlineSystems>();
 	auto* objSystems		= GetSystem<GameObjectContext::FrontlineSystems>();
@@ -33900,6 +34143,10 @@ void SceneBehavior::UpdateTransform()
 		modelSystems->UpdateModelTransform<Model::MeshUpdateType::kStatic>();
 	}
 }
+std::string const& SceneBehavior::WatchSceneName()const
+{
+	return name;
+}
 void SceneBehavior::Reset()
 {
 	auto& runtimeInterface = *std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces);
@@ -33988,12 +34235,15 @@ private:
 	{
 		return std::get<T*>(sceneSystems);
 	}
+	std::string const& WatchSceneName()const;
 	//他コンテキストのシステム群
 	SceneSystems sceneSystems;
 	//シーンの出力物
 	std::unique_ptr<Output> output;
 	//シーンの設定
 	std::unique_ptr<SceneConfig> sceneConfig;
+	//あっちこっちでシーン名が必要になったので仕方なく
+	std::string name;
 	//シーンのインターフェース群
 	SceneInterfacesUnique interfaces;
 };
@@ -34597,7 +34847,7 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 }
 bool SceneRuntimeInterface::Input::HasActionActivated(std::string const& action_, UINT padIndex_)const
 {
-	return inputSystems.HasActionActivated(action_, padIndex_);
+	return inputSystems.Action(action_, padIndex_);
 }
 template<InputTag::Dir dir>
 Vector2 SceneRuntimeInterface::Input::PadStick(UINT padIndex_)const
@@ -36932,6 +37182,10 @@ nlohmann::json* JsonNodeManiplater::EnsureObjectChild(nlohmann::json& parent_, s
     //オブジェクトではない値は消さずに諦める
     return it->is_object() ? &(*it) : nullptr;
 }
+nlohmann::json* JsonNodeManiplater::ClearObjectChild(nlohmann::json& parent_, std::string const& key_)
+{
+    return &(parent_[key_] = nlohmann::json::object());
+}
 nlohmann::json const* JsonNodeManiplater::FindChild
 (
     nlohmann::json const* parent_,
@@ -36984,6 +37238,9 @@ class JsonNodeManiplater
 	//無い、またはnullなら空のオブジェクトを作って返す
 	//オブジェクト以外の値が入っている場合は消さずにnullptrを返す
 	static nlohmann::json* EnsureObjectChild(nlohmann::json& parent_, std::string const& key_);
+	//取得したノードを空オブジェクトにして返す
+	//書き込み用に使用
+	static nlohmann::json* ClearObjectChild(nlohmann::json& parent_, std::string const& key_);
 };
 
 ========================================
@@ -37130,6 +37387,11 @@ WriteNode WriteNode::CreateChild(std::string const& key_)
     return WriteNode(next, dirtyFlag);
 #endif
 }
+WriteNode WriteNode::ClearObjectChild(std::string const& key_)
+{
+    nlohmann::json* next = node ? JsonNodeManiplater::ClearObjectChild(*node, key_) : nullptr;
+    return WriteNode(next, dirtyFlag, path + "/" + key_);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Utility\Miyajison\WriteNode\WriteNode.h ===
@@ -37164,6 +37426,8 @@ public:
 	}
 	//この階層の直下のkey_を、新しいハンドルにして返す。存在しなければ空のオブジェクトを作る
 	WriteNode CreateChild(std::string const& key_);
+	//key_で指定された子ノードを空のオブジェクトに初期化して返す
+	WriteNode ClearObjectChild(std::string const& key_);
 private:
 	friend class Miyajison;
 #ifdef _DEBUG
@@ -37524,5 +37788,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 727
-Effective Lines  : 28092
+Total Files      : 733
+Effective Lines  : 28294

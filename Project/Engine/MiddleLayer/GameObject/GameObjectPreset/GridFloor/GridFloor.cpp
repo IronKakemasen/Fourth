@@ -17,10 +17,6 @@ void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 
 	}
 
-	if (input.HasActionActivated("Attack"))
-	{
-		Logger::ConsoleLog < Logger::kError > ("uoooo");
-	}
 }
 
 //ゲームオブジェクトのリセットに使用。シーンが切り替わった時に呼ばれる
@@ -40,7 +36,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	RenderState renderState;
 	renderState.blendModes.emplace_back(BlendMode::kOpaque);
 	renderState.pass = Pass::kSceneOpaque;	
-	renderState.cullMode = CullMode::kBack;
+	renderState.cullMode = CullMode::kNone;
 	renderState.meshType = MeshType::kStatic;
 	renderState.materialTypes.emplace_back(Material::Type::kGridLine);
 	renderState.materialTypes.emplace_back(Material::Type::kStandard);
