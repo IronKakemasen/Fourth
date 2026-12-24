@@ -210,3 +210,9 @@ void InputContext::FrontlineSystems::InputMappingManager::FileHandler::Save(std:
 	//保存
 	Miyajison::Get()->Save(jsonFileName);
 }
+
+bool InputContext::FrontlineSystems::InputMappingManager::FileHandler::IsDirty(std::string const& sceneName_)
+{
+	std::string jsonFileName = sceneName_ + "/" + kActionConfigJsonName;
+	return Miyajison::Get()->IsDirty(jsonFileName);
+}

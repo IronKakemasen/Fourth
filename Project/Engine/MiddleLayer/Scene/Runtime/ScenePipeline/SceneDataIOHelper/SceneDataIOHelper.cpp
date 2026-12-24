@@ -106,7 +106,7 @@ std::map<std::string, std::vector<std::string>> const& SceneContext::ScenePipeli
 }
 
 
-void SceneContext::ScenePipeline::SceneDataIOHelper::SaveAll(std::string const& sceneName_)const
+void SceneContext::ScenePipeline::SceneDataIOHelper::SaveScene(std::string const& sceneName_)const
 {
 	auto it = allSceneJsonNames.find(sceneName_);
 
@@ -117,9 +117,18 @@ void SceneContext::ScenePipeline::SceneDataIOHelper::SaveAll(std::string const& 
 		"SceneDataIOHelper.cpp"
 	);
 
+	UINT dirtyCnt{};
 	for (auto const& jsonFileName : it->second)
 	{
+		if (Miyajison::Get()->IsDirty(jsonFileName)) dirtyCnt++;
+
 		Save(jsonFileName);
+	}
+
+	if (dirtyCnt > 0) 
+	{
+		Logger::ConsoleLog<Logger::kSystemLike>
+			("Saved: \"" + sceneName_ + "\" " + std::to_string(dirtyCnt) + "Items");
 	}
 
 }

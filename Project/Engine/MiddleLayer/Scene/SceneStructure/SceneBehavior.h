@@ -94,6 +94,8 @@ private:
 		return std::get<T*>(sceneSystems);
 	}
 
+	std::string const& WatchSceneName()const;
+
 	//他コンテキストのシステム群
 	SceneSystems sceneSystems;
 
@@ -101,6 +103,8 @@ private:
 	std::unique_ptr<Output> output;
 	//シーンの設定
 	std::unique_ptr<SceneConfig> sceneConfig;
+	//あっちこっちでシーン名が必要になったので仕方なく
+	std::string name;
 
 	//シーンのインターフェース群
 	SceneInterfacesUnique interfaces;

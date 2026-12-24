@@ -214,7 +214,7 @@ void SceneRuntimeInterface::Scene::ChangeScene(std::string const& sceneName_)
 
 bool SceneRuntimeInterface::Input::HasActionActivated(std::string const& action_, UINT padIndex_)const
 {
-	return inputSystems.HasActionActivated(action_, padIndex_);
+	return inputSystems.Action(action_, padIndex_);
 }
 
 template<InputTag::Dir dir>

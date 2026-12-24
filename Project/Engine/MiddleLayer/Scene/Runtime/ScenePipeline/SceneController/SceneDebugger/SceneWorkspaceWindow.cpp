@@ -114,7 +114,7 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
         {
             if (ImGuiInterface::Button(("SaveScene##" + sceneName).c_str()))
             {
-                sceneDataIOHelper_.SaveAll(sceneName);
+                sceneDataIOHelper_.SaveScene(sceneName);
             }
 
             ImGuiInterface::BeginChild(("##" + sceneName).c_str());

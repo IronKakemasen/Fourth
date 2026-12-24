@@ -10,7 +10,7 @@ class SceneContext::ScenePipeline::SceneController::SceneDebugger
 		void Update
 		(
 			SceneDataIOHelper& sceneDataIOHelper_,
-			InputContextDiplomat& inputContextDiplomat_
+			SceneBehavior* curScene_
 		);
 
 	private:
@@ -19,9 +19,11 @@ class SceneContext::ScenePipeline::SceneController::SceneDebugger
 		void SaveSceneFile
 		(
 			SceneDataIOHelper& sceneDataIOHelper_,
-			InputContextDiplomat& inputContextDiplomat_
+			SceneBehavior* curScene_
 		);
 
+		//セーブシーンのアクション名
+		static inline std::string const kActionSaveScene = "SaveScene";
 	};
 
 	class WorkspaceWindow
@@ -91,5 +93,6 @@ private:
 
 	WorkspaceWindow workspaceWindow;
 	MiniWindow miniWindow;
+	FileSaver fileSaver;
 };
 
