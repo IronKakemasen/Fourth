@@ -87,7 +87,7 @@ void ModelContext::ModelDataCreator::CreateAllModelData
 
     //定数バッファ生成コマンドを提供してもらう
     BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence;
-    auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>()->
+    auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>().
         Provide<BufferContextCmds::CreateCBufferCmd>(licence);
 
     //modelDataLibraryにアクセス
@@ -185,13 +185,13 @@ std::unordered_map<std::string , ModelContext::ModelDataFromFile*> ModelContext:
 ModelContext::ModelDataCreator::BufferContextTools ModelContext::ModelDataCreator::BorrowBufferContextTools(BufferContextDiplomat& bufferContextDiplomat_)
 {
     //バッファコンテキストのツールレンダーからいろんなツールを借りる
-    auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+    auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
     BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
     
-    auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
-    auto* bufferCollector = bufferToolLender->Lend<BufferContext::BufferCollector>(licence);
-    auto* bufferUploader = bufferToolLender->Lend<BufferContext::BufferUploader>(licence);
-    auto* bufferDispatcher = bufferToolLender->Lend<BufferContext::BufferDispatcher>(licence);
+    auto* bufferCreator = &bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
+    auto* bufferCollector = &bufferToolLender.Lend<BufferContext::BufferCollector>(licence);
+    auto* bufferUploader = &bufferToolLender.Lend<BufferContext::BufferUploader>(licence);
+    auto* bufferDispatcher = &bufferToolLender.Lend<BufferContext::BufferDispatcher>(licence);
 
     return std::make_tuple(bufferCreator, bufferCollector, bufferUploader, bufferDispatcher);
 }

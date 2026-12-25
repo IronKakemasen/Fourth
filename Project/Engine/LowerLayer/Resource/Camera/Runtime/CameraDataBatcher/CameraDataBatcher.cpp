@@ -30,9 +30,9 @@ void CameraContext::CameraDataBatcher::Batch
 )
 {
 	//bufferDispatcherを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence{};
-	auto& bufferDispacher = *toolLender->Lend<BufferContext::BufferDispatcher>(licence);
+	auto& bufferDispacher = toolLender.Lend<BufferContext::BufferDispatcher>(licence);
 
 	auto* dstBuffer = static_cast<UploadStructuredBuffer*>(bufferDispacher.Dispatch(cameraDataArrBufferID));
 	for (auto const& [socket, camera] : usingCamera_)

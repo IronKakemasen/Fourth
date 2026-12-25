@@ -116,9 +116,9 @@ RenderContext::StaticRenderGraph::PassSetUpper::AddRefBufferFuncReturn RenderCon
 )
 {
 	//bufferDispatcherを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licenceTool;
-	auto* bufferDispatcher = toolLender->Lend<BufferContext::BufferDispatcher>(licenceTool);
+	auto& bufferDispatcher = toolLender.Lend<BufferContext::BufferDispatcher>(licenceTool);
 
 	//名前 :　パスのバッファのユニークID
 	auto const& passBufferCache = renderPassCreator_.WatchPassBufferCache(proof_);
@@ -140,7 +140,7 @@ RenderContext::StaticRenderGraph::PassSetUpper::AddRefBufferFuncReturn RenderCon
 		BufferUniqueID refID = passBufferCache.at(refBufferName);
 
 		//ここで参照先IDの指すバッファがカラーバッファなのか、深度バッファなのかで
-		auto* buffer = bufferDispatcher->Dispatch(refID);
+		auto* buffer = bufferDispatcher.Dispatch(refID);
 
 		if (dynamic_cast<ColorBuffer*>(buffer))
 		{
@@ -247,21 +247,21 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 )
 {
 	//グローバル定数バッファ生成コマンドをもらう
-	auto cmdProv = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
+	auto& cmdProv = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licenceCmd;
-	auto createCBufferCmd = cmdProv->Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
+	auto createCBufferCmd = cmdProv.Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
 	
 	//bufferCreatorとbufferDispatcherを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licenceTool;
-	auto* bufferCreator = toolLender->Lend<BufferContext::BufferCreator>(licenceTool);
-	auto* bufferDispatcher = toolLender->Lend<BufferContext::BufferDispatcher>(licenceTool);
+	auto& bufferCreator = toolLender.Lend<BufferContext::BufferCreator>(licenceTool);
+	auto& bufferDispatcher = toolLender.Lend<BufferContext::BufferDispatcher>(licenceTool);
 
 
 	///参照バッファ配列の定数バッファ作成
 	std::string const bufferName = "RefBufSrvArr";
 	UploadStructuredBufferDescription desc(UINT(sizeof(SRVHeapIndex)), UINT(output_.refBufferTagTrace.size()), 0);
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, bufferName);
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, bufferName);
 
 	//そのバッファのコンスタントバッファを生成し,
 	auto cBufferID_cBuffer =
@@ -285,7 +285,7 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 
 		//参照バッファのID　→　バッファ　→　srvHeapIndex
 		BufferUniqueID refID = output_.refBuffersArr[bufferTypeIndex][indexCnts[bufferTypeIndex]++];
-		auto* refbuffer = bufferDispatcher->Dispatch(refID);
+		auto* refbuffer = bufferDispatcher.Dispatch(refID);
 		SRVHeapIndex refSrvIndex{};
 
 		if (bufferTag == BufferTag::kColor)

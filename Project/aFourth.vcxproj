@@ -380,6 +380,11 @@
     <ClCompile Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\LightContext.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\LightCreator\LightCreator.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightFrontlineSystems.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightContainer\LightContainer.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -546,6 +551,7 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.h" />
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
     <ClInclude Include="Assets\BAKA\StructuredBuffer.h" />
@@ -998,6 +1004,11 @@
     <ClInclude Include="Engine\Utility\Miyajison\FileObserver\JsonFileObserver.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\FrontlineSystems\InputMappingManager\FileHandler\InputMappingFileHandler.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputContextToolLender.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightContext.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightCreator\LightCreator.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightFrontlineSystems.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightContainer\LightContainer.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

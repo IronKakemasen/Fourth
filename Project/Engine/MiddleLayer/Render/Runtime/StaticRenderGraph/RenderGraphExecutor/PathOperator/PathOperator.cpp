@@ -46,9 +46,9 @@ void RenderContext::StaticRenderGraph::PathOperator::FillInRefBufferSrvIndices
 )
 {
 	//BufferDispatcherにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
-	auto& bufferDispatcher = *bToolLender->Lend<BufferContext::BufferDispatcher>(bLicence);
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
 
 	//参照バッファの格納順は記録しているので、そこからバッファを検索→srvIndex格納
 	std::array<UINT, BuildOutput::PassSetUpper::kNumRefBufferType> refBufferCnts{};
@@ -92,9 +92,9 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 	FillInRefBufferSrvIndices(frameIndex_, bufferContextDiplomat_);
 
 	//BufferDispatcherにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
-	auto& bufferDispatcher = *bToolLender->Lend<BufferContext::BufferDispatcher>(bLicence);
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
 
 	//現在稼働中のシーンから、モデルコンテナを渡してもらう
 	auto& sAgent = sceneContextDiplomat_.Access<SceneContext::ExecutionAgent>();

@@ -300,9 +300,9 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto& agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderのキャッシュデータ削除を代行
-	agent->DeleteBufferUploaderCacheData(BufferContext::NexusFieldProof{});
+	agent.DeleteBufferUploaderCacheData(BufferContext::NexusFieldProof{});
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -311,9 +311,9 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kUploadAllResources>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto& agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderの削除を代行
-	agent->UploadAllBuffer(BufferContext::NexusFieldProof{});
+	agent.UploadAllBuffer(BufferContext::NexusFieldProof{});
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -322,9 +322,9 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto& agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//ランタイム用のベクターコンテナに詰め変える(全てのコンスタントバッファの生成が終わった後)
-	agent->PackRuntimeContainer(BufferContext::NexusFieldProof{});
+	agent.PackRuntimeContainer(BufferContext::NexusFieldProof{});
 
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////

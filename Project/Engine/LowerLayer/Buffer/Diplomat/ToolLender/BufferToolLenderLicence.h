@@ -6,6 +6,7 @@ class RenderContext;
 class TextureContext;
 class CameraContext;
 class MaterialContext;
+class LightContext;
 
 
 struct BufferContext::ToolLender::BasicBufferManagementLicence
@@ -17,6 +18,7 @@ private:
 	friend class TextureContext;
 	friend class CameraContext;
 	friend class MaterialContext;
+	friend class LightContext;
 
 	explicit BasicBufferManagementLicence() = default;
 };

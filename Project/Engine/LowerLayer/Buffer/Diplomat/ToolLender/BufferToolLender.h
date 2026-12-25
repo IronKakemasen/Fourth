@@ -43,9 +43,9 @@ public:
 
 	///ツールの貸し出し
 	template<typename ToolType>
-	auto* Lend(typename ToolTypeTraits<ToolType>::Licence licence_)
+	auto& Lend(typename ToolTypeTraits<ToolType>::Licence licence_)
 	{
-		return std::get<ToolType*>(tools);
+		return *std::get<ToolType*>(tools);
 	}
 
 };

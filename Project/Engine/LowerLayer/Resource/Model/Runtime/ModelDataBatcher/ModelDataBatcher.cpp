@@ -32,7 +32,7 @@ void ModelContext::ModelDataBatcher::BatchModelData
 {
 	//BufferDispatcherを借りる
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
-	auto& dispatcher = *bufferContextDiplomat_.Access<BufferContext::ToolLender>()->Lend<BufferContext::BufferDispatcher>(licence);
+	auto& dispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().Lend<BufferContext::BufferDispatcher>(licence);
 
 	//トランスフォームの書き込み先バッファ
 	BufferUniqueID transformContainerBufferID = perDrawBufferLibrary->Export<ConstantBufferBindSlots::kTransformMatrixContainer>();

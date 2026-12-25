@@ -34,7 +34,7 @@ void MaterialContext::MaterialDataBatcher::WriteInAllMaterialData
 {
 	//bufferDispatcherを借りる
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
-	auto& bufferDispatcher = *bufferContextDiplomat_.Access<BufferContext::ToolLender>()->
+	auto& bufferDispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().
 		Lend<BufferContext::BufferDispatcher>(licence);
 
 	for (auto& dst : src_)
@@ -100,7 +100,7 @@ void MaterialContext::MaterialDataBatcher::WriteInMaterialIndexGroupsArrBuffer
 {
 	//bufferDispatcherを借りる
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
-	auto& bufferDispatcher = *bufferContextDiplomat_.Access<BufferContext::ToolLender>()->
+	auto& bufferDispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().
 	Lend<BufferContext::BufferDispatcher>(licence);
 
 	//バッチ先バッファ

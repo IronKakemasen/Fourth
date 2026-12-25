@@ -24,10 +24,28 @@ void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
 	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
+	static std::string description =
+		"Cntl + Arrow Keys: Rotate\nCntl + Z/X Keys: Move Back And Forward\nCntl + C: Change Mode";
+
+	imguiInterface.Text("Current Mode: ");
+	imguiInterface.SameLine();
+	if (type == Type::kFree)imguiInterface.Text("Free");
+	else imguiInterface.Text("Spherical");
+
+
+	imguiInterface.Text(description.c_str());
+
 }
 
 void DefaultDebugCamera::Reset(SceneRuntimeInterface& runtimeInterface_)
 {
+	sphericalCoords.radius = kSphericalRad;
+	sphericalCoords.azimuthY = kAzimuthY;
+	sphericalCoords.polarY = kPolarY;
+	
+	auto& trans = RefTransform();
+	trans.RotationInterpolationCoe(kRotateInterpolationCoe);
+	type = Type::kSpherical;
 
 }
 
