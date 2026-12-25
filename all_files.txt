@@ -17388,6 +17388,7 @@ void CameraBehavior::CameraTransform::TranslatePosition(const Vector3& dstPos_)
 void CameraBehavior::CameraTransform::LookAt(const Vector3& dstDirection_)
 {
 	base.lookDir = dstDirection_;
+	base.lookDir = dstDirection_.GetNormalize();
 }
 void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
 {
@@ -17400,6 +17401,10 @@ void CameraBehavior::CameraTransform::RotationInterpolationCoe(float dst_)
 void CameraBehavior::CameraTransform::FovY(float dst_)
 {
 	projection.fovY = dst_;
+}
+Vector3 const& CameraBehavior::CameraTransform::WatchLookDir()const
+{
+	return base.lookDir;
 }
 void CameraBehavior::CameraTransform::Debug()
 {
@@ -17546,6 +17551,7 @@ public:
 	void RotateZ(float dstRotation_);
 	void RotationInterpolationCoe(float dst_);
 	void FovY(float dst_);
+	Vector3 const& WatchLookDir()const;
 private:
 	Base base;
 	Projection projection;
@@ -17764,7 +17770,9 @@ DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_)
 }
 void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 {
-	Maniplate(runtimeInterface_);
+	ChangeMode(runtimeInterface_);
+	if(type == Type::kSpherical) Maniplate<Type::kSpherical>(runtimeInterface_);
+	else Maniplate<Type::kFree>(runtimeInterface_);
 }
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
@@ -17773,37 +17781,93 @@ void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 void DefaultDebugCamera::Reset(SceneRuntimeInterface& runtimeInterface_)
 {
 }
-void DefaultDebugCamera::Maniplate(SceneRuntimeInterface& runtimeInterface_)
+void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
+{
+	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+	if (input.Action("DC_C"))
+	{
+		type = Type(!bool(type));
+		dstLook = RefTransform().WatchLookDir();
+	}
+}
+template<>
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntimeInterface& runtimeInterface_)
+{
+	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
+	auto& trans = RefTransform();
+	float deltaTime = frame.WatchDeltaTime();
+	float const rotateSpeed = kRotateSpeed * deltaTime;
+	//横
+	if (input.Action("DC_L"))
+	{
+		dstLook.data.x -= rotateSpeed;
+	}
+	else if (input.Action("DC_R"))
+	{
+		dstLook.data.x += rotateSpeed;
+	}
+	//縦
+	if (input.Action("DC_D"))
+	{
+		dstLook.data.y -= rotateSpeed;
+	}
+	else if (input.Action("DC_U"))
+	{
+		dstLook.data.y += rotateSpeed;
+	}
+	trans.LookAt(dstLook);
+	////奥方向
+	//if (input.Action("DC_F"))
+	//{
+	//	sphericalCoords.radius += radiusChangeSpeed;
+	//}
+	//else if (input.Action("DC_B"))
+	//{
+	//	sphericalCoords.radius -= radiusChangeSpeed;
+	//}
+}
+template<>
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRuntimeInterface& runtimeInterface_)
 {
 	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
 	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
 	auto& trans = RefTransform();
 	float deltaTime = frame.WatchDeltaTime();
 	float const rotateSpeed =  kRotateSpeed * deltaTime;
+	float const radiusChangeSpeed = kRadiusChangeSpeed * deltaTime;
+	//横
 	if (input.Action("DC_L"))
 	{
 		sphericalCoords.azimuthY += rotateSpeed;
 	}
-	if (input.Action("DC_R"))
+	else if (input.Action("DC_R"))
 	{
 		sphericalCoords.azimuthY -= rotateSpeed;
 	}
+	Logger::ConsoleLog<Logger::kSystemLike>(std::to_string(sphericalCoords.azimuthY));
+	//縦
 	if (input.Action("DC_D"))
 	{
 		sphericalCoords.polarY += rotateSpeed;
 	}
-	if (input.Action("DC_U"))
+	else if (input.Action("DC_U"))
 	{
 		sphericalCoords.polarY -= rotateSpeed;
 	}
+	//奥方向
 	if (input.Action("DC_F"))
 	{
+		sphericalCoords.radius += radiusChangeSpeed;
 	}
-	if (input.Action("DC_B"))
+	else if (input.Action("DC_B"))
 	{
+		sphericalCoords.radius -= radiusChangeSpeed;
 	}
+	//デカルト座標へ変換
 	Vector3 cartesianCoord = sphericalCoords.ToCartesian();
 	trans.TranslatePosition(cartesianCoord);
+	//中心を見るように
 	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalize();
 	trans.LookAt(lookDir);
 }
@@ -17825,16 +17889,30 @@ public:
 	//カメラのリセット。シーン切り替えの時などに呼ばれます
 	virtual void Reset(SceneRuntimeInterface& runtimeInterface_)override;
 private:
+	enum class Type
+	{
+		kSpherical,
+		kFree
+	};
 	//移動、回転
+	template<Type type>
 	void Maniplate(SceneRuntimeInterface& runtimeInterface_);
+	void ChangeMode(SceneRuntimeInterface& runtimeInterface_);
+	Vector3 dstLook;
+	Type type = Type::kSpherical;
 	//球面座標系のパラメーター
 	SphericalCoords sphericalCoords;
 	static constexpr float kSphericalRad = 7.5f;
-	static constexpr float kAzimuthY = 0.0f;
+	static constexpr float kAzimuthY = -180.0f * MathConstants::kInv_Radian;
 	static constexpr float kPolarY = 45.0f * MathConstants::kInv_Radian;
 	static constexpr float kRotateSpeed = 2.5f;
+	static constexpr float kRadiusChangeSpeed = 8.0f;
 	static constexpr float kRotateInterpolationCoe = 0.1f;
 };
+template<>
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRuntimeInterface& runtimeInterface_);
+template<>
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntimeInterface& runtimeInterface_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\Runtime\CameraFrontlineSystems.cpp ===
@@ -26370,6 +26448,15 @@ namespace MathConstants
 }
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Coords\CartesianCoord.h ===
+========================================
+#pragma once
+#include "../Vector/Vector3.h"
+namespace CartesianCoord
+{
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Coords\SphericalCoords.h ===
 ========================================
 #pragma once
@@ -26382,9 +26469,10 @@ struct SphericalCoords
 	inline Vector3 ToCartesian()
 	{
 		//0とπにならんための微小値
-		static float kPolarAngleLimit = 1.0f * MathConstants::kInv_Radian;
+		constexpr float kPolarAngleLimit = 1.0f * MathConstants::kInv_Radian;
+		constexpr float kRadMin = 0.2f;
 		polarY = Comparison::Clamp(polarY, kPolarAngleLimit, MathConstants::kPi - kPolarAngleLimit);
-		radius = Comparison::Max(radius, 0.0f);
+		radius = Comparison::Max(radius, kRadMin);
 		//xz平面への投影距離
 		float horizontalRadius = sinf(polarY) * radius;
 		return center + 
@@ -37876,5 +37964,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 734
-Effective Lines  : 28365
+Total Files      : 735
+Effective Lines  : 28431

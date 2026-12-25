@@ -31,8 +31,6 @@ private:
 
 	void ChangeMode(SceneRuntimeInterface& runtimeInterface_);
 
-	Vector3 dstLook;
-
 	Type type = Type::kSpherical;
 
 	//球面座標系のパラメーター
@@ -44,6 +42,7 @@ private:
 	static constexpr float kRotateSpeed = 2.5f;
 	static constexpr float kRadiusChangeSpeed = 8.0f;
 	static constexpr float kRotateInterpolationCoe = 0.1f;
+	static constexpr float kMoveSpeed = 5.0f;
 
 };
 

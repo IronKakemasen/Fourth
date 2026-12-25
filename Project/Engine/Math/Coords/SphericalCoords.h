@@ -7,7 +7,7 @@ struct SphericalCoords
 {
 	//デカルト座標系へ変換
 	//polarY_(0 ～ π) , radius_( >= 0)
-	inline Vector3 ToCartesian()
+	[[nodiscard]] inline Vector3 ToCartesian()
 	{
 		//0とπにならんための微小値
 		constexpr float kPolarAngleLimit = 1.0f * MathConstants::kInv_Radian;

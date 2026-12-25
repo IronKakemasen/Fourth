@@ -66,7 +66,7 @@
       <TreatWarningAsError>true</TreatWarningAsError>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>PreCompileHeader.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\Math;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>PreCompileHeader.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
     </ClCompile>
     <Link>
@@ -92,7 +92,7 @@
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>PreCompileHeader.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Utility;$(ProjectDir)\Engine\PreCompileHeader;$(ProjectDir)\Engine\MiddleLayer\MiyaJison;$(ProjectDir)\Engine\MiddleLayer\Scene\SceneStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectStructure;$(ProjectDir)\Engine\MiddleLayer\GameObject\GameObjectSpecification;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraSpecification;$(ProjectDir)\Engine\Math;$(ProjectDir)\Engine\LowerLayer\Resource\Camera\CameraStructure;$(ProjectDir)\Engine\LowerLayer\DebugSystem\Runtime\ImGuiInterface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ForcedIncludeFiles>PreCompileHeader.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
@@ -564,7 +564,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\Audio.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\SoundType.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputToolLenderLicences.h" />
-    <ClInclude Include="Engine\Math\Coords\CartesianCoord.h" />
+    <ClInclude Include="Engine\Math\Coords\CartesianCoords.h" />
     <ClInclude Include="Engine\Math\Coords\SphericalCoords.h" />
     <ClInclude Include="Engine\Utility\Counter\Counter.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\AudioContext.h" />
