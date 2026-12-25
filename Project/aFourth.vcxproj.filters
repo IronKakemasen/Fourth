@@ -2432,7 +2432,7 @@
     <ClInclude Include="Engine\Math\Coords\SphericalCoords.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Coords\CartesianCoord.h">
+    <ClInclude Include="Engine\Math\Coords\CartesianCoords.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

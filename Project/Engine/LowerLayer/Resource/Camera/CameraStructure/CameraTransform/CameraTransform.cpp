@@ -114,6 +114,9 @@ void CameraBehavior::CameraTransform::UpdateProjectionMatrixReverseZ()
 //回転更新処理
 void CameraBehavior::CameraTransform::RotationUpdate()
 {
+	base.lookDir = base.lookDir.GetNormalize();
+	base.lookDir.data.y = Comparison::Clamp(base.lookDir.data.y, -0.99f, 0.99f);
+
 	//次の回転クォータニオン
 	Quaternion nextQuaternion = Quaternion::CreateQuaternion(base.lookDir);
 
@@ -171,7 +174,6 @@ void CameraBehavior::CameraTransform::TranslatePosition(const Vector3& dstPos_)
 void CameraBehavior::CameraTransform::LookAt(const Vector3& dstDirection_)
 {
 	base.lookDir = dstDirection_;
-	base.lookDir = dstDirection_.GetNormalize();
 }
 
 void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
@@ -192,6 +194,11 @@ void CameraBehavior::CameraTransform::FovY(float dst_)
 Vector3 const& CameraBehavior::CameraTransform::WatchLookDir()const
 {
 	return base.lookDir;
+}
+
+Vector3 const& CameraBehavior::CameraTransform::WatchPos()const
+{
+	return base.pos;
 }
 
 void CameraBehavior::CameraTransform::Debug()

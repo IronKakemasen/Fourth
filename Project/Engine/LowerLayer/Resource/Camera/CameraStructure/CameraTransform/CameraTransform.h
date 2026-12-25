@@ -63,6 +63,7 @@ public:
 	void FovY(float dst_);
 
 	Vector3 const& WatchLookDir()const;
+	Vector3 const& WatchPos()const;
 
 private:
 

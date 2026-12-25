@@ -2,6 +2,7 @@
 #include "DefaultDebugCamera.h"
 #include "CameraSpecification.h"
 
+#include "Coords/CartesianCoords.h"
 
 DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_) 
 	:CameraBehavior(licence_)
@@ -37,7 +38,6 @@ void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
 	if (input.Action("DC_C"))
 	{
 		type = Type(!bool(type));
-		dstLook = RefTransform().WatchLookDir();
 	}
 }
 
@@ -49,40 +49,48 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntime
 	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
 	auto& trans = RefTransform();
 
-	float deltaTime = frame.WatchDeltaTime();
+	float const deltaTime = frame.WatchDeltaTime();
 	float const rotateSpeed = kRotateSpeed * deltaTime;
+	float const moveSpeed = kMoveSpeed * deltaTime;
 
+	//計算用
+	Vector3 lookDirBuf{};
+	Vector3 const curLookDir = RefTransform().WatchLookDir().GetNormalize();
+
+	auto const rightDir = CartesianCoords::CalcLocalXAxis(curLookDir);
+	
 	//横
 	if (input.Action("DC_L"))
 	{
-		dstLook.data.x -= rotateSpeed;
+		lookDirBuf -= rightDir;
 	}
 	else if (input.Action("DC_R"))
 	{
-		dstLook.data.x += rotateSpeed;
+		lookDirBuf += rightDir;
 	}
 
 	//縦
 	if (input.Action("DC_D"))
 	{
-		dstLook.data.y -= rotateSpeed;
+		lookDirBuf -= Vector3{0.0f, 1.0f, 0.0f};
 	}
 	else if (input.Action("DC_U"))
 	{
-		dstLook.data.y += rotateSpeed;
+		lookDirBuf += Vector3{ 0.0f, 1.0f, 0.0f };
 	}
 
-	trans.LookAt(dstLook);
+	Vector3 lookDirResult = curLookDir + lookDirBuf.GetNormalize() * rotateSpeed;
+	trans.LookAt(lookDirResult);
 
-	////奥方向
-	//if (input.Action("DC_F"))
-	//{
-	//	sphericalCoords.radius += radiusChangeSpeed;
-	//}
-	//else if (input.Action("DC_B"))
-	//{
-	//	sphericalCoords.radius -= radiusChangeSpeed;
-	//}
+	//前後に進む
+	if (input.Action("DC_F"))
+	{
+		trans.TranslatePosition(trans.WatchPos() + curLookDir * moveSpeed);		
+	}
+	else if (input.Action("DC_B"))
+	{
+		trans.TranslatePosition(trans.WatchPos() - curLookDir * moveSpeed);
+	}
 
 }
 
@@ -107,7 +115,6 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRu
 		sphericalCoords.azimuthY -= rotateSpeed;
 	}
 
-	Logger::ConsoleLog<Logger::kSystemLike>(std::to_string(sphericalCoords.azimuthY));
 
 	//縦
 	if (input.Action("DC_D"))
