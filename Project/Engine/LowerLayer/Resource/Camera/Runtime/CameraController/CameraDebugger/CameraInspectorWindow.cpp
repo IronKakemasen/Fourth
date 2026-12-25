@@ -37,7 +37,6 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Inspecto
 		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
 	);
 
-
 	//共通のカメラのデバッグ表示
 	CommonDebug(socketedCameraMap_);
 

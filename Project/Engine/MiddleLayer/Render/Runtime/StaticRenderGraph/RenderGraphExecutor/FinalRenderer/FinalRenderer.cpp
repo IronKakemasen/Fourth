@@ -41,9 +41,9 @@ void RenderContext::StaticRenderGraph::FinalRenderer::RenderBackBuffer
 )
 {
 	//BufferDispatcherにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
-	auto& bufferDispatcher = *bToolLender->Lend<BufferContext::BufferDispatcher>(bLicence);
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
 
 	//参照する最終カラーバッファ
 	auto* refColorBuffer = static_cast<ColorBuffer*>(bufferDispatcher.Dispatch(finalRefBufferID));

@@ -71,7 +71,7 @@ void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer
 {
 	//定数バッファ作成コマンドをもらう
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence;
-	auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>()->
+	auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>().
 		Provide<BufferContextCmds::CreateCBufferCmd>(licence);
 
 	//srvHeapIndexを抽出
@@ -102,9 +102,9 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialIndexGr
 )
 {
 	//BufferCreatorを借りる
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
 
 	//描画対象によってどのマテリアルを使用するかは違うのでCPUで書き込めるようにする
 	UploadStructuredBufferDescription desc
@@ -115,7 +115,7 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialIndexGr
 	);
 
 	//マテリアルID群配列バッファを作成
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, "MaterialIndexGroupArr");
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, "MaterialIndexGroupArr");
 
 	//描画対象作成時に、中身を書き込みたいのでマテリアルデータバッチャに持たせる
 	materialDataBatcher_.ImportMaterialIndexGroupArrBufferID(id_buffer.first);
@@ -173,9 +173,9 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialArrSrvI
 	);
 
 	//BufferCreatorを借りる
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
 
 	//マテリアル配列バッファはダブルバッファなので、srvheapIndexは2つ
 	//その保管先も2面分ということでUploadStructuredBufferでいく
@@ -187,7 +187,7 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialArrSrvI
 	);
 
 	//マテリアル配列のsrv群のバッファを作成
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, "MaterialArrBufferSrvIndexGroup");
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, "MaterialArrBufferSrvIndexGroup");
 
 	return id_buffer.second;
 }
@@ -212,9 +212,9 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer
 
 	materialSequence = Material::Type((UINT)materialSequence + 1);
 
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
 
 
 	//別のタイミングで描画対象ごとに上書きしたいバッファなので
@@ -226,7 +226,7 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer
 	);
 
 	//マテリアル配列バッファを作成
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, Material::MaterialTypeTraits<type>::kName);
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, Material::MaterialTypeTraits<type>::kName);
 
 	//登録
 	materialDataBatcher_.ImportMaterialArrBufferIndex<type>(id_buffer.first);

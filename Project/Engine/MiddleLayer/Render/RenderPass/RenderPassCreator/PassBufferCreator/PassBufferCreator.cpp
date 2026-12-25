@@ -26,7 +26,8 @@ void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 )
 {
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> borrowLicence;
-	auto bufferCreator = bufferContextDiplomat_.Access<BufferContext::ToolLender>()->Lend<BufferContext::BufferCreator>(borrowLicence);
+	auto& bufferCreator = bufferContextDiplomat_.Access<BufferContext::ToolLender>().
+		Lend<BufferContext::BufferCreator>(borrowLicence);
 
 	//カラーバッファを作成
 	auto& colorBuffersInfo = desc_.colorBuffersInfo;
@@ -56,7 +57,7 @@ void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 		ColorBufferDescription colorBufferDesc(info.clearColor, info.width, info.height, info.format, info.numBuffer);
 		
 		//バッファを作成し、そのユニークを保存
-		BufferUniqueID id = bufferCreator->CreateWithBuffer(colorBufferDesc, info.bufferName).first;
+		BufferUniqueID id = bufferCreator.CreateWithBuffer(colorBufferDesc, info.bufferName).first;
 
 		info.bufferID = id;
 
@@ -104,7 +105,7 @@ void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 		);
 
 		//バッファを作成し、そのユニークを保存
-		BufferUniqueID id = bufferCreator->CreateWithBuffer(desc, info->bufferName).first;
+		BufferUniqueID id = bufferCreator.CreateWithBuffer(desc, info->bufferName).first;
 
 		desc_.depthStencilBufferInfo->bufferID = id;
 

@@ -36,9 +36,9 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 	auto* srvUavDescriptorHeap = &dToolLender.Lend<ID3D12DescriptorHeap>(dLicence);
 
 	//GlobalConstantBuffersにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::GlobalConstantBuffers> bLicence;
-	auto& globalConstantBuffers = *bToolLender->Lend<BufferContext::GlobalConstantBuffers>(bLicence);
+	auto& globalConstantBuffers = bToolLender.Lend<BufferContext::GlobalConstantBuffers>(bLicence);
 
 	//srvuavディスクリプタヒープをセット
 	SetDescriptorHeaps(srvUavDescriptorHeap, renderCmdWrapper_);

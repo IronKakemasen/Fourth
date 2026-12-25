@@ -17,15 +17,15 @@ void TextureContext::TextureBufferCreator::GlobalConstantBufferPackager::Package
 )
 {
 	//バッファコンテキストのツールレンダーからいろんなツールを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licenceManageBuffer{};
-	auto* bufferCreator = toolLender->Lend<BufferContext::BufferCreator>(licenceManageBuffer);
-	auto* bufferUploader = toolLender->Lend<BufferContext::BufferUploader>(licenceManageBuffer);
+	auto& bufferCreator = toolLender.Lend<BufferContext::BufferCreator>(licenceManageBuffer);
+	auto& bufferUploader = toolLender.Lend<BufferContext::BufferUploader>(licenceManageBuffer);
 
 	//定数バッファ生成コマンドを提供してもらう
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licenceCmd;
-	auto* cmdProvider = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
-	auto createCBufferCmd = cmdProvider->Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
+	auto& cmdProvider = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
+	auto createCBufferCmd = cmdProvider.Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
 
 
 	//まずはindicesのstaticStructuredBufferを作ってアップロードする
@@ -34,12 +34,12 @@ void TextureContext::TextureBufferCreator::GlobalConstantBufferPackager::Package
 	std::string const bufferName = "TextureIndices";
 	
 	//バッファ生成して
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, bufferName);
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, bufferName);
 	//srvHeapIndexを抽出
 	IReadable* readableBuffer = static_cast<IReadable*>(id_buffer.second);
 
 	//アップロードリストに登録
-	bufferUploader->RegisterBuffer(id_buffer.first, (UINT)indices_.size(), indices_.data());
+	bufferUploader.RegisterBuffer(id_buffer.first, (UINT)indices_.size(), indices_.data());
 
 	//そのバッファのコンスタントバッファを生成し
 	auto cBufferID_cBuffer = 

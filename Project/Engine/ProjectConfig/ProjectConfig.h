@@ -54,10 +54,14 @@ namespace ProjectConfig
 
 		enum class BufferSize
 		{
-			//TransformMatrixBufferの同時存在最大数
+			//TransformMatrixConatinerバッファの
 			kTransformMatrixContainer = 200,
-			//描画対象別のマテリアルインデックス群配列のサイズ
-			kMaterialIndexGroupArr = 200
+			//描画対象別のマテリアルインデックス群配列バッファ
+			kMaterialIndexGroupArr = 200,
+			//直接光のバッファ
+			kDirectionalLight = 1,
+			//ポイントライトのバッファ
+			kPointLight = 30
 
 
 		};

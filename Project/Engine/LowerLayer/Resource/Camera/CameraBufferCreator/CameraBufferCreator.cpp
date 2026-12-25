@@ -27,13 +27,13 @@ void CameraContext::CameraBufferCreator::Create
 )
 {
 	//bufferCreatorを借りる
-	auto& toolLender = *bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto& bufferCreator = *toolLender.Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = toolLender.Lend<BufferContext::BufferCreator>(licence);
 
 
 	//定数バッファ作成コマンドをもらう
-	auto& cmdProvider = *bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
+	auto& cmdProvider = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence2{};
 	auto globalCBufferCreateCmd = cmdProvider.Provide<BufferContextCmds::CreateCBufferCmd>(licence2);
 

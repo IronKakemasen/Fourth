@@ -1,4 +1,5 @@
-﻿param(
+﻿
+param(
     [Parameter(Mandatory = $true, Position = 0)]
     [string]$sceneName
 )
@@ -73,9 +74,135 @@ $gameObjectConfig = @'
 }
 '@
 
-# MappedAction.json
+# MappedInput.json
 $mappedAction = @'
-{}
+{
+    "ActionNames": [
+        "SaveScene",
+        "DC_F",
+        "DC_L",
+        "DC_R",
+        "DC_B",
+        "DC_U",
+        "DC_D",
+        "DC_C"
+    ],
+    "GamePad": {},
+    "Keyboard": {
+        "DC_B": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "X"
+                ]
+            ]
+        },
+        "DC_C": {
+            "Detections": [
+                [
+                    "Press",
+                    "Trigger"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "C"
+                ]
+            ]
+        },
+        "DC_D": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "DOWN"
+                ]
+            ]
+        },
+        "DC_F": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "Z"
+                ]
+            ]
+        },
+        "DC_L": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "LEFT"
+                ]
+            ]
+        },
+        "DC_R": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "RIGHT"
+                ]
+            ]
+        },
+        "DC_U": {
+            "Detections": [
+                [
+                    "Press",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "UP"
+                ]
+            ]
+        },
+        "SaveScene": {
+            "Detections": [
+                [
+                    "Press",
+                    "Trigger"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "CTRL",
+                    "S"
+                ]
+            ]
+        }
+    }
+}
 '@
 
 # UTF-8（BOMなし）

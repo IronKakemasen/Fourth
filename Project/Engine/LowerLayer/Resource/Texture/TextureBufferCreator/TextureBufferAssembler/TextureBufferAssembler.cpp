@@ -20,18 +20,18 @@ SRVHeapIndex TextureContext::TextureBufferCreator::BufferAssembler::AssembleText
 )
 {
 	//バッファコンテキストのツールレンダーからいろんなツールを借りる
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
 
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
-	auto* bufferUploader = bufferToolLender->Lend<BufferContext::BufferUploader>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferUploader = bufferToolLender.Lend<BufferContext::BufferUploader>(licence);
 
 	//ディスクを組み立ててバッファを生成
 	Texture2DBufferDescription desc(scratchImage_, texture2DState_);
-	auto id_bufferPtr =  bufferCreator->CreateWithBuffer(desc, name_);
+	auto id_bufferPtr =  bufferCreator.CreateWithBuffer(desc, name_);
 
 	//作成したテクスチャバッファをアップロードリストに追加
-	bufferUploader->RegisterTextureBuffer(scratchImage_, id_bufferPtr.first);
+	bufferUploader.RegisterTextureBuffer(scratchImage_, id_bufferPtr.first);
 
 	//最後にこのバッファのsrvHeapIndexをかえす
 	Texture2DBuffer* tex2DBuffer = static_cast<Texture2DBuffer*>(id_bufferPtr.second);
