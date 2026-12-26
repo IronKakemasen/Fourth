@@ -24,7 +24,7 @@ class DebugContext;
 class SceneContext;
 class GameObjectContext;
 class MaterialContext;
-
+class LightContext;
 
 
 //交易場
@@ -86,6 +86,7 @@ private:
 		kModelContext,
 		kGameObjectContext,
 		kCameraContext,
+		kLightContext,
 		kSceneContext,
 		//ここまではNexusのコンストラクタ
 
@@ -154,6 +155,8 @@ private:
 	std::unique_ptr<TextureContext> textureContext;
 	//カメラの定義、作成、バッチング処理
 	std::unique_ptr<CameraContext> cameraContext;
+	//ライトの作成、管理、バッチング処理
+	std::unique_ptr<LightContext> lightContext;
 	//シーンの作成、保持、コントロール、シーンデータのバッチングを行う
 	std::unique_ptr<SceneContext> sceneContext;
 
@@ -271,6 +274,8 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kFrameContext>();
 template<>
 void Nexus::Init<Nexus::InitSequence::kInitScenePipeline>();
+template<>
+void Nexus::Init<Nexus::InitSequence::kLightContext>();
 
 
 

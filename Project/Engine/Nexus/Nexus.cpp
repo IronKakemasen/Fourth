@@ -4,7 +4,6 @@
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Dx12/Device/DeviceContext.h"
 #include "../LowerLayer/Dx12/DescriptorHeap/DescriptorHeapContext.h"
-#include "../LowerLayer/Platform/Window/WindowContext.h"
 #include "../LowerLayer/Dx12/SwapChain/SwapChainContext.h"
 #include "../LowerLayer/Dx12/Command/CommandContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -15,12 +14,14 @@
 #include "../LowerLayer/Resource/Texture/TextureContext.h"
 #include "../LowerLayer/Resource/Camera/CameraContext.h"
 #include "../LowerLayer/Resource/Material/MaterialContext.h"
+#include "../LowerLayer/Resource/Light/LightContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Buffer/BufferContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Platform/Audio/AudioContext.h"
 #include "../LowerLayer/Platform/Frame/FrameContext.h"
 #include "../LowerLayer/Platform/Input/InputContext.h"
+#include "../LowerLayer/Platform/Window/WindowContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Render/RenderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -82,6 +83,7 @@ void Nexus::PrimaryInit()
 	InitializeInSequence<InitSequence::kModelContext>();
 	InitializeInSequence<InitSequence::kGameObjectContext>();
 	InitializeInSequence<InitSequence::kCameraContext>();
+	InitializeInSequence<Nexus::InitSequence::kLightContext>();
 	InitializeInSequence<InitSequence::kSceneContext>();
 
 }

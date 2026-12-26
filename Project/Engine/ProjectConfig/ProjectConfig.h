@@ -75,7 +75,7 @@ namespace ProjectConfig
 
 #ifdef _DEBUG
 
-		//DebugLayer
+		////DebugLayer
 		constexpr bool kEnableDebugLayer		= false;
 		//ポインター破壊検知
 		constexpr bool kEnablePointerValidator	= false;
@@ -83,6 +83,16 @@ namespace ProjectConfig
 		constexpr bool kEnableLeakChecker		= false;
 		//Jsonファイルを読み込むときに型チェックを行うかどうか
 		constexpr bool kEnableJsonDataCheck		= false;
+
+
+		////DebugLayer
+		//constexpr bool kEnableDebugLayer = true;
+		////ポインター破壊検知
+		//constexpr bool kEnablePointerValidator = true;
+		////Comptrのリークチェック
+		//constexpr bool kEnableLeakChecker = true;
+		////Jsonファイルを読み込むときに型チェックを行うかどうか
+		//constexpr bool kEnableJsonDataCheck = true;
 
 #endif // DEBUG
 

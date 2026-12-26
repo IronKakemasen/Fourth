@@ -19,19 +19,21 @@ public:
 
 private:
 
-	enum class Type
+	enum class Mode
 	{
 		kSpherical,
 		kFree
 	};
 
 	//移動、回転
-	template<Type type>
+	template<Mode mode>
 	void Maniplate(SceneRuntimeInterface& runtimeInterface_);
-
+	//モード切替
 	void ChangeMode(SceneRuntimeInterface& runtimeInterface_);
+	//sphericalCoordsを初期値でリセット
+	void ResetSphericalCoords();
 
-	Type type = Type::kSpherical;
+	Mode mode = Mode::kSpherical;
 
 	//球面座標系のパラメーター
 	SphericalCoords sphericalCoords;
@@ -47,6 +49,6 @@ private:
 };
 
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRuntimeInterface& runtimeInterface_);
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kSpherical>(SceneRuntimeInterface& runtimeInterface_);
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntimeInterface& runtimeInterface_);
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntimeInterface& runtimeInterface_);

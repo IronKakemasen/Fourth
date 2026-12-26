@@ -8,7 +8,11 @@ class LightContext::LightCreator
 
 public:
 
-	LightCreator(NexusFieldProof proof_);
+	LightCreator
+	(
+		NexusFieldProof proof_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
 
 private:
 
