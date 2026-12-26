@@ -7,9 +7,7 @@
 DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_) 
 	:CameraBehavior(licence_)
 {
-	sphericalCoords.radius = kSphericalRad;
-	sphericalCoords.azimuthY = kAzimuthY;
-	sphericalCoords.polarY = kPolarY;
+	ResetSphericalCoords();
 	RefTransform().RotationInterpolationCoe(kRotateInterpolationCoe);
 }
 
@@ -17,8 +15,8 @@ void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 {
 	ChangeMode(runtimeInterface_);
 
-	if(type == Type::kSpherical) Maniplate<Type::kSpherical>(runtimeInterface_);
-	else Maniplate<Type::kFree>(runtimeInterface_);
+	if(mode == Mode::kSpherical) Maniplate<Mode::kSpherical>(runtimeInterface_);
+	else Maniplate<Mode::kFree>(runtimeInterface_);
 }
 
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
@@ -29,7 +27,7 @@ void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 
 	imguiInterface.Text("Current Mode: ");
 	imguiInterface.SameLine();
-	if (type == Type::kFree)imguiInterface.Text("Free");
+	if (mode == Mode::kFree)imguiInterface.Text("Free");
 	else imguiInterface.Text("Spherical");
 
 
@@ -39,13 +37,11 @@ void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 
 void DefaultDebugCamera::Reset(SceneRuntimeInterface& runtimeInterface_)
 {
-	sphericalCoords.radius = kSphericalRad;
-	sphericalCoords.azimuthY = kAzimuthY;
-	sphericalCoords.polarY = kPolarY;
-	
+	ResetSphericalCoords();
+
 	auto& trans = RefTransform();
 	trans.RotationInterpolationCoe(kRotateInterpolationCoe);
-	type = Type::kSpherical;
+	mode = Mode::kSpherical;
 
 }
 
@@ -53,15 +49,22 @@ void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
 {
 	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
 
+	//カメラのモード切替
 	if (input.Action("DC_C"))
 	{
-		type = Type(!bool(type));
+		mode = Mode(!bool(mode));
+
+		//中心座標を視線方向と-y軸方向の間にする
+		auto& trans = RefTransform();
+		Vector3 centerVec = (trans.WatchLookDir() + Vector3{ 0,-1,0 }).GetNormalize();
+
+		sphericalCoords.CalcSpherical(trans.WatchPos(), trans.WatchPos() + centerVec * kSphericalRad);
 	}
 }
 
 
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntimeInterface& runtimeInterface_)
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntimeInterface& runtimeInterface_)
 {
 	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
 	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
@@ -113,7 +116,7 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntime
 }
 
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRuntimeInterface& runtimeInterface_)
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kSpherical>(SceneRuntimeInterface& runtimeInterface_)
 {
 	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
 	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
@@ -162,4 +165,11 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRu
 	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalize();
 	trans.LookAt(lookDir);
 
+}
+
+void DefaultDebugCamera::ResetSphericalCoords()
+{
+	sphericalCoords.radius = kSphericalRad;
+	sphericalCoords.azimuthY = kAzimuthY;
+	sphericalCoords.polarY = kPolarY;
 }

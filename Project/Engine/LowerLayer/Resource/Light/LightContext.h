@@ -16,7 +16,11 @@ public:
 
 	struct NexusFieldProof;
 
-	LightContext(NexusFieldProof proof_);
+	LightContext
+	(
+		NexusFieldProof proof_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
 	~LightContext();
 
 private:

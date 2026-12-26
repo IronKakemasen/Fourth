@@ -16,7 +16,8 @@ namespace ConstantBuffers
 		kPassRefBufferIndices,
 		kCameraContainer,
 		kMaterialArrBufferSrvIndicesSrvIndex,
-		kMaterialIDGroupArrBufferSrv
+		kMaterialIDGroupArrBufferSrv,
+		kLightArrBufSrvIndicesSrvIndex
 
 		, kCount
 	};
@@ -111,6 +112,10 @@ cbuffer MaterialIDGroupArrBufferSrvCB : register(b6)
 	uint gMaterialIDGroupArrBufferSrv;
 }
 
+cbuffer LightArrBufSrvIndicesSrvIndexCB : register(b7)
+{
+	uint srv;
+}
 
 
 
@@ -120,16 +125,16 @@ cbuffer MaterialIDGroupArrBufferSrvCB : register(b6)
 
 
 
-ConstantBuffer<ModelConstants> gModelConstants: register(b7);
+ConstantBuffer<ModelConstants> gModelConstants: register(b8);
 
-ConstantBuffer<PassConstants> gPassConstants: register(b8);
+ConstantBuffer<PassConstants> gPassConstants: register(b9);
 
-cbuffer FinalColorBufferSrvCB : register(b9)
+cbuffer FinalColorBufferSrvCB : register(b10)
 {
 	uint gFinalColorBufferSrv;
 }
 
-cbuffer MaterialIDCB : register(b10)
+cbuffer MaterialIDCB : register(b11)
 {
 	uint gMaterialID;
 }

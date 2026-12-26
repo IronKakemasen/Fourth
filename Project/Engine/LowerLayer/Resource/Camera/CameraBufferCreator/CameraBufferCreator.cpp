@@ -14,6 +14,7 @@
 
 using namespace StructuredBufferCameraData;
 using namespace ConstantBuffers;
+
 namespace
 {
 	auto const fileName = "CameraBufferCreator.cpp";

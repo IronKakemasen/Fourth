@@ -9,7 +9,32 @@
 
 namespace StructuredBufferLightData
 {
-	
+	enum class Type
+	{
+		kDirectionalLight,
+		kPointLight,
+
+		kCount
+	};
+
+	inline std::string const& NameTable(Type type_)
+	{
+		static std::string table[(UINT)Type::kCount]
+		{
+			"DirectionalLight",
+			"PointLight"
+		};
+
+		ErrorMessageOutput::Assert::DetectError
+		(
+			type_ != Type::kCount,
+			"do not select KType",
+			"StructuredBufferLightData.h"
+		);
+
+		return table[UINT(type_)];
+	}
+
 	struct DirectionalLightCPU
 	{
 		Vector3 dir = { 0.0f,-1.0f , 1.0f };
@@ -42,6 +67,17 @@ namespace StructuredBufferLightData
 		float intensity = 1.0f;
 	};
 
+
+	struct LightSrvIndices
+	{
+		SRVHeapIndex dirLightArrSrv = kInvalid;
+		SRVHeapIndex pointLightArrSrv = kInvalid;
+	};
+	static_assert
+	(
+		sizeof(LightSrvIndices) == sizeof(SRVHeapIndex) * (UINT)Type::kCount,
+		"Detected LightSrvIndices Size UnMatching (StructuredBufferLightData.h)"
+	);
 }
 
 #else

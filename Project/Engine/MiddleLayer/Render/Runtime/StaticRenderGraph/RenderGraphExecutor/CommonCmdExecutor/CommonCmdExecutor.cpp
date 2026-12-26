@@ -46,7 +46,6 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 	//ルートシグネチャをセット
 	SetGraphicsRootSignature(renderCmdWrapper_);
 
-	
 	//フローバル定数バッファビューを転送
 	SetGlobalConstantViews
 	(

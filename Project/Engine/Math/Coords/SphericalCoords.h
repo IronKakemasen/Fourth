@@ -28,6 +28,26 @@ struct SphericalCoords
 		};
 	}
 
+	//デカルト座標からcenterを中心座標とした方位角と極角を計算する
+	void CalcSpherical(const Vector3& position_, Vector3 center_ = {})
+	{
+		if (center_.LengthSq() > 0.0f) center = center_;
+
+		Vector3 direction = position_ - center;
+
+		azimuthY = std::atan2(direction.data.x, direction.data.z);
+
+		polarY = std::atan2
+		(
+			std::sqrt
+			(
+				direction.data.x * direction.data.x +
+				direction.data.z * direction.data.z
+			),
+			direction.data.y
+		);
+	}
+
 	//中心座標
 	Vector3 center{};
 	//Y軸を回転軸とした、XZ平面上の回転角（方位角）

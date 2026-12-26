@@ -11,4 +11,5 @@ namespace CartesianCoords
 		return kUp.GetCross(LookDir_).GetNormalize();
 	}
 
+
 };

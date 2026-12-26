@@ -32,7 +32,7 @@ PixelShaderOutput main(MS_StandardOutput input_)
     //テクスチャデータのコンテナ
     //StructuredBuffer<uint> textureContainer = ResourceDescriptorHeap[gTextureContainerIndex];
     
-    //モデルのルートコンスタンツから自身のマテリアルデータを指定する
+    //描画対象ののルートコンスタンツから自身のマテリアルデータを指定する
     MaterialStandard materialStandard = LoadMaterialStandard(gMaterialID);
         
     //アルベドテクスチャをインデックスで引っ張ってくる
