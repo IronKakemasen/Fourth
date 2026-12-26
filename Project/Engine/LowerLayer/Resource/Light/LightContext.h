@@ -8,6 +8,9 @@ class LightContext
 {
 	//ライトバッファの作成、ライトの作成
 	class LightCreator;
+	//ライトデータのバッチングを行う
+	class LightDataBatcher;
+
 
 public:
 
@@ -21,10 +24,12 @@ public:
 		NexusFieldProof proof_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
+
 	~LightContext();
 
 private:
 
+	std::unique_ptr<LightDataBatcher> lightDataBatcher;
 	std::unique_ptr<LightCreator> lightCreator;
 
 };

@@ -1092,6 +1092,9 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\LowerLayer\Platform\Window\WindowContext.h">
@@ -2466,6 +2469,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

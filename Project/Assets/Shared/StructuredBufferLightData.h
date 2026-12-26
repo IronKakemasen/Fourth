@@ -5,7 +5,8 @@
 
 #ifdef __cplusplus
 
-#include "../../Engine/Math/Vector/Vector3.h"
+#include "../../Engine/Math/Transform/Transform.h"
+
 
 namespace StructuredBufferLightData
 {
@@ -16,6 +17,12 @@ namespace StructuredBufferLightData
 
 		kCount
 	};
+
+	template<Type type>
+	inline void CheckIsValid()
+	{
+		static_assert(type != Type::kCount, "dont select kCount(StructuredBufferLightData::CheckIsValid())");
+	}
 
 	inline std::string const& NameTable(Type type_)
 	{
@@ -35,6 +42,9 @@ namespace StructuredBufferLightData
 		return table[UINT(type_)];
 	}
 
+	template<StructuredBufferLightData::Type type>
+	struct LightTypeTraits;
+
 	struct DirectionalLightCPU
 	{
 		Vector3 dir = { 0.0f,-1.0f , 1.0f };
@@ -45,11 +55,11 @@ namespace StructuredBufferLightData
 
 	struct PointLightCPU
 	{
-		Vector3 pos;
+		Transform trans;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };
 		float invSqrRadius;
-		bool isActive{};
+		bool isActive = true;
 	};
 
 	struct PointLightGPU
@@ -78,6 +88,27 @@ namespace StructuredBufferLightData
 		sizeof(LightSrvIndices) == sizeof(SRVHeapIndex) * (UINT)Type::kCount,
 		"Detected LightSrvIndices Size UnMatching (StructuredBufferLightData.h)"
 	);
+
+
+	template<>
+	struct LightTypeTraits<StructuredBufferLightData::Type::kDirectionalLight>
+	{
+		using LightClass = typename StructuredBufferLightData::DirectionalLightGPU;
+		using LightClassCPU = typename StructuredBufferLightData::DirectionalLightCPU;
+		static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kDirectionalLight;
+		static inline std::string const kName = "DirLight";
+	};
+
+	template<>
+	struct LightTypeTraits<StructuredBufferLightData::Type::kPointLight>
+	{
+		using LightClass = typename StructuredBufferLightData::PointLightGPU;
+		using LightClassCPU = typename StructuredBufferLightData::PointLightCPU;
+		static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kPointLight;
+		static inline std::string const kName = "PointLight";
+	};
+
+
 }
 
 #else

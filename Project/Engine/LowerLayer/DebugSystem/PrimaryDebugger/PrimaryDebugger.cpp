@@ -7,13 +7,27 @@ DebugContext::PrimaryDebugger::PrimaryDebugger(NexusFieldProof proof_)
 {
 	using namespace ProjectConfig::Debug;
 
-#ifdef _DEBUG
+#ifndef NDEBUG
 
-	if (kEnableDebugLayer) debugLayer = std::make_unique<DebugLayer>(proof_);
-	if (kEnablePointerValidator) pointerValidator = std::make_unique<PointerValidator>(proof_);
-	if (kEnableLeakChecker) leakChecker = std::make_unique<LeakChecker>(proof_);
+	if (kEnableDebugLayer)
+	{
+		debugLayer = std::make_unique<DebugLayer>(proof_);
+		Logger::ConsoleLog<Logger::kSystemLike>("Enabled DebugLayer");
+	}
 
-#endif // _DEBUG
+	if (kEnablePointerValidator) 
+	{
+		pointerValidator = std::make_unique<PointerValidator>(proof_);
+		Logger::ConsoleLog<Logger::kSystemLike>("Enabled PointerValidator");
+	}
+
+	if (kEnableLeakChecker)
+	{
+		leakChecker = std::make_unique<LeakChecker>(proof_);
+		Logger::ConsoleLog<Logger::kSystemLike>("Enabled LeakChecker");
+	}
+
+#endif // NDEBUG
 
 }
 
