@@ -1,6 +1,5 @@
 #pragma once
 #include "../LightCreator.h"
-#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 
 //メモ(毎度のごとくややこしい…)
 //1.各種ライト配列のUploadStructuredBufferを作成する
@@ -29,8 +28,6 @@ private:
 
 	friend class LightCreator;
 
-	template<StructuredBufferLightData::Type type>
-	struct LightTypeTraits;	
 
 	//ライト配列のバッファを作成して、そのIDを返す。たぶんライトデータをバッチング処理するクラスが受け取る
 	template<StructuredBufferLightData::Type type>
@@ -52,20 +49,4 @@ private:
 
 };
 
-
-template<>
-struct LightContext::LightCreator::BufferCreator::LightTypeTraits<StructuredBufferLightData::Type::kDirectionalLight>
-{
-	using LightClass = typename StructuredBufferLightData::DirectionalLightGPU;
-	static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kDirectionalLight;
-	static inline std::string const kName = "DirLightArr";
-};
-
-template<>
-struct LightContext::LightCreator::BufferCreator::LightTypeTraits<StructuredBufferLightData::Type::kPointLight>
-{
-	using LightClass = typename StructuredBufferLightData::PointLightGPU;
-	static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kPointLight;
-	static inline std::string const kName = "PointLightArr";
-};
 

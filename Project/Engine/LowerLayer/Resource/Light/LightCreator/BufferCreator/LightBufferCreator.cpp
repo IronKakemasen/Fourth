@@ -137,7 +137,7 @@ LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreato
 		0
 	);
 
-	return bufferCreator.CreateWithBuffer(desc, LightTypeTraits<type>::kName);
+	return bufferCreator.CreateWithBuffer(desc, LightTypeTraits<type>::kName + "Arr");
 }
 
 

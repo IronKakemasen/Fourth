@@ -76,23 +76,20 @@ namespace ProjectConfig
 #ifdef _DEBUG
 
 		////DebugLayer
-		constexpr bool kEnableDebugLayer		= false;
+		constexpr bool kEnableDebugLayer		= true;
 		//ポインター破壊検知
-		constexpr bool kEnablePointerValidator	= false;
+		constexpr bool kEnablePointerValidator	= true;
 		//Comptrのリークチェック
-		constexpr bool kEnableLeakChecker		= false;
+		constexpr bool kEnableLeakChecker		= true;
 		//Jsonファイルを読み込むときに型チェックを行うかどうか
-		constexpr bool kEnableJsonDataCheck		= false;
+		constexpr bool kEnableJsonDataCheck		= true;
 
+#elif DEVELOP
 
-		////DebugLayer
-		//constexpr bool kEnableDebugLayer = true;
-		////ポインター破壊検知
-		//constexpr bool kEnablePointerValidator = true;
-		////Comptrのリークチェック
-		//constexpr bool kEnableLeakChecker = true;
-		////Jsonファイルを読み込むときに型チェックを行うかどうか
-		//constexpr bool kEnableJsonDataCheck = true;
+		constexpr bool kEnableDebugLayer = false;
+		constexpr bool kEnablePointerValidator = false;
+		constexpr bool kEnableLeakChecker = false;
+		constexpr bool kEnableJsonDataCheck = false;
 
 #endif // DEBUG
 
@@ -164,10 +161,10 @@ namespace ProjectConfig
 	namespace Texture
 	{
 		//ノーデータテクスチャのファイル名
-		inline std::string const kNoDataAlbedoTex	= "noData_albedo";
-		inline std::string const kNoDataNormalTex	= "noData_normal";
-		inline std::string const kNoDataEmissiveTex = "noData_emissive";
-		inline std::string const kNoDataSprite		= "noData_albedo";
+		static inline std::string const kNoDataAlbedoTex	= "noData_albedo";
+		static inline std::string const kNoDataNormalTex	= "noData_normal";
+		static inline std::string const kNoDataEmissiveTex  = "noData_emissive";
+		static inline std::string const kNoDataSprite		= "noData_albedo";
 
 	}
 }

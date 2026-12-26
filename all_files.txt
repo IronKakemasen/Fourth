@@ -4723,9 +4723,9 @@ public:
 		std::unique_ptr<BufferContext::CmdProvider>&& cmdProvider_
 	);
 	template<typename ToolType>
-	ToolType* Access()
+	ToolType& Access()
 	{
-		return std::get<std::unique_ptr<ToolType>>(tools).get();
+		return *std::get<std::unique_ptr<ToolType>>(tools);
 	}
 private:
 	//提供するツールのテーブル
@@ -4807,6 +4807,7 @@ class TextureContext;
 class RenderContext;
 class CameraContext;
 class MaterialContext;
+class LightContext;
 struct BufferContext::CmdProvider::UsesCBufferCreatorLicence
 {
 private:
@@ -4815,6 +4816,7 @@ private:
 	friend class RenderContext;
 	friend class CameraContext;
 	friend class MaterialContext;
+	friend class LightContext;
 	explicit UsesCBufferCreatorLicence() = default;
 };
 
@@ -4934,9 +4936,9 @@ public:
 	);
 	///ツールの貸し出し
 	template<typename ToolType>
-	auto* Lend(typename ToolTypeTraits<ToolType>::Licence licence_)
+	auto& Lend(typename ToolTypeTraits<ToolType>::Licence licence_)
 	{
-		return std::get<ToolType*>(tools);
+		return *std::get<ToolType*>(tools);
 	}
 };
 template<>
@@ -4975,6 +4977,7 @@ class RenderContext;
 class TextureContext;
 class CameraContext;
 class MaterialContext;
+class LightContext;
 struct BufferContext::ToolLender::BasicBufferManagementLicence
 {
 private:
@@ -4983,6 +4986,7 @@ private:
 	friend class TextureContext;
 	friend class CameraContext;
 	friend class MaterialContext;
+	friend class LightContext;
 	explicit BasicBufferManagementLicence() = default;
 };
 struct BufferContext::ToolLender::UsesGlobalConstantBuffersLicence
@@ -5849,11 +5853,23 @@ private:
 DebugContext::PrimaryDebugger::PrimaryDebugger(NexusFieldProof proof_)
 {
 	using namespace ProjectConfig::Debug;
-#ifdef _DEBUG
-	if (kEnableDebugLayer) debugLayer = std::make_unique<DebugLayer>(proof_);
-	if (kEnablePointerValidator) pointerValidator = std::make_unique<PointerValidator>(proof_);
-	if (kEnableLeakChecker) leakChecker = std::make_unique<LeakChecker>(proof_);
-#endif // _DEBUG
+#ifndef NDEBUG
+	if (kEnableDebugLayer)
+	{
+		debugLayer = std::make_unique<DebugLayer>(proof_);
+		Logger::ConsoleLog<Logger::kSystemLike>("Enabled DebugLayer");
+	}
+	if (kEnablePointerValidator) 
+	{
+		pointerValidator = std::make_unique<PointerValidator>(proof_);
+		Logger::ConsoleLog<Logger::kSystemLike>("Enabled PointerValidator");
+	}
+	if (kEnableLeakChecker)
+	{
+		leakChecker = std::make_unique<LeakChecker>(proof_);
+		Logger::ConsoleLog<Logger::kSystemLike>("Enabled LeakChecker");
+	}
+#endif // NDEBUG
 }
 DebugContext::PrimaryDebugger::~PrimaryDebugger()
 {
@@ -17025,11 +17041,11 @@ void CameraContext::CameraBufferCreator::Create
 )
 {
 	//bufferCreatorを借りる
-	auto& toolLender = *bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto& bufferCreator = *toolLender.Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = toolLender.Lend<BufferContext::BufferCreator>(licence);
 	//定数バッファ作成コマンドをもらう
-	auto& cmdProvider = *bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
+	auto& cmdProvider = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence2{};
 	auto globalCBufferCreateCmd = cmdProvider.Provide<BufferContextCmds::CreateCBufferCmd>(licence2);
 	//bufferCreatorでカメラデータ配列のデータを作成する
@@ -17343,6 +17359,8 @@ void CameraBehavior::CameraTransform::UpdateProjectionMatrixReverseZ()
 //回転更新処理
 void CameraBehavior::CameraTransform::RotationUpdate()
 {
+	base.lookDir = base.lookDir.GetNormalize();
+	base.lookDir.data.y = Comparison::Clamp(base.lookDir.data.y, -0.99f, 0.99f);
 	//次の回転クォータニオン
 	Quaternion nextQuaternion = Quaternion::CreateQuaternion(base.lookDir);
 	//rotationに値が入って入れば
@@ -17388,7 +17406,6 @@ void CameraBehavior::CameraTransform::TranslatePosition(const Vector3& dstPos_)
 void CameraBehavior::CameraTransform::LookAt(const Vector3& dstDirection_)
 {
 	base.lookDir = dstDirection_;
-	base.lookDir = dstDirection_.GetNormalize();
 }
 void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
 {
@@ -17405,6 +17422,10 @@ void CameraBehavior::CameraTransform::FovY(float dst_)
 Vector3 const& CameraBehavior::CameraTransform::WatchLookDir()const
 {
 	return base.lookDir;
+}
+Vector3 const& CameraBehavior::CameraTransform::WatchPos()const
+{
+	return base.pos;
 }
 void CameraBehavior::CameraTransform::Debug()
 {
@@ -17552,6 +17573,7 @@ public:
 	void RotationInterpolationCoe(float dst_);
 	void FovY(float dst_);
 	Vector3 const& WatchLookDir()const;
+	Vector3 const& WatchPos()const;
 private:
 	Base base;
 	Projection projection;
@@ -17760,75 +17782,95 @@ private:
 #include "PreCompileHeader.h"
 #include "DefaultDebugCamera.h"
 #include "CameraSpecification.h"
+#include "Coords/CartesianCoords.h"
 DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_) 
 	:CameraBehavior(licence_)
 {
-	sphericalCoords.radius = kSphericalRad;
-	sphericalCoords.azimuthY = kAzimuthY;
-	sphericalCoords.polarY = kPolarY;
+	ResetSphericalCoords();
 	RefTransform().RotationInterpolationCoe(kRotateInterpolationCoe);
 }
 void DefaultDebugCamera::Update(SceneRuntimeInterface& runtimeInterface_)
 {
 	ChangeMode(runtimeInterface_);
-	if(type == Type::kSpherical) Maniplate<Type::kSpherical>(runtimeInterface_);
-	else Maniplate<Type::kFree>(runtimeInterface_);
+	if(mode == Mode::kSpherical) Maniplate<Mode::kSpherical>(runtimeInterface_);
+	else Maniplate<Mode::kFree>(runtimeInterface_);
 }
 void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 {
 	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
+	static std::string description =
+		"Cntl + Arrow Keys: Rotate\nCntl + Z/X Keys: Move Back And Forward\nCntl + C: Change Mode";
+	imguiInterface.Text("Current Mode: ");
+	imguiInterface.SameLine();
+	if (mode == Mode::kFree)imguiInterface.Text("Free");
+	else imguiInterface.Text("Spherical");
+	imguiInterface.Text(description.c_str());
 }
 void DefaultDebugCamera::Reset(SceneRuntimeInterface& runtimeInterface_)
 {
+	ResetSphericalCoords();
+	auto& trans = RefTransform();
+	trans.RotationInterpolationCoe(kRotateInterpolationCoe);
+	mode = Mode::kSpherical;
 }
 void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
 {
 	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+	//カメラのモード切替
 	if (input.Action("DC_C"))
 	{
-		type = Type(!bool(type));
-		dstLook = RefTransform().WatchLookDir();
+		mode = Mode(!bool(mode));
+		//中心座標を視線方向と-y軸方向の間にする
+		auto& trans = RefTransform();
+		Vector3 centerVec = (trans.WatchLookDir() + Vector3{ 0,-1,0 }).GetNormalize();
+		sphericalCoords.CalcSpherical(trans.WatchPos(), trans.WatchPos() + centerVec * kSphericalRad);
 	}
 }
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntimeInterface& runtimeInterface_)
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntimeInterface& runtimeInterface_)
 {
 	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
 	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
 	auto& trans = RefTransform();
-	float deltaTime = frame.WatchDeltaTime();
+	float const deltaTime = frame.WatchDeltaTime();
 	float const rotateSpeed = kRotateSpeed * deltaTime;
+	float const moveSpeed = kMoveSpeed * deltaTime;
+	//計算用
+	Vector3 lookDirBuf{};
+	Vector3 const curLookDir = RefTransform().WatchLookDir().GetNormalize();
+	auto const rightDir = CartesianCoords::CalcLocalXAxis(curLookDir);
 	//横
 	if (input.Action("DC_L"))
 	{
-		dstLook.data.x -= rotateSpeed;
+		lookDirBuf -= rightDir;
 	}
 	else if (input.Action("DC_R"))
 	{
-		dstLook.data.x += rotateSpeed;
+		lookDirBuf += rightDir;
 	}
 	//縦
 	if (input.Action("DC_D"))
 	{
-		dstLook.data.y -= rotateSpeed;
+		lookDirBuf -= Vector3{0.0f, 1.0f, 0.0f};
 	}
 	else if (input.Action("DC_U"))
 	{
-		dstLook.data.y += rotateSpeed;
+		lookDirBuf += Vector3{ 0.0f, 1.0f, 0.0f };
 	}
-	trans.LookAt(dstLook);
-	////奥方向
-	//if (input.Action("DC_F"))
-	//{
-	//	sphericalCoords.radius += radiusChangeSpeed;
-	//}
-	//else if (input.Action("DC_B"))
-	//{
-	//	sphericalCoords.radius -= radiusChangeSpeed;
-	//}
+	Vector3 lookDirResult = curLookDir + lookDirBuf.GetNormalize() * rotateSpeed;
+	trans.LookAt(lookDirResult);
+	//前後に進む
+	if (input.Action("DC_F"))
+	{
+		trans.TranslatePosition(trans.WatchPos() + curLookDir * moveSpeed);		
+	}
+	else if (input.Action("DC_B"))
+	{
+		trans.TranslatePosition(trans.WatchPos() - curLookDir * moveSpeed);
+	}
 }
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRuntimeInterface& runtimeInterface_)
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kSpherical>(SceneRuntimeInterface& runtimeInterface_)
 {
 	auto& input = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
 	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
@@ -17845,7 +17887,6 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRu
 	{
 		sphericalCoords.azimuthY -= rotateSpeed;
 	}
-	Logger::ConsoleLog<Logger::kSystemLike>(std::to_string(sphericalCoords.azimuthY));
 	//縦
 	if (input.Action("DC_D"))
 	{
@@ -17871,6 +17912,12 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRu
 	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalize();
 	trans.LookAt(lookDir);
 }
+void DefaultDebugCamera::ResetSphericalCoords()
+{
+	sphericalCoords.radius = kSphericalRad;
+	sphericalCoords.azimuthY = kAzimuthY;
+	sphericalCoords.polarY = kPolarY;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\PresetCameras\DefaultDebugCamera\DefaultDebugCamera.h ===
@@ -17889,30 +17936,33 @@ public:
 	//カメラのリセット。シーン切り替えの時などに呼ばれます
 	virtual void Reset(SceneRuntimeInterface& runtimeInterface_)override;
 private:
-	enum class Type
+	enum class Mode
 	{
 		kSpherical,
 		kFree
 	};
 	//移動、回転
-	template<Type type>
+	template<Mode mode>
 	void Maniplate(SceneRuntimeInterface& runtimeInterface_);
+	//モード切替
 	void ChangeMode(SceneRuntimeInterface& runtimeInterface_);
-	Vector3 dstLook;
-	Type type = Type::kSpherical;
+	//sphericalCoordsを初期値でリセット
+	void ResetSphericalCoords();
+	Mode mode = Mode::kSpherical;
 	//球面座標系のパラメーター
 	SphericalCoords sphericalCoords;
 	static constexpr float kSphericalRad = 7.5f;
 	static constexpr float kAzimuthY = -180.0f * MathConstants::kInv_Radian;
 	static constexpr float kPolarY = 45.0f * MathConstants::kInv_Radian;
-	static constexpr float kRotateSpeed = 2.5f;
+	static constexpr float kRotateSpeed = 3.5f;
 	static constexpr float kRadiusChangeSpeed = 8.0f;
-	static constexpr float kRotateInterpolationCoe = 0.1f;
+	static constexpr float kRotateInterpolationCoe = 0.05f;
+	static constexpr float kMoveSpeed = 5.0f;
 };
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kSpherical>(SceneRuntimeInterface& runtimeInterface_);
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kSpherical>(SceneRuntimeInterface& runtimeInterface_);
 template<>
-void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Type::kFree>(SceneRuntimeInterface& runtimeInterface_);
+void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntimeInterface& runtimeInterface_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Camera\Runtime\CameraFrontlineSystems.cpp ===
@@ -18516,9 +18566,9 @@ void CameraContext::CameraDataBatcher::Batch
 )
 {
 	//bufferDispatcherを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence{};
-	auto& bufferDispacher = *toolLender->Lend<BufferContext::BufferDispatcher>(licence);
+	auto& bufferDispacher = toolLender.Lend<BufferContext::BufferDispatcher>(licence);
 	auto* dstBuffer = static_cast<UploadStructuredBuffer*>(bufferDispacher.Dispatch(cameraDataArrBufferID));
 	for (auto const& [socket, camera] : usingCamera_)
 	{
@@ -18613,6 +18663,388 @@ public:
 private:
 	//同じ型で複数制作することになるので、しぶしぶ文字列をキーにします
 	std::unordered_map<std::string, std::unique_ptr<CameraBehavior>> cameraLib;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightContext.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightContext.h"
+#include "LightCreator/LightCreator.h"
+#include "Runtime/LightDataBatcher/LightDataBatcher.h"
+namespace
+{
+	auto const fileName = "LightContext.cpp";
+}
+LightContext::LightContext
+(
+	NexusFieldProof proof_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	Logger::Entry("LightContext: Constructor");
+	lightDataBatcher = std::make_unique<LightDataBatcher>(proof_);
+	Logger::Log("Instantiate: lightDataBatcher", fileName);
+	lightCreator = std::make_unique<LightCreator>(proof_,*lightDataBatcher, bufferContextDiplomat_);
+	Logger::Log("Instantiate: lightCreator", fileName);
+	Logger::End("LightContext: Constructor");
+}
+LightContext::~LightContext()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightContext.h ===
+========================================
+#pragma once
+class Nexus;
+class BufferContextDiplomat;
+class LightContext
+{
+	//ライトバッファの作成、ライトの作成
+	class LightCreator;
+	//ライトデータのバッチングを行う
+	class LightDataBatcher;
+public:
+	class FrontlineSystems;
+	struct NexusFieldProof;
+	LightContext
+	(
+		NexusFieldProof proof_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
+	~LightContext();
+private:
+	std::unique_ptr<LightDataBatcher> lightDataBatcher;
+	std::unique_ptr<LightCreator> lightCreator;
+};
+struct LightContext::NexusFieldProof
+{
+private:
+	friend class Nexus;
+	explicit NexusFieldProof() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightCreator\LightCreator.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightCreator.h"
+#include "BufferCreator/LightBufferCreator.h"
+#include "../Runtime/LightDataBatcher/LightDataBatcher.h"
+LightContext::LightCreator::LightCreator
+(
+	NexusFieldProof proof_,
+	LightDataBatcher& lightDataBatcher_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	auto output = BufferCreator::Create(bufferContextDiplomat_);
+	lightDataBatcher_.SetBufferIDArr(proof_, output.lightBufIDArr);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightCreator\LightCreator.h ===
+========================================
+#pragma once
+#include "../LightContext.h"
+#include "../../../../../Assets/Shared/StructuredBufferLightData.h"
+class LightContext::LightCreator
+{
+	//ライトのバッファを作成する
+	class BufferCreator;
+public:
+	LightCreator
+	(
+		NexusFieldProof proof_,
+		LightDataBatcher& lightDataBatcher_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
+	//CPU用ライトクラスの作成
+	template<StructuredBufferLightData::Type type>
+	auto CreateLightCPU()
+	{
+#ifdef _DEBUG
+		CheckIsValid<type>();
+#endif // _DEBUG
+		return std::make_unique<StructuredBufferLightData::LightTypeTraits<type>::LightClassCPU>;
+	}
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightBufferCreator.h"
+//外部
+#include "../../../../Buffer/BufferContextDiplomats.h"
+#include "../../../../Buffer/BufferCreateTools/BufferCreator.h"
+#include "../../../../Buffer/BufferDefinition/AllBufferDescsInclude.h"
+#include "../../../../Buffer/BufferDefinition/AllBuffersInclude.h"
+#include "../../../../../../Assets/Shared/ConstantBuffers.h"
+using namespace StructuredBufferLightData;
+using namespace ProjectConfig::Render;
+using namespace ConstantBuffers;
+LightContext::LightCreator::BufferCreator::Output LightContext::LightCreator::BufferCreator::Create
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	Output output;
+	//ライト配列バッファの配列
+	LightArrBufArr lightArrBufArr;
+	//まずはライト配列のバッファを作成する
+	lightArrBufArr[(UINT)Type::kDirectionalLight] = CreateLightArrBuffer<Type::kDirectionalLight>(bufferContextDiplomat_);
+	output.lightBufIDArr[(UINT)Type::kDirectionalLight] = lightArrBufArr[(UINT)Type::kDirectionalLight].first;
+	lightArrBufArr[(UINT)Type::kPointLight] = CreateLightArrBuffer<Type::kPointLight>(bufferContextDiplomat_);
+	output.lightBufIDArr[(UINT)Type::kPointLight] = lightArrBufArr[(UINT)Type::kPointLight].first;
+	//次に、それらライト配列バッファのSrvHeapIndex群のバッファを作成する
+	auto* lightSrvIndicesBuf = CreateLightSrvIndicesBuf(lightArrBufArr, bufferContextDiplomat_);
+	//最後にlightSrvIndicesBufのSrvHeapIndexを記録する定数バッファを作成
+	CreateLightSrvIndicesBufSrv_CBuffer(lightSrvIndicesBuf, bufferContextDiplomat_);
+	Logger::Log("Created Light Buffers", "LightBufferCreator.cpp");
+	return output;
+}
+UploadStructuredBuffer* LightContext::LightCreator::BufferCreator::CreateLightSrvIndicesBuf
+(
+	LightArrBufArr const& lightArrBufArr_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//BufferCreatorを借りる
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
+	//各種ライト配列バッファのSrvHeapIndexの入れ物
+	LightSrvIndices lightSrvIndices[(UINT)NumBuffer::kDoubleBuffer];
+	//そこにライト配列バッファのsrvHeapIndexを入れていく(ダブルバッファ分)
+	for (UINT i{};i < (UINT)NumBuffer::kDoubleBuffer;++i)
+	{
+		auto* firstPtr = &lightSrvIndices[i].dirLightArrSrv;
+		UINT cnt{};
+		for (auto const& id_buf : lightArrBufArr_)
+		{
+			*(firstPtr + cnt++) = id_buf.second->OutProperSRVHeapIndex(i);
+		}
+	}
+	//LightSrvIndicesのUploadStructuredBUfferを作成
+	UploadStructuredBufferDescription desc
+	(
+		(UINT)sizeof(LightSrvIndices),
+		1,
+		0
+	);
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, "LightSrvIndices");
+	//lightSrvIndicesを書き込む
+	for (UINT i{};i < (UINT)NumBuffer::kDoubleBuffer;++i)
+	{
+		id_buffer.second->Write(i, lightSrvIndices[i]);
+	}
+	return id_buffer.second;
+}
+void LightContext::LightCreator::BufferCreator::CreateLightSrvIndicesBufSrv_CBuffer
+(
+	UploadStructuredBuffer* lightSrvIndicesBuf_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//定数バッファ作成コマンドを借りる
+	auto& cmdProvider = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
+	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licenceCmd{};
+	auto cmdCreateConstantBuf = cmdProvider.Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
+	//lightSrvIndicesBuf_のSrvHeapIndexを記録する定数バッファを作成
+	auto id_buffer = cmdCreateConstantBuf
+	(
+		"LightSrvIndices",
+		(UINT)sizeof(LightSrvIndices),
+		(UINT)ConstantBufferBindSlots::kLightArrBufSrvIndicesSrvIndex
+	);
+	//書き込む
+	for (UINT i{};i < (UINT)NumBuffer::kDoubleBuffer;++i)
+	{
+		id_buffer.second->Write
+		(
+			i,
+			lightSrvIndicesBuf_->OutProperSRVHeapIndex(i)
+		);
+	}
+}
+template<StructuredBufferLightData::Type type>
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//BufferCreatorを借りる
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
+	//UploadStructuredBufferでバッファを作成する
+	UploadStructuredBufferDescription desc
+	(
+		(UINT)sizeof(LightTypeTraits<type>::LightClass),
+		LightTypeTraits<type>::kNumCreate,
+		0
+	);
+	return bufferCreator.CreateWithBuffer(desc, LightTypeTraits<type>::kName + "Arr");
+}
+template
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < StructuredBufferLightData::Type::kPointLight>
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < StructuredBufferLightData::Type::kDirectionalLight>
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.h ===
+========================================
+#pragma once
+#include "../LightCreator.h"
+//メモ(毎度のごとくややこしい…)
+//1.各種ライト配列のUploadStructuredBufferを作成する
+//2.それら配列バッファのSrvheapIndexをまとめた、LightSrvIndicesのUploadStructuredBufferを作成。
+//3.「2」のバッファのSrvHeapIndexのグローバル定数バッファを作成
+//4.「1」のバッファIDを返す
+class UploadStructuredBuffer;
+class LightContext::LightCreator::BufferCreator
+{
+	//ライトの配列バッファ
+	using LightArrBuf = std::pair<BufferUniqueID, UploadStructuredBuffer*>;
+	//その配列
+	using LightArrBufArr = std::array<LightArrBuf, (UINT)StructuredBufferLightData::Type::kCount>;
+	struct Output
+	{
+		//各種ライトのバッファID配列。ランタイムでバッチングするため必要
+		std::array<BufferUniqueID, (UINT)StructuredBufferLightData::Type::kCount> lightBufIDArr;
+	};
+	static Output Create(BufferContextDiplomat& bufferContextDiplomat_);
+private:
+	friend class LightCreator;
+	//ライト配列のバッファを作成して、そのIDを返す。たぶんライトデータをバッチング処理するクラスが受け取る
+	template<StructuredBufferLightData::Type type>
+	static LightArrBuf CreateLightArrBuffer(BufferContextDiplomat& bufferContextDiplomat_);
+	//ライト配列バッファのSrvHeapIndex群のバッファを作成
+	static UploadStructuredBuffer* CreateLightSrvIndicesBuf
+	(
+		LightArrBufArr const& lightArrBufArr_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
+	//そのsrvIndexの定数バッファを作成
+	static void CreateLightSrvIndicesBufSrv_CBuffer
+	(
+		UploadStructuredBuffer* lightSrvIndicesBuf_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightFrontlineSystems.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightFrontlineSystems.h"
+#include "LightContainer/LightContainer.h"
+namespace
+{
+	auto const fileName = "LightFrontlineSystems.cpp";
+}
+LightContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_)
+:lightCreator(lightCreator_)
+{
+	lightContainer = std::make_unique<LightContainer>(proof_);
+	Logger::Log("Instantiate: LightContainer", fileName);
+}
+LightContext::FrontlineSystems::~FrontlineSystems()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightFrontlineSystems.h ===
+========================================
+#pragma once
+#include "../../LightContext.h"
+class LightContext::FrontlineSystems
+{
+	//作成したライトの保管場所。シーンにつき一つ。っていうかそもそもFrontlineSystems自体がそう
+	class LightContainer;
+public:
+	FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_);
+	~FrontlineSystems();
+private:
+	std::unique_ptr<LightContainer> lightContainer;
+	LightCreator& lightCreator;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightContainer\LightContainer.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightContainer.h"
+LightContext::FrontlineSystems::LightContainer::LightContainer(NexusFieldProof proof_)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightContainer\LightContainer.h ===
+========================================
+#pragma once
+#include "../LightFrontlineSystems.h"
+class LightContext::FrontlineSystems::LightContainer
+{
+public:
+	LightContainer(NexusFieldProof proof_);
+private:
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightDataBatcher.h"
+using namespace StructuredBufferLightData;
+LightContext::LightDataBatcher::LightDataBatcher(NexusFieldProof proof_)
+{
+}
+void LightContext::LightDataBatcher::SetBufferIDArr
+(
+	NexusFieldProof proof_,
+	std::array<BufferUniqueID, (UINT)Type::kCount> const& idArr_
+)
+{
+	for (UINT i{};i < (UINT)Type::kCount;++i)
+	{
+		batchInfoArr[i].dstWriteInBufID = idArr_[i];
+	}
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.h ===
+========================================
+#pragma once
+#include "../../LightContext.h"
+#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
+class LightContext::LightDataBatcher
+{
+public:
+	LightDataBatcher(NexusFieldProof proof_);
+	void SetBufferIDArr
+	(
+		NexusFieldProof proof_,
+		std::array<BufferUniqueID, (UINT)StructuredBufferLightData::Type::kCount> const& idArr_
+	);
+private:
+	struct BatchInfo
+	{
+		//ライトデータの書き込み先バッファID
+		BufferUniqueID dstWriteInBufID;
+		//そのフレームでバッチングしたライトの個数
+		//これをGPUへルートコンスタンツで送ってもらえれば、シェーダーでアクティブ分岐をなくせる。はず
+		UINT numBatched{};
+	};
+	std::array<BatchInfo, (UINT)StructuredBufferLightData::Type::kCount> batchInfoArr;
 };
 
 ========================================
@@ -19105,7 +19537,7 @@ void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer
 {
 	//定数バッファ作成コマンドをもらう
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence;
-	auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>()->
+	auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>().
 		Provide<BufferContextCmds::CreateCBufferCmd>(licence);
 	//srvHeapIndexを抽出
 	IReadable* readableBuffer = static_cast<IReadable*>(static_cast<UploadStructuredBuffer*>(uploadStructuredBuffer_));
@@ -19130,9 +19562,9 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialIndexGr
 )
 {
 	//BufferCreatorを借りる
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
 	//描画対象によってどのマテリアルを使用するかは違うのでCPUで書き込めるようにする
 	UploadStructuredBufferDescription desc
 	(
@@ -19141,7 +19573,7 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialIndexGr
 		0
 	);
 	//マテリアルID群配列バッファを作成
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, "MaterialIndexGroupArr");
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, "MaterialIndexGroupArr");
 	//描画対象作成時に、中身を書き込みたいのでマテリアルデータバッチャに持たせる
 	materialDataBatcher_.ImportMaterialIndexGroupArrBufferID(id_buffer.first);
 	return id_buffer.second;
@@ -19184,9 +19616,9 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialArrSrvI
 		fileName
 	);
 	//BufferCreatorを借りる
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
 	//マテリアル配列バッファはダブルバッファなので、srvheapIndexは2つ
 	//その保管先も2面分ということでUploadStructuredBufferでいく
 	UploadStructuredBufferDescription desc
@@ -19196,7 +19628,7 @@ GPUBufferBehavior* MaterialContext::MaterialBufferCreator::CreateMaterialArrSrvI
 		0
 	);
 	//マテリアル配列のsrv群のバッファを作成
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, "MaterialArrBufferSrvIndexGroup");
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, "MaterialArrBufferSrvIndexGroup");
 	return id_buffer.second;
 }
 template<Material::Type type>
@@ -19214,9 +19646,9 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer
 		fileName
 	);
 	materialSequence = Material::Type((UINT)materialSequence + 1);
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
 	//別のタイミングで描画対象ごとに上書きしたいバッファなので
 	UploadStructuredBufferDescription desc
 	(
@@ -19225,7 +19657,7 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer
 		0
 	);
 	//マテリアル配列バッファを作成
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, Material::MaterialTypeTraits<type>::kName);
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, Material::MaterialTypeTraits<type>::kName);
 	//登録
 	materialDataBatcher_.ImportMaterialArrBufferIndex<type>(id_buffer.first);
 	//キャッシュに登録
@@ -19736,7 +20168,7 @@ void MaterialContext::MaterialDataBatcher::WriteInAllMaterialData
 {
 	//bufferDispatcherを借りる
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
-	auto& bufferDispatcher = *bufferContextDiplomat_.Access<BufferContext::ToolLender>()->
+	auto& bufferDispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().
 		Lend<BufferContext::BufferDispatcher>(licence);
 	for (auto& dst : src_)
 	{
@@ -19788,7 +20220,7 @@ void MaterialContext::MaterialDataBatcher::WriteInMaterialIndexGroupsArrBuffer
 {
 	//bufferDispatcherを借りる
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
-	auto& bufferDispatcher = *bufferContextDiplomat_.Access<BufferContext::ToolLender>()->
+	auto& bufferDispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().
 	Lend<BufferContext::BufferDispatcher>(licence);
 	//バッチ先バッファ
 	auto* dstWriteInBuffer = static_cast<UploadStructuredBuffer*>(bufferDispatcher.Dispatch(materialIndexGroupArrBufferID));
@@ -20433,7 +20865,7 @@ void ModelContext::ModelDataCreator::CreateAllModelData
     auto [bufferCreator, bufferCollector, bufferUploader,bufferDispatcher] = BorrowBufferContextTools(bufferContextDiplomat_);
     //定数バッファ生成コマンドを提供してもらう
     BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licence;
-    auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>()->
+    auto createCBufferCmd = bufferContextDiplomat_.Access<BufferContext::CmdProvider>().
         Provide<BufferContextCmds::CreateCBufferCmd>(licence);
     //modelDataLibraryにアクセス
     auto& modelDataLibrary = allocator_->AccessModelDataLibrary(ModelContext::ModelSlotAllocator::HandleLicence{});
@@ -20517,12 +20949,12 @@ std::unordered_map<std::string , ModelContext::ModelDataFromFile*> ModelContext:
 ModelContext::ModelDataCreator::BufferContextTools ModelContext::ModelDataCreator::BorrowBufferContextTools(BufferContextDiplomat& bufferContextDiplomat_)
 {
     //バッファコンテキストのツールレンダーからいろんなツールを借りる
-    auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+    auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
     BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-    auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
-    auto* bufferCollector = bufferToolLender->Lend<BufferContext::BufferCollector>(licence);
-    auto* bufferUploader = bufferToolLender->Lend<BufferContext::BufferUploader>(licence);
-    auto* bufferDispatcher = bufferToolLender->Lend<BufferContext::BufferDispatcher>(licence);
+    auto* bufferCreator = &bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
+    auto* bufferCollector = &bufferToolLender.Lend<BufferContext::BufferCollector>(licence);
+    auto* bufferUploader = &bufferToolLender.Lend<BufferContext::BufferUploader>(licence);
+    auto* bufferDispatcher = &bufferToolLender.Lend<BufferContext::BufferDispatcher>(licence);
     return std::make_tuple(bufferCreator, bufferCollector, bufferUploader, bufferDispatcher);
 }
 
@@ -22991,7 +23423,7 @@ void ModelContext::ModelDataBatcher::BatchModelData
 {
 	//BufferDispatcherを借りる
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
-	auto& dispatcher = *bufferContextDiplomat_.Access<BufferContext::ToolLender>()->Lend<BufferContext::BufferDispatcher>(licence);
+	auto& dispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().Lend<BufferContext::BufferDispatcher>(licence);
 	//トランスフォームの書き込み先バッファ
 	BufferUniqueID transformContainerBufferID = perDrawBufferLibrary->Export<ConstantBufferBindSlots::kTransformMatrixContainer>();
 	auto dstWriteBufferTransform = static_cast<IWritableCPU*>(static_cast<UploadStructuredBuffer*>(dispatcher.Dispatch(transformContainerBufferID)));
@@ -26098,24 +26530,24 @@ void TextureContext::TextureBufferCreator::GlobalConstantBufferPackager::Package
 )
 {
 	//バッファコンテキストのツールレンダーからいろんなツールを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licenceManageBuffer{};
-	auto* bufferCreator = toolLender->Lend<BufferContext::BufferCreator>(licenceManageBuffer);
-	auto* bufferUploader = toolLender->Lend<BufferContext::BufferUploader>(licenceManageBuffer);
+	auto& bufferCreator = toolLender.Lend<BufferContext::BufferCreator>(licenceManageBuffer);
+	auto& bufferUploader = toolLender.Lend<BufferContext::BufferUploader>(licenceManageBuffer);
 	//定数バッファ生成コマンドを提供してもらう
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licenceCmd;
-	auto* cmdProvider = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
-	auto createCBufferCmd = cmdProvider->Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
+	auto& cmdProvider = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
+	auto createCBufferCmd = cmdProvider.Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
 	//まずはindicesのstaticStructuredBufferを作ってアップロードする
 	//ディスク作って
 	StaticStructuredBufferDescription desc((UINT)sizeof(SRVHeapIndex), (UINT)indices_.size(), 0);
 	std::string const bufferName = "TextureIndices";
 	//バッファ生成して
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, bufferName);
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, bufferName);
 	//srvHeapIndexを抽出
 	IReadable* readableBuffer = static_cast<IReadable*>(id_buffer.second);
 	//アップロードリストに登録
-	bufferUploader->RegisterBuffer(id_buffer.first, (UINT)indices_.size(), indices_.data());
+	bufferUploader.RegisterBuffer(id_buffer.first, (UINT)indices_.size(), indices_.data());
 	//そのバッファのコンスタントバッファを生成し
 	auto cBufferID_cBuffer = 
 		createCBufferCmd(bufferName, (UINT)(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kTextureContainer);
@@ -26164,15 +26596,15 @@ SRVHeapIndex TextureContext::TextureBufferCreator::BufferAssembler::AssembleText
 )
 {
 	//バッファコンテキストのツールレンダーからいろんなツールを借りる
-	auto bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufferToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licence{};
-	auto* bufferCreator = bufferToolLender->Lend<BufferContext::BufferCreator>(licence);
-	auto* bufferUploader = bufferToolLender->Lend<BufferContext::BufferUploader>(licence);
+	auto& bufferCreator = bufferToolLender.Lend<BufferContext::BufferCreator>(licence);
+	auto& bufferUploader = bufferToolLender.Lend<BufferContext::BufferUploader>(licence);
 	//ディスクを組み立ててバッファを生成
 	Texture2DBufferDescription desc(scratchImage_, texture2DState_);
-	auto id_bufferPtr =  bufferCreator->CreateWithBuffer(desc, name_);
+	auto id_bufferPtr =  bufferCreator.CreateWithBuffer(desc, name_);
 	//作成したテクスチャバッファをアップロードリストに追加
-	bufferUploader->RegisterTextureBuffer(scratchImage_, id_bufferPtr.first);
+	bufferUploader.RegisterTextureBuffer(scratchImage_, id_bufferPtr.first);
 	//最後にこのバッファのsrvHeapIndexをかえす
 	Texture2DBuffer* tex2DBuffer = static_cast<Texture2DBuffer*>(id_bufferPtr.second);
 	IReadable* readableBuffer = dynamic_cast<IReadable*>(tex2DBuffer);
@@ -26448,12 +26880,18 @@ namespace MathConstants
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Coords\CartesianCoord.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\Math\Coords\CartesianCoords.h ===
 ========================================
 #pragma once
 #include "../Vector/Vector3.h"
-namespace CartesianCoord
+namespace CartesianCoords
 {
+	//向いている方向とy軸をもとにローカルx軸を計算
+	[[nodiscard]] inline Vector3 CalcLocalXAxis(Vector3 const& LookDir_)
+	{
+		static const Vector3 kUp = { 0.0f,1.0f,0.0f };
+		return kUp.GetCross(LookDir_).GetNormalize();
+	}
 };
 
 ========================================
@@ -26466,7 +26904,7 @@ struct SphericalCoords
 {
 	//デカルト座標系へ変換
 	//polarY_(0 ～ π) , radius_( >= 0)
-	inline Vector3 ToCartesian()
+	[[nodiscard]] inline Vector3 ToCartesian()
 	{
 		//0とπにならんための微小値
 		constexpr float kPolarAngleLimit = 1.0f * MathConstants::kInv_Radian;
@@ -26482,6 +26920,22 @@ struct SphericalCoords
 			cosf(polarY) * radius,
 			cosf(azimuthY) * horizontalRadius
 		};
+	}
+	//デカルト座標からcenterを中心座標とした方位角と極角を計算する
+	void CalcSpherical(const Vector3& position_, Vector3 center_ = {})
+	{
+		if (center_.LengthSq() > 0.0f) center = center_;
+		Vector3 direction = position_ - center;
+		azimuthY = std::atan2(direction.data.x, direction.data.z);
+		polarY = std::atan2
+		(
+			std::sqrt
+			(
+				direction.data.x * direction.data.x +
+				direction.data.z * direction.data.z
+			),
+			direction.data.y
+		);
 	}
 	//中心座標
 	Vector3 center{};
@@ -29862,7 +30316,8 @@ void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 )
 {
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> borrowLicence;
-	auto bufferCreator = bufferContextDiplomat_.Access<BufferContext::ToolLender>()->Lend<BufferContext::BufferCreator>(borrowLicence);
+	auto& bufferCreator = bufferContextDiplomat_.Access<BufferContext::ToolLender>().
+		Lend<BufferContext::BufferCreator>(borrowLicence);
 	//カラーバッファを作成
 	auto& colorBuffersInfo = desc_.colorBuffersInfo;
 	auto const numColorBufferRequired = colorBuffersInfo.size();
@@ -29884,7 +30339,7 @@ void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 #endif // _DEBUG
 		ColorBufferDescription colorBufferDesc(info.clearColor, info.width, info.height, info.format, info.numBuffer);
 		//バッファを作成し、そのユニークを保存
-		BufferUniqueID id = bufferCreator->CreateWithBuffer(colorBufferDesc, info.bufferName).first;
+		BufferUniqueID id = bufferCreator.CreateWithBuffer(colorBufferDesc, info.bufferName).first;
 		info.bufferID = id;
 		//後にPass達が他Passのバッファを参照するタメに必要なのでこちらにも保存
 		passBufferCache_[info.bufferName] = id;
@@ -29922,7 +30377,7 @@ void RenderContext::RenderPassCreator::PassBufferCreator::CreateBuffer
 			info->numBuffer
 		);
 		//バッファを作成し、そのユニークを保存
-		BufferUniqueID id = bufferCreator->CreateWithBuffer(desc, info->bufferName).first;
+		BufferUniqueID id = bufferCreator.CreateWithBuffer(desc, info->bufferName).first;
 		desc_.depthStencilBufferInfo->bufferID = id;
 		//後にPass達が他Passのバッファを参照するタメに必要なのでこちらにも保存
 		passBufferCache_[info->bufferName] = id;
@@ -31916,9 +32371,9 @@ RenderContext::StaticRenderGraph::PassSetUpper::AddRefBufferFuncReturn RenderCon
 )
 {
 	//bufferDispatcherを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licenceTool;
-	auto* bufferDispatcher = toolLender->Lend<BufferContext::BufferDispatcher>(licenceTool);
+	auto& bufferDispatcher = toolLender.Lend<BufferContext::BufferDispatcher>(licenceTool);
 	//名前 :　パスのバッファのユニークID
 	auto const& passBufferCache = renderPassCreator_.WatchPassBufferCache(proof_);
 	//パスのディスク
@@ -31934,7 +32389,7 @@ RenderContext::StaticRenderGraph::PassSetUpper::AddRefBufferFuncReturn RenderCon
 		//passCreatorが所持するidキャッシュから名前で引く
 		BufferUniqueID refID = passBufferCache.at(refBufferName);
 		//ここで参照先IDの指すバッファがカラーバッファなのか、深度バッファなのかで
-		auto* buffer = bufferDispatcher->Dispatch(refID);
+		auto* buffer = bufferDispatcher.Dispatch(refID);
 		if (dynamic_cast<ColorBuffer*>(buffer))
 		{
 			//参照先バッファをdynamicCastで確認して、何のバッファなのかTagを追加していく
@@ -32023,18 +32478,18 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 )
 {
 	//グローバル定数バッファ生成コマンドをもらう
-	auto cmdProv = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
+	auto& cmdProv = bufferContextDiplomat_.Access<BufferContext::CmdProvider>();
 	BufferContext::CmdProvider::LicenceType<BufferContextCmds::CreateCBufferCmd> licenceCmd;
-	auto createCBufferCmd = cmdProv->Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
+	auto createCBufferCmd = cmdProv.Provide<BufferContextCmds::CreateCBufferCmd>(licenceCmd);
 	//bufferCreatorとbufferDispatcherを借りる
-	auto toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferCreator> licenceTool;
-	auto* bufferCreator = toolLender->Lend<BufferContext::BufferCreator>(licenceTool);
-	auto* bufferDispatcher = toolLender->Lend<BufferContext::BufferDispatcher>(licenceTool);
+	auto& bufferCreator = toolLender.Lend<BufferContext::BufferCreator>(licenceTool);
+	auto& bufferDispatcher = toolLender.Lend<BufferContext::BufferDispatcher>(licenceTool);
 	///参照バッファ配列の定数バッファ作成
 	std::string const bufferName = "RefBufSrvArr";
 	UploadStructuredBufferDescription desc(UINT(sizeof(SRVHeapIndex)), UINT(output_.refBufferTagTrace.size()), 0);
-	auto id_buffer = bufferCreator->CreateWithBuffer(desc, bufferName);
+	auto id_buffer = bufferCreator.CreateWithBuffer(desc, bufferName);
 	//そのバッファのコンスタントバッファを生成し,
 	auto cBufferID_cBuffer =
 	createCBufferCmd(bufferName, UINT(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kPassRefBufferIndices);
@@ -32053,7 +32508,7 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 		UINT const bufferTypeIndex = UINT(bufferTag);
 		//参照バッファのID　→　バッファ　→　srvHeapIndex
 		BufferUniqueID refID = output_.refBuffersArr[bufferTypeIndex][indexCnts[bufferTypeIndex]++];
-		auto* refbuffer = bufferDispatcher->Dispatch(refID);
+		auto* refbuffer = bufferDispatcher.Dispatch(refID);
 		SRVHeapIndex refSrvIndex{};
 		if (bufferTag == BufferTag::kColor)
 		{
@@ -32266,9 +32721,9 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 	DescriptorHeapContext::ToolLender::LicenceType<ID3D12DescriptorHeap> dLicence;
 	auto* srvUavDescriptorHeap = &dToolLender.Lend<ID3D12DescriptorHeap>(dLicence);
 	//GlobalConstantBuffersにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::GlobalConstantBuffers> bLicence;
-	auto& globalConstantBuffers = *bToolLender->Lend<BufferContext::GlobalConstantBuffers>(bLicence);
+	auto& globalConstantBuffers = bToolLender.Lend<BufferContext::GlobalConstantBuffers>(bLicence);
 	//srvuavディスクリプタヒープをセット
 	SetDescriptorHeaps(srvUavDescriptorHeap, renderCmdWrapper_);
 	//ルートシグネチャをセット
@@ -32380,9 +32835,9 @@ void RenderContext::StaticRenderGraph::FinalRenderer::RenderBackBuffer
 )
 {
 	//BufferDispatcherにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
-	auto& bufferDispatcher = *bToolLender->Lend<BufferContext::BufferDispatcher>(bLicence);
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
 	//参照する最終カラーバッファ
 	auto* refColorBuffer = static_cast<ColorBuffer*>(bufferDispatcher.Dispatch(finalRefBufferID));
 	//スワップチェーンバッファにアクセスする
@@ -32527,9 +32982,9 @@ void RenderContext::StaticRenderGraph::PathOperator::FillInRefBufferSrvIndices
 )
 {
 	//BufferDispatcherにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
-	auto& bufferDispatcher = *bToolLender->Lend<BufferContext::BufferDispatcher>(bLicence);
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
 	//参照バッファの格納順は記録しているので、そこからバッファを検索→srvIndex格納
 	std::array<UINT, BuildOutput::PassSetUpper::kNumRefBufferType> refBufferCnts{};
 	for (size_t i = 0;i< traceRefBuffersTag.size();++i)
@@ -32565,9 +33020,9 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 {
 	FillInRefBufferSrvIndices(frameIndex_, bufferContextDiplomat_);
 	//BufferDispatcherにアクセス
-	auto bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
-	auto& bufferDispatcher = *bToolLender->Lend<BufferContext::BufferDispatcher>(bLicence);
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
 	//現在稼働中のシーンから、モデルコンテナを渡してもらう
 	auto& sAgent = sceneContextDiplomat_.Access<SceneContext::ExecutionAgent>();
 	SceneContext::ExecutionAgent::RenderContextProof proof;
@@ -35295,7 +35750,6 @@ private:
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Dx12/Device/DeviceContext.h"
 #include "../LowerLayer/Dx12/DescriptorHeap/DescriptorHeapContext.h"
-#include "../LowerLayer/Platform/Window/WindowContext.h"
 #include "../LowerLayer/Dx12/SwapChain/SwapChainContext.h"
 #include "../LowerLayer/Dx12/Command/CommandContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -35306,12 +35760,14 @@ private:
 #include "../LowerLayer/Resource/Texture/TextureContext.h"
 #include "../LowerLayer/Resource/Camera/CameraContext.h"
 #include "../LowerLayer/Resource/Material/MaterialContext.h"
+#include "../LowerLayer/Resource/Light/LightContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Buffer/BufferContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Platform/Audio/AudioContext.h"
 #include "../LowerLayer/Platform/Frame/FrameContext.h"
 #include "../LowerLayer/Platform/Input/InputContext.h"
+#include "../LowerLayer/Platform/Window/WindowContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Render/RenderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -35357,6 +35813,7 @@ void Nexus::PrimaryInit()
 	InitializeInSequence<InitSequence::kModelContext>();
 	InitializeInSequence<InitSequence::kGameObjectContext>();
 	InitializeInSequence<InitSequence::kCameraContext>();
+	InitializeInSequence<Nexus::InitSequence::kLightContext>();
 	InitializeInSequence<InitSequence::kSceneContext>();
 }
 //2次初期化
@@ -35401,6 +35858,7 @@ class DebugContext;
 class SceneContext;
 class GameObjectContext;
 class MaterialContext;
+class LightContext;
 //交易場
 class Nexus
 {
@@ -35452,6 +35910,7 @@ private:
 		kModelContext,
 		kGameObjectContext,
 		kCameraContext,
+		kLightContext,
 		kSceneContext,
 		//ここまではNexusのコンストラクタ
 		//ここまでに、シーンの作成が完了してなければならない
@@ -35512,6 +35971,8 @@ private:
 	std::unique_ptr<TextureContext> textureContext;
 	//カメラの定義、作成、バッチング処理
 	std::unique_ptr<CameraContext> cameraContext;
+	//ライトの作成、管理、バッチング処理
+	std::unique_ptr<LightContext> lightContext;
 	//シーンの作成、保持、コントロール、シーンデータのバッチングを行う
 	std::unique_ptr<SceneContext> sceneContext;
 	//一段階目初期化
@@ -35613,6 +36074,8 @@ void Nexus::Init<Nexus::InitSequence::kFrameContext>();
 template<>
 void Nexus::Init<Nexus::InitSequence::kInitScenePipeline>();
 template<>
+void Nexus::Init<Nexus::InitSequence::kLightContext>();
+template<>
 void Nexus::Finalize<Nexus::FinalizeSequence::kWindowContext>();
 template<>
 void Nexus::Finalize<Nexus::FinalizeSequence::kCommandContext>();
@@ -35691,6 +36154,8 @@ void Nexus::Finalize<Nexus::FinalizeSequence::kImGuiFinalization>()
 #include "../LowerLayer/Resource/Camera/CameraContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../LowerLayer/Resource/Material/MaterialContext.h"
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include "../LowerLayer/Resource/Light/LightContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../MiddleLayer/Render/RenderContext.h"
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -35944,9 +36409,9 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kDeleteBufferUploaderCache>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto& agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderのキャッシュデータ削除を代行
-	agent->DeleteBufferUploaderCacheData(BufferContext::NexusFieldProof{});
+	agent.DeleteBufferUploaderCacheData(BufferContext::NexusFieldProof{});
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -35955,9 +36420,9 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kUploadAllResources>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto& agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//BufferUploaderの削除を代行
-	agent->UploadAllBuffer(BufferContext::NexusFieldProof{});
+	agent.UploadAllBuffer(BufferContext::NexusFieldProof{});
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -35966,9 +36431,9 @@ template<>
 void Nexus::Init<Nexus::InitSequence::kSortOutGlobalConstantBuffers>()
 {
 	//bufferContextの代行者
-	auto* agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
+	auto& agent = bufferContext->RefDiplomat().Access<BufferContext::ExecutionAgent>();
 	//ランタイム用のベクターコンテナに詰め変える(全てのコンスタントバッファの生成が終わった後)
-	agent->PackRuntimeContainer(BufferContext::NexusFieldProof{});
+	agent.PackRuntimeContainer(BufferContext::NexusFieldProof{});
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -36060,6 +36525,19 @@ void Nexus::Init<Nexus::InitSequence::kInitScenePipeline>()
 {
 	sceneContext->RefDiplomat().Access<SceneContext::ExecutionAgent>().
 		InitScenePipeline(SceneContext::NexusFieldProof{});
+}
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+template<>
+void Nexus::Init<Nexus::InitSequence::kLightContext>()
+{
+	lightContext = std::make_unique<LightContext>
+	(
+		LightContext::NexusFieldProof{},
+		bufferContext->RefDiplomat()
+	);
+	Logger::Log("Instantiate: LightContext", fileName);
 }
 
 ========================================
@@ -36279,10 +36757,14 @@ namespace ProjectConfig
 		};
 		enum class BufferSize
 		{
-			//TransformMatrixBufferの同時存在最大数
+			//TransformMatrixConatinerバッファの
 			kTransformMatrixContainer = 200,
-			//描画対象別のマテリアルインデックス群配列のサイズ
-			kMaterialIndexGroupArr = 200
+			//描画対象別のマテリアルインデックス群配列バッファ
+			kMaterialIndexGroupArr = 200,
+			//直接光のバッファ
+			kDirectionalLight = 1,
+			//ポイントライトのバッファ
+			kPointLight = 30
 		};
 		constexpr D3D_SHADER_MODEL kRequiredShaderModel = D3D_SHADER_MODEL_6_6;
 		constexpr DXGI_FORMAT kSwapChainBufferFormat	= DXGI_FORMAT_R16G16B16A16_FLOAT;
@@ -36290,14 +36772,19 @@ namespace ProjectConfig
 	namespace Debug
 	{
 #ifdef _DEBUG
-		//DebugLayer
+		////DebugLayer
 		constexpr bool kEnableDebugLayer		= true;
 		//ポインター破壊検知
 		constexpr bool kEnablePointerValidator	= true;
 		//Comptrのリークチェック
 		constexpr bool kEnableLeakChecker		= true;
 		//Jsonファイルを読み込むときに型チェックを行うかどうか
-		constexpr bool kEnableJsonDataCheck		= false;
+		constexpr bool kEnableJsonDataCheck		= true;
+#elif DEVELOP
+		constexpr bool kEnableDebugLayer = false;
+		constexpr bool kEnablePointerValidator = false;
+		constexpr bool kEnableLeakChecker = false;
+		constexpr bool kEnableJsonDataCheck = false;
 #endif // DEBUG
 #ifndef NDEBUG
 		//ImGuiのメソッド呼び出しの整合チェック
@@ -36347,10 +36834,10 @@ namespace ProjectConfig
 	namespace Texture
 	{
 		//ノーデータテクスチャのファイル名
-		inline std::string const kNoDataAlbedoTex	= "noData_albedo";
-		inline std::string const kNoDataNormalTex	= "noData_normal";
-		inline std::string const kNoDataEmissiveTex = "noData_emissive";
-		inline std::string const kNoDataSprite		= "noData_albedo";
+		static inline std::string const kNoDataAlbedoTex	= "noData_albedo";
+		static inline std::string const kNoDataNormalTex	= "noData_normal";
+		static inline std::string const kNoDataEmissiveTex  = "noData_emissive";
+		static inline std::string const kNoDataSprite		= "noData_albedo";
 	}
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -37566,7 +38053,11 @@ WriteNode WriteNode::CreateChild(std::string const& key_)
 WriteNode WriteNode::ClearObjectChild(std::string const& key_)
 {
     nlohmann::json* next = node ? JsonNodeManiplater::ClearObjectChild(*node, key_) : nullptr;
+#ifdef _DEBUG
     return WriteNode(next, dirtyFlag, path + "/" + key_);
+#else
+    return WriteNode(next, dirtyFlag);
+#endif
 }
 
 ========================================
@@ -37964,5 +38455,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 735
-Effective Lines  : 28431
+Total Files      : 747
+Effective Lines  : 28790
