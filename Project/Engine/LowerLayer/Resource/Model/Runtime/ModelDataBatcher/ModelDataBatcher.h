@@ -65,7 +65,7 @@ private:
 };
 
 template<>
-void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainer>
+void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 (
 	UINT const frameIndex_,
 	Model& model_,
@@ -76,9 +76,9 @@ void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBuffers::ConstantBuf
 
 template<>
 struct ModelContext::ModelDataBatcher::BufferTypeTraits
-	<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainer>
+	<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 {
 	static inline std::string const kBufferName = "TransformMatrixContainer";
-	static constexpr UINT kArrSize = (UINT)ProjectConfig::Render::BufferSize::kTransformMatrixContainer;
+	static constexpr UINT kArrSize = (UINT)ProjectConfig::Render::BufferSize::kTransformMatrixContainerSrv;
 	static constexpr UINT kStructureSize = (UINT)sizeof(StructuredBufferModelData::TransformMatrixCPUGPU);
 };

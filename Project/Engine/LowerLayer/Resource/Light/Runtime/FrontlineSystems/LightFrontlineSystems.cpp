@@ -7,6 +7,8 @@ namespace
 	auto const fileName = "LightFrontlineSystems.cpp";
 }
 
+using namespace StructuredBufferLightData;
+
 
 LightContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_)
 :lightCreator(lightCreator_)
@@ -19,3 +21,22 @@ LightContext::FrontlineSystems::~FrontlineSystems()
 {
 
 }
+
+template<Type type>
+void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_)
+{
+	lightContainer->Import<type>(std::move(light_));
+}
+
+
+
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kDirectionalLight>
+(
+	std::unique_ptr<LightClass<Type::kDirectionalLight>>&& light_
+);
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kPointLight>
+(
+	std::unique_ptr<LightClass<Type::kPointLight>>&& light_
+);

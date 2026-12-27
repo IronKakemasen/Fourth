@@ -40,7 +40,7 @@ MaterialContext::MaterialBufferCreator::MaterialBufferCreator
 	WriteMaterialArrSrvIndices(materialArrSrvIndexGroupBuffer);
 
 	//そのsrvHeapIndexのグローバル定数バッファを作成
-	CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrvIndex>
+	CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrv>
 	(
 		materialArrSrvIndexGroupBuffer,
 		"MaterialArrBufferSrvIndexGroupSrv",
@@ -254,7 +254,7 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer<Material::T
 
 
 template
-void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrvIndex>
+void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrv>
 (
 	GPUBufferBehavior* uploadStructuredBuffer_,
 	std::string const& cBufferName_,

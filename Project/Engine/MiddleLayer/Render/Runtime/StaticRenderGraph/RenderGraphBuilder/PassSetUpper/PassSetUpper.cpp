@@ -265,7 +265,7 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 
 	//そのバッファのコンスタントバッファを生成し,
 	auto cBufferID_cBuffer =
-	createCBufferCmd(bufferName, UINT(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kPassRefBufferIndices);
+	createCBufferCmd(bufferName, UINT(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kPassRefBufferIndicesSrv);
 
 	//srvHeapIndexを抽出しその定数バッファに記録
 	cBufferID_cBuffer.second->WriteInBoth<SRVHeapIndex>

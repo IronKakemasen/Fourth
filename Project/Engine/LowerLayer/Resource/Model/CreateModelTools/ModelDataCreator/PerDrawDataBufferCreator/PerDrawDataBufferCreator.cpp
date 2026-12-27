@@ -22,7 +22,7 @@ void ModelContext::ModelDataCreator::PerDrawDataBufferCreator::CreatePerDrawCons
 	CreateCBufferCmd& createCBufferCmd_
 )
 {
-	Create<ConstantBufferBindSlots::kTransformMatrixContainer>(bufferCreator_, modelDataBatcher_, createCBufferCmd_);
+	Create<ConstantBufferBindSlots::kTransformMatrixContainerSrv>(bufferCreator_, modelDataBatcher_, createCBufferCmd_);
 }
 
 
