@@ -21,11 +21,7 @@ public:
 	template<Light::Type type>
 	auto CreateLightCPU()
 	{
-#ifdef _DEBUG
-
-		CheckIsValid<type>();
-
-#endif // _DEBUG
+		Light::CheckIsValid<type>();
 
 		return std::make_unique<Light::LightTypeTraits<type>::LightClass>(Local_CreateLicence{});
 	}

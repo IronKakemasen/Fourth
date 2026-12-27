@@ -21,5 +21,21 @@ void LightContext::FrontlineSystems::LightContainer::ReserveContainerCapacity()
 		}, 
 		this->containers
 	);
+}
 
+TupleLightsConstRef LightContext::FrontlineSystems::LightContainer::WatchLightsContainer()const
+{
+	auto lightsTuple = std::apply
+	(
+		[](auto const&... containers)
+		{
+			return std::tie
+			(
+				containers.WatchLights()...
+			);
+		},
+		containers
+	);
+
+	return lightsTuple;
 }

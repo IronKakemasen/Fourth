@@ -17054,7 +17054,7 @@ void CameraContext::CameraBufferCreator::Create
 	//ランタイムのため、IDは頂戴する
 	cameraDataBatcher_.ImportCameraDataArrBufferID(proof_, structuredID_buffer.first);
 	//そのsrvHeapIndexを格納するための定数バッファを作成
-	auto constantID_buffer = globalCBufferCreateCmd("CameraDataArrSrv", (UINT)sizeof(SRVHeapIndex), (UINT)ConstantBufferBindSlots::kCameraContainer);
+	auto constantID_buffer = globalCBufferCreateCmd("CameraDataArrSrv", (UINT)sizeof(SRVHeapIndex), (UINT)ConstantBufferBindSlots::kCameraContainerSrv);
 	constantID_buffer.second->WriteInBoth<SRVHeapIndex>
 	(
 		{ 
@@ -18672,6 +18672,8 @@ private:
 #include "LightContext.h"
 #include "LightCreator/LightCreator.h"
 #include "Runtime/LightDataBatcher/LightDataBatcher.h"
+#include "LightContextDiplomats.h"
+#include "FSDispatcher/LightFSDispatcher.h"
 namespace
 {
 	auto const fileName = "LightContext.cpp";
@@ -18687,6 +18689,15 @@ LightContext::LightContext
 	Logger::Log("Instantiate: lightDataBatcher", fileName);
 	lightCreator = std::make_unique<LightCreator>(proof_,*lightDataBatcher, bufferContextDiplomat_);
 	Logger::Log("Instantiate: lightCreator", fileName);
+	fsDispatcher = std::make_unique<FSDispatcher>(proof_, *lightCreator);
+	Logger::Log("Instantiate: FSDispatcher", fileName);
+	diplomat = std::make_unique<LightContextDiplomat>
+	(
+		proof_,
+		std::make_unique<ExecutionAgent>(proof_, *fsDispatcher, *lightDataBatcher)
+	);
+	Logger::Log("Instantiate: Diplomat", fileName);
+	Logger::Log("Instantiate: ExecutionAgent", fileName);
 	Logger::End("LightContext: Constructor");
 }
 LightContext::~LightContext()
@@ -18699,30 +18710,221 @@ LightContext::~LightContext()
 #pragma once
 class Nexus;
 class BufferContextDiplomat;
+class LightContextDiplomat;
 class LightContext
 {
 	//ライトバッファの作成、ライトの作成
 	class LightCreator;
 	//ライトデータのバッチングを行う
 	class LightDataBatcher;
+	//ライトの前線システムをディスパッチする
+	class FSDispatcher;
 public:
 	class FrontlineSystems;
+	class ExecutionAgent;
 	struct NexusFieldProof;
+	struct AgentKey;
 	LightContext
 	(
 		NexusFieldProof proof_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 	~LightContext();
+	auto& RefDiplomat() { return *diplomat; }
 private:
 	std::unique_ptr<LightDataBatcher> lightDataBatcher;
 	std::unique_ptr<LightCreator> lightCreator;
+	std::unique_ptr<FSDispatcher> fsDispatcher;
+	std::unique_ptr<LightContextDiplomat> diplomat;
 };
 struct LightContext::NexusFieldProof
 {
 private:
 	friend class Nexus;
 	explicit NexusFieldProof() = default;
+};
+struct LightContext::AgentKey
+{
+private:
+	friend class ExecutionAgent;
+	explicit AgentKey() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightContextDiplomats.h ===
+========================================
+#pragma once
+#include "Diplomat/LightContextDiplomat.h"
+#include "Diplomat/ExecutionAgent/LightContextAgentLicences.h"
+#include "Diplomat/ExecutionAgent/LightContextExecutionAgent.h"
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Diplomat\LightContextDiplomat.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightContextDiplomat.h"
+#include "ExecutionAgent/LightContextExecutionAgent.h"
+LightContextDiplomat::LightContextDiplomat
+(
+	LightContext::NexusFieldProof proof_,
+	std::unique_ptr<LightContext::ExecutionAgent>&& executionAgent_
+)
+{
+	std::get<std::unique_ptr<LightContext::ExecutionAgent>>(tools) = std::move(executionAgent_);
+}
+LightContextDiplomat::~LightContextDiplomat()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Diplomat\LightContextDiplomat.h ===
+========================================
+#pragma once
+#include "../LightContext.h"
+class LightContextDiplomat
+{
+public:
+	LightContextDiplomat
+	(
+		LightContext::NexusFieldProof proof_,
+		std::unique_ptr<LightContext::ExecutionAgent>&& executionAgent_
+	);
+	~LightContextDiplomat();
+	template<typename ToolType>
+	auto& Access()
+	{
+		return *std::get<std::unique_ptr<ToolType>>(tools);
+	}
+private:
+	std::tuple<std::unique_ptr<LightContext::ExecutionAgent>> tools;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Diplomat\ExecutionAgent\LightContextAgentLicences.h ===
+========================================
+#pragma once
+#include "LightContextExecutionAgent.h"
+class SceneContext;
+struct LightContext::ExecutionAgent::SceneContextProof
+{
+private:
+	friend class SceneContext;
+	explicit SceneContextProof() = default;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Diplomat\ExecutionAgent\LightContextExecutionAgent.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightContextExecutionAgent.h"
+#include "LightContextAgentLicences.h"
+#include "../../FSDispatcher/LightFSDispatcher.h"
+#include "../../Runtime/LightDataBatcher/LightDataBatcher.h"
+LightContext::ExecutionAgent::ExecutionAgent
+(
+	NexusFieldProof proof_,
+	FSDispatcher& fsDispatcher_,
+	LightDataBatcher& lightDataBatcher_
+):fsDispatcher(fsDispatcher_), lightDataBatcher(lightDataBatcher_)
+{
+}
+LightContext::FrontlineSystems* LightContext::ExecutionAgent::DispatchFrontlineSystems(SceneContextProof proof_)
+{
+	return fsDispatcher.Dispatch(AgentKey{});
+}
+void LightContext::ExecutionAgent::BatchLightData
+(
+	SceneContextProof proof_,
+	TupleLightsConstRef const& tupleLights_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	lightDataBatcher.Batch(AgentKey{}, tupleLights_, frameIndex_, bufferContextDiplomat_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Diplomat\ExecutionAgent\LightContextExecutionAgent.h ===
+========================================
+#pragma once
+#include "../../LightContext.h"
+#include "../../LightStructure/AllLightsFwd.h"
+class LightContext::ExecutionAgent
+{
+public:
+	struct SceneContextProof;
+	ExecutionAgent
+	(
+		NexusFieldProof proof_,
+		FSDispatcher& fsDispatcher_,
+		LightDataBatcher& lightDataBatcher_
+	);
+	//シーンにライトのシステムを渡す
+	FrontlineSystems* DispatchFrontlineSystems(SceneContextProof proof_);
+	//ライトデータのバッチングを行う
+	void BatchLightData
+	(
+		SceneContextProof proof_,
+		TupleLightsConstRef const& tupleLights_,
+		UINT const frameIndex_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
+private:
+	FSDispatcher& fsDispatcher;
+	LightDataBatcher& lightDataBatcher;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\FSDispatcher\LightFSDispatcher.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightFSDispatcher.h"
+#include "../Runtime/FrontlineSystems/LightFrontlineSystems.h"
+namespace
+{
+	std::string const fileName = "LightFSDispatcher.cpp";
+}
+LightContext::FSDispatcher::FSDispatcher(NexusFieldProof proof_, LightCreator& lightCreator_)
+{
+	//シーンの総数をロード
+	auto* miyajison = Miyajison::Get();
+	UINT numScene = (UINT)miyajison->LoadData<int>("ProjectConfig", { "numScene" });
+	simpleFreeList.Resize(numScene, "LightSys");
+	frontlineSystemsContainer.reserve(numScene);
+	UINT i{};
+	for (;i < numScene;++i)
+	{
+		frontlineSystemsContainer.emplace_back
+		(
+			std::make_unique<FrontlineSystems>(proof_, lightCreator_)
+		);
+	}
+	Logger::Log("Instantiate: FrontlineSystems(" + std::to_string(i) + ")", fileName);
+}
+LightContext::FSDispatcher::~FSDispatcher()
+{
+}
+LightContext::FrontlineSystems* LightContext::FSDispatcher::Dispatch(AgentKey key_)
+{
+	return frontlineSystemsContainer[simpleFreeList.Distribute()].get();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\FSDispatcher\LightFSDispatcher.h ===
+========================================
+#pragma once
+#include "../LightContext.h"
+//外部
+#include "SimpleFreeList/SimpleFreeList.h"
+class LightContext::FSDispatcher
+{
+public:
+	FSDispatcher(NexusFieldProof proof_, LightCreator& lightCreator_);
+	~FSDispatcher();
+	FrontlineSystems* Dispatch(AgentKey key_);
+private:
+	std::vector<std::unique_ptr<FrontlineSystems>> frontlineSystemsContainer;
+	SimpleFreeList simpleFreeList;
 };
 
 ========================================
@@ -18748,7 +18950,7 @@ LightContext::LightCreator::LightCreator
 ========================================
 #pragma once
 #include "../LightContext.h"
-#include "../../../../../Assets/Shared/StructuredBufferLightData.h"
+#include "../LightStructure/LightBehavior.h"
 class LightContext::LightCreator
 {
 	//ライトのバッファを作成する
@@ -18761,13 +18963,11 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 	//CPU用ライトクラスの作成
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	auto CreateLightCPU()
 	{
-#ifdef _DEBUG
-		CheckIsValid<type>();
-#endif // _DEBUG
-		return std::make_unique<StructuredBufferLightData::LightTypeTraits<type>::LightClassCPU>;
+		Light::CheckIsValid<type>();
+		return std::make_unique<Light::LightTypeTraits<type>::LightClass>(Local_CreateLicence{});
 	}
 };
 
@@ -18782,7 +18982,7 @@ public:
 #include "../../../../Buffer/BufferDefinition/AllBufferDescsInclude.h"
 #include "../../../../Buffer/BufferDefinition/AllBuffersInclude.h"
 #include "../../../../../../Assets/Shared/ConstantBuffers.h"
-using namespace StructuredBufferLightData;
+using namespace Light;
 using namespace ProjectConfig::Render;
 using namespace ConstantBuffers;
 LightContext::LightCreator::BufferCreator::Output LightContext::LightCreator::BufferCreator::Create
@@ -18857,7 +19057,7 @@ void LightContext::LightCreator::BufferCreator::CreateLightSrvIndicesBufSrv_CBuf
 	(
 		"LightSrvIndices",
 		(UINT)sizeof(LightSrvIndices),
-		(UINT)ConstantBufferBindSlots::kLightArrBufSrvIndicesSrvIndex
+		(UINT)ConstantBufferBindSlots::kLightArrBufSrvIndicesSrv
 	);
 	//書き込む
 	for (UINT i{};i < (UINT)NumBuffer::kDoubleBuffer;++i)
@@ -18869,7 +19069,7 @@ void LightContext::LightCreator::BufferCreator::CreateLightSrvIndicesBufSrv_CBuf
 		);
 	}
 }
-template<StructuredBufferLightData::Type type>
+template<Light::Type type>
 LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer
 (
 	BufferContextDiplomat& bufferContextDiplomat_
@@ -18882,19 +19082,19 @@ LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreato
 	//UploadStructuredBufferでバッファを作成する
 	UploadStructuredBufferDescription desc
 	(
-		(UINT)sizeof(LightTypeTraits<type>::LightClass),
+		(UINT)sizeof(LightTypeTraits<type>::LightClassGPU),
 		LightTypeTraits<type>::kNumCreate,
 		0
 	);
 	return bufferCreator.CreateWithBuffer(desc, LightTypeTraits<type>::kName + "Arr");
 }
 template
-LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < StructuredBufferLightData::Type::kPointLight>
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kPointLight>
 (
 	BufferContextDiplomat& bufferContextDiplomat_
 );
 template
-LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < StructuredBufferLightData::Type::kDirectionalLight>
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kDirectionalLight>
 (
 	BufferContextDiplomat& bufferContextDiplomat_
 );
@@ -18915,17 +19115,17 @@ class LightContext::LightCreator::BufferCreator
 	//ライトの配列バッファ
 	using LightArrBuf = std::pair<BufferUniqueID, UploadStructuredBuffer*>;
 	//その配列
-	using LightArrBufArr = std::array<LightArrBuf, (UINT)StructuredBufferLightData::Type::kCount>;
+	using LightArrBufArr = std::array<LightArrBuf, (UINT)Light::Type::kCount>;
 	struct Output
 	{
 		//各種ライトのバッファID配列。ランタイムでバッチングするため必要
-		std::array<BufferUniqueID, (UINT)StructuredBufferLightData::Type::kCount> lightBufIDArr;
+		std::array<BufferUniqueID, (UINT)Light::Type::kCount> lightBufIDArr;
 	};
 	static Output Create(BufferContextDiplomat& bufferContextDiplomat_);
 private:
 	friend class LightCreator;
 	//ライト配列のバッファを作成して、そのIDを返す。たぶんライトデータをバッチング処理するクラスが受け取る
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	static LightArrBuf CreateLightArrBuffer(BufferContextDiplomat& bufferContextDiplomat_);
 	//ライト配列バッファのSrvHeapIndex群のバッファを作成
 	static UploadStructuredBuffer* CreateLightSrvIndicesBuf
@@ -18942,15 +19142,109 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\AllLightsFwd.h ===
+========================================
+#pragma once
+class PointLight;
+class DirectionalLight;
+using TupleLightsConstRef =
+std::tuple
+<
+	std::vector<std::unique_ptr<DirectionalLight>> const&,
+	std::vector<std::unique_ptr<PointLight>> const&
+>;
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\AllLightsInclude.h ===
+========================================
+#pragma once
+#include "DirectionalLight/DirectionalLight.h"
+#include "PointLight/PointLight.h"
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\LightBehavior.h ===
+========================================
+#pragma once
+#include "../../../../../Assets/Shared/StructuredBufferLightData.h"
+class LightContext;
+struct Local_CreateLicence
+{
+private:
+	friend class LightContext;
+	explicit Local_CreateLicence() = default;
+};
+template<Light::Type type>
+class LightBehavior
+{
+	//インターフェースを汚染させないため
+	friend class LightContext;
+	using LightParam = Light::LightTypeTraits<type>::LightClassCPU;
+public:
+	LightBehavior(Local_CreateLicence licence_) {};
+	virtual ~LightBehavior() = default;
+private:
+	//バッチングのときに
+	LightParam const& WatchParam()const { return lightParam; }
+	//ライト固有のパラメーター
+	LightParam lightParam;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "DirectionalLight.h"
+DirectionalLight::DirectionalLight(Local_CreateLicence licence_)
+	:LightBehavior(licence_)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.h ===
+========================================
+#pragma once
+#include "../LightBehavior.h"
+class DirectionalLight : public LightBehavior<Light::Type::kDirectionalLight>
+{
+public:
+	DirectionalLight(Local_CreateLicence licence_);
+private:
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "PointLight.h"
+PointLight::PointLight(Local_CreateLicence licence_)
+	:LightBehavior(licence_)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.h ===
+========================================
+#pragma once
+#include "../LightBehavior.h"
+class PointLight: public LightBehavior<Light::Type::kPointLight>
+{
+public:
+	PointLight(Local_CreateLicence licence_);
+private:
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightFrontlineSystems.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "LightFrontlineSystems.h"
 #include "LightContainer/LightContainer.h"
+#include "../../LightStructure/AllLightsInclude.h"
 namespace
 {
 	auto const fileName = "LightFrontlineSystems.cpp";
 }
+using namespace Light;
 LightContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_)
 :lightCreator(lightCreator_)
 {
@@ -18960,20 +19254,49 @@ LightContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, LightCr
 LightContext::FrontlineSystems::~FrontlineSystems()
 {
 }
+template<Type type>
+void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_)
+{
+	lightContainer->Import<type>(std::move(light_));
+}
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kDirectionalLight>
+(
+	std::unique_ptr<LightClass<Type::kDirectionalLight>>&& light_
+);
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kPointLight>
+(
+	std::unique_ptr<LightClass<Type::kPointLight>>&& light_
+);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightFrontlineSystems.h ===
 ========================================
 #pragma once
 #include "../../LightContext.h"
+#include "../../LightCreator/LightCreator.h"
 class LightContext::FrontlineSystems
 {
+	template<Light::Type type>
+	using LightClass = Light::LightTypeTraits<type>::LightClass;
 	//作成したライトの保管場所。シーンにつき一つ。っていうかそもそもFrontlineSystems自体がそう
 	class LightContainer;
 public:
 	FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_);
 	~FrontlineSystems();
+	//ライトのユニークを作成し、そのポインタを返す
+	template<Light::Type type>
+	auto* CreateLight()
+	{
+		auto lightUnique = lightCreator.CreateLightCPU<type>();
+		auto* lightPtr = lightUnique.get();
+		ImportLight<type>(std::move(lightUnique));
+		return lightPtr;
+	}
 private:
+	template<Light::Type type>
+	void ImportLight(std::unique_ptr<LightClass<type>>&& light_);
 	std::unique_ptr<LightContainer> lightContainer;
 	LightCreator& lightCreator;
 };
@@ -18983,8 +19306,37 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "LightContainer.h"
+#include "../../../LightStructure/AllLightsInclude.h"
+using namespace Light;
 LightContext::FrontlineSystems::LightContainer::LightContainer(NexusFieldProof proof_)
 {
+	ReserveContainerCapacity();
+}
+void LightContext::FrontlineSystems::LightContainer::ReserveContainerCapacity()
+{
+	std::apply
+	(
+		[](auto&... containers) 
+		{
+			(containers.Reserve(), ...);
+		}, 
+		this->containers
+	);
+}
+TupleLightsConstRef LightContext::FrontlineSystems::LightContainer::WatchLightsContainer()const
+{
+	auto lightsTuple = std::apply
+	(
+		[](auto const&... containers)
+		{
+			return std::tie
+			(
+				containers.WatchLights()...
+			);
+		},
+		containers
+	);
+	return lightsTuple;
 }
 
 ========================================
@@ -18996,7 +19348,48 @@ class LightContext::FrontlineSystems::LightContainer
 {
 public:
 	LightContainer(NexusFieldProof proof_);
+	template<Light::Type type>
+	void Import
+	(
+		std::unique_ptr<LightClass<type>>&& light_
+	)
+	{
+		std::get<Lights<type>>(containers).Add(std::move(light_));
+	}
+	TupleLightsConstRef WatchLightsContainer()const;
 private:
+	template<Light::Type type>
+	struct Lights
+	{	
+		void Reserve()
+		{
+			lights.reserve(Light::LightTypeTraits<type>::kNumCreate);
+		}
+		void Add(std::unique_ptr<LightClass<type>>&& light_)
+		{
+			lights.emplace_back(std::move(light_));
+			numCreated++;
+#ifdef _DEBUG
+			ErrorMessageOutput::Assert::DetectError
+			(
+				numCreated <= Light::LightTypeTraits<type>::kNumCreate,
+				Light::LightTypeTraits<type>::kName + "の作成数オーバー",
+				"LightContainer.h"
+			);
+#endif // !_DEBUG
+		}
+		auto const& WatchLights()const { return lights; }
+	private:
+		std::vector<std::unique_ptr<LightClass<type>>> lights;
+		//作成数
+		UINT numCreated{};
+	};
+	void ReserveContainerCapacity();
+	std::tuple
+	<
+		Lights<Light::Type::kDirectionalLight>,
+		Lights<Light::Type::kPointLight>
+	>containers;
 };
 
 ========================================
@@ -19004,7 +19397,7 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "LightDataBatcher.h"
-using namespace StructuredBufferLightData;
+using namespace Light;
 LightContext::LightDataBatcher::LightDataBatcher(NexusFieldProof proof_)
 {
 }
@@ -19019,12 +19412,22 @@ void LightContext::LightDataBatcher::SetBufferIDArr
 		batchInfoArr[i].dstWriteInBufID = idArr_[i];
 	}
 }
+void LightContext::LightDataBatcher::Batch
+(
+	AgentKey key_,
+	TupleLightsConstRef const& tupleLights_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.h ===
 ========================================
 #pragma once
 #include "../../LightContext.h"
+#include "../../LightStructure/AllLightsFwd.h"
 #include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 class LightContext::LightDataBatcher
 {
@@ -19033,7 +19436,15 @@ public:
 	void SetBufferIDArr
 	(
 		NexusFieldProof proof_,
-		std::array<BufferUniqueID, (UINT)StructuredBufferLightData::Type::kCount> const& idArr_
+		std::array<BufferUniqueID, (UINT)Light::Type::kCount> const& idArr_
+	);
+	//ライトのバッチング処理。シーンで使用されているLightContainerを参照する
+	void Batch
+	(
+		AgentKey key_,
+		TupleLightsConstRef const& tupleLights_,
+		UINT const frameIndex_,
+		BufferContextDiplomat& bufferContextDiplomat_
 	);
 private:
 	struct BatchInfo
@@ -19044,7 +19455,7 @@ private:
 		//これをGPUへルートコンスタンツで送ってもらえれば、シェーダーでアクティブ分岐をなくせる。はず
 		UINT numBatched{};
 	};
-	std::array<BatchInfo, (UINT)StructuredBufferLightData::Type::kCount> batchInfoArr;
+	std::array<BatchInfo, (UINT)Light::Type::kCount> batchInfoArr;
 };
 
 ========================================
@@ -19511,7 +19922,7 @@ MaterialContext::MaterialBufferCreator::MaterialBufferCreator
 	//MaterialArrSrvIndexGroupBufferの中身は不動なのでここでかきこんじゃう
 	WriteMaterialArrSrvIndices(materialArrSrvIndexGroupBuffer);
 	//そのsrvHeapIndexのグローバル定数バッファを作成
-	CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrvIndex>
+	CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrv>
 	(
 		materialArrSrvIndexGroupBuffer,
 		"MaterialArrBufferSrvIndexGroupSrv",
@@ -19676,7 +20087,7 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer<Material::T
 	BufferContextDiplomat& bufferContextDiplomat_
 );
 template
-void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrvIndex>
+void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrv>
 (
 	GPUBufferBehavior* uploadStructuredBuffer_,
 	std::string const& cBufferName_,
@@ -21299,7 +21710,7 @@ void ModelContext::ModelDataCreator::MeshDataSRVHeapIndexGroupContainerBufferCre
 	//srvHeapIndexを抽出
 	IReadable* readableBuffer = static_cast<IReadable*>(uniqueID_buffer.second);
 	//定数バッファ生成コマンドで生成する
-	auto cBufferID_cBuffer = createCBufferCmd_(bufferName, UINT(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kMeshDataContainer);
+	auto cBufferID_cBuffer = createCBufferCmd_(bufferName, UINT(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kMeshDataContainerSrv);
 	//その定数バッファのマップしたポインタにデータを書き込む
 	cBufferID_cBuffer.second->WriteInBoth<SRVHeapIndex>
 	(
@@ -21401,7 +21812,7 @@ void ModelContext::ModelDataCreator::PerDrawDataBufferCreator::CreatePerDrawCons
 	CreateCBufferCmd& createCBufferCmd_
 )
 {
-	Create<ConstantBufferBindSlots::kTransformMatrixContainer>(bufferCreator_, modelDataBatcher_, createCBufferCmd_);
+	Create<ConstantBufferBindSlots::kTransformMatrixContainerSrv>(bufferCreator_, modelDataBatcher_, createCBufferCmd_);
 }
 std::array<SRVHeapIndex, UINT(NumBuffer::kDoubleBuffer)>
 ModelContext::ModelDataCreator::PerDrawDataBufferCreator::ExtractSrvHeapIndices(UploadStructuredBuffer* srcBuffer_)
@@ -23425,14 +23836,14 @@ void ModelContext::ModelDataBatcher::BatchModelData
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> licence;
 	auto& dispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().Lend<BufferContext::BufferDispatcher>(licence);
 	//トランスフォームの書き込み先バッファ
-	BufferUniqueID transformContainerBufferID = perDrawBufferLibrary->Export<ConstantBufferBindSlots::kTransformMatrixContainer>();
+	BufferUniqueID transformContainerBufferID = perDrawBufferLibrary->Export<ConstantBufferBindSlots::kTransformMatrixContainerSrv>();
 	auto dstWriteBufferTransform = static_cast<IWritableCPU*>(static_cast<UploadStructuredBuffer*>(dispatcher.Dispatch(transformContainerBufferID)));
 	//モデルの所持するデータをバッファに書き込んでいく
 	for (Model* model : models_)
 	{
 		auto const& modelConstants = model->WatchModelConstants();
 		auto const numMeshes = modelConstants.size();
-		OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainer>
+		OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 		(
 			frameIndex_,
 			*model,
@@ -23443,7 +23854,7 @@ void ModelContext::ModelDataBatcher::BatchModelData
 	}
 }
 template<>
-void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBufferBindSlots::kTransformMatrixContainer>
+void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 (
 	UINT const frameIndex_,
 	Model& model_,
@@ -23472,7 +23883,7 @@ void ModelContext::ModelDataBatcher::ImportPerDrawBufferID
 	perDrawBufferLibrary->Import<bindSlot>(id_);
 }
 template
-void ModelContext::ModelDataBatcher::ImportPerDrawBufferID<ConstantBufferBindSlots::kTransformMatrixContainer>
+void ModelContext::ModelDataBatcher::ImportPerDrawBufferID<ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 (Local_InputBufferUniqueIDLicence licence_, BufferUniqueID id_);
 
 ========================================
@@ -23528,7 +23939,7 @@ private:
 	explicit Local_InputBufferUniqueIDLicence() = default;
 };
 template<>
-void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainer>
+void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 (
 	UINT const frameIndex_,
 	Model& model_,
@@ -23538,7 +23949,7 @@ void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBuffers::ConstantBuf
 );
 template<>
 struct ModelContext::ModelDataBatcher::BufferTypeTraits
-	<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainer>
+	<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 {
 	static inline std::string const kBufferName = "TransformMatrixContainer";
 	static constexpr UINT kArrSize = (UINT)ProjectConfig::Render::BufferSize::kTransformMatrixContainer;
@@ -24659,10 +25070,12 @@ void PSO_InfoOutputter::OutputGraphicsPSOInfo
 	std::string const& debugName_
 )
 {
-	debugName = "< " + debugName_ + " >";
+#ifdef _DEBUG
+	Logger::Log("< " + debugName_ + " >\n");
+	std::string debugText;
 	//カラーバッファ関連
 	{
-		debugText += "---RenderTarget---\n";
+		debugText = "---RenderTarget---\n";
 		//rtvフォーマットとブレンドモード
 		for (auto const& desc : srcDesc_.renderTargetDescs)
 		{
@@ -24688,6 +25101,8 @@ void PSO_InfoOutputter::OutputGraphicsPSOInfo
 		debugText += "MeshShader: " + srcDesc_.shaderSet.meshShaderName + "\n";
 		if (srcDesc_.shaderSet.pixelShader) debugText += "pixelShader: " + srcDesc_.shaderSet.pixelShaderName + "\n";
 	}
+	Logger::Log(debugText);
+#endif // _DEBUG
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -24797,8 +25212,6 @@ public:
 		std::string const& debugName_
 	);
 private:
-	std::string debugName;
-	std::string debugText;
 	//デバッグ用テキストのテーブル
 	std::string const DebugTextTable(DXGI_FORMAT format_)const;
 	std::string const DebugTextTable(RenderStateComponent::BlendMode mode_) const;
@@ -32492,7 +32905,7 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 	auto id_buffer = bufferCreator.CreateWithBuffer(desc, bufferName);
 	//そのバッファのコンスタントバッファを生成し,
 	auto cBufferID_cBuffer =
-	createCBufferCmd(bufferName, UINT(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kPassRefBufferIndices);
+	createCBufferCmd(bufferName, UINT(sizeof(SRVHeapIndex)), (UINT)ConstantBuffers::ConstantBufferBindSlots::kPassRefBufferIndicesSrv);
 	//srvHeapIndexを抽出しその定数バッファに記録
 	cBufferID_cBuffer.second->WriteInBoth<SRVHeapIndex>
 	(
@@ -36757,7 +37170,7 @@ namespace ProjectConfig
 		};
 		enum class BufferSize
 		{
-			//TransformMatrixConatinerバッファの
+			//モデル用のTransformMatrixConatinerバッファの
 			kTransformMatrixContainer = 200,
 			//描画対象別のマテリアルインデックス群配列バッファ
 			kMaterialIndexGroupArr = 200,
@@ -37153,7 +37566,9 @@ public:
     KeyPackager(Keys... sizeOfKeys_)
     {
         uint8_t length = sizeof...(sizeOfKeys_);
+#ifdef _DEBUG
         ErrorMessageOutput::Assert::DetectError(length > 0, "キーの設定なしかい！", "KeyPackager.h");
+#endif // _DEBUG
         uint32_t arr[] = { uint32_t(sizeOfKeys_)... };
         bitAndLocationContainer.resize(length);
         bitAndLocationContainer.at(0).Init(arr[0], 0);
@@ -37169,12 +37584,14 @@ public:
         auto const sizeContainer = bitAndLocationContainer.size();
         auto const keysLength = sizeof...(keys_);
         uint32_t keyArr[] = { uint32_t(keys_)... };
+#ifdef _DEBUG
         ErrorMessageOutput::Assert::DetectError
         (
             sizeContainer == keysLength,
             "初期設定のキーの設定数と、入力数が合わない",
             "KeyPackager.h"
         );
+#endif // _DEBUG
         uint32_t packedKey{};
         for (size_t i = 0;i < sizeContainer;++i)
         {
@@ -37183,7 +37600,9 @@ public:
             const uint32_t bits = bitInfo.bits;
             //そのビット数で表現できる最大値
             const uint32_t maxValue = (1u << bits) - 1;
+#ifdef _DEBUG
             ErrorMessageOutput::Assert::DetectError(keyArr[i] <= maxValue,"入力キー値が設定した値を超過", "KeyPackager.h");
+#endif // _DEBUG
             packedKey |= uint32_t(keyArr[i] << bitAndLocationContainer.at(i).shift);
         }
         return packedKey;
@@ -38455,5 +38874,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 747
-Effective Lines  : 28790
+Total Files      : 762
+Effective Lines  : 29085

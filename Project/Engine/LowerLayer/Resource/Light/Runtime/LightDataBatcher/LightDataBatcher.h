@@ -1,6 +1,6 @@
 #pragma once
 #include "../../LightContext.h"
-
+#include "../../LightStructure/AllLightsFwd.h"
 
 #include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 
@@ -15,6 +15,17 @@ public:
 		NexusFieldProof proof_,
 		std::array<BufferUniqueID, (UINT)Light::Type::kCount> const& idArr_
 	);
+
+	//ライトのバッチング処理。シーンで使用されているLightContainerを参照する
+	void Batch
+	(
+		AgentKey key_,
+		TupleLightsConstRef const& tupleLights_,
+		UINT const frameIndex_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
+
+
 
 private:
 
