@@ -14,9 +14,6 @@ public:
 
 private:
 
-	std::string debugName;
-	std::string debugText;
-
 	//デバッグ用テキストのテーブル
 	std::string const DebugTextTable(DXGI_FORMAT format_)const;
 	std::string const DebugTextTable(RenderStateComponent::BlendMode mode_) const;

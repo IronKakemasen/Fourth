@@ -20,11 +20,11 @@ void main
 )
 {
     //トランスフォームマトリックスの実データ配列
-    StructuredBuffer<TransformMatrix> transformMatrixContainer = ResourceDescriptorHeap[gTransformMatrixContainerIndex];
+    StructuredBuffer<TransformMatrix> transformMatrixContainer = ResourceDescriptorHeap[gTransformMatrixContainerSrv];
     //メッシュデータのSrvIndex群配列(2段階参照)
-    StructuredBuffer<MeshDataSRVHeapIndexGroup> meshDataSRVContainer = ResourceDescriptorHeap[gMeshDataIndexContainer];
+    StructuredBuffer<MeshDataSRVHeapIndexGroup> meshDataSRVContainer = ResourceDescriptorHeap[gMeshDataIndexContainerSrv];
     //カメラの実データ配列
-    StructuredBuffer<CameraData> cameraDataContainer = ResourceDescriptorHeap[gCameraContainerSrvIndex];
+    StructuredBuffer<CameraData> cameraDataContainer = ResourceDescriptorHeap[gCameraContainerSrv];
 
     //トランスフォーム実データ配列から、モデルの指定するインデックスをもとに引っ張ってくる
     TransformMatrix thisTransformMatrix = transformMatrixContainer[gModelConstants.transformMatrixID];

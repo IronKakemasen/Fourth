@@ -25,7 +25,7 @@ PixelShaderOutput main(MS_StandardOutput input_)
     PixelShaderOutput output;
     
     //カメラの実データ配列                                                    
-    StructuredBuffer<CameraData> cameraDataContainer = ResourceDescriptorHeap[gCameraContainerSrvIndex];
+    StructuredBuffer<CameraData> cameraDataContainer = ResourceDescriptorHeap[gCameraContainerSrv];
     //カメラの実データ配列からこのPassで使うものを指定する(数もどれかもPass依存)
     CameraData srcCameraData = cameraDataContainer[gPassConstants.cameraOffset];
 
