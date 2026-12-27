@@ -5,12 +5,19 @@ using namespace StructuredBufferLightData;
 
 LightContext::FrontlineSystems::LightContainer::LightContainer(NexusFieldProof proof_)
 {
-	Reserve();
+	ReserveContainerCapacity();
 }
 
 
-void LightContext::FrontlineSystems::LightContainer::Reserve()
+void LightContext::FrontlineSystems::LightContainer::ReserveContainerCapacity()
 {
-	dirLights.Reserve();
-	pointLights.Reserve();
+	std::apply
+	(
+		[](auto&... containers) 
+		{
+			(containers.Reserve(), ...);
+		}, 
+		this->containers
+	);
+
 }

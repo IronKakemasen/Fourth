@@ -9,14 +9,14 @@ namespace ConstantBuffers
 {
 	enum class ConstantBufferBindSlots
 	{
-		kMeshDataContainer,
-		kTransformMatrixContainer,
+		kMeshDataContainerSrv,
+		kTransformMatrixContainerSrv,
 		kTextureContainer,
-		kPassRefBufferIndices,
-		kCameraContainer,
-		kMaterialArrBufferSrvIndicesSrvIndex,
+		kPassRefBufferIndicesSrv,
+		kCameraContainerSrv,
+		kMaterialArrBufferSrvIndicesSrv,
 		kMaterialIDGroupArrBufferSrv,
-		kLightArrBufSrvIndicesSrvIndex
+		kLightArrBufSrvIndicesSrv
 
 		, kCount
 	};

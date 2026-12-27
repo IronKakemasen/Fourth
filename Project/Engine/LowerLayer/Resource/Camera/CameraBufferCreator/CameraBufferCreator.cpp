@@ -46,7 +46,7 @@ void CameraContext::CameraBufferCreator::Create
 	cameraDataBatcher_.ImportCameraDataArrBufferID(proof_, structuredID_buffer.first);
 
 	//そのsrvHeapIndexを格納するための定数バッファを作成
-	auto constantID_buffer = globalCBufferCreateCmd("CameraDataArrSrv", (UINT)sizeof(SRVHeapIndex), (UINT)ConstantBufferBindSlots::kCameraContainer);
+	auto constantID_buffer = globalCBufferCreateCmd("CameraDataArrSrv", (UINT)sizeof(SRVHeapIndex), (UINT)ConstantBufferBindSlots::kCameraContainerSrv);
 	constantID_buffer.second->WriteInBoth<SRVHeapIndex>
 	(
 		{ 

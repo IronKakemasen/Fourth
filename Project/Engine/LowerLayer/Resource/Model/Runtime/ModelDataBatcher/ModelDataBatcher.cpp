@@ -35,7 +35,7 @@ void ModelContext::ModelDataBatcher::BatchModelData
 	auto& dispatcher = bufferContextDiplomat_.Access<BufferContext::ToolLender>().Lend<BufferContext::BufferDispatcher>(licence);
 
 	//トランスフォームの書き込み先バッファ
-	BufferUniqueID transformContainerBufferID = perDrawBufferLibrary->Export<ConstantBufferBindSlots::kTransformMatrixContainer>();
+	BufferUniqueID transformContainerBufferID = perDrawBufferLibrary->Export<ConstantBufferBindSlots::kTransformMatrixContainerSrv>();
 	auto dstWriteBufferTransform = static_cast<IWritableCPU*>(static_cast<UploadStructuredBuffer*>(dispatcher.Dispatch(transformContainerBufferID)));
 
 	//モデルの所持するデータをバッファに書き込んでいく
@@ -44,7 +44,7 @@ void ModelContext::ModelDataBatcher::BatchModelData
 		auto const& modelConstants = model->WatchModelConstants();
 		auto const numMeshes = modelConstants.size();
 
-		OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainer>
+		OverrideBuffer<ConstantBuffers::ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 		(
 			frameIndex_,
 			*model,
@@ -57,7 +57,7 @@ void ModelContext::ModelDataBatcher::BatchModelData
 
 
 template<>
-void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBufferBindSlots::kTransformMatrixContainer>
+void ModelContext::ModelDataBatcher::OverrideBuffer<ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 (
 	UINT const frameIndex_,
 	Model& model_,
@@ -93,5 +93,5 @@ void ModelContext::ModelDataBatcher::ImportPerDrawBufferID
 
 
 template
-void ModelContext::ModelDataBatcher::ImportPerDrawBufferID<ConstantBufferBindSlots::kTransformMatrixContainer>
+void ModelContext::ModelDataBatcher::ImportPerDrawBufferID<ConstantBufferBindSlots::kTransformMatrixContainerSrv>
 (Local_InputBufferUniqueIDLicence licence_, BufferUniqueID id_);

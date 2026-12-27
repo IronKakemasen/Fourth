@@ -7,6 +7,7 @@
 
 #include "../../Engine/Math/Transform/Transform.h"
 
+class LightContext;
 
 namespace StructuredBufferLightData
 {
@@ -47,6 +48,15 @@ namespace StructuredBufferLightData
 
 	struct DirectionalLightCPU
 	{
+		void ChangeDir(Vector3 const& dst_) { dir = dst_; }
+		void ChangeColor(Vector3 const& dst_) { color = dst_; }
+		void ChangeIntensity(float dst_) { intensity = dst_; }
+		void ChangeIsActive(bool dst_) { isActive = dst_; }
+
+	private:
+
+		friend class LightContext;
+
 		Vector3 dir = { 0.0f,-1.0f , 1.0f };
 		Vector3 color = { 1.0f,1.0f,1.0f};
 		float intensity = 1.0f;
@@ -55,10 +65,24 @@ namespace StructuredBufferLightData
 
 	struct PointLightCPU
 	{
+		auto& RefTransform() {return trans;}
+		void ChangeColor(Vector3 const& dst_) { color = dst_; }
+		void ChangeIntensity(float dst_) { intensity = dst_; }
+		void ChangeIsActive(bool dst_) { isActive = dst_; }
+		void ChangeRadius(float dst_) 
+		{
+			if (dst_ == 0.0f) return;
+			invSqrRadius = 1.0f / (dst_ * dst_);
+		}
+
+	private:
+
+		friend class LightContext;
+
 		Transform trans;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };
-		float invSqrRadius;
+		float invSqrRadius{};
 		bool isActive = true;
 	};
 

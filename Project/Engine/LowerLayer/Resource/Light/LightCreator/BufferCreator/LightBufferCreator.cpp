@@ -103,7 +103,7 @@ void LightContext::LightCreator::BufferCreator::CreateLightSrvIndicesBufSrv_CBuf
 	(
 		"LightSrvIndices",
 		(UINT)sizeof(LightSrvIndices),
-		(UINT)ConstantBufferBindSlots::kLightArrBufSrvIndicesSrvIndex
+		(UINT)ConstantBufferBindSlots::kLightArrBufSrvIndicesSrv
 	);
 
 	//書き込む
