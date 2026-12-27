@@ -2,15 +2,13 @@
 #include "../LightFrontlineSystems.h"
 
 
-#include "../../../../../../../Assets/Shared/StructuredBufferLightData.h"
-
 class LightContext::FrontlineSystems::LightContainer
 {
 public:
 
 	LightContainer(NexusFieldProof proof_);
 
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	void Import
 	(
 		std::unique_ptr<LightClass<type>>&& light_
@@ -19,7 +17,7 @@ public:
 		std::get<Lights<type>>(containers).Add(std::move(light_));
 	}
 
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	auto const& WatchLightContainer()const
 	{
 		return *std::get<type>(containers).lights;
@@ -27,7 +25,7 @@ public:
 
 private:
 
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	struct Lights
 	{
 	private:
@@ -38,7 +36,7 @@ private:
 
 		void Reserve()
 		{
-			lights.reserve(StructuredBufferLightData::LightTypeTraits<type>::kNumCreate);
+			lights.reserve(Light::LightTypeTraits<type>::kNumCreate);
 		}
 
 		void Add(std::unique_ptr<LightClass<type>>&& light_)
@@ -50,8 +48,8 @@ private:
 
 			ErrorMessageOutput::Assert::DetectError
 			(
-				numCreated <= StructuredBufferLightData::LightTypeTraits<type>::kNumCreate,
-				StructuredBufferLightData::LightTypeTraits<type>::kName + "の作成数オーバー",
+				numCreated <= Light::LightTypeTraits<type>::kNumCreate,
+				Light::LightTypeTraits<type>::kName + "の作成数オーバー",
 				"LightContainer.h"
 			);
 
@@ -69,8 +67,8 @@ private:
 
 	std::tuple
 	<
-		Lights<StructuredBufferLightData::Type::kDirectionalLight>,
-		Lights<StructuredBufferLightData::Type::kPointLight>
+		Lights<Light::Type::kDirectionalLight>,
+		Lights<Light::Type::kPointLight>
 	>containers;
 };
 

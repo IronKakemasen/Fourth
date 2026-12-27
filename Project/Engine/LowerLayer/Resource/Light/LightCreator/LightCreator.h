@@ -1,8 +1,6 @@
 #pragma once
 #include "../LightContext.h"
-
-
-#include "../../../../../Assets/Shared/StructuredBufferLightData.h"
+#include "../LightStructure/LightBehavior.h"
 
 
 class LightContext::LightCreator
@@ -20,7 +18,7 @@ public:
 	);
 
 	//CPU用ライトクラスの作成
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	auto CreateLightCPU()
 	{
 #ifdef _DEBUG
@@ -29,7 +27,7 @@ public:
 
 #endif // _DEBUG
 
-		return std::make_unique<StructuredBufferLightData::LightTypeTraits<type>::LightClassCPU>;
+		return std::make_unique<Light::LightTypeTraits<type>::LightClass>(Local_CreateLicence{});
 	}
 };
 

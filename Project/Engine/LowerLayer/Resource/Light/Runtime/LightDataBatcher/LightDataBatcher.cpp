@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "LightDataBatcher.h"
 
-using namespace StructuredBufferLightData;
+using namespace Light;
 
 LightContext::LightDataBatcher::LightDataBatcher(NexusFieldProof proof_)
 {

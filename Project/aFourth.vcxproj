@@ -147,6 +147,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\FSDispatcher\AudioFSDispatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\FrontlineSystems\AudioFrontlineSystems.cpp" />
@@ -623,9 +624,13 @@
     <ClCompile Include="Engine\Utility\Miyajison\ReadNode\ReadNode.cpp" />
     <ClCompile Include="Engine\Utility\Miyajison\WriteNode\WriteNode.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\AllLightsFwd.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\AllLightsInclude.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.h" />
     <ClInclude Include="Assets\BAKA\ConstantBuffers.h" />
     <ClInclude Include="Assets\BAKA\StructuredBuffer.h" />
@@ -1084,6 +1089,8 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightContainer\LightContainer.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\LightBehavior.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

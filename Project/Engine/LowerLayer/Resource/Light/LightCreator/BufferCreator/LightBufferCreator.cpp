@@ -12,7 +12,7 @@
 #include "../../../../../../Assets/Shared/ConstantBuffers.h"
 
 
-using namespace StructuredBufferLightData;
+using namespace Light;
 using namespace ProjectConfig::Render;
 using namespace ConstantBuffers;
 
@@ -118,7 +118,7 @@ void LightContext::LightCreator::BufferCreator::CreateLightSrvIndicesBufSrv_CBuf
 
 }
 
-template<StructuredBufferLightData::Type type>
+template<Light::Type type>
 LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer
 (
 	BufferContextDiplomat& bufferContextDiplomat_
@@ -132,7 +132,7 @@ LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreato
 	//UploadStructuredBufferでバッファを作成する
 	UploadStructuredBufferDescription desc
 	(
-		(UINT)sizeof(LightTypeTraits<type>::LightClass),
+		(UINT)sizeof(LightTypeTraits<type>::LightClassGPU),
 		LightTypeTraits<type>::kNumCreate,
 		0
 	);
@@ -142,13 +142,13 @@ LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreato
 
 
 template
-LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < StructuredBufferLightData::Type::kPointLight>
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kPointLight>
 (
 	BufferContextDiplomat& bufferContextDiplomat_
 );
 
 template
-LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < StructuredBufferLightData::Type::kDirectionalLight>
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kDirectionalLight>
 (
 	BufferContextDiplomat& bufferContextDiplomat_
 );
