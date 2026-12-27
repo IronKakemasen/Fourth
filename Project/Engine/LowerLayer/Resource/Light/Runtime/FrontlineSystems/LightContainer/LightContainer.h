@@ -17,23 +17,13 @@ public:
 		std::get<Lights<type>>(containers).Add(std::move(light_));
 	}
 
-	template<Light::Type type>
-	auto const& WatchLightContainer()const
-	{
-		return *std::get<type>(containers).lights;
-	}
+	TupleLightsConstRef WatchLightsContainer()const;
 
 private:
 
 	template<Light::Type type>
 	struct Lights
-	{
-	private:
-	
-	public:
-
-		std::vector<std::unique_ptr<LightClass<type>>> lights;
-
+	{	
 		void Reserve()
 		{
 			lights.reserve(Light::LightTypeTraits<type>::kNumCreate);
@@ -44,7 +34,7 @@ private:
 			lights.emplace_back(std::move(light_));
 			numCreated++;
 
-#ifndef _DEBUG
+#ifdef _DEBUG
 
 			ErrorMessageOutput::Assert::DetectError
 			(
@@ -57,7 +47,11 @@ private:
 
 		}
 
+		auto const& WatchLights()const { return lights; }
+
 	private:
+
+		std::vector<std::unique_ptr<LightClass<type>>> lights;
 
 		//作成数
 		UINT numCreated{};

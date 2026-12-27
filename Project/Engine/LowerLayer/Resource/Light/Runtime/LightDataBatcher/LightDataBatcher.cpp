@@ -19,3 +19,15 @@ void LightContext::LightDataBatcher::SetBufferIDArr
 		batchInfoArr[i].dstWriteInBufID = idArr_[i];
 	}
 }
+
+void LightContext::LightDataBatcher::Batch
+(
+	AgentKey key_,
+	TupleLightsConstRef const& tupleLights_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+
+}
+

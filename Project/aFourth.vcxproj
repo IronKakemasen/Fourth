@@ -147,6 +147,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Diplomat\ExecutionAgent\LightContextExecutionAgent.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Diplomat\LightContextDiplomat.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\FSDispatcher\LightFSDispatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\ActionDetector\ActionDetector.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\FSDispatcher\AudioFSDispatcher.cpp" />
@@ -628,6 +631,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Diplomat\ExecutionAgent\LightContextAgentLicences.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Diplomat\ExecutionAgent\LightContextExecutionAgent.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Diplomat\LightContextDiplomat.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\FSDispatcher\LightFSDispatcher.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightContextDiplomats.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\AllLightsFwd.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\AllLightsInclude.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.h" />
