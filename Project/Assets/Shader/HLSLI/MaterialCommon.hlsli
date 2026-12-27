@@ -7,7 +7,7 @@
 MaterialStandard LoadMaterialStandard(uint materialID_)
 {
     StructuredBuffer<MaterialArrBufferSrvIndexGroup> srvGroupBuffer =
-        ResourceDescriptorHeap[gMaterialArrBufferSrvIndicesSrvIndex];
+        ResourceDescriptorHeap[gMaterialArrBufferSrvIndicesSrv];
 
     StructuredBuffer<MaterialIndexGroup> indexGroupArr =
         ResourceDescriptorHeap[gMaterialIDGroupArrBufferSrv];
@@ -23,7 +23,7 @@ MaterialStandard LoadMaterialStandard(uint materialID_)
 MaterialGridLine LoadMaterialGridLine(uint materialID_)
 {
     StructuredBuffer<MaterialArrBufferSrvIndexGroup> srvGroupBuffer =
-        ResourceDescriptorHeap[gMaterialArrBufferSrvIndicesSrvIndex];
+        ResourceDescriptorHeap[gMaterialArrBufferSrvIndicesSrv];
 
     StructuredBuffer<MaterialIndexGroup> indexGroupArr =
         ResourceDescriptorHeap[gMaterialIDGroupArrBufferSrv];

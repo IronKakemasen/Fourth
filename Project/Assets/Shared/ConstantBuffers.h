@@ -4,7 +4,6 @@
 #define FOURTH_SHARED_CONSTANT_BUFFERS_H
 
 #ifdef __cplusplus
-#include "../../Engine/Math/Vector/Vector4.h"
 
 namespace ConstantBuffers
 {
@@ -77,14 +76,14 @@ struct PassConstants
 };
 
 
-cbuffer MeshDataIndexContainerCB : register(b0)
+cbuffer MeshDataIndexContainerSrvCB : register(b0)
 {
-	uint gMeshDataIndexContainer;
+	uint gMeshDataIndexContainerSrv;
 }
 
-cbuffer TransformMatrixContainerIndexCB : register(b1)
+cbuffer TransformMatrixContainerSrvCB : register(b1)
 {
-	uint gTransformMatrixContainerIndex;
+	uint gTransformMatrixContainerSrv;
 }
 
 cbuffer TextureContainerIndexCB : register(b2)
@@ -92,19 +91,19 @@ cbuffer TextureContainerIndexCB : register(b2)
 	uint gTextureContainerIndex;
 }
 
-cbuffer PassRefBufferContainerIndexCB : register(b3)
+cbuffer PassRefBufferContainerSrvCB : register(b3)
 {
-	uint gPassRefBufferContainerIndex;
+	uint gPassRefBufferContainerSrv;
 }
 
-cbuffer CameraContainerIndexCB : register(b4)
+cbuffer CameraContainerSrvCB : register(b4)
 {
-	uint gCameraContainerSrvIndex;
+	uint gCameraContainerSrv;
 }
 
-cbuffer MaterialArrBufferSrvIndicesSrvIndexCB : register(b5)
+cbuffer MaterialArrBufferSrvIndicesSrvCB : register(b5)
 {
-	uint gMaterialArrBufferSrvIndicesSrvIndex;
+	uint gMaterialArrBufferSrvIndicesSrv;
 }
 
 cbuffer MaterialIDGroupArrBufferSrvCB : register(b6)
@@ -112,9 +111,9 @@ cbuffer MaterialIDGroupArrBufferSrvCB : register(b6)
 	uint gMaterialIDGroupArrBufferSrv;
 }
 
-cbuffer LightArrBufSrvIndicesSrvIndexCB : register(b7)
+cbuffer LightArrBufSrvIndicesSrvCB : register(b7)
 {
-	uint srv;
+	uint LightArrBufSrvIndicesSrv;
 }
 
 

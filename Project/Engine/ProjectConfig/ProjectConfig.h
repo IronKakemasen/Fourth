@@ -54,7 +54,7 @@ namespace ProjectConfig
 
 		enum class BufferSize
 		{
-			//TransformMatrixConatinerバッファの
+			//モデル用のTransformMatrixConatinerバッファの
 			kTransformMatrixContainer = 200,
 			//描画対象別のマテリアルインデックス群配列バッファ
 			kMaterialIndexGroupArr = 200,

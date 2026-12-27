@@ -53,6 +53,7 @@ Microsoft::WRL::ComPtr<ID3D12PipelineState> PSO_Context::Assembler::Assemble
 
 	//情報をデバッグ出力
 	PSO_InfoOutputter outputter;
+
 	outputter.OutputGraphicsPSOInfo
 	(
 		srcDesc_,	

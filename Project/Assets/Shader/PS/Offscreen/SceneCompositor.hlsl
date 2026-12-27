@@ -11,7 +11,7 @@ struct PSInput
 float4 main(PSInput input_) : SV_Target
 {
     //パスが参照するバッファのsrvHeapIndexの配列
-    StructuredBuffer<uint> refBufferSrvIndices = ResourceDescriptorHeap[gPassRefBufferContainerIndex];
+    StructuredBuffer<uint> refBufferSrvIndices = ResourceDescriptorHeap[gPassRefBufferContainerSrv];
 
     Texture2D<float4> sceneOpaque = ResourceDescriptorHeap[refBufferSrvIndices[gPassConstants.refBufferOffset]];
     

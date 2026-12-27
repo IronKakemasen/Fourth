@@ -11,11 +11,16 @@ void PSO_InfoOutputter::OutputGraphicsPSOInfo
 	std::string const& debugName_
 )
 {
-	debugName = "< " + debugName_ + " >";
+
+#ifdef _DEBUG
+
+	Logger::Log("< " + debugName_ + " >\n");
+
+	std::string debugText;
 
 	//カラーバッファ関連
 	{
-		debugText += "---RenderTarget---\n";
+		debugText = "---RenderTarget---\n";
 
 		//rtvフォーマットとブレンドモード
 		for (auto const& desc : srcDesc_.renderTargetDescs)
@@ -46,6 +51,10 @@ void PSO_InfoOutputter::OutputGraphicsPSOInfo
 		debugText += "MeshShader: " + srcDesc_.shaderSet.meshShaderName + "\n";
 		if (srcDesc_.shaderSet.pixelShader) debugText += "pixelShader: " + srcDesc_.shaderSet.pixelShaderName + "\n";
 	}
+
+	Logger::Log(debugText);
+
+#endif // _DEBUG
 
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
