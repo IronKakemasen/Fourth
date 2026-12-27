@@ -13,7 +13,7 @@ public:
 	void SetBufferIDArr
 	(
 		NexusFieldProof proof_,
-		std::array<BufferUniqueID, (UINT)StructuredBufferLightData::Type::kCount> const& idArr_
+		std::array<BufferUniqueID, (UINT)Light::Type::kCount> const& idArr_
 	);
 
 private:
@@ -27,7 +27,7 @@ private:
 		UINT numBatched{};
 	};
 
-	std::array<BatchInfo, (UINT)StructuredBufferLightData::Type::kCount> batchInfoArr;
+	std::array<BatchInfo, (UINT)Light::Type::kCount> batchInfoArr;
 
 };
 

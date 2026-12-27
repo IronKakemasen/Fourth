@@ -5,11 +5,13 @@
 
 #ifdef __cplusplus
 
-#include "../../Engine/Math/Transform/Transform.h"
+#include "../../Engine/Math/Vector/Vector3.h"
+#include "../../Engine/LowerLayer/Resource/Light/LightStructure/AllLightsFwd.h"
+
 
 class LightContext;
 
-namespace StructuredBufferLightData
+namespace Light
 {
 	enum class Type
 	{
@@ -22,7 +24,7 @@ namespace StructuredBufferLightData
 	template<Type type>
 	inline void CheckIsValid()
 	{
-		static_assert(type != Type::kCount, "dont select kCount(StructuredBufferLightData::CheckIsValid())");
+		static_assert(type != Type::kCount, "dont select kCount(Light::CheckIsValid())");
 	}
 
 	inline std::string const& NameTable(Type type_)
@@ -37,13 +39,13 @@ namespace StructuredBufferLightData
 		(
 			type_ != Type::kCount,
 			"do not select KType",
-			"StructuredBufferLightData.h"
+			"Light.h"
 		);
 
 		return table[UINT(type_)];
 	}
 
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	struct LightTypeTraits;
 
 	struct DirectionalLightCPU
@@ -65,7 +67,6 @@ namespace StructuredBufferLightData
 
 	struct PointLightCPU
 	{
-		auto& RefTransform() {return trans;}
 		void ChangeColor(Vector3 const& dst_) { color = dst_; }
 		void ChangeIntensity(float dst_) { intensity = dst_; }
 		void ChangeIsActive(bool dst_) { isActive = dst_; }
@@ -79,7 +80,7 @@ namespace StructuredBufferLightData
 
 		friend class LightContext;
 
-		Transform trans;
+		Vector3 worldPos;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };
 		float invSqrRadius{};
@@ -88,7 +89,7 @@ namespace StructuredBufferLightData
 
 	struct PointLightGPU
 	{
-		Vector3 pos;
+		Vector3 worldPos;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };
 		float invSqrRadius;
@@ -110,28 +111,29 @@ namespace StructuredBufferLightData
 	static_assert
 	(
 		sizeof(LightSrvIndices) == sizeof(SRVHeapIndex) * (UINT)Type::kCount,
-		"Detected LightSrvIndices Size UnMatching (StructuredBufferLightData.h)"
+		"Detected LightSrvIndices Size UnMatching (Light.h)"
 	);
 
 
 	template<>
-	struct LightTypeTraits<StructuredBufferLightData::Type::kDirectionalLight>
+	struct LightTypeTraits<Light::Type::kDirectionalLight>
 	{
-		using LightClass = typename StructuredBufferLightData::DirectionalLightGPU;
-		using LightClassCPU = typename StructuredBufferLightData::DirectionalLightCPU;
+		using LightClass = typename DirectionalLight;
+		using LightClassGPU = typename DirectionalLightGPU;
+		using LightClassCPU = typename DirectionalLightCPU;
 		static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kDirectionalLight;
 		static inline std::string const kName = "DirLight";
 	};
 
 	template<>
-	struct LightTypeTraits<StructuredBufferLightData::Type::kPointLight>
+	struct LightTypeTraits<Light::Type::kPointLight>
 	{
-		using LightClass = typename StructuredBufferLightData::PointLightGPU;
-		using LightClassCPU = typename StructuredBufferLightData::PointLightCPU;
+		using LightClass = typename PointLight;
+		using LightClassGPU = typename PointLightGPU;
+		using LightClassCPU = typename PointLightCPU;
 		static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kPointLight;
 		static inline std::string const kName = "PointLight";
 	};
-
 
 }
 
@@ -146,7 +148,7 @@ struct DirectionalLight
 
 struct PointLight
 {
-	float3 pos;
+	float3 worldPos;
 	float intensity;
 	float3 color;
 	float invSqrRadius;

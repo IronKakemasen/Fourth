@@ -14,12 +14,12 @@ class LightContext::LightCreator::BufferCreator
 	//ライトの配列バッファ
 	using LightArrBuf = std::pair<BufferUniqueID, UploadStructuredBuffer*>;
 	//その配列
-	using LightArrBufArr = std::array<LightArrBuf, (UINT)StructuredBufferLightData::Type::kCount>;
+	using LightArrBufArr = std::array<LightArrBuf, (UINT)Light::Type::kCount>;
 
 	struct Output
 	{
 		//各種ライトのバッファID配列。ランタイムでバッチングするため必要
-		std::array<BufferUniqueID, (UINT)StructuredBufferLightData::Type::kCount> lightBufIDArr;
+		std::array<BufferUniqueID, (UINT)Light::Type::kCount> lightBufIDArr;
 	};
 
 	static Output Create(BufferContextDiplomat& bufferContextDiplomat_);
@@ -30,7 +30,7 @@ private:
 
 
 	//ライト配列のバッファを作成して、そのIDを返す。たぶんライトデータをバッチング処理するクラスが受け取る
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	static LightArrBuf CreateLightArrBuffer(BufferContextDiplomat& bufferContextDiplomat_);
 
 	//ライト配列バッファのSrvHeapIndex群のバッファを作成

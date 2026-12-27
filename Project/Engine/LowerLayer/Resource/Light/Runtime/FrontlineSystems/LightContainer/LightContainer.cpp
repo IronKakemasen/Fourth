@@ -1,7 +1,9 @@
 #include "PreCompileHeader.h"
 #include "LightContainer.h"
+#include "../../../LightStructure/AllLightsInclude.h"
 
-using namespace StructuredBufferLightData;
+
+using namespace Light;
 
 LightContext::FrontlineSystems::LightContainer::LightContainer(NexusFieldProof proof_)
 {

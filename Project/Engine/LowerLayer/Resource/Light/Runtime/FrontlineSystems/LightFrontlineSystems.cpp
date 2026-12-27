@@ -1,13 +1,14 @@
 #include "PreCompileHeader.h"
 #include "LightFrontlineSystems.h"
 #include "LightContainer/LightContainer.h"
+#include "../../LightStructure/AllLightsInclude.h"
 
 namespace
 {
 	auto const fileName = "LightFrontlineSystems.cpp";
 }
 
-using namespace StructuredBufferLightData;
+using namespace Light;
 
 
 LightContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_)

@@ -6,8 +6,8 @@
 
 class LightContext::FrontlineSystems
 {
-	template<StructuredBufferLightData::Type type>
-	using LightClass = StructuredBufferLightData::LightTypeTraits<type>::LightClassCPU;
+	template<Light::Type type>
+	using LightClass = Light::LightTypeTraits<type>::LightClass;
 
 	//作成したライトの保管場所。シーンにつき一つ。っていうかそもそもFrontlineSystems自体がそう
 	class LightContainer;
@@ -18,8 +18,8 @@ public:
 	~FrontlineSystems();
 
 	//ライトのユニークを作成し、そのポインタを返す
-	template<StructuredBufferLightData::Type type>
-	auto* CreateLightCPU()
+	template<Light::Type type>
+	auto* CreateLight()
 	{
 		auto lightUnique = lightCreator.CreateLightCPU<type>();
 		auto* lightPtr = lightUnique.get();
@@ -32,7 +32,7 @@ public:
 
 private:
 
-	template<StructuredBufferLightData::Type type>
+	template<Light::Type type>
 	void ImportLight(std::unique_ptr<LightClass<type>>&& light_);
 
 	std::unique_ptr<LightContainer> lightContainer;
