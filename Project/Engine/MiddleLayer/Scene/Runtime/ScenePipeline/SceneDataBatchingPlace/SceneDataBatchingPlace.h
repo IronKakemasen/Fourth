@@ -14,7 +14,8 @@ public:
 		ModelContextDiplomat& modelContextDiplomat_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	);
 
 };

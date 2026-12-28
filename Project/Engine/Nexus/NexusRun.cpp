@@ -97,7 +97,8 @@ void Nexus::Run(aFourthProof proof_)
 		modelContext->RefDiplomat(),
 		cameraContext->RefDiplomat(),
 		bufferContext->RefDiplomat(),
-		materialContext->RefDiplomat()
+		materialContext->RefDiplomat(),
+		lightContext->RefDiplomat()
 	);
 
 	//全ての描画コマンドはここに(ImGuiも)

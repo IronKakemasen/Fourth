@@ -172,6 +172,7 @@ private:
 		auto& inputContext	  = nexus->AccessContext<InputContext>(aFourthProof);
 		auto& frameContext	  = nexus->AccessContext<FrameContext>(aFourthProof);
 		auto& audioContext	  = nexus->AccessContext<AudioContext>(aFourthProof);
+		auto& lightContext	  = nexus->AccessContext<LightContext>(aFourthProof);
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
 		auto& agent = sceneContext.RefDiplomat().Access<SceneContext::ExecutionAgent>();
 		//シーンの数とシーンネームの数が一致しているかチェック
@@ -195,7 +196,8 @@ private:
 				materialContext.RefDiplomat(),
 				inputContext.RefDiplomat(),
 				frameContext.RefDiplomat(),
-				audioContext.RefDiplomat()
+				audioContext.RefDiplomat(),
+				lightContext.RefDiplomat()
 			), 
 			...
 		);	
@@ -19235,13 +19237,13 @@ class DirectionalLight : public LightBehavior<Light::Type::kDirectionalLight>
 {
 public:
 	DirectionalLight(Local_CreateLicence licence_);
-	//ライトの向きを変更する
+	//向きを変更する
 	void ChangeDir(Vector3 const& dst_);
-	//ライトの色を変更する
+	//色を変更する
 	void ChangeColor(Vector3 const& dst_);
 	//ライトの強さを変更する
 	void ChangeIntensity(float dst_);
-	//ライトのオン・オフを切り替える
+	//オン・オフを切り替える
 	void ChangeIsActive(bool dst_);
 };
 
@@ -19254,7 +19256,7 @@ PointLight::PointLight(Local_CreateLicence licence_)
 :LightBehavior(licence_)
 {
 }
-void PointLight::TranslateWorldPos(Vector3 const& dst_)
+void PointLight::ChangeWorldPos(Vector3 const& dst_)
 {
 	lightParam.worldPos = dst_;
 }
@@ -19285,14 +19287,14 @@ class PointLight : public LightBehavior<Light::Type::kPointLight>
 public:
 	PointLight(Local_CreateLicence licence_);
 	//ワールド座標変更
-	void TranslateWorldPos(Vector3 const& dst_);
-	//ライトの色を変更する
+	void ChangeWorldPos(Vector3 const& dst_);
+	//色を変更する
 	void ChangeColor(Vector3 const& dst_);
 	//ライトの強さを変更する
 	void ChangeIntensity(float dst_);
-	//ライトのオン・オフを切り替える
+	//オン・オフを切り替える
 	void ChangeIsActive(bool dst_);
-	//ライトの届く半径を変更する。0は無視される
+	//ライトの届く半径を変更する
 	void ChangeRadius(float dst_);
 };
 
@@ -19321,6 +19323,10 @@ template<Type type>
 void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_)
 {
 	lightContainer->Import<type>(std::move(light_));
+}
+LightContext::FrontlineSystems::LightContainer const* LightContext::FrontlineSystems::WatchLightContainer()const
+{
+	return lightContainer.get();
 }
 template
 void LightContext::FrontlineSystems::ImportLight<Type::kDirectionalLight>
@@ -19355,6 +19361,7 @@ public:
 		ImportLight<type>(std::move(lightUnique));
 		return lightPtr;
 	}
+	LightContainer const* WatchLightContainer()const;
 private:
 	template<Light::Type type>
 	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_);
@@ -19658,8 +19665,62 @@ void LightContext::LightDataBatcher::BatchLightData<Light::Type::kPointLight>
 ========================================
 #include "PreCompileHeader.h"
 #include "LightManipulator.h"
+#include "../../LightStructure/AllLightsInclude.h"
+//外部
+#include "ImGuiInterface.h"
 void LightManipulator::Debug(GameObjectContextProof proof_)
 {
+	if (ImGuiInterface::TreeNodeBool("LightManipulator"))
+	{
+		auto& dirTargets = RefTargets<DirectionalLight>();
+		auto& pointTargets = RefTargets<PointLight>();
+		//操作対象のライトを所持していなかったらリターン
+		if (dirTargets.empty() && pointTargets.empty())
+		{
+			ImGuiInterface::Text("No Light Have been Set");
+			ImGuiInterface::TreePop();
+			return;
+		}
+		//色をVector4に替えて編集する
+		auto editColor = [](char const* label_, Vector3& color_)
+		{
+			Vector4<float> col{ color_.data.x, color_.data.y, color_.data.z, 1.0f };
+			ImGuiInterface::ColorEdit4(label_, col);
+			color_ = Vector3(col.x, col.y, col.z);
+		};
+		//ディレクショナルライト
+		UINT dirCnt{};
+		for (auto& target : dirTargets)
+		{
+			auto& param = target.light->lightParam;
+			std::string treeName = "DirectionalLight[" + std::to_string(dirCnt++) + "]";
+			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+			{
+				ImGuiInterface::Checkbox("IsActive", param.isActive);
+				ImGuiInterface::DragVector3("Direction", param.dir);
+				editColor("Color", param.color);
+				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
+				ImGuiInterface::TreePop();
+			}
+		}
+		//ポイントライト
+		UINT pointCnt{};
+		for (auto& target : pointTargets)
+		{
+			auto& param = target.light->lightParam;
+			std::string treeName = "PointLight[" + std::to_string(pointCnt++) + "]";
+			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+			{
+				ImGuiInterface::Checkbox("IsActive", param.isActive);
+				ImGuiInterface::DragVector3("WorldPos", param.worldPos, 0.025f);
+				editColor("Color", param.color);
+				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
+				ImGuiInterface::Slider("Radius", param.radius, 0.0f, 100.0f);
+				ImGuiInterface::TreePop();
+			}
+		}
+		ImGuiInterface::TreePop();
+	}
 }
 
 ========================================
@@ -28844,11 +28905,13 @@ private:
 #pragma once
 #include "../../../Math/Transform/Transform.h"
 #include "../../../LowerLayer/Resource/Model/Runtime/ModelManipulator/ModelManipulator.h"
+#include "../../../LowerLayer/Resource/Light/Runtime/LightManipulator/LightManipulator.h"
 using GameObjSystems = 
 std::tuple
 <
 	std::unique_ptr<Transform>,
-	std::unique_ptr<ModelManipulator>
+	std::unique_ptr<ModelManipulator>,
+	std::unique_ptr<LightManipulator>
 >;
 
 ========================================
@@ -33887,7 +33950,8 @@ void SceneContext::ExecutionAgent::BatchSceneData
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
-	MaterialContextDiplomat& materialContextDiplomat_
+	MaterialContextDiplomat& materialContextDiplomat_,
+	LightContextDiplomat& LightContextDiplomat_
 )
 {
 	scenePipeline.BatchSceneData
@@ -33898,7 +33962,8 @@ void SceneContext::ExecutionAgent::BatchSceneData
 		modelContextDiplomat_,
 		cameraContextDiplomat_,
 		bufferContextDiplomat_,
-		materialContextDiplomat_
+		materialContextDiplomat_,
+		LightContextDiplomat_
 	);
 }
 void SceneContext::ExecutionAgent::InitScenePipeline(NexusFieldProof proof_)
@@ -33933,7 +33998,8 @@ public:
 		ModelContextDiplomat& modelContextDiplomat_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		LightContextDiplomat& LightContextDiplomat_
 	);
 	template<typename SceneType>
 	void CreateScene
@@ -33946,7 +34012,8 @@ public:
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
 		FrameContextDiplomat& frameContextDiplomat_,
-		AudioContextDiplomat& audioContextDiplomat_
+		AudioContextDiplomat& audioContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	)
 	{
 		scenePipeline.CreateScene<SceneType>
@@ -33959,7 +34026,8 @@ public:
 			materialContextDiplomat_,
 			inputContextDiplomat_,
 			frameContextDiplomat_,
-			audioContextDiplomat_
+			audioContextDiplomat_,
+			lightContextDiplomat_
 		);
 	}
 	void InitScenePipeline(NexusFieldProof proof_);
@@ -34128,7 +34196,8 @@ void SceneContext::ScenePipeline::BatchSceneData
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
-	MaterialContextDiplomat& materialContextDiplomat_
+	MaterialContextDiplomat& materialContextDiplomat_,
+	LightContextDiplomat& LightContextDiplomat_
 )
 {
 	//シーンで使用したデータのバッチング
@@ -34140,7 +34209,8 @@ void SceneContext::ScenePipeline::BatchSceneData
 		modelContextDiplomat_,
 		cameraContextDiplomat_,
 		bufferContextDiplomat_,
-		materialContextDiplomat_
+		materialContextDiplomat_,
+		LightContextDiplomat_
 	);
 }
 void SceneContext::ScenePipeline::Init(NexusFieldProof proof_, AgentKey key_)
@@ -34184,7 +34254,8 @@ public:
 		ModelContextDiplomat& modelContextDiplomat_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		LightContextDiplomat& LightContextDiplomat_
 	);
 	//シーンを作成する
 	//エンジンインターフェースの初期化で呼び出される
@@ -34199,7 +34270,8 @@ public:
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
 		FrameContextDiplomat& frameContextDiplomat_,
-		AudioContextDiplomat& audioContextDiplomat_
+		AudioContextDiplomat& audioContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	)
 	{
 		SceneCreator sceneCreator;
@@ -34216,7 +34288,8 @@ public:
 			materialContextDiplomat_,
 			inputContextDiplomat_,
 			frameContextDiplomat_,
-			audioContextDiplomat_
+			audioContextDiplomat_,
+			lightContextDiplomat_
 		);
 		ImportScene(std::move(scene), sceneName_);
 		Logger::Log("Instantiate: " + sceneName_, "ScenePipeline.h");
@@ -34640,6 +34713,8 @@ void SceneContext::ScenePipeline::SceneController::SceneDebugger::WorkspaceWindo
 #include "../../../../../LowerLayer/Resource/Model/ModelContextDiplomatIncludes.h"
 #include "../../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelContainer/ModelContainer.h"
 #include "../../../../../LowerLayer/Resource/Material/MaterialContextDiplomats.h"
+#include "../../../../../LowerLayer/Resource/Light/LightContextDiplomats.h"
+#include "../../../../../LowerLayer/Resource/Light/Runtime/FrontlineSystems/LightContainer/LightContainer.h"
 using namespace ProjectConfig::Render;
 void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 (
@@ -34648,7 +34723,8 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
-	MaterialContextDiplomat& materialContextDiplomat_
+	MaterialContextDiplomat& materialContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//モデルコンテキストの代行者
@@ -34657,6 +34733,8 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	auto& cameraAgent = cameraContextDiplomat_.Access<CameraContext::ExecutionAgent>();
 	//マテリアルコンテキストの代行者
 	auto& materialAgent = materialContextDiplomat_.Access<MaterialContext::ExecutionAgent>();
+	//ライトコンテキストの代行者
+	auto& lightAgent = lightContextDiplomat_.Access<LightContext::ExecutionAgent>();
 	//カメラデータのバッチング
 	cameraAgent.BatchCameraData
 	(
@@ -34678,6 +34756,14 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	(
 		MaterialContext::ExecutionAgent::SceneContextProof{},
 		sceneOutput_.WatchCollectedMaterialBatchFormatsArr()[UINT(Materials::UpdateType::kDynamic)],
+		frameIndex_,
+		bufferContextDiplomat_
+	);
+	//ライトデータのバッチング
+	lightAgent.BatchLightData
+	(
+		LightContext::ExecutionAgent::SceneContextProof{},
+		sceneOutput_.WatchLightContainer()->WatchContainers(),
 		frameIndex_,
 		bufferContextDiplomat_
 	);
@@ -34717,7 +34803,8 @@ public:
 		ModelContextDiplomat& modelContextDiplomat_,
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
-		MaterialContextDiplomat& materialContextDiplomat_
+		MaterialContextDiplomat& materialContextDiplomat_,
+		LightContextDiplomat& LightContextDiplomat_
 	);
 };
 
@@ -34943,12 +35030,12 @@ private:
 #include "../../../LowerLayer/Resource/Model/Diplomat/ModelContextDiplomat.h"
 #include "../../../LowerLayer/Resource/Model/Diplomat/ExecutionAgent/ModelContextExecutionAgent.h"
 #include "../../../LowerLayer/Resource/Model/Diplomat/ExecutionAgent/ModelAgentLicences.h"
-#include "../../GameObject/Diplomat/GameObjectContextDiplomat.h"
-#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgent.h"
-#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgentLicences.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/MaterialContextDiplomat.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialAgentLicences.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialExecutionAgent.h"
+#include "../../../LowerLayer/Resource/Light/Diplomat/LightContextDiplomat.h"
+#include "../../../LowerLayer/Resource/Light/Diplomat/ExecutionAgent/LightContextAgentLicences.h"
+#include "../../../LowerLayer/Resource/Light/Diplomat/ExecutionAgent/LightContextExecutionAgent.h"
 #include "../../../LowerLayer/Platform/Input/Diplomat/InputContextDiplomat.h"
 #include "../../../LowerLayer/Platform/Input/Diplomat/ExecutionAgent/InputExecutionAgent.h"
 #include "../../../LowerLayer/Platform/Input/Diplomat/ExecutionAgent/InputAgentLicences.h"
@@ -34958,6 +35045,9 @@ private:
 #include "../../../LowerLayer/Platform/Audio/Diplomat/AudioContextDiplomat.h"
 #include "../../../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 #include "../../../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioAgentLicences.h"
+#include "../../GameObject/Diplomat/GameObjectContextDiplomat.h"
+#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgent.h"
+#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgentLicences.h"
 std::unique_ptr<SceneBehavior::SceneConfig> SceneContext::SceneCreator::LoadSceneConfig(std::string const& sceneName_)
 {
 	return SceneConfigLoder::Load(sceneName_);
@@ -35004,6 +35094,12 @@ AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Audio
 	auto& agent = diplomat_.Access<AudioContext::ExecutionAgent>();
 	return agent.DispatchFrontlineSystems(AudioContext::ExecutionAgent::SceneContextProof{});
 }
+template<>
+LightContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(LightContextDiplomat& diplomat_)
+{
+	auto& agent = diplomat_.Access<LightContext::ExecutionAgent>();
+	return agent.DispatchFrontlineSystems(LightContext::ExecutionAgent::SceneContextProof{});
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneCreator.h ===
@@ -35030,7 +35126,8 @@ public:
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
 		FrameContextDiplomat& frameContextDiplomat_,
-		AudioContextDiplomat& audioContextDiplomat_
+		AudioContextDiplomat& audioContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	)
 	{
 		auto sceneUnique = std::make_unique<SceneType>(SceneBehavior::InstancingLicense{});
@@ -35047,7 +35144,8 @@ public:
 				sceneFrontlineSystems_,
 				ReceiveSystems<InputContext::FrontlineSystems>(inputContextDiplomat_),
 				ReceiveSystems<FrameContext::FrontlineSystems>(frameContextDiplomat_),
-				ReceiveSystems<AudioContext::FrontlineSystems>(audioContextDiplomat_)
+				ReceiveSystems<AudioContext::FrontlineSystems>(audioContextDiplomat_),
+				ReceiveSystems<LightContext::FrontlineSystems>(lightContextDiplomat_)
 			)
 		);
 		//プリセットカメラを備え付ける
@@ -35084,6 +35182,8 @@ template<>
 FrameContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(FrameContextDiplomat& diplomat_);
 template<>
 AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(AudioContextDiplomat& diplomat_);
+template<>
+LightContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(LightContextDiplomat& diplomat_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\SceneCreator\SceneConfigLoder\SceneConfigLoder.cpp ===
@@ -35299,6 +35399,7 @@ void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems scen
 	auto* sceneSystems		= GetSystem<SceneContext::FrontlineSystems>();
 	auto* frameSystems		= GetSystem<FrameContext::FrontlineSystems>();
 	auto* audioSystems		= GetSystem<AudioContext::FrontlineSystems>();
+	auto* lightSystems		= GetSystem<LightContext::FrontlineSystems>();
 #ifdef _DEBUG
 	ErrorMessageOutput::Assert::DetectError
 	(
@@ -35345,12 +35446,20 @@ void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems scen
 	ErrorMessageOutput::Assert::DetectError
 	(
 		audioSystems,
-		"フレームシステムがぬるです(エンジンのせい)",
+		"オーディオシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+	ErrorMessageOutput::Assert::DetectError
+	(
+		lightSystems,
+		"ライトシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 #endif // _DEBUG
 	//シーン出力ようにモデルコンテナのアドレスを格納
 	output->modelContainer = modelSystems->WatchModelContainer();
+	//同様にライトコンテナも
+	output->lightContainer = lightSystems->WatchLightContainer();
 	//初期化用のインターフェースの作成
 	std::get<std::unique_ptr<SceneInitInterface>>(interfaces) =
 	std::make_unique<SceneInitInterface>
@@ -35359,7 +35468,8 @@ void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems scen
 		*modelSystems,
 		*objSystems,
 		*materialSystems,
-		*sceneSystems
+		*sceneSystems,
+		*lightSystems
 	);
 	Logger::Log("Instantiate: SceneInitInterface", fileName);
 	std::get<std::unique_ptr<SceneRuntimeInterface>>(interfaces) =
@@ -35558,6 +35668,7 @@ private:
 #include "../../../LowerLayer/Resource/Camera/CameraContext.h"
 #include "../../../LowerLayer/Resource/Model/ModelContext.h"
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
+#include "../../../LowerLayer/Resource/Light/LightContext.h"
 #include "../../../LowerLayer/Platform/Input/InputContext.h"
 #include "../../../LowerLayer/Platform/Frame/FrameContext.h"
 #include "../../../LowerLayer/Platform/Audio/AudioContext.h"
@@ -35571,7 +35682,8 @@ using SceneSystems = std::tuple
 	SceneContext::FrontlineSystems*,
 	InputContext::FrontlineSystems*,
 	FrameContext::FrontlineSystems*,
-	AudioContext::FrontlineSystems*
+	AudioContext::FrontlineSystems*,
+	LightContext::FrontlineSystems*
 >;
 
 ========================================
@@ -35770,7 +35882,8 @@ SceneInitInterface::SceneInitInterface
 	ModelContext::FrontlineSystems& modelSystems_,
 	GameObjectContext::FrontlineSystems& objSystems_,
 	MaterialContext::FrontlineSystems& materialSystems_,
-	SceneContext::FrontlineSystems& sceneSystems_
+	SceneContext::FrontlineSystems& sceneSystems_,
+	LightContext::FrontlineSystems& lightSystems_
 ) 
 {
 	std::get<std::unique_ptr<SceneInitInterface::GameObject>>(systems) =
@@ -35779,7 +35892,8 @@ SceneInitInterface::SceneInitInterface
 		cameraSystems_,
 		modelSystems_,
 		objSystems_,
-		materialSystems_
+		materialSystems_,
+		lightSystems_
 	);
 	Logger::Log("Instantiate: SceneInitInterface::GameObject", "SceneInitInterface.cpp");
 	std::get<std::unique_ptr<SceneInitInterface::FileLoad>>(systems) =
@@ -35795,9 +35909,10 @@ SceneInitInterface::GameObject::GameObject
 	CameraContext::FrontlineSystems& cameraSystems_,
 	ModelContext::FrontlineSystems& modelSystems_,
 	GameObjectContext::FrontlineSystems& objSystems_,
-	MaterialContext::FrontlineSystems& materialSystems_
+	MaterialContext::FrontlineSystems& materialSystems_,
+	LightContext::FrontlineSystems& lightSystems_
 ) :cameraSystems(cameraSystems_), modelSystems(modelSystems_),
-objSystems(objSystems_), materialSystems(materialSystems_)
+objSystems(objSystems_), materialSystems(materialSystems_), lightSystems(lightSystems_)
 {
 }
 [[nodiscard]] std::string SceneInitInterface::FileLoad::GetJsonFileName
@@ -35888,6 +36003,7 @@ std::vector<Model*> SceneInitInterface::GameObject::CreateModel<Model::MeshUpdat
 #include "../../../../../LowerLayer/Resource/Material/Materials/Materials.h"
 #include "../../../../../LowerLayer/Resource/Camera/CameraContext.h"
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
+#include "../../../../../LowerLayer/Resource/Light/Runtime/FrontlineSystems/LightFrontlineSystems.h"
 class SceneInitInterface
 {
 public:
@@ -35897,7 +36013,8 @@ public:
 		ModelContext::FrontlineSystems& modelSystems_,
 		GameObjectContext::FrontlineSystems& objSystems_,
 		MaterialContext::FrontlineSystems& materialSystems_,
-		SceneContext::FrontlineSystems& sceneSystems_
+		SceneContext::FrontlineSystems& sceneSystems_,
+		LightContext::FrontlineSystems& lightSystems_
 	);
 	//触りやすいようにタグを定義
 	enum class SystemTag
@@ -35931,7 +36048,8 @@ private:
 			CameraContext::FrontlineSystems& cameraSystems_,
 			ModelContext::FrontlineSystems& modelSystems_,
 			GameObjectContext::FrontlineSystems& objSystems_,
-			MaterialContext::FrontlineSystems& materialSystems_
+			MaterialContext::FrontlineSystems& materialSystems_,
+			LightContext::FrontlineSystems& lightSystems_
 		);
 		//モデル作成し、そのポインタを返す。
 		template<Model::MeshUpdateType meshUpdateType, Materials::UpdateType materialUpdateType>
@@ -35942,6 +36060,12 @@ private:
 			UINT const numCreate_,
 			std::string const& modelName_ = "nameLess"
 		);
+		//ライトを作成し、そのポインタを返す
+		template<Light::Type type>
+		auto* CreateLight()
+		{
+			return lightSystems.CreateLight<type>();
+		}
 		//ゲームオブジェクトにシステムをアタッチする
 		template<typename SystemType>
 		SystemType& AttachSystem(GameObjectBehavior& obj_)
@@ -35953,6 +36077,7 @@ private:
 		ModelContext::FrontlineSystems& modelSystems;
 		GameObjectContext::FrontlineSystems& objSystems;
 		MaterialContext::FrontlineSystems& materialSystems;
+		LightContext::FrontlineSystems& lightSystems;
 	};
 	template<SystemTag tag>
 	struct TagTraits;
@@ -36376,6 +36501,7 @@ struct SceneRuntimeInterface::TagTraits<SceneRuntimeInterface::SystemTag::kFileI
 //外部
 #include "../../../../LowerLayer/Resource/Model/Runtime/FrontlineSystems/ModelFrontlineSystems.h"
 #include "../../../../../Assets/Shared/StructuredBufferCameraData.h"
+#include "../../../../LowerLayer/Resource/Light/Runtime/FrontlineSystems/LightFrontlineSystems.h"
 class CameraBehavior;
 struct MaterialBatchFormat;
 struct SceneBehavior::Output
@@ -36383,10 +36509,10 @@ struct SceneBehavior::Output
 	friend class SceneBehavior;
 	auto const& WatchUsingCamera()const { return *usingCamera; }
 	auto const* WatchModelContainer()const { return modelContainer; }
+	auto const* WatchLightContainer()const { return lightContainer; }
 	bool DoBatchStatics()const 
 	{
-		return 
-			leftStaticBatchingCnt <= (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer ||
+		return (leftStaticBatchingCnt <= (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer) ||
 			alwaysUpdateStatic; 
 	}
 	auto const& WatchCollectedMaterialBatchFormatsArr()const{return (*materialBatchFormatsPtr);}
@@ -36398,6 +36524,8 @@ private:
 	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* usingCamera;
 	//このシーンのモデルコンテナ
 	ModelContext::FrontlineSystems::ModelContainer const* modelContainer = nullptr;
+	//このシーンのライトのコンテナ
+	LightContext::FrontlineSystems::LightContainer const* lightContainer = nullptr;
 	//static対象を毎回バッチング処理しないようにするため
 	UINT leftStaticBatchingCnt = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
 	//staticなものを常にバッチング処理するかどうか。sceneBehaviorのもつalwaysUpdateStaticと同じ
@@ -36501,27 +36629,18 @@ void Nexus::SecondaryInit(aFourthProof proof_)
 //エンジンのインターフェースクラス
 template<typename... SceneTypes>
 class aFourth;
-class DeviceContext;
+class DeviceContext; class CommandContext;
+class DescriptorHeapContext; class SwapChainContext;
 class BufferContext;
-class WindowContext;
-class InputContext;
-class AudioContext;
-class FrameContext;
-class DescriptorHeapContext;
-class SwapChainContext;
-class CommandContext;
-class ShaderContext;
-class PSO_Context;
-class RootSignatureContext;
-class RenderContext;
-class ModelContext;
-class TextureContext;
-class CameraContext;
+class WindowContext; class InputContext;
+class AudioContext; class FrameContext;
+class ShaderContext; class PSO_Context;
+class RootSignatureContext;class ModelContext; 
+class TextureContext;class CameraContext; 
+class MaterialContext; class LightContext;
 class DebugContext;
-class SceneContext;
-class GameObjectContext;
-class MaterialContext;
-class LightContext;
+class SceneContext; class GameObjectContext;
+class RenderContext;
 //交易場
 class Nexus
 {
@@ -36550,6 +36669,7 @@ public:
 		else if constexpr (std::is_same_v<ContextType, InputContext>)		return *inputContext;
 		else if constexpr (std::is_same_v<ContextType, FrameContext>)		return *frameContext;
 		else if constexpr (std::is_same_v<ContextType, AudioContext>)		return *audioContext;
+		else if constexpr (std::is_same_v<ContextType, LightContext>)		return *lightContext;
 	}
 private:
 	//初期化・生成順序
@@ -37282,7 +37402,8 @@ void Nexus::Run(aFourthProof proof_)
 		modelContext->RefDiplomat(),
 		cameraContext->RefDiplomat(),
 		bufferContext->RefDiplomat(),
-		materialContext->RefDiplomat()
+		materialContext->RefDiplomat(),
+		lightContext->RefDiplomat()
 	);
 	//全ての描画コマンドはここに(ImGuiも)
 	render_ExecutionAgent.RenderGraphRun
@@ -39125,4 +39246,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 765
-Effective Lines  : 29281
+Effective Lines  : 29381

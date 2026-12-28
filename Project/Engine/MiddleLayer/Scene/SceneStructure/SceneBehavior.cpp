@@ -192,6 +192,8 @@ void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems scen
 
 	//シーン出力ようにモデルコンテナのアドレスを格納
 	output->modelContainer = modelSystems->WatchModelContainer();
+	//同様にライトコンテナも
+	output->lightContainer = lightSystems->WatchLightContainer();
 
 	//初期化用のインターフェースの作成
 	std::get<std::unique_ptr<SceneInitInterface>>(interfaces) =
