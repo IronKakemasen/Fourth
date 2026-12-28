@@ -22,10 +22,10 @@ LightContext::FrontlineSystems* LightContext::ExecutionAgent::DispatchFrontlineS
 void LightContext::ExecutionAgent::BatchLightData
 (
 	SceneContextProof proof_,
-	TupleLightsConstRef const& tupleLights_,
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 )
 {
-	lightDataBatcher.Batch(AgentKey{}, tupleLights_, frameIndex_, bufferContextDiplomat_);
+	lightDataBatcher.Batch(AgentKey{}, containers_, frameIndex_, bufferContextDiplomat_);
 }

@@ -6,13 +6,10 @@
 
 class LightContext::FrontlineSystems
 {
-	template<Light::Type type>
-	using LightClass = Light::LightTypeTraits<type>::LightClass;
+public:
 
 	//作成したライトの保管場所。シーンにつき一つ。っていうかそもそもFrontlineSystems自体がそう
 	class LightContainer;
-
-public:
 
 	FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_);
 	~FrontlineSystems();
@@ -33,7 +30,7 @@ public:
 private:
 
 	template<Light::Type type>
-	void ImportLight(std::unique_ptr<LightClass<type>>&& light_);
+	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_);
 
 	std::unique_ptr<LightContainer> lightContainer;
 	LightCreator& lightCreator;

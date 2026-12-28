@@ -7,35 +7,22 @@ using namespace Light;
 
 LightContext::FrontlineSystems::LightContainer::LightContainer(NexusFieldProof proof_)
 {
-	ReserveContainerCapacity();
+	Access<Type::kDirectionalLight>() = std::make_unique<Lights<Type::kDirectionalLight>>(proof_);
+	Access<Type::kPointLight>() = std::make_unique<Lights<Type::kPointLight>>(proof_);
+}
+
+LightContext::FrontlineSystems::LightContainer::~LightContainer()
+{
+
 }
 
 
-void LightContext::FrontlineSystems::LightContainer::ReserveContainerCapacity()
+LightContext::FrontlineSystems::LightContainer::ContainersConstRef LightContext::FrontlineSystems::LightContainer::WatchContainers()const
 {
-	std::apply
+	return std::tie
 	(
-		[](auto&... containers) 
-		{
-			(containers.Reserve(), ...);
-		}, 
-		this->containers
+		*std::get<std::unique_ptr<Lights<Type::kDirectionalLight>>>(containers),
+		*std::get<std::unique_ptr<Lights<Type::kPointLight>>>(containers)
 	);
 }
 
-TupleLightsConstRef LightContext::FrontlineSystems::LightContainer::WatchLightsContainer()const
-{
-	auto lightsTuple = std::apply
-	(
-		[](auto const&... containers)
-		{
-			return std::tie
-			(
-				containers.WatchLights()...
-			);
-		},
-		containers
-	);
-
-	return lightsTuple;
-}

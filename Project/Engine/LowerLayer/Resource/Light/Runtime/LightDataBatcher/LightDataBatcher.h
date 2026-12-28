@@ -1,8 +1,7 @@
 #pragma once
-#include "../../LightContext.h"
-#include "../../LightStructure/AllLightsFwd.h"
+#include "../../Runtime/FrontlineSystems/LightContainer/LightContainer.h"
 
-#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
+class UploadStructuredBuffer;
 
 class LightContext::LightDataBatcher
 {
@@ -20,17 +19,40 @@ public:
 	void Batch
 	(
 		AgentKey key_,
-		TupleLightsConstRef const& tupleLights_,
+		FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 
-
-
 private:
+
+	template<Light::Type type>
+	void BatchLightData
+	(
+		FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+		UINT const frameIndex_,
+		BufferContextDiplomat& bufferContextDiplomat_
+	);
+
+	template<Light::Type type>
+	auto const& WatchLights(FrontlineSystems::LightContainer::ContainersConstRef const& containers_)const
+	{
+		auto const& lightContainer = std::get<Lights<type> const&>(containers_);
+		return lightContainer.WatchLights();
+	}
+
+	template<Light::Type type>
+	UINT& StartBatching() 
+	{
+		batchInfoArr[(UINT)type].numBatched = 0;
+
+		return batchInfoArr[(UINT)type].numBatched;
+	}
 
 	struct BatchInfo
 	{
+		UploadStructuredBuffer* GetBuf(BufferContextDiplomat& bufferContextDiplomat_);
+
 		//ライトデータの書き込み先バッファID
 		BufferUniqueID dstWriteInBufID;
 		//そのフレームでバッチングしたライトの個数
@@ -42,3 +64,18 @@ private:
 
 };
 
+
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Light::Type::kDirectionalLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Light::Type::kPointLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);

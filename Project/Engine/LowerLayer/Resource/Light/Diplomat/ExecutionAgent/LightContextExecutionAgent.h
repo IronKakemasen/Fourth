@@ -1,6 +1,6 @@
 #pragma once
-#include "../../LightContext.h"
-#include "../../LightStructure/AllLightsFwd.h"
+#include "../../Runtime/FrontlineSystems/LightContainer/LightContainer.h"
+
 
 class LightContext::ExecutionAgent
 {
@@ -23,7 +23,7 @@ public:
 	void BatchLightData
 	(
 		SceneContextProof proof_,
-		TupleLightsConstRef const& tupleLights_,
+		FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);

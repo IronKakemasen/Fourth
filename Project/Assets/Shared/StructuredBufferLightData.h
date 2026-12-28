@@ -67,13 +67,14 @@ namespace Light
 
 	struct PointLightCPU
 	{
+		void TranslateWorldPos(Vector3 const& dst_) { worldPos = dst_; }
 		void ChangeColor(Vector3 const& dst_) { color = dst_; }
 		void ChangeIntensity(float dst_) { intensity = dst_; }
 		void ChangeIsActive(bool dst_) { isActive = dst_; }
 		void ChangeRadius(float dst_) 
 		{
 			if (dst_ == 0.0f) return;
-			invSqrRadius = 1.0f / (dst_ * dst_);
+			radius = dst_;
 		}
 
 	private:
@@ -83,7 +84,7 @@ namespace Light
 		Vector3 worldPos;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };
-		float invSqrRadius{};
+		float radius = 10.0f;
 		bool isActive = true;
 	};
 
@@ -92,7 +93,7 @@ namespace Light
 		Vector3 worldPos;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };
-		float invSqrRadius;
+		float invSqrRadius = 10.0f;
 	};
 
 	struct DirectionalLightGPU
@@ -135,7 +136,11 @@ namespace Light
 		static inline std::string const kName = "PointLight";
 	};
 
+	template<Light::Type type>
+	using LightClass = Light::LightTypeTraits<type>::LightClass;
 }
+
+
 
 #else
 

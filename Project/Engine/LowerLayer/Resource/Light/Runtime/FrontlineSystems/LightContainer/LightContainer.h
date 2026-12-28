@@ -1,68 +1,42 @@
 #pragma once
 #include "../LightFrontlineSystems.h"
+#include "../Lights.h"
 
 
 class LightContext::FrontlineSystems::LightContainer
 {
 public:
 
+	using ContainersConstRef = std::tuple
+	<
+		Lights<Light::Type::kDirectionalLight> const&,
+		Lights<Light::Type::kPointLight> const&
+	>;
+
 	LightContainer(NexusFieldProof proof_);
+	~LightContainer();
+
 
 	template<Light::Type type>
-	void Import
-	(
-		std::unique_ptr<LightClass<type>>&& light_
-	)
+	void Import(std::unique_ptr<Light::LightClass<type>>&& light_)
 	{
-		std::get<Lights<type>>(containers).Add(std::move(light_));
+		Access<type>()->Add(std::move(light_));
 	}
 
-	TupleLightsConstRef WatchLightsContainer()const;
+	ContainersConstRef WatchContainers()const;
 
 private:
 
 	template<Light::Type type>
-	struct Lights
-	{	
-		void Reserve()
-		{
-			lights.reserve(Light::LightTypeTraits<type>::kNumCreate);
-		}
+	auto& Access() { return std::get<std::unique_ptr<Lights<type>>>(containers); }
 
-		void Add(std::unique_ptr<LightClass<type>>&& light_)
-		{
-			lights.emplace_back(std::move(light_));
-			numCreated++;
-
-#ifdef _DEBUG
-
-			ErrorMessageOutput::Assert::DetectError
-			(
-				numCreated <= Light::LightTypeTraits<type>::kNumCreate,
-				Light::LightTypeTraits<type>::kName + "の作成数オーバー",
-				"LightContainer.h"
-			);
-
-#endif // !_DEBUG
-
-		}
-
-		auto const& WatchLights()const { return lights; }
-
-	private:
-
-		std::vector<std::unique_ptr<LightClass<type>>> lights;
-
-		//作成数
-		UINT numCreated{};
-	};
-
-	void ReserveContainerCapacity();
-
-	std::tuple
+	using Containers = std::tuple
 	<
-		Lights<Light::Type::kDirectionalLight>,
-		Lights<Light::Type::kPointLight>
-	>containers;
+		std::unique_ptr<Lights<Light::Type::kDirectionalLight>>,
+		std::unique_ptr<Lights<Light::Type::kPointLight>>
+	>;
+
+	Containers containers;
 };
+
 
