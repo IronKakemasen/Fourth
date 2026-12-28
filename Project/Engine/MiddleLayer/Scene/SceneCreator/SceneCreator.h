@@ -24,7 +24,8 @@ public:
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
 		FrameContextDiplomat& frameContextDiplomat_,
-		AudioContextDiplomat& audioContextDiplomat_
+		AudioContextDiplomat& audioContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	)
 	{
 		auto sceneUnique = std::make_unique<SceneType>(SceneBehavior::InstancingLicense{});
@@ -42,7 +43,8 @@ public:
 				sceneFrontlineSystems_,
 				ReceiveSystems<InputContext::FrontlineSystems>(inputContextDiplomat_),
 				ReceiveSystems<FrameContext::FrontlineSystems>(frameContextDiplomat_),
-				ReceiveSystems<AudioContext::FrontlineSystems>(audioContextDiplomat_)
+				ReceiveSystems<AudioContext::FrontlineSystems>(audioContextDiplomat_),
+				ReceiveSystems<LightContext::FrontlineSystems>(lightContextDiplomat_)
 			)
 		);
 
@@ -90,4 +92,6 @@ template<>
 FrameContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(FrameContextDiplomat& diplomat_);
 template<>
 AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(AudioContextDiplomat& diplomat_);
+template<>
+LightContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(LightContextDiplomat& diplomat_);
 

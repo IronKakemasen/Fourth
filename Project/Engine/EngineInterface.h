@@ -138,8 +138,6 @@ private:
 			miyajison->SaveAll();
 
 		}
-
-
 	}
 
 	template<InitSequence next_>
@@ -173,6 +171,7 @@ private:
 		auto& inputContext	  = nexus->AccessContext<InputContext>(aFourthProof);
 		auto& frameContext	  = nexus->AccessContext<FrameContext>(aFourthProof);
 		auto& audioContext	  = nexus->AccessContext<AudioContext>(aFourthProof);
+		auto& lightContext	  = nexus->AccessContext<LightContext>(aFourthProof);
 
 
 		//シーンコンテキストのエージェントがシーン作成関数を呼び出す
@@ -201,7 +200,8 @@ private:
 				materialContext.RefDiplomat(),
 				inputContext.RefDiplomat(),
 				frameContext.RefDiplomat(),
-				audioContext.RefDiplomat()
+				audioContext.RefDiplomat(),
+				lightContext.RefDiplomat()
 			), 
 			...
 		);	

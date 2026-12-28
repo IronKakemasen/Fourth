@@ -9,8 +9,6 @@
 #include "../../Engine/LowerLayer/Resource/Light/LightStructure/AllLightsFwd.h"
 
 
-class LightContext;
-
 namespace Light
 {
 	enum class Type
@@ -50,15 +48,6 @@ namespace Light
 
 	struct DirectionalLightCPU
 	{
-		void ChangeDir(Vector3 const& dst_) { dir = dst_; }
-		void ChangeColor(Vector3 const& dst_) { color = dst_; }
-		void ChangeIntensity(float dst_) { intensity = dst_; }
-		void ChangeIsActive(bool dst_) { isActive = dst_; }
-
-	private:
-
-		friend class LightContext;
-
 		Vector3 dir = { 0.0f,-1.0f , 1.0f };
 		Vector3 color = { 1.0f,1.0f,1.0f};
 		float intensity = 1.0f;
@@ -67,20 +56,6 @@ namespace Light
 
 	struct PointLightCPU
 	{
-		void TranslateWorldPos(Vector3 const& dst_) { worldPos = dst_; }
-		void ChangeColor(Vector3 const& dst_) { color = dst_; }
-		void ChangeIntensity(float dst_) { intensity = dst_; }
-		void ChangeIsActive(bool dst_) { isActive = dst_; }
-		void ChangeRadius(float dst_) 
-		{
-			if (dst_ == 0.0f) return;
-			radius = dst_;
-		}
-
-	private:
-
-		friend class LightContext;
-
 		Vector3 worldPos;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };

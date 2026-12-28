@@ -46,7 +46,8 @@ public:
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
 		FrameContextDiplomat& frameContextDiplomat_,
-		AudioContextDiplomat& audioContextDiplomat_
+		AudioContextDiplomat& audioContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	)
 	{
 		scenePipeline.CreateScene<SceneType>
@@ -59,7 +60,8 @@ public:
 			materialContextDiplomat_,
 			inputContextDiplomat_,
 			frameContextDiplomat_,
-			audioContextDiplomat_
+			audioContextDiplomat_,
+			lightContextDiplomat_
 		);
 	}
 

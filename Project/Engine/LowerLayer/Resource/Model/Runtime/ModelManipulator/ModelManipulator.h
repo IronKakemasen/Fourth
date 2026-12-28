@@ -9,20 +9,13 @@ class Materials;
 class GameObjectContext;
 
 //モデルの入れ物的な。ゲームオブジェクトにアタッチできる
-class ModelManiplater
+class ModelManipulator
 {
-public:
-
-	struct GameObjectContextProof;
-
 	struct Target
 	{
-		Target(Model* model_){ SetModel(model_);}
+		Target(Model* model_):model(model_){ assert(model); }
 
-		friend class ModelManiplater;
-
-		//操作するモデルをセットする
-		void SetModel(Model* model_);
+		friend class ModelManipulator;
 
 		//トランスフォーム(親)とモデルをペアリングする
 		void FindParent(Transform& parent_);
@@ -43,7 +36,11 @@ public:
 		Model* model = nullptr;
 	};
 
-	ModelManiplater();
+public:
+
+	struct GameObjectContextProof;
+
+	ModelManipulator();
 	
 	void AddModel(Model* model_);
 	Target& RefTarget(UINT index_);
@@ -63,7 +60,7 @@ private:
 	void DebugCommons(Model* dst_);
 };
 
-struct ModelManiplater::GameObjectContextProof
+struct ModelManipulator::GameObjectContextProof
 {
 private:
 
@@ -74,6 +71,6 @@ private:
 
 
 template<>
-void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
+void ModelManipulator::DebugParams<Material::Type::kStandard>(Materials& materials_);
 template<>
-void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);
+void ModelManipulator::DebugParams<Material::Type::kGridLine>(Materials& materials_);

@@ -19155,8 +19155,12 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\AllLightsFwd.h ===
 ========================================
 #pragma once
-class PointLight;
 class DirectionalLight;
+class PointLight;
+template<typename T>
+concept LightConcept =
+std::same_as<T, DirectionalLight> ||
+std::same_as<T, PointLight>;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\AllLightsInclude.h ===
@@ -19171,6 +19175,7 @@ class DirectionalLight;
 #pragma once
 #include "../../../../../Assets/Shared/StructuredBufferLightData.h"
 class LightContext;
+class LightManipulator;
 struct Local_CreateLicence
 {
 private:
@@ -19182,15 +19187,17 @@ class LightBehavior
 {
 	//インターフェースを汚染させないため
 	friend class LightContext;
+	friend class LightManipulator;
 	using LightParam = Light::LightTypeTraits<type>::LightClassCPU;
 public:
 	LightBehavior(Local_CreateLicence licence_) {};
 	virtual ~LightBehavior() = default;
+protected:
+	//ライト固有のパラメーター
+	LightParam lightParam;
 private:
 	//バッチングのときに
 	LightParam const& WatchParam()const { return lightParam; }
-	//ライト固有のパラメーター
-	LightParam lightParam;
 };
 
 ========================================
@@ -19202,6 +19209,22 @@ DirectionalLight::DirectionalLight(Local_CreateLicence licence_)
 	:LightBehavior(licence_)
 {
 }
+void DirectionalLight::ChangeDir(Vector3 const& dst_)
+{
+	lightParam.dir = dst_;
+}
+void DirectionalLight::ChangeColor(Vector3 const& dst_)
+{
+	lightParam.color = dst_;
+}
+void DirectionalLight::ChangeIntensity(float dst_)
+{
+	lightParam.intensity = dst_;
+}
+void DirectionalLight::ChangeIsActive(bool dst_)
+{
+	lightParam.isActive = dst_;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.h ===
@@ -19212,7 +19235,14 @@ class DirectionalLight : public LightBehavior<Light::Type::kDirectionalLight>
 {
 public:
 	DirectionalLight(Local_CreateLicence licence_);
-private:
+	//ライトの向きを変更する
+	void ChangeDir(Vector3 const& dst_);
+	//ライトの色を変更する
+	void ChangeColor(Vector3 const& dst_);
+	//ライトの強さを変更する
+	void ChangeIntensity(float dst_);
+	//ライトのオン・オフを切り替える
+	void ChangeIsActive(bool dst_);
 };
 
 ========================================
@@ -19221,8 +19251,28 @@ private:
 #include "PreCompileHeader.h"
 #include "PointLight.h"
 PointLight::PointLight(Local_CreateLicence licence_)
-	:LightBehavior(licence_)
+:LightBehavior(licence_)
 {
+}
+void PointLight::TranslateWorldPos(Vector3 const& dst_)
+{
+	lightParam.worldPos = dst_;
+}
+void PointLight::ChangeColor(Vector3 const& dst_)
+{
+	lightParam.color = dst_;
+}
+void PointLight::ChangeIntensity(float dst_)
+{
+	lightParam.intensity = dst_;
+}
+void PointLight::ChangeIsActive(bool dst_)
+{
+	lightParam.isActive = dst_;
+}
+void PointLight::ChangeRadius(float dst_)
+{
+	lightParam.radius = dst_;
 }
 
 ========================================
@@ -19230,11 +19280,20 @@ PointLight::PointLight(Local_CreateLicence licence_)
 ========================================
 #pragma once
 #include "../LightBehavior.h"
-class PointLight: public LightBehavior<Light::Type::kPointLight>
+class PointLight : public LightBehavior<Light::Type::kPointLight>
 {
 public:
 	PointLight(Local_CreateLicence licence_);
-private:
+	//ワールド座標変更
+	void TranslateWorldPos(Vector3 const& dst_);
+	//ライトの色を変更する
+	void ChangeColor(Vector3 const& dst_);
+	//ライトの強さを変更する
+	void ChangeIntensity(float dst_);
+	//ライトのオン・オフを切り替える
+	void ChangeIsActive(bool dst_);
+	//ライトの届く半径を変更する。0は無視される
+	void ChangeRadius(float dst_);
 };
 
 ========================================
@@ -19427,6 +19486,18 @@ void LightContext::LightDataBatcher::Batch
 	BufferContextDiplomat& bufferContextDiplomat_
 )
 {
+	BatchLightData<Type::kDirectionalLight>
+	(
+		containers_,
+		frameIndex_,
+		bufferContextDiplomat_
+	);
+	BatchLightData<Type::kPointLight>
+	(
+		containers_,
+		frameIndex_,
+		bufferContextDiplomat_
+	);
 }
 template<>
 void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
@@ -19437,7 +19508,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
 )
 {
 	//範囲バッチングするための受け皿
-	static std::vector<LightTypeTraits<Type::kDirectionalLight>::LightClassCPU> 
+	static std::vector<LightTypeTraits<Type::kDirectionalLight>::LightClassGPU> 
 		batchCache(LightTypeTraits<Type::kDirectionalLight>::kNumCreate);
 	//ソースデータ
 	auto const& lights = WatchLights<Type::kDirectionalLight>(containers_);
@@ -19453,6 +19524,10 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
 		dst.intensity = src.intensity;
 		//バッチする回数プラス
 		numNeedBatch++;
+#ifdef _DEBUG
+		//随所で個数制限はしているけども念のため
+		if (numNeedBatch >= batchCache.size()) break;
+#endif // _DEBUG
 	}
 	//アクティブなライトの数が0ならリターン
 	if (numNeedBatch == 0) return;
@@ -19481,12 +19556,16 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kPointLight>
 		auto const& src = light->lightParam;
 		if (!src.isActive) continue;
 		auto& dst = batchCache[numNeedBatch];
-		if(src.radius > 0.0f) dst.invSqrRadius = 1.0f / (src.radius * src.radius);
+		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
 		dst.color = src.color;
 		dst.intensity = src.intensity;
 		dst.worldPos = src.worldPos;
 		//バッチする回数プラス
 		numNeedBatch++;
+#ifdef _DEBUG
+		//随所で個数制限はしているけども念のため
+		if (numNeedBatch >= batchCache.size()) break;
+#endif // _DEBUG
 	}
 	//アクティブなライトの数が0ならリターン
 	if (numNeedBatch == 0) return;
@@ -19573,6 +19652,68 @@ void LightContext::LightDataBatcher::BatchLightData<Light::Type::kPointLight>
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 );
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightManipulator.h"
+void LightManipulator::Debug(GameObjectContextProof proof_)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.h ===
+========================================
+#pragma once
+#include "../../LightStructure/AllLightsFwd.h"
+class GameObjectContext;
+class LightManipulator
+{
+	template<LightConcept Light>
+	struct Target
+	{
+		Target(Light* lightPtr_):light(lightPtr_){ assert(light); }
+		Light* light = nullptr;
+	};
+public:
+	struct GameObjectContextProof;
+	template<LightConcept Light>
+	void AddLight(Light* lightPtr_)
+	{
+		RefTargets<Light>().emplace_back(lightPtr_);
+	}
+	template<LightConcept Light>
+	auto& RefLight(UINT index_)
+	{
+		auto& targets = RefTargets<Light>();
+#ifdef _DEBUG
+		ErrorMessageOutput::Assert::DetectError
+		(
+			index_ < targets.size(),
+			"インデックスオーバー: RefLight()",
+			"LightManipulator.h"
+		);
+#endif // _DEBUG
+		return *RefTargets<Light>()[index_].light;
+	}
+	//デバッグ用
+	void Debug(GameObjectContextProof proof_);
+private:
+	template<LightConcept Light>
+	auto& RefTargets() { return std::get<std::deque<Target<Light>>>(targetsTuple); }
+	std::tuple
+	<
+		std::deque<Target<DirectionalLight>>,
+		std::deque<Target<PointLight>>
+	>targetsTuple;
+};
+struct LightManipulator::GameObjectContextProof
+{
+private:
+	friend class GameObjectContext;
+	explicit GameObjectContextProof() = default;
+};
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Material\MaterialContext.cpp ===
@@ -23238,7 +23379,7 @@ void Model::ChangeMaterialType(Material::Type dst_)
 class ModelContext;
 class RenderContext;
 //モデルの操作はこのクラスが担う
-class ModelManiplater;
+class ModelManipulator;
 class SceneInitInterface;
 class Model
 {
@@ -23278,7 +23419,7 @@ private:
 	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
 	friend class ModelContext;
 	friend class RenderContext;
-	friend class ModelManiplater;
+	friend class ModelManipulator;
 	friend class SceneInitInterface;
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
@@ -24107,81 +24248,76 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManipulator\ModelManipulator.cpp ===
 ========================================
 #include "PreCompileHeader.h"
-#include "ModelManiplater.h"
+#include "ModelManipulator.h"
 #include "../../ModelStructure/Model.h"
 //外部
 #include "ImGuiInterface.h"
 using namespace RenderStateComponent;
-ModelManiplater::ModelManiplater()
+ModelManipulator::ModelManipulator()
 {
 }
-void ModelManiplater::AddModel(Model* model_)
+void ModelManipulator::AddModel(Model* model_)
 {
     targets.emplace_back(model_);
 }
-ModelManiplater::Target& ModelManiplater::RefTarget(UINT index_)
+ModelManipulator::Target& ModelManipulator::RefTarget(UINT index_)
 {
 #ifdef _DEBUG
     ErrorMessageOutput::Assert::DetectError
     (
         index_ < targets.size(),
-        "ModelManiplater::RefTarget()で添え字オーバー",
-        "ModelManiplater.cpp"
+        "ModelManipulator::RefTarget()で添え字オーバー",
+        "ModelManipulator.cpp"
     );
 #endif // _DEBUG
     return targets[index_];
 }
-void ModelManiplater::Target::SetModel(Model* model_)
-{
-	assert(model_);
-	model = model_;
-}
-void ModelManiplater::Target::FindParent(Transform& parent_)
+void ModelManipulator::Target::FindParent(Transform& parent_)
 {
 	auto& refTransforms = RefTransform(0);
 	parent_.BeParent(&refTransforms);
 }
-void ModelManiplater::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+void ModelManipulator::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
 	assert(model);
 	model->ChangeBlendMode(dst_);
 }
-void ModelManiplater::Target::ChangeMaterialType(Material::Type dst_)
+void ModelManipulator::Target::ChangeMaterialType(Material::Type dst_)
 {
 	assert(model);
 	model->ChangeMaterialType(dst_);
 }
-void ModelManiplater::Target::ChangeVisible(bool dst_)
+void ModelManipulator::Target::ChangeVisible(bool dst_)
 {
 	assert(model);
 	model->ChangeVisible(dst_);
 }
-Materials& ModelManiplater::Target::RefMaterials(size_t index_)
+Materials& ModelManipulator::Target::RefMaterials(size_t index_)
 {
 	assert(model);
 	return model->RefMaterials(index_);
 }
-std::span<Materials> ModelManiplater::Target::RefMaterialsContainer()
+std::span<Materials> ModelManipulator::Target::RefMaterialsContainer()
 {
 	assert(model);
 	return model->RefMaterialsContainer();
 }
-Transform& ModelManiplater::Target::RefTransform(size_t index_)
+Transform& ModelManipulator::Target::RefTransform(size_t index_)
 {
 	assert(model);
 	return model->RefTransform(index_);
 }
-std::span<Transform> ModelManiplater::Target::RefTransforms()
+std::span<Transform> ModelManipulator::Target::RefTransforms()
 {
 	assert(model);
 	return model->RefTransforms();
 }
-void ModelManiplater::Debug(GameObjectContextProof proof_)
+void ModelManipulator::Debug(GameObjectContextProof proof_)
 {
-	if (ImGuiInterface::TreeNodeBool("ModelManiplater"))
+	if (ImGuiInterface::TreeNodeBool("ModelManipulator"))
 	{
 		//操作対象のモデルを所持していなかったらリターン
 		if (targets.empty())
@@ -24220,7 +24356,7 @@ void ModelManiplater::Debug(GameObjectContextProof proof_)
 		ImGuiInterface::TreePop();
 	}
 }
-void ModelManiplater::DebugCommons(Model* dst_)
+void ModelManipulator::DebugCommons(Model* dst_)
 {
     auto const& renderStates = dst_->modelDesc.WatchRenderStates();
     ImGuiInterface::Checkbox
@@ -24304,7 +24440,7 @@ void ModelManiplater::DebugCommons(Model* dst_)
     }
 }
 template<>
-void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
+void ModelManipulator::DebugParams<Material::Type::kStandard>(Materials& materials_)
 {
 	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
@@ -24314,7 +24450,7 @@ void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& material
 	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
 }
 template<>
-void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_)
+void ModelManipulator::DebugParams<Material::Type::kGridLine>(Materials& materials_)
 {
 	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();
 	if (!gridLine) return;
@@ -24324,7 +24460,7 @@ void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& material
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelManipulator\ModelManipulator.h ===
 ========================================
 #pragma once
 #include "../../../../RenderStateComponent.h"
@@ -24334,16 +24470,12 @@ class Transform;
 class Materials;
 class GameObjectContext;
 //モデルの入れ物的な。ゲームオブジェクトにアタッチできる
-class ModelManiplater
+class ModelManipulator
 {
-public:
-	struct GameObjectContextProof;
 	struct Target
 	{
-		Target(Model* model_){ SetModel(model_);}
-		friend class ModelManiplater;
-		//操作するモデルをセットする
-		void SetModel(Model* model_);
+		Target(Model* model_):model(model_){ assert(model); }
+		friend class ModelManipulator;
 		//トランスフォーム(親)とモデルをペアリングする
 		void FindParent(Transform& parent_);
 		//上位レイヤーでモデルのパラメーターを弄るときに
@@ -24357,7 +24489,9 @@ public:
 	private:
 		Model* model = nullptr;
 	};
-	ModelManiplater();
+public:
+	struct GameObjectContextProof;
+	ModelManipulator();
 	void AddModel(Model* model_);
 	Target& RefTarget(UINT index_);
 	//デバッグ用
@@ -24370,16 +24504,16 @@ private:
 	void DebugParams(Materials& materials_);
 	void DebugCommons(Model* dst_);
 };
-struct ModelManiplater::GameObjectContextProof
+struct ModelManipulator::GameObjectContextProof
 {
 private:
 	friend class GameObjectContext;
 	explicit GameObjectContextProof() = default;
 };
 template<>
-void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_);
+void ModelManipulator::DebugParams<Material::Type::kStandard>(Materials& materials_);
 template<>
-void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_);
+void ModelManipulator::DebugParams<Material::Type::kGridLine>(Materials& materials_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\PSO\PSO_Context.cpp ===
@@ -28583,10 +28717,10 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	renderStates.emplace_back(std::move(renderState));
 	auto* plane = gameObjInterface.CreateModel<Model::MeshUpdateType::kStatic,Materials::UpdateType::kStatic>
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
-	auto& modelManiplater = gameObjInterface.AttachSystem<ModelManiplater>(*this);
-	modelManiplater.AddModel(plane);
+	auto& modelManipulator = gameObjInterface.AttachSystem<ModelManipulator>(*this);
+	modelManipulator.AddModel(plane);
 	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
-	modelManiplater.RefTarget(0).FindParent(trans);
+	modelManipulator.RefTarget(0).FindParent(trans);
 }
 //更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
 //検索などはできる
@@ -28709,12 +28843,12 @@ private:
 ========================================
 #pragma once
 #include "../../../Math/Transform/Transform.h"
-#include "../../../LowerLayer/Resource/Model/Runtime/ModelManiplater/ModelManiplater.h"
+#include "../../../LowerLayer/Resource/Model/Runtime/ModelManipulator/ModelManipulator.h"
 using GameObjSystems = 
 std::tuple
 <
 	std::unique_ptr<Transform>,
-	std::unique_ptr<ModelManiplater>
+	std::unique_ptr<ModelManipulator>
 >;
 
 ========================================
@@ -29146,7 +29280,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	CallObjDebugFunc(dstObj, debugInterface_);
 	//次にアタッチしたシステム群
 	DebugAttachableSystem<Transform>(dstObj);
-	DebugAttachableSystem<ModelManiplater>(dstObj);
+	DebugAttachableSystem<ModelManipulator>(dstObj);
 #endif // !NDEBUG
 }
 GameObjectBehavior* GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AccessObj(ObjLibrary& objLibrary_)
@@ -29175,11 +29309,11 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugA
 	transform->Debug();
 }
 template<>
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManiplater>(GameObjectBehavior* obj_)
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManipulator>(GameObjectBehavior* obj_)
 {
-	auto* modelManiplater = obj_->GetSystemPtr<ModelManiplater>();
-	if (!modelManiplater) return;
-	modelManiplater->Debug(ModelManiplater::GameObjectContextProof{});
+	auto* modelManipulator = obj_->GetSystemPtr<ModelManipulator>();
+	if (!modelManipulator) return;
+	modelManipulator->Debug(ModelManipulator::GameObjectContextProof{});
 }
 bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFocusedObjName
 (
@@ -29246,7 +29380,7 @@ private:
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_);
 template<>
-void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManiplater>(GameObjectBehavior* obj_);
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManipulator>(GameObjectBehavior* obj_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjLibrary\GameObjLibrary.cpp ===
@@ -38990,5 +39124,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 763
-Effective Lines  : 29176
+Total Files      : 765
+Effective Lines  : 29281

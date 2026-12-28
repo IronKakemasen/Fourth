@@ -10,9 +10,9 @@
 
 #include "../../../../../LowerLayer/Resource/Camera/CameraContext.h"
 
-
 #include "../../../../GameObject/Runtime/FrontSystems/GameObjFrontlineSystems.h"
 
+#include "../../../../../LowerLayer/Resource/Light/Runtime/FrontlineSystems/LightFrontlineSystems.h"
 
 class SceneInitInterface
 {
@@ -24,7 +24,8 @@ public:
 		ModelContext::FrontlineSystems& modelSystems_,
 		GameObjectContext::FrontlineSystems& objSystems_,
 		MaterialContext::FrontlineSystems& materialSystems_,
-		SceneContext::FrontlineSystems& sceneSystems_
+		SceneContext::FrontlineSystems& sceneSystems_,
+		LightContext::FrontlineSystems& lightSystems_
 	);
 
 	//触りやすいようにタグを定義
@@ -69,7 +70,8 @@ private:
 			CameraContext::FrontlineSystems& cameraSystems_,
 			ModelContext::FrontlineSystems& modelSystems_,
 			GameObjectContext::FrontlineSystems& objSystems_,
-			MaterialContext::FrontlineSystems& materialSystems_
+			MaterialContext::FrontlineSystems& materialSystems_,
+			LightContext::FrontlineSystems& lightSystems_
 		);
 
 		//モデル作成し、そのポインタを返す。
@@ -81,6 +83,13 @@ private:
 			UINT const numCreate_,
 			std::string const& modelName_ = "nameLess"
 		);
+
+		//ライトを作成し、そのポインタを返す
+		template<Light::Type type>
+		auto* CreateLight()
+		{
+			return lightSystems.CreateLight<type>();
+		}
 
 		//ゲームオブジェクトにシステムをアタッチする
 		template<typename SystemType>
@@ -95,6 +104,7 @@ private:
 		ModelContext::FrontlineSystems& modelSystems;
 		GameObjectContext::FrontlineSystems& objSystems;
 		MaterialContext::FrontlineSystems& materialSystems;
+		LightContext::FrontlineSystems& lightSystems;
 	};
 
 	template<SystemTag tag>

@@ -57,7 +57,8 @@ public:
 		MaterialContextDiplomat& materialContextDiplomat_,
 		InputContextDiplomat& inputContextDiplomat_,
 		FrameContextDiplomat& frameContextDiplomat_,
-		AudioContextDiplomat& audioContextDiplomat_
+		AudioContextDiplomat& audioContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	)
 	{
 		SceneCreator sceneCreator;
@@ -76,7 +77,8 @@ public:
 			materialContextDiplomat_,
 			inputContextDiplomat_,
 			frameContextDiplomat_,
-			audioContextDiplomat_
+			audioContextDiplomat_,
+			lightContextDiplomat_
 		);
 
 		ImportScene(std::move(scene), sceneName_);

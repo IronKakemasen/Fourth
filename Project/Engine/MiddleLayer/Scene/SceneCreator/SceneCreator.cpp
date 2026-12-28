@@ -12,13 +12,13 @@
 #include "../../../LowerLayer/Resource/Model/Diplomat/ExecutionAgent/ModelContextExecutionAgent.h"
 #include "../../../LowerLayer/Resource/Model/Diplomat/ExecutionAgent/ModelAgentLicences.h"
 
-#include "../../GameObject/Diplomat/GameObjectContextDiplomat.h"
-#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgent.h"
-#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgentLicences.h"
-
 #include "../../../LowerLayer/Resource/Material/Diplomat/MaterialContextDiplomat.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialAgentLicences.h"
 #include "../../../LowerLayer/Resource/Material/Diplomat/ExecutionAgent/MaterialExecutionAgent.h"
+
+#include "../../../LowerLayer/Resource/Light/Diplomat/LightContextDiplomat.h"
+#include "../../../LowerLayer/Resource/Light/Diplomat/ExecutionAgent/LightContextAgentLicences.h"
+#include "../../../LowerLayer/Resource/Light/Diplomat/ExecutionAgent/LightContextExecutionAgent.h"
 
 #include "../../../LowerLayer/Platform/Input/Diplomat/InputContextDiplomat.h"
 #include "../../../LowerLayer/Platform/Input/Diplomat/ExecutionAgent/InputExecutionAgent.h"
@@ -31,6 +31,10 @@
 #include "../../../LowerLayer/Platform/Audio/Diplomat/AudioContextDiplomat.h"
 #include "../../../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioExecutionAgent.h"
 #include "../../../LowerLayer/Platform/Audio/Diplomat/ExecutionAgent/AudioAgentLicences.h"
+
+#include "../../GameObject/Diplomat/GameObjectContextDiplomat.h"
+#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgent.h"
+#include "../../GameObject/Diplomat/ExecutionAgent/GameObjectAgentLicences.h"
 
 
 
@@ -94,7 +98,15 @@ AudioContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(Audio
 	auto& agent = diplomat_.Access<AudioContext::ExecutionAgent>();
 
 	return agent.DispatchFrontlineSystems(AudioContext::ExecutionAgent::SceneContextProof{});
-
 }
+
+template<>
+LightContext::FrontlineSystems* SceneContext::SceneCreator::ReceiveSystems(LightContextDiplomat& diplomat_)
+{
+	auto& agent = diplomat_.Access<LightContext::ExecutionAgent>();
+
+	return agent.DispatchFrontlineSystems(LightContext::ExecutionAgent::SceneContextProof{});
+}
+
 
 
