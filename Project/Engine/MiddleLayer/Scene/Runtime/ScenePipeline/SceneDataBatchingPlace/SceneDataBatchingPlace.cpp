@@ -10,6 +10,9 @@
 
 #include "../../../../../LowerLayer/Resource/Material/MaterialContextDiplomats.h"
 
+#include "../../../../../LowerLayer/Resource/Light/LightContextDiplomats.h"
+#include "../../../../../LowerLayer/Resource/Light/Runtime/FrontlineSystems/LightContainer/LightContainer.h"
+
 using namespace ProjectConfig::Render;
 
 void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
@@ -19,7 +22,8 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
-	MaterialContextDiplomat& materialContextDiplomat_
+	MaterialContextDiplomat& materialContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//モデルコンテキストの代行者
@@ -28,6 +32,9 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 	auto& cameraAgent = cameraContextDiplomat_.Access<CameraContext::ExecutionAgent>();
 	//マテリアルコンテキストの代行者
 	auto& materialAgent = materialContextDiplomat_.Access<MaterialContext::ExecutionAgent>();
+	//ライトコンテキストの代行者
+	auto& lightAgent = lightContextDiplomat_.Access<LightContext::ExecutionAgent>();
+
 
 	//カメラデータのバッチング
 	cameraAgent.BatchCameraData
@@ -57,6 +64,14 @@ void SceneContext::ScenePipeline::SceneDataBatchingPlace::BatchingPlace
 		bufferContextDiplomat_
 	);
 
+	//ライトデータのバッチング
+	lightAgent.BatchLightData
+	(
+		LightContext::ExecutionAgent::SceneContextProof{},
+		sceneOutput_.WatchLightContainer()->WatchContainers(),
+		frameIndex_,
+		bufferContextDiplomat_
+	);
 
 	//Staticなものはここでまとめて
 	if (sceneOutput_.DoBatchStatics())

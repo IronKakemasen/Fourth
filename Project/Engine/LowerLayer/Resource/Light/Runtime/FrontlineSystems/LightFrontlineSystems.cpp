@@ -29,6 +29,10 @@ void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type
 	lightContainer->Import<type>(std::move(light_));
 }
 
+LightContext::FrontlineSystems::LightContainer const* LightContext::FrontlineSystems::WatchLightContainer()const
+{
+	return lightContainer.get();
+}
 
 
 template

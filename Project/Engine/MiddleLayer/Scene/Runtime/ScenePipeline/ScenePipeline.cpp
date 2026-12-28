@@ -91,7 +91,8 @@ void SceneContext::ScenePipeline::BatchSceneData
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
-	MaterialContextDiplomat& materialContextDiplomat_
+	MaterialContextDiplomat& materialContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//シーンで使用したデータのバッチング
@@ -103,7 +104,8 @@ void SceneContext::ScenePipeline::BatchSceneData
 		modelContextDiplomat_,
 		cameraContextDiplomat_,
 		bufferContextDiplomat_,
-		materialContextDiplomat_
+		materialContextDiplomat_,
+		lightContextDiplomat_
 	);
 }
 

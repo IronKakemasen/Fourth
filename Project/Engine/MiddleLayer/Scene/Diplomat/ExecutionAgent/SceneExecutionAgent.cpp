@@ -29,7 +29,8 @@ void SceneContext::ExecutionAgent::BatchSceneData
 	ModelContextDiplomat& modelContextDiplomat_,
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
-	MaterialContextDiplomat& materialContextDiplomat_
+	MaterialContextDiplomat& materialContextDiplomat_,
+	LightContextDiplomat& LightContextDiplomat_
 )
 {
 	scenePipeline.BatchSceneData
@@ -40,7 +41,8 @@ void SceneContext::ExecutionAgent::BatchSceneData
 		modelContextDiplomat_,
 		cameraContextDiplomat_,
 		bufferContextDiplomat_,
-		materialContextDiplomat_
+		materialContextDiplomat_,
+		LightContextDiplomat_
 	);
 }
 
