@@ -4,8 +4,8 @@
 
 BufferContext::BufferDispatcher::BufferDispatcher
 (
-	BufferContext::NexusFieldProof proof_,
-	BufferContext::BufferPoolSet* bufferPoolSet_
+	NexusFieldProof proof_,
+	BufferPoolSet* bufferPoolSet_
 ) :bufferPoolSet(bufferPoolSet_)
 {
 

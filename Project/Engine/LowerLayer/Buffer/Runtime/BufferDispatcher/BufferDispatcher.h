@@ -11,12 +11,12 @@ public:
 
 	BufferDispatcher
 	(
-		BufferContext::NexusFieldProof proof_,
-		BufferContext::BufferPoolSet* bufferPoolSet_
+		NexusFieldProof proof_,
+		BufferPoolSet* bufferPoolSet_
 	);
 
 	///ユニークIDをもとに目的のバッファを倉庫から渡します
-	[[nodiscard]] inline GPUBufferBehavior* Dispatch(BufferUniqueID bufferID_)
+	[[nodiscard]] GPUBufferBehavior* Dispatch(BufferUniqueID bufferID_)
 	{
 		auto idToType_location = bufferPoolSet->bufferLocationClosedHashedMap->FindValueFast(bufferID_);
 
@@ -29,5 +29,5 @@ public:
 private:
 
 	///倉庫
-	BufferContext::BufferPoolSet* bufferPoolSet;
+	BufferPoolSet* bufferPoolSet;
 };

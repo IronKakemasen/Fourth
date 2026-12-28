@@ -46,6 +46,7 @@ struct IReadOnly
 
 	virtual D3D12_RESOURCE_BARRIER CreateBarrierAsReading() = 0;
 };
+
 //アップロードするバッファのインターフェース
 struct IUpload
 {
@@ -68,6 +69,19 @@ struct IWritableCPU
 	void WriteRange(const UINT frameIndex_, std::vector<DataType> const& data_)
 	{
 		std::memcpy(mappedPtrs[frameIndex_], data_.data(), sizeof(DataType) * data_.size());
+	}
+
+	template<typename DataType>
+	void WriteRange(const UINT frameIndex_, std::vector<DataType> const& data_,size_t numCopy_)
+	{
+		ErrorMessageOutput::Assert::DetectError
+		(
+			numCopy_ <= data_.size(),
+			"sizeOver",
+			"BufferInterface.h"
+		);
+		
+		std::memcpy(mappedPtrs[frameIndex_], data_.data(), sizeof(DataType) * numCopy_);
 	}
 
 	//データ型が配列なものに対してのインデックスを指定して単一のデータを入れる

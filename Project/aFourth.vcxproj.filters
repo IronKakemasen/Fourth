@@ -2519,6 +2519,9 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightContextDiplomats.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\Lights.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

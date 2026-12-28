@@ -1,5 +1,13 @@
 #include "PreCompileHeader.h"
 #include "LightDataBatcher.h"
+#include "../../LightStructure/AllLightsInclude.h"
+
+
+//外部
+#include "../../../../Buffer/BufferContextDiplomats.h"
+#include "../../../../Buffer/Runtime/BufferDispatcher/BufferDispatcher.h"
+#include "../../../../Buffer/BufferDefinition/AllBuffersInclude.h"
+
 
 using namespace Light;
 
@@ -23,11 +31,136 @@ void LightContext::LightDataBatcher::SetBufferIDArr
 void LightContext::LightDataBatcher::Batch
 (
 	AgentKey key_,
-	TupleLightsConstRef const& tupleLights_,
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 )
 {
+	BatchLightData<Type::kDirectionalLight>
+	(
+		containers_,
+		frameIndex_,
+		bufferContextDiplomat_
+	);
+
+	BatchLightData<Type::kPointLight>
+	(
+		containers_,
+		frameIndex_,
+		bufferContextDiplomat_
+	);
 
 }
 
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//範囲バッチングするための受け皿
+	static std::vector<LightTypeTraits<Type::kDirectionalLight>::LightClassGPU> 
+		batchCache(LightTypeTraits<Type::kDirectionalLight>::kNumCreate);
+
+	//ソースデータ
+	auto const& lights = WatchLights<Type::kDirectionalLight>(containers_);
+	//バッチする数
+	auto& numNeedBatch = StartBatching<Type::kDirectionalLight>();
+
+	for (auto const& light : lights)
+	{
+		auto const& src = light->lightParam;
+
+		if (!src.isActive) continue;
+
+		auto& dst = batchCache[numNeedBatch];
+		dst.dir = src.dir;
+		dst.color = src.color;
+		dst.intensity = src.intensity;
+
+		//バッチする回数プラス
+		numNeedBatch++;
+
+#ifdef _DEBUG
+
+		//随所で個数制限はしているけども念のため
+		if (numNeedBatch > batchCache.size()) break;
+
+#endif // _DEBUG
+
+	}
+
+	//アクティブなライトの数が0ならリターン
+	if (numNeedBatch == 0) return;
+
+	//バッファIDから実体を取得
+	auto* uploadStBuf = batchInfoArr[(UINT)Type::kDirectionalLight].GetBuf(bufferContextDiplomat_);
+
+	//書き込む
+	uploadStBuf->WriteRange(frameIndex_, batchCache, size_t(numNeedBatch));
+}
+
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Type::kPointLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//範囲バッチングするための受け皿
+	static std::vector<LightTypeTraits<Type::kPointLight>::LightClassGPU>
+		batchCache(LightTypeTraits<Type::kPointLight>::kNumCreate);
+
+	//ソースデータ
+	auto const& lights = WatchLights<Type::kPointLight>(containers_);
+	//バッチする数
+	auto& numNeedBatch = StartBatching<Type::kPointLight>();
+
+	for (auto const& light : lights)
+	{
+		auto const& src = light->lightParam;
+
+		if (!src.isActive) continue;
+
+		auto& dst = batchCache[numNeedBatch];
+		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
+		dst.color = src.color;
+		dst.intensity = src.intensity;
+		dst.worldPos = src.worldPos;
+
+		//バッチする回数プラス
+		numNeedBatch++;
+
+#ifdef _DEBUG
+
+		//随所で個数制限はしているけども念のため
+		if (numNeedBatch > batchCache.size()) break;
+
+#endif // _DEBUG
+	}
+
+	//アクティブなライトの数が0ならリターン
+	if (numNeedBatch == 0) return;
+
+	//バッファIDから実体を取得
+	auto* uploadStBuf = batchInfoArr[(UINT)Type::kPointLight].GetBuf(bufferContextDiplomat_);
+
+	//書き込む
+	uploadStBuf->WriteRange(frameIndex_, batchCache, size_t(numNeedBatch));
+}
+
+
+UploadStructuredBuffer* LightContext::LightDataBatcher::BatchInfo::GetBuf(BufferContextDiplomat& bufferContextDiplomat_)
+{
+	//バッファディスパッチャーを借りてバッファIDから実体を検索
+	auto& toolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	auto& bufDispatcher = toolLender.Lend<BufferContext::BufferDispatcher>
+		(BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher>{});
+
+	auto* dstWriteInBuf = bufDispatcher.Dispatch(dstWriteInBufID);
+
+	return static_cast<UploadStructuredBuffer*>(dstWriteInBuf);
+}

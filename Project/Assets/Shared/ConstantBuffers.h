@@ -113,7 +113,7 @@ cbuffer MaterialIDGroupArrBufferSrvCB : register(b6)
 
 cbuffer LightArrBufSrvIndicesSrvCB : register(b7)
 {
-	uint LightArrBufSrvIndicesSrv;
+	uint gLightArrBufSrvIndicesSrv;
 }
 
 

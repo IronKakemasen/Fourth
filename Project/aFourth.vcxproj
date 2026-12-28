@@ -657,6 +657,7 @@
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\Audio.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\SoundType.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Diplomat\ToolLender\InputToolLenderLicences.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\Lights.h" />
     <ClInclude Include="Engine\Math\Coords\CartesianCoords.h" />
     <ClInclude Include="Engine\Math\Coords\SphericalCoords.h" />
     <ClInclude Include="Engine\Utility\Counter\Counter.h" />
