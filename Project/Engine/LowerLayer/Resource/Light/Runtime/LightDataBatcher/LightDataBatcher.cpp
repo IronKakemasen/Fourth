@@ -86,7 +86,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
 #ifdef _DEBUG
 
 		//随所で個数制限はしているけども念のため
-		if (numNeedBatch > batchCache.size()) break;
+		if (numNeedBatch >= batchCache.size()) break;
 
 #endif // _DEBUG
 
@@ -137,7 +137,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kPointLight>
 #ifdef _DEBUG
 
 		//随所で個数制限はしているけども念のため
-		if (numNeedBatch > batchCache.size()) break;
+		if (numNeedBatch >= batchCache.size()) break;
 
 #endif // _DEBUG
 	}

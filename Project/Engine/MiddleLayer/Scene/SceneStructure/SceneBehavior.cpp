@@ -120,6 +120,7 @@ void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems scen
 	auto* sceneSystems		= GetSystem<SceneContext::FrontlineSystems>();
 	auto* frameSystems		= GetSystem<FrameContext::FrontlineSystems>();
 	auto* audioSystems		= GetSystem<AudioContext::FrontlineSystems>();
+	auto* lightSystems		= GetSystem<LightContext::FrontlineSystems>();
 
 #ifdef _DEBUG
 
@@ -175,7 +176,14 @@ void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems scen
 	ErrorMessageOutput::Assert::DetectError
 	(
 		audioSystems,
-		"フレームシステムがぬるです(エンジンのせい)",
+		"オーディオシステムがぬるです(エンジンのせい)",
+		fileName
+	);
+
+	ErrorMessageOutput::Assert::DetectError
+	(
+		lightSystems,
+		"ライトシステムがぬるです(エンジンのせい)",
 		fileName
 	);
 
@@ -193,7 +201,8 @@ void SceneBehavior::SetSystems(std::string const& sceneName_ , SceneSystems scen
 		*modelSystems,
 		*objSystems,
 		*materialSystems,
-		*sceneSystems
+		*sceneSystems,
+		*lightSystems
 	);
 	Logger::Log("Instantiate: SceneInitInterface", fileName);
 

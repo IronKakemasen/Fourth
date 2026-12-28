@@ -4,27 +4,23 @@
 template<typename... SceneTypes>
 class aFourth;
 
-class DeviceContext;
+class DeviceContext; class CommandContext;
+class DescriptorHeapContext; class SwapChainContext;
+
 class BufferContext;
-class WindowContext;
-class InputContext;
-class AudioContext;
-class FrameContext;
-class DescriptorHeapContext;
-class SwapChainContext;
-class CommandContext;
-class ShaderContext;
-class PSO_Context;
-class RootSignatureContext;
-class RenderContext;
-class ModelContext;
-class TextureContext;
-class CameraContext;
+
+class WindowContext; class InputContext;
+class AudioContext; class FrameContext;
+
+class ShaderContext; class PSO_Context;
+class RootSignatureContext;class ModelContext; 
+class TextureContext;class CameraContext; 
+class MaterialContext; class LightContext;
+
 class DebugContext;
-class SceneContext;
-class GameObjectContext;
-class MaterialContext;
-class LightContext;
+
+class SceneContext; class GameObjectContext;
+class RenderContext;
 
 
 //交易場
@@ -61,6 +57,7 @@ public:
 		else if constexpr (std::is_same_v<ContextType, InputContext>)		return *inputContext;
 		else if constexpr (std::is_same_v<ContextType, FrameContext>)		return *frameContext;
 		else if constexpr (std::is_same_v<ContextType, AudioContext>)		return *audioContext;
+		else if constexpr (std::is_same_v<ContextType, LightContext>)		return *lightContext;
 	}
 
 private:

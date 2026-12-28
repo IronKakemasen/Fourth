@@ -3,6 +3,8 @@
 
 
 class LightContext;
+class LightManipulator;
+
 
 struct Local_CreateLicence
 {
@@ -16,6 +18,8 @@ class LightBehavior
 {
 	//インターフェースを汚染させないため
 	friend class LightContext;
+	friend class LightManipulator;
+
 	using LightParam = Light::LightTypeTraits<type>::LightClassCPU;
 
 public:
@@ -23,14 +27,15 @@ public:
 	LightBehavior(Local_CreateLicence licence_) {};
 	virtual ~LightBehavior() = default;
 
-private:
-
-	//バッチングのときに
-	LightParam const& WatchParam()const { return lightParam; }
+protected:
 
 	//ライト固有のパラメーター
 	LightParam lightParam;
 
+private:
+
+	//バッチングのときに
+	LightParam const& WatchParam()const { return lightParam; }
 };
 
 

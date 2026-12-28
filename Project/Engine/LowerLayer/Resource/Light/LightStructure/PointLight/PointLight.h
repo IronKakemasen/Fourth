@@ -1,14 +1,25 @@
 #pragma once
 #include "../LightBehavior.h"
 
-class PointLight: public LightBehavior<Light::Type::kPointLight>
+class PointLight : public LightBehavior<Light::Type::kPointLight>
 {
+
 public:
 
 	PointLight(Local_CreateLicence licence_);
+	
+	//ワールド座標変更
+	void ChangeWorldPos(Vector3 const& dst_);
 
-private:
+	//色を変更する
+	void ChangeColor(Vector3 const& dst_);
+	
+	//ライトの強さを変更する
+	void ChangeIntensity(float dst_);
+	
+	//オン・オフを切り替える
+	void ChangeIsActive(bool dst_);
 
-
+	//ライトの届く半径を変更する
+	void ChangeRadius(float dst_);
 };
-

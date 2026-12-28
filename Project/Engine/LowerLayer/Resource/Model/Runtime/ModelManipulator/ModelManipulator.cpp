@@ -1,5 +1,5 @@
 #include "PreCompileHeader.h"
-#include "ModelManiplater.h"
+#include "ModelManipulator.h"
 #include "../../ModelStructure/Model.h"
 
 
@@ -8,26 +8,26 @@
 
 using namespace RenderStateComponent;
 
-ModelManiplater::ModelManiplater()
+ModelManipulator::ModelManipulator()
 {
 
 }
 
-void ModelManiplater::AddModel(Model* model_)
+void ModelManipulator::AddModel(Model* model_)
 {
     targets.emplace_back(model_);
 }
 
 
-ModelManiplater::Target& ModelManiplater::RefTarget(UINT index_)
+ModelManipulator::Target& ModelManipulator::RefTarget(UINT index_)
 {
 #ifdef _DEBUG
 
     ErrorMessageOutput::Assert::DetectError
     (
         index_ < targets.size(),
-        "ModelManiplater::RefTarget()で添え字オーバー",
-        "ModelManiplater.cpp"
+        "ModelManipulator::RefTarget()で添え字オーバー",
+        "ModelManipulator.cpp"
     );
 
 #endif // _DEBUG
@@ -35,64 +35,56 @@ ModelManiplater::Target& ModelManiplater::RefTarget(UINT index_)
     return targets[index_];
 }
 
-void ModelManiplater::Target::SetModel(Model* model_)
-{
-	assert(model_);
-
-	model = model_;
-}
-
-
-void ModelManiplater::Target::FindParent(Transform& parent_)
+void ModelManipulator::Target::FindParent(Transform& parent_)
 {
 	auto& refTransforms = RefTransform(0);
 
 	parent_.BeParent(&refTransforms);
 }
 
-void ModelManiplater::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+void ModelManipulator::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 {
 	assert(model);
 
 	model->ChangeBlendMode(dst_);
 }
 
-void ModelManiplater::Target::ChangeMaterialType(Material::Type dst_)
+void ModelManipulator::Target::ChangeMaterialType(Material::Type dst_)
 {
 	assert(model);
 
 	model->ChangeMaterialType(dst_);
 }
 
-void ModelManiplater::Target::ChangeVisible(bool dst_)
+void ModelManipulator::Target::ChangeVisible(bool dst_)
 {
 	assert(model);
 
 	model->ChangeVisible(dst_);
 }
 
-Materials& ModelManiplater::Target::RefMaterials(size_t index_)
+Materials& ModelManipulator::Target::RefMaterials(size_t index_)
 {
 	assert(model);
 
 	return model->RefMaterials(index_);
 }
 
-std::span<Materials> ModelManiplater::Target::RefMaterialsContainer()
+std::span<Materials> ModelManipulator::Target::RefMaterialsContainer()
 {
 	assert(model);
 
 	return model->RefMaterialsContainer();
 }
 
-Transform& ModelManiplater::Target::RefTransform(size_t index_)
+Transform& ModelManipulator::Target::RefTransform(size_t index_)
 {
 	assert(model);
 
 	return model->RefTransform(index_);
 }
 
-std::span<Transform> ModelManiplater::Target::RefTransforms()
+std::span<Transform> ModelManipulator::Target::RefTransforms()
 {
 	assert(model);
 
@@ -100,9 +92,9 @@ std::span<Transform> ModelManiplater::Target::RefTransforms()
 }
 
 
-void ModelManiplater::Debug(GameObjectContextProof proof_)
+void ModelManipulator::Debug(GameObjectContextProof proof_)
 {
-	if (ImGuiInterface::TreeNodeBool("ModelManiplater"))
+	if (ImGuiInterface::TreeNodeBool("ModelManipulator"))
 	{
 		//操作対象のモデルを所持していなかったらリターン
 		if (targets.empty())
@@ -157,7 +149,7 @@ void ModelManiplater::Debug(GameObjectContextProof proof_)
 
 
 
-void ModelManiplater::DebugCommons(Model* dst_)
+void ModelManipulator::DebugCommons(Model* dst_)
 {
     auto const& renderStates = dst_->modelDesc.WatchRenderStates();
 
@@ -265,7 +257,7 @@ void ModelManiplater::DebugCommons(Model* dst_)
 
 
 template<>
-void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& materials_)
+void ModelManipulator::DebugParams<Material::Type::kStandard>(Materials& materials_)
 {
 	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
@@ -278,7 +270,7 @@ void ModelManiplater::DebugParams<Material::Type::kStandard>(Materials& material
 }
 
 template<>
-void ModelManiplater::DebugParams<Material::Type::kGridLine>(Materials& materials_)
+void ModelManipulator::DebugParams<Material::Type::kGridLine>(Materials& materials_)
 {
 
 	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();

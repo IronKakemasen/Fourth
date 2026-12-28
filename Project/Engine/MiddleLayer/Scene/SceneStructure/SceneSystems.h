@@ -10,11 +10,15 @@
 
 #include "../../../LowerLayer/Resource/Material/MaterialContext.h"
 
+#include "../../../LowerLayer/Resource/Light/LightContext.h"
+
 #include "../../../LowerLayer/Platform/Input/InputContext.h"
 
 #include "../../../LowerLayer/Platform/Frame/FrameContext.h"
 
 #include "../../../LowerLayer/Platform/Audio/AudioContext.h"
+
+
 
 //シーンで使用する、他コンテキスの機能で構成されるシステム群
 using SceneSystems = std::tuple
@@ -26,5 +30,6 @@ using SceneSystems = std::tuple
 	SceneContext::FrontlineSystems*,
 	InputContext::FrontlineSystems*,
 	FrameContext::FrontlineSystems*,
-	AudioContext::FrontlineSystems*
+	AudioContext::FrontlineSystems*,
+	LightContext::FrontlineSystems*
 >;

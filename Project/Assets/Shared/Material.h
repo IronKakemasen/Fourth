@@ -10,7 +10,7 @@
 #include "../../Engine/Math/Vector/Vector4.h"
 
 class ModelContext;
-class ModelManiplater;
+class ModelManipulator;
 
 namespace Material
 {
@@ -104,7 +104,7 @@ namespace Material
     struct StandardGPU
     {
         friend class ModelContext;
-        friend class ModelManiplater;
+        friend class ModelManipulator;
 
     private:
         SRVHeapIndex albedoTexture = kInvalid;
@@ -139,7 +139,7 @@ namespace Material
 
     struct GridLineCPUGPU
     {
-        friend class ModelManiplater;
+        friend class ModelManipulator;
 
     private:
 

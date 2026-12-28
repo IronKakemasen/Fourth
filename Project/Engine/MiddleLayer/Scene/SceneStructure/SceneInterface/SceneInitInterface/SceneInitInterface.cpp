@@ -15,7 +15,8 @@ SceneInitInterface::SceneInitInterface
 	ModelContext::FrontlineSystems& modelSystems_,
 	GameObjectContext::FrontlineSystems& objSystems_,
 	MaterialContext::FrontlineSystems& materialSystems_,
-	SceneContext::FrontlineSystems& sceneSystems_
+	SceneContext::FrontlineSystems& sceneSystems_,
+	LightContext::FrontlineSystems& lightSystems_
 ) 
 {
 	std::get<std::unique_ptr<SceneInitInterface::GameObject>>(systems) =
@@ -24,7 +25,8 @@ SceneInitInterface::SceneInitInterface
 		cameraSystems_,
 		modelSystems_,
 		objSystems_,
-		materialSystems_
+		materialSystems_,
+		lightSystems_
 	);
 	Logger::Log("Instantiate: SceneInitInterface::GameObject", "SceneInitInterface.cpp");
 
@@ -45,9 +47,10 @@ SceneInitInterface::GameObject::GameObject
 	CameraContext::FrontlineSystems& cameraSystems_,
 	ModelContext::FrontlineSystems& modelSystems_,
 	GameObjectContext::FrontlineSystems& objSystems_,
-	MaterialContext::FrontlineSystems& materialSystems_
+	MaterialContext::FrontlineSystems& materialSystems_,
+	LightContext::FrontlineSystems& lightSystems_
 ) :cameraSystems(cameraSystems_), modelSystems(modelSystems_),
-objSystems(objSystems_), materialSystems(materialSystems_)
+objSystems(objSystems_), materialSystems(materialSystems_), lightSystems(lightSystems_)
 {
 
 }

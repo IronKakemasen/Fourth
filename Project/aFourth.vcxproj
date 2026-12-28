@@ -462,6 +462,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightContainer\LightContainer.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -614,7 +615,7 @@
     <ClCompile Include="Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjController\ObjDebugger\ObjDebugger.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp" />
-    <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManipulator\ModelManipulator.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.cpp" />
@@ -1053,7 +1054,7 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\SceneViewWindow\SceneViewWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\InspectorWindow\InspectorWindow.h" />
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h" />
-    <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManiplater\ModelManiplater.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManipulator\ModelManipulator.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\FrameContext.h" />
@@ -1100,6 +1101,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\LightBehavior.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
