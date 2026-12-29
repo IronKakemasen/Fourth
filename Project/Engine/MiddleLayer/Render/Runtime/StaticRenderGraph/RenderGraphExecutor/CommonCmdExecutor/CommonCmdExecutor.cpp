@@ -110,7 +110,9 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetRootConstants
 
 	//ライトのルートコンスタンツをセット
 	LightConstantsCPUGPU lightConstants;
-	auto* firstPtr = &lightConstants.numDirLightsAreActive;
+
+	//データを移し替える
+	auto* firstPtr = &lightConstants.dirLightActiveCnt;
 	for (UINT i{};i < (UINT)Light::Type::kCount;++i)
 	{
 		*(firstPtr + i) = numLightsAreActivateArr[i];
