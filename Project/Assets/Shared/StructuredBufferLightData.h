@@ -134,6 +134,12 @@ struct PointLight
 	float invSqrRadius;
 };
 
+struct LightSrvIndices
+{
+	uint dirLightArrSrv;
+	uint pointLightArrSrv;
+};
+
 #endif
 
 #endif

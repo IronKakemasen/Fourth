@@ -61,8 +61,8 @@ namespace ConstantBuffers
 
 	struct LightConstantsCPUGPU
 	{
-		UINT numDirLightsAreActive{};
-		UINT numPointLightsAreActive{};
+		UINT dirLightActiveCnt{};
+		UINT pointLightActiveCnt{};
 	};
 }
 
@@ -84,8 +84,8 @@ struct PassConstants
 
 struct LightConstants
 {
-	uint numDirLightsAreActive;
-	uint numPointLightsAreActive;
+	uint dirLightActiveCnt;
+	uint pointLightActiveCnt;
 };
 
 
