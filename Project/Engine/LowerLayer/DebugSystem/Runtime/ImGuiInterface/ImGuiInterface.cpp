@@ -374,6 +374,19 @@ void ImGuiInterface::ColorEdit4(char const* label_, Vector4<float>& vec4_)
 #endif
 }
 
+void ImGuiInterface::ColorEdit3(char const* label_, Vector3& vec3_)
+{
+#ifndef NDEBUG
+
+	Vector4<float> col{ vec3_.data.x, vec3_.data.y, vec3_.data.z, 1.0f };
+	ImGuiInterface::ColorEdit4(label_, col);
+	vec3_ = { col.x, col.y, col.z };
+
+#endif
+
+}
+
+
 void ImGuiInterface::SameLine()
 {
 

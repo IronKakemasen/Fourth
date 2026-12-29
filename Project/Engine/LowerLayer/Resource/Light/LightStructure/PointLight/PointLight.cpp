@@ -1,6 +1,10 @@
 #include "PreCompileHeader.h"
 #include "PointLight.h"
 
+
+//外部
+#include "ImGuiInterface.h"
+
 PointLight::PointLight(Local_CreateLicence licence_)
 :LightBehavior(licence_)
 {
@@ -31,3 +35,15 @@ void PointLight::ChangeRadius(float dst_)
 {
 	lightParam.radius = dst_;
 }
+
+void PointLight::Debug()
+{
+	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
+	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos , 0.025f);
+	ImGuiInterface::ColorEdit3("Color", lightParam.color);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
+}
+
+
+

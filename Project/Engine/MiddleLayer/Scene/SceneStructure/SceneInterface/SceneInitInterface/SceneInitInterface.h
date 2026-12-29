@@ -86,9 +86,9 @@ private:
 
 		//ライトを作成し、そのポインタを返す
 		template<Light::Type type>
-		auto* CreateLight()
+		auto* CreateLight(std::string const& name_ = "light")
 		{
-			return lightSystems.CreateLight<type>();
+			return lightSystems.CreateLight<type>(name_);
 		}
 
 		//ゲームオブジェクトにシステムをアタッチする

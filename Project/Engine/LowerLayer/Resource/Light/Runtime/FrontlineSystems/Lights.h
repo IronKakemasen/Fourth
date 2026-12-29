@@ -13,9 +13,9 @@ public:
 		lights.reserve(Light::LightTypeTraits<type>::kNumCreate);
 	};
 
-	void Add(std::unique_ptr<Light::LightClass<type>>&& light_)
+	auto* Add(std::unique_ptr<Light::LightClass<type>>&& light_)
 	{
-		lights.emplace_back(std::move(light_));
+		auto* lightPtr = &lights.emplace_back(std::move(light_));
 		numCreated++;
 
 #ifdef _DEBUG
@@ -29,6 +29,7 @@ public:
 
 #endif // !_DEBUG
 
+		return lightPtr;
 	}
 
 	auto const& WatchLights()const { return lights; }

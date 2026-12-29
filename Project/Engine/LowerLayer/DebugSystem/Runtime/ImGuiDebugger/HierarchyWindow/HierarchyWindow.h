@@ -27,7 +27,7 @@ public:
 	template<DisplayableClass T>
 	void AddToActiveList(AgentKey key_, std::string const& name_)
 	{
-		//このライセンスが作れないのなら、許可が無いということ
+		if (radioButton != DisplayClassTraits<T>::kTag) return;
 		activeListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 
@@ -35,6 +35,7 @@ public:
 	template<DisplayableClass T>
 	void AddToInActiveList(AgentKey key_, std::string const& name_)
 	{
+		if (radioButton != DisplayClassTraits<T>::kTag) return;
 		inActiveListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 

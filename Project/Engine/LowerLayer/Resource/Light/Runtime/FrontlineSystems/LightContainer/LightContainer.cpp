@@ -16,7 +16,6 @@ LightContext::FrontlineSystems::LightContainer::~LightContainer()
 
 }
 
-
 LightContext::FrontlineSystems::LightContainer::ContainersConstRef LightContext::FrontlineSystems::LightContainer::WatchContainers()const
 {
 	return std::tie
@@ -25,4 +24,16 @@ LightContext::FrontlineSystems::LightContainer::ContainersConstRef LightContext:
 		*std::get<std::unique_ptr<Lights<Type::kPointLight>>>(containers)
 	);
 }
+
+#ifndef NDEBUG
+
+void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr(std::string const& name_, void* light_)
+{
+	std::string nameCnv = name_ + "[" + std::to_string(lightMap.size()) + "]";
+
+	lightMap[nameCnv] = light_;
+	lightNameList.emplace_back(nameCnv);
+}
+
+#endif // NDEBUG
 

@@ -16,9 +16,6 @@ private:
 template<Light::Type type>
 class LightBehavior
 {
-	//インターフェースを汚染させないため
-	friend class LightContext;
-	friend class LightManipulator;
 
 	using LightParam = Light::LightTypeTraits<type>::LightClassCPU;
 
@@ -29,10 +26,15 @@ public:
 
 protected:
 
+	//インターフェースを汚染させないため
+	friend class LightContext;
+
 	//ライト固有のパラメーター
 	LightParam lightParam;
 
 private:
+
+	virtual void Debug() = 0;
 
 	//バッチングのときに
 	LightParam const& WatchParam()const { return lightParam; }

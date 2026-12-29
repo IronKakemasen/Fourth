@@ -22,5 +22,9 @@ private:
 	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
 
+	void ChangeTile(SceneRuntimeInterface& sceneRuntimeInterface_);
+
+	UINT curMaterial{};
+
 };
 

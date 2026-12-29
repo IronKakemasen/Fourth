@@ -119,11 +119,11 @@ public:
 	static void OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix4x4_);
 	//カラー(Vector4<float>)
 	static void ColorEdit4(char const* label_, Vector4<float>& vec4_);
-		
-	
+	//カラーVector3
+	static void ColorEdit3(char const* label_, Vector3& vec3_);
+
 	//ラジオボタン
-	static bool RadioButtonBool(char const* label_, int value_, int dst_);
-	
+	static bool RadioButtonBool(char const* label_, int value_, int dst_);	
 	
 	//折り畳み
 	static bool TreeNodeBool(char const* label_);

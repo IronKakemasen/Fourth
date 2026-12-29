@@ -7,10 +7,25 @@
         "DC_B",
         "DC_U",
         "DC_D",
-        "DC_C"
+        "DC_C",
+        "ChangeTile"
     ],
     "GamePad": {},
     "Keyboard": {
+        "ChangeTile": {
+            "Detections": [
+                [
+                    "Trigger",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "T",
+                    "CTRL"
+                ]
+            ]
+        },
         "DC_B": {
             "Detections": [
                 [
