@@ -13,8 +13,8 @@ class Transform
 
 	Vector3 pos;						//ワールド座標またはローカル座標
 	Vector3 scale;						//スケール
-	Vector3 rotation;					//ヨーピッチロール
-	Vector3 lookDir;					//向いている方向
+	Vector3 lookDir;					//ワールド空間での向いている方向
+	Vector3 rotation;					//ワールド空間の向いている方向に対する追加回転用のヨーピッチロール
 	Quaternion quaternion;				//回転用クォータニオン
 	float rotationInterpolationCoe{};	//回転補完係数
 	Matrix4x4 worldMatrix;				//キャッシュ用ワールド行列
@@ -43,6 +43,12 @@ public:
 			if (child) child->parent = nullptr;
 		}
 	}
+
+	Vector3 const& WatchPos()const { return pos; }
+	Vector3 const& WatchScale()const { return scale; }
+	Vector3 const& WatchRotation()const { return rotation; }
+	Vector3 const& WatchLookDir()const { return lookDir; }
+	Vector3 CalcForward()const {return quaternion.RotateVector(kBeyond);};
 
 	inline void TranslatePosition(const Vector3& dstPos_)
 	{
@@ -130,25 +136,30 @@ private:
 	//回転更新処理
 	inline void RotationUpdate()
 	{
-		//次の回転クォータニオン
-		Quaternion nextQuaternion = Quaternion::CreateQuaternion(lookDir);
+		//ワールド空間の視線方向から基本姿勢を計算
+		Quaternion baseQuaternion = Quaternion::CreateQuaternion(lookDir);
 
-		//rotationに値が入って入れば
+		//ワールド空間上のｙ軸
+		Vector3 up = { 0,1,0 };
+		//xとz軸は基本姿勢のローカル軸をワールド空間に変換する
+		Vector3 right = baseQuaternion.RotateVector(kRight);
+		Vector3 forward = baseQuaternion.RotateVector(kBeyond);
+
+		//ワールド空間の向いている方向に対する追加回転
+		Quaternion nextQuaternion = baseQuaternion;
+
 		if (rotation.LengthSq() > 0.0f)
 		{
-			nextQuaternion = nextQuaternion.Multiply
-			(
-				Quaternion::CreateQuaternion(kRight, rotation.data.x).Multiply
-				(
-					Quaternion::CreateQuaternion(kUp, rotation.data.y).Multiply
-					(
-						Quaternion::CreateQuaternion(kBeyond, rotation.data.z)
-					)
-				)
-			);
+			Quaternion pitch = Quaternion::CreateQuaternion(right, rotation.data.x);
+			Quaternion yaw = Quaternion::CreateQuaternion(up, rotation.data.y);
+			Quaternion roll = Quaternion::CreateQuaternion(forward, rotation.data.z);
+
+			Quaternion additionalRotation = pitch.Multiply(yaw).Multiply(roll);
+
+			nextQuaternion = baseQuaternion.Multiply(additionalRotation);
 		}
 
-		//回転補完
+		//回転補間
 		quaternion = quaternion.Slerp(nextQuaternion, rotationInterpolationCoe);
 
 		//一致していなければ、ワールド行列を更新する必要がある

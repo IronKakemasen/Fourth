@@ -17272,7 +17272,7 @@ struct CameraDesc
 {
 	Vector3 pos{};
 	Vector3 lookDir = { 0,0,1 };
-	float rotationZ{};
+	Vector3 rotation{};
 	float rotationInterpolationCoe = 1.0f;
 	float farClip = 1000.0f;
 	float nearClip = 0.1f;
@@ -17302,7 +17302,7 @@ void CameraBehavior::CameraTransform::SetDesc(std::optional<CameraDesc> const& d
 	{
 		cameraDesc = std::make_unique<CameraDesc>(*desc_);
 		base.pos = cameraDesc->pos;
-		base.rotationZ = cameraDesc->rotationZ;
+		base.rotation = cameraDesc->rotation;
 		base.lookDir = cameraDesc->lookDir;
 		base.rotationInterpolationCoe = cameraDesc->rotationInterpolationCoe;
 		projection.farClip = cameraDesc->farClip;
@@ -17316,7 +17316,7 @@ void CameraBehavior::CameraTransform::Clear()
 	if (!cameraDesc)
 	{
 		base.pos = {};
-		base.rotationZ = {};
+		base.rotation = {};
 		base.lookDir = { 0,0,1 };
 		base.rotationInterpolationCoe = 1.0f;
 		projection.farClip = 1000.0f;
@@ -17327,7 +17327,7 @@ void CameraBehavior::CameraTransform::Clear()
 	else
 	{
 		base.pos = cameraDesc->pos;
-		base.rotationZ = cameraDesc->rotationZ;
+		base.rotation = cameraDesc->rotation;
 		base.lookDir = cameraDesc->lookDir;
 		base.rotationInterpolationCoe = cameraDesc->rotationInterpolationCoe;
 		projection.farClip = cameraDesc->farClip;
@@ -17369,22 +17369,25 @@ void CameraBehavior::CameraTransform::UpdateProjectionMatrixReverseZ()
 		0.0f, 0.0f, -projection.farClip * projection.nearClip * inv_frustumHeight, 0.0f,
 	};
 }
-//回転更新処理
 void CameraBehavior::CameraTransform::RotationUpdate()
 {
-	base.lookDir = base.lookDir.GetNormalize();
-	base.lookDir.data.y = Comparison::Clamp(base.lookDir.data.y, -0.99f, 0.99f);
-	//次の回転クォータニオン
-	Quaternion nextQuaternion = Quaternion::CreateQuaternion(base.lookDir);
-	//rotationに値が入って入れば
-	if (std::fabsf(base.rotationZ) > 0.0f)
+	//ワールド空間の視線方向から姿勢を計算
+	Quaternion baseQuaternion = Quaternion::CreateQuaternion(base.lookDir);
+	//基本姿勢からワールド空間の各方向を取得
+	Vector3 right = baseQuaternion.RotateVector({1,0,0});
+	Vector3 up = baseQuaternion.RotateVector({0,1,0});
+	Vector3 forward = baseQuaternion.RotateVector({0,0,1});
+	//ワールド空間の視線方向に対する追加回転
+	Quaternion nextQuaternion = baseQuaternion;
+	if (base.rotation.LengthSq() > 0.0f)
 	{
-		nextQuaternion = nextQuaternion.Multiply
-		(
-			Quaternion::CreateQuaternion({ 0.0f,0.0f,1.0f }, base.rotationZ)
-		);
+		Quaternion pitch = Quaternion::CreateQuaternion(right, base.rotation.data.x);
+		Quaternion yaw = Quaternion::CreateQuaternion(up, base.rotation.data.y);
+		Quaternion roll = Quaternion::CreateQuaternion(forward, base.rotation.data.z);
+		Quaternion additionalRotation = pitch.Multiply(yaw).Multiply(roll);
+		nextQuaternion = additionalRotation.Multiply(baseQuaternion);
 	}
-	//回転補完
+	//回転補間
 	base.quaternion = base.quaternion.Slerp(nextQuaternion, base.rotationInterpolationCoe);
 }
 void CameraBehavior::CameraTransform::BeChild(Transform* parent_)
@@ -17420,9 +17423,9 @@ void CameraBehavior::CameraTransform::LookAt(const Vector3& dstDirection_)
 {
 	base.lookDir = dstDirection_;
 }
-void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
+void CameraBehavior::CameraTransform::ChangeRotation(Vector3 const& dstRotation_)
 {
-	base.rotationZ = dstRotation_;
+	base.rotation = dstRotation_;
 }
 void CameraBehavior::CameraTransform::RotationInterpolationCoe(float dst_)
 {
@@ -17436,9 +17439,17 @@ Vector3 const& CameraBehavior::CameraTransform::WatchLookDir()const
 {
 	return base.lookDir;
 }
+Vector3 CameraBehavior::CameraTransform::CalcForward()const
+{
+	return base.quaternion.RotateVector({ 0.0f,0.0f,1.0f });
+}
 Vector3 const& CameraBehavior::CameraTransform::WatchPos()const
 {
 	return base.pos;
+}
+Vector3 const& CameraBehavior::CameraTransform::WatchRotation()const
+{
+	return base.rotation;
 }
 void CameraBehavior::CameraTransform::Debug()
 {
@@ -17463,9 +17474,7 @@ void CameraBehavior::CameraTransform::Debug()
 	{
 		ImGuiInterface::DragVector3("Position", base.pos, 0.025f);
 		ImGuiInterface::DragVector3("LookDirection", base.lookDir, 0.01f);
-		float rotationZ = base.rotationZ * MathConstants::kRadian;
-		ImGuiInterface::Slider("Rotation Z", rotationZ, -180.0f, 180.0f);
-		base.rotationZ = rotationZ * MathConstants::kInv_Radian;
+		ImGuiInterface::DragVector3("rotation", base.rotation, 0.01f);
 		ImGuiInterface::Slider
 		(
 			"RotationCoe",
@@ -17554,10 +17563,11 @@ private:
 	struct Base
 	{
 		Vector3 pos;
+		//ワールド空間での視線方向
 		Vector3 lookDir;
-		float rotationZ{};
+		Vector3 rotation;
 		Quaternion quaternion;
-		float rotationInterpolationCoe = 0.15f;
+		float rotationInterpolationCoe = 0.1f;
 		//ポジションのみを追跡したい場合
 		Transform const* followTarget = nullptr;
 		Transform* parent = nullptr;
@@ -17582,11 +17592,13 @@ public:
 	//パラメータ変動
 	void TranslatePosition(const Vector3& dstPos_);
 	void LookAt(const Vector3& dstDirection_);
-	void RotateZ(float dstRotation_);
+	void ChangeRotation(Vector3 const& dstRotation_);
 	void RotationInterpolationCoe(float dst_);
 	void FovY(float dst_);
 	Vector3 const& WatchLookDir()const;
 	Vector3 const& WatchPos()const;
+	Vector3 const& WatchRotation()const;
+	Vector3 CalcForward()const;
 private:
 	Base base;
 	Projection projection;
@@ -17795,7 +17807,6 @@ private:
 #include "PreCompileHeader.h"
 #include "DefaultDebugCamera.h"
 #include "CameraSpecification.h"
-#include "Coords/CartesianCoords.h"
 DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_) 
 	:CameraBehavior(licence_)
 {
@@ -17833,10 +17844,13 @@ void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
 	if (input.Action("DC_C"))
 	{
 		mode = Mode(!bool(mode));
-		//中心座標を視線方向と-y軸方向の間にする
 		auto& trans = RefTransform();
-		Vector3 centerVec = (trans.WatchLookDir() + Vector3{ 0,-1,0 }).GetNormalize();
-		sphericalCoords.CalcSpherical(trans.WatchPos(), trans.WatchPos() + centerVec * kSphericalRad);
+		Vector3 const& cameraPos = trans.WatchPos();
+		Vector3 forward = trans.CalcForward();
+		//現在の視線方向上に中心を設定
+		Vector3 centerPos = cameraPos + forward * kSphericalRad;
+		//球面座標を逆算
+		sphericalCoords.CalcSpherical(cameraPos, centerPos);
 	}
 }
 template<>
@@ -17846,40 +17860,37 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntime
 	auto& frame = runtimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
 	auto& trans = RefTransform();
 	float const deltaTime = frame.WatchDeltaTime();
-	float const rotateSpeed = kRotateSpeed * deltaTime;
+	float const rotateSpeed = kFreeModeRotateSpeed * deltaTime;
 	float const moveSpeed = kMoveSpeed * deltaTime;
 	//計算用
-	Vector3 lookDirBuf{};
-	Vector3 const curLookDir = RefTransform().WatchLookDir().GetNormalize();
-	auto const rightDir = CartesianCoords::CalcLocalXAxis(curLookDir);
+	Vector3 dstRotation = RefTransform().WatchRotation();
 	//横
 	if (input.Action("DC_L"))
 	{
-		lookDirBuf -= rightDir;
+		dstRotation.data.x -= rotateSpeed;
 	}
 	else if (input.Action("DC_R"))
 	{
-		lookDirBuf += rightDir;
+		dstRotation.data.x += rotateSpeed;
 	}
 	//縦
 	if (input.Action("DC_D"))
 	{
-		lookDirBuf -= Vector3{0.0f, 1.0f, 0.0f};
+		dstRotation.data.y -= rotateSpeed;
 	}
 	else if (input.Action("DC_U"))
 	{
-		lookDirBuf += Vector3{ 0.0f, 1.0f, 0.0f };
+		dstRotation.data.y += rotateSpeed;
 	}
-	Vector3 lookDirResult = curLookDir + lookDirBuf.GetNormalize() * rotateSpeed;
-	trans.LookAt(lookDirResult);
+	trans.ChangeRotation(dstRotation);
 	//前後に進む
 	if (input.Action("DC_F"))
 	{
-		trans.TranslatePosition(trans.WatchPos() + curLookDir * moveSpeed);		
+		trans.TranslatePosition(trans.WatchPos() + trans.CalcForward() * moveSpeed);
 	}
 	else if (input.Action("DC_B"))
 	{
-		trans.TranslatePosition(trans.WatchPos() - curLookDir * moveSpeed);
+		trans.TranslatePosition(trans.WatchPos() - trans.CalcForward() * moveSpeed);
 	}
 }
 template<>
@@ -17922,7 +17933,7 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kSpherical>(SceneRu
 	Vector3 cartesianCoord = sphericalCoords.ToCartesian();
 	trans.TranslatePosition(cartesianCoord);
 	//中心を見るように
-	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalize();
+	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalized();
 	trans.LookAt(lookDir);
 }
 void DefaultDebugCamera::ResetSphericalCoords()
@@ -17966,10 +17977,11 @@ private:
 	SphericalCoords sphericalCoords;
 	static constexpr float kSphericalRad = 7.5f;
 	static constexpr float kAzimuthY = -180.0f * MathConstants::kInv_Radian;
-	static constexpr float kPolarY = 45.0f * MathConstants::kInv_Radian;
+	static constexpr float kPolarY = 75.0f * MathConstants::kInv_Radian;
 	static constexpr float kRotateSpeed = 3.5f;
-	static constexpr float kRadiusChangeSpeed = 8.0f;
-	static constexpr float kRotateInterpolationCoe = 0.05f;
+	static constexpr float kFreeModeRotateSpeed = MathConstants::kPi * 0.5f;
+	static constexpr float kRadiusChangeSpeed = 9.5f;
+	static constexpr float kRotateInterpolationCoe = 1.0f;
 	static constexpr float kMoveSpeed = 5.0f;
 };
 template<>
@@ -18999,7 +19011,7 @@ public:
 	auto CreateLightCPU()
 	{
 		Light::CheckIsValid<type>();
-		return std::make_unique<Light::LightTypeTraits<type>::LightClass>(Local_CreateLicence{});
+		return std::make_unique<Light::LightClass<type>>(Local_CreateLicence{});
 	}
 };
 
@@ -19546,7 +19558,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
 		auto const& src = light->lightParam;
 		if (!src.isActive) continue;
 		auto& dst = batchCache[numNeedBatch];
-		dst.dir = src.dir;
+		dst.dir = (src.dir.LengthSq() > 0.0f) ? src.dir.GetNormalized() : Vector3{1.0f, 0.0f, 0.0f};
 		dst.color = src.color;
 		dst.intensity = src.intensity;
 		//バッチする回数プラス
@@ -19746,7 +19758,7 @@ void LightManipulator::Debug(GameObjectContextProof proof_)
 				ImGuiInterface::DragVector3("WorldPos", param.worldPos, 0.025f);
 				editColor("Color", param.color);
 				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
-				ImGuiInterface::Slider("Radius", param.radius, 0.0f, 100.0f);
+				ImGuiInterface::Slider("Radius", param.radius, 0.0f, 1000.0f);
 				ImGuiInterface::TreePop();
 			}
 		}
@@ -24353,7 +24365,14 @@ ModelManipulator::ModelManipulator()
 }
 void ModelManipulator::AddModel(Model* model_)
 {
-    targets.emplace_back(model_);
+    targets.emplace_back(Target(model_));
+}
+void ModelManipulator::AddModels(std::vector<Model*>& models_)
+{
+    for (auto* model : models_)
+    {
+        targets.emplace_back(Target(model));
+    }
 }
 ModelManipulator::Target& ModelManipulator::RefTarget(UINT index_)
 {
@@ -24372,7 +24391,7 @@ void ModelManipulator::Target::FindParent(Transform& parent_)
 	auto& refTransforms = RefTransform(0);
 	parent_.BeParent(&refTransforms);
 }
-void ModelManipulator::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+void ModelManipulator::Target::ChangeBlendMode(BlendMode dst_)
 {
 	assert(model);
 	model->ChangeBlendMode(dst_);
@@ -24504,7 +24523,7 @@ void ModelManipulator::DebugCommons(Model* dst_)
         }
         ImGuiInterface::TreePop();
     }
-    if (ImGuiInterface::TreeNodeBool("Scene Rendering Material"))
+    if (ImGuiInterface::TreeNodeBool("Rendering Material"))
     {
         for (UINT i = 0; i < Material::kNumParamExists; ++i)
         {
@@ -24566,7 +24585,6 @@ class ModelManipulator
 {
 	struct Target
 	{
-		Target(Model* model_):model(model_){ assert(model); }
 		friend class ModelManipulator;
 		//トランスフォーム(親)とモデルをペアリングする
 		void FindParent(Transform& parent_);
@@ -24579,12 +24597,14 @@ class ModelManipulator
 		Transform& RefTransform(size_t index_);
 		std::span<Transform> RefTransforms();
 	private:
+		Target(Model* model_) :model(model_) { assert(model); }
 		Model* model = nullptr;
 	};
 public:
 	struct GameObjectContextProof;
 	ModelManipulator();
 	void AddModel(Model* model_);
+	void AddModels(std::vector<Model*>& models_);
 	Target& RefTarget(UINT index_);
 	//デバッグ用
 	void Debug(GameObjectContextProof proof_);
@@ -27645,7 +27665,7 @@ namespace CartesianCoords
 	[[nodiscard]] inline Vector3 CalcLocalXAxis(Vector3 const& LookDir_)
 	{
 		static const Vector3 kUp = { 0.0f,1.0f,0.0f };
-		return kUp.GetCross(LookDir_).GetNormalize();
+		return kUp.GetCross(LookDir_).GetNormalized();
 	}
 };
 
@@ -27681,6 +27701,7 @@ struct SphericalCoords
 	{
 		if (center_.LengthSq() > 0.0f) center = center_;
 		Vector3 direction = position_ - center;
+		radius = direction.Getlength();
 		azimuthY = std::atan2(direction.data.x, direction.data.z);
 		polarY = std::atan2
 		(
@@ -27798,6 +27819,21 @@ struct Matrix4x4
 		inline Quaternion()
 		{
 			DirectX::XMStoreFloat4(&data, DirectX::XMQuaternionIdentity());
+		}
+		Vector3 RotateVector(Vector3 const& localVector_) const
+		{
+			DirectX::XMVECTOR q = DirectX::XMLoadFloat4(&data);
+			DirectX::XMVECTOR v = DirectX::XMVectorSet
+			(
+				localVector_.data.x,
+				localVector_.data.y,
+				localVector_.data.z,
+				0.0f
+			);
+			DirectX::XMVECTOR result = DirectX::XMVector3Rotate(v, q);
+			Vector3 rotated;
+			DirectX::XMStoreFloat3(&rotated.data, result);
+			return rotated;
 		}
 		inline Quaternion(float x_, float y_, float z_, float w_) : data(x_, y_, z_, w_) {};
 		inline void Identity()
@@ -27920,8 +27956,8 @@ class Transform
 	static inline const Vector3 kBeyond  = { 0.0f,0.0f,1.0f };
 	Vector3 pos;						//ワールド座標またはローカル座標
 	Vector3 scale;						//スケール
-	Vector3 rotation;					//ヨーピッチロール
-	Vector3 lookDir;					//向いている方向
+	Vector3 lookDir;					//ワールド空間での向いている方向
+	Vector3 rotation;					//ワールド空間の向いている方向に対する追加回転用のヨーピッチロール
 	Quaternion quaternion;				//回転用クォータニオン
 	float rotationInterpolationCoe{};	//回転補完係数
 	Matrix4x4 worldMatrix;				//キャッシュ用ワールド行列
@@ -27946,6 +27982,11 @@ public:
 			if (child) child->parent = nullptr;
 		}
 	}
+	Vector3 const& WatchPos()const { return pos; }
+	Vector3 const& WatchScale()const { return scale; }
+	Vector3 const& WatchRotation()const { return rotation; }
+	Vector3 const& WatchLookDir()const { return lookDir; }
+	Vector3 CalcForward()const {return quaternion.RotateVector(kBeyond);};
 	inline void TranslatePosition(const Vector3& dstPos_)
 	{
 		pos = dstPos_;
@@ -28020,23 +28061,23 @@ private:
 	//回転更新処理
 	inline void RotationUpdate()
 	{
-		//次の回転クォータニオン
-		Quaternion nextQuaternion = Quaternion::CreateQuaternion(lookDir);
-		//rotationに値が入って入れば
+		//ワールド空間の視線方向から基本姿勢を計算
+		Quaternion baseQuaternion = Quaternion::CreateQuaternion(lookDir);
+		//基本姿勢からワールド空間の各方向を取得
+		Vector3 right = baseQuaternion.RotateVector(kRight);
+		Vector3 up = baseQuaternion.RotateVector(kUp);
+		Vector3 forward = baseQuaternion.RotateVector(kBeyond);
+		//ワールド空間の向いている方向に対する追加回転
+		Quaternion nextQuaternion = baseQuaternion;
 		if (rotation.LengthSq() > 0.0f)
 		{
-			nextQuaternion = nextQuaternion.Multiply
-			(
-				Quaternion::CreateQuaternion(kRight, rotation.data.x).Multiply
-				(
-					Quaternion::CreateQuaternion(kUp, rotation.data.y).Multiply
-					(
-						Quaternion::CreateQuaternion(kBeyond, rotation.data.z)
-					)
-				)
-			);
+			Quaternion pitch = Quaternion::CreateQuaternion(right, rotation.data.x);
+			Quaternion yaw = Quaternion::CreateQuaternion(up, rotation.data.y);
+			Quaternion roll = Quaternion::CreateQuaternion(forward, rotation.data.z);
+			Quaternion additionalRotation = pitch.Multiply(yaw).Multiply(roll);
+			nextQuaternion = additionalRotation.Multiply(baseQuaternion);
 		}
-		//回転補完
+		//回転補間
 		quaternion = quaternion.Slerp(nextQuaternion, rotationInterpolationCoe);
 		//一致していなければ、ワールド行列を更新する必要がある
 		needRotationUpdate = !quaternion.NearlyEquals(nextQuaternion);
@@ -28237,7 +28278,7 @@ struct Vector3
 {
 	DirectX::XMFLOAT3 data;
 	//正規化
-	inline Vector3 GetNormalize()const
+	inline Vector3 GetNormalized()const
 	{
 		DirectX::XMVECTOR v = DirectX::XMLoadFloat3(&data);
 		DirectX::XMVECTOR lengthSqVector = DirectX::XMVector3LengthSq(v);
@@ -28252,20 +28293,7 @@ struct Vector3
 	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	inline float Length()const
-	{
-		DirectX::XMVECTOR v = DirectX::XMLoadFloat3(&data);
-		DirectX::XMVECTOR lengthSqVector = DirectX::XMVector3LengthSq(v);
-		if (DirectX::XMVector3LessOrEqual(lengthSqVector, DirectX::XMVectorZero()))
-		{
-			return 0.0f;
-		}
-		return DirectX::XMVectorGetX(DirectX::XMVector3Length(v));
-	}
-	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	//内積()正規化無し
+	//内積(正規化無し)
 	inline float GetDot(Vector3 const& other_)const
 	{
 		DirectX::XMVECTOR v1 = DirectX::XMLoadFloat3(&data);
@@ -28288,9 +28316,14 @@ struct Vector3
 	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//長さ
-	inline float GetNorm()const
+	inline float Getlength()const
 	{
 		DirectX::XMVECTOR v = DirectX::XMLoadFloat3(&data);
+		DirectX::XMVECTOR lengthSqVector = DirectX::XMVector3LengthSq(v);
+		if (DirectX::XMVector3LessOrEqual(lengthSqVector, DirectX::XMVectorZero()))
+		{
+			return 0.0f;
+		}
 		return DirectX::XMVectorGetX(DirectX::XMVector3Length(v));
 	}
 	///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -28848,6 +28881,147 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\GameObjectPreset\LightTester\LightTester.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightTester.h"
+#include "GameObjectSpecification.h"
+void LightTester::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+}
+void LightTester::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+}
+void LightTester::Awake(SceneInitInterface& sceneInitInterface_)
+{
+	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
+	auto& lightManipulator = gameObjInterface.AttachSystem<LightManipulator>(*this);
+	auto* dirLight = gameObjInterface.CreateLight<Light::Type::kDirectionalLight>();
+	dirLight->ChangeDir(Vector3(0.4f, -0.8f, 0.4f));
+	dirLight->ChangeColor(Vector3(1.0f, 1.0f, 1.0f));
+	dirLight->ChangeIntensity(2.0f);
+	lightManipulator.AddLight(dirLight);
+	auto* pointLightA = gameObjInterface.CreateLight<Light::Type::kPointLight>();
+	pointLightA->ChangeWorldPos(Vector3(-10.0f, 5.0f, 0.0f));
+	pointLightA->ChangeColor(Vector3(1.0f, 0.3f, 0.3f));
+	pointLightA->ChangeIntensity(800.0f);
+	pointLightA->ChangeRadius(40.0f);
+	lightManipulator.AddLight(pointLightA);
+	auto* pointLightB = gameObjInterface.CreateLight<Light::Type::kPointLight>();
+	pointLightB->ChangeWorldPos(Vector3(10.0f, 5.0f, 0.0f));
+	pointLightB->ChangeColor(Vector3(0.3f, 0.5f, 1.0f));
+	pointLightB->ChangeIntensity(800.0f);
+	pointLightB->ChangeRadius(40.0f);
+	lightManipulator.AddLight(pointLightB);
+}
+void LightTester::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+}
+void LightTester::Debug(SceneDebugInterface& debugInterface_)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\GameObjectPreset\LightTester\LightTester.h ===
+========================================
+#pragma once
+#include "GameObjectBehavior.h"
+class LightTester : public GameObjectBehavior
+{
+public:
+	LightTester(Local_CreateLicence licence_) :GameObjectBehavior(licence_) {};
+private:
+	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+	virtual void Awake(SceneInitInterface& sceneInitInterface_)override;
+	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+	virtual void Debug(SceneDebugInterface& debugInterface_)override;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "ManyCubes.h"
+#include "GameObjectSpecification.h"
+void ManyCubes::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+	auto& audio = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kAudio>();
+	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+	auto& obj = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kGameObject>();
+	auto& frame = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
+	float scaledDelta = frame.WatchScaledDeltaTime();
+	auto* manipulator = GetSystemPtr<ModelManipulator>();
+	auto const& curRotation = manipulator->RefTarget(0).RefTransform(0).WatchRotation();
+	for (UINT i{};i < 3;++i)
+	{
+		for (UINT k{};k < 3;++k)
+		{
+			manipulator->RefTarget(i * 3 + k).RefTransform(0).Rotate
+			(
+				curRotation + rotateSpeed * scaledDelta
+			);
+		}
+	}
+}
+void ManyCubes::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+}
+void ManyCubes::Awake(SceneInitInterface& sceneInitInterface_)
+{
+	auto& fileLoad = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kFileLoad>();
+	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
+	RenderState renderState;
+	renderState.blendModes.emplace_back(BlendMode::kOpaque);
+	renderState.pass = Pass::kSceneOpaque;
+	renderState.cullMode = CullMode::kBack;
+	renderState.meshType = MeshType::kStatic;
+	renderState.materialTypes.emplace_back(Material::Type::kStandard);
+	std::vector<RenderState> renderStates;
+	renderStates.emplace_back(std::move(renderState));
+	auto cubes = gameObjInterface.CreateModel<Model::MeshUpdateType::kDynamic, Materials::UpdateType::kDynamic>
+		("CubeGltf", renderStates, 9, "Cube");
+	auto& modelManipulator = gameObjInterface.AttachSystem<ModelManipulator>(*this);
+	modelManipulator.AddModels(cubes);
+	Vector2 space = { 2.5f,2.5f };
+	for (UINT i{};i < 3;++i)
+	{
+		for (UINT k{};k < 3;++k)
+		{
+			modelManipulator.RefTarget(i * 3 + k).RefTransform(0).TranslatePosition
+			(
+				{ space.x * (-1.0f + float(i)), space.y * (1.0f + float(k))  - 1.25f, 3.0f }
+			);
+		}
+	}
+}
+void ManyCubes::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+}
+void ManyCubes::Debug(SceneDebugInterface& debugInterface_)
+{
+	auto& imguiInterface = debugInterface_.RefSystem<SceneDebugInterface::SystemTag::kImgui>();
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.h ===
+========================================
+#pragma once
+#include "GameObjectBehavior.h"
+class ManyCubes : public GameObjectBehavior
+{
+public:
+	ManyCubes(Local_CreateLicence licence_) :GameObjectBehavior(licence_) {};
+private:
+	virtual void Update(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+	virtual void Reset(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+	virtual void Awake(SceneInitInterface& sceneInitInterface_)override;
+	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_)override;
+	virtual void Debug(SceneDebugInterface& debugInterface_)override;
+	Vector3 rotateSpeed = { 1.0f,1.0f,1.0f };
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\GameObjectSpecification\GameObjectSpecification.h ===
 ========================================
 #pragma once
@@ -28855,6 +29029,7 @@ private:
 //ヘッダで読み込まんといて
 #include "../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 #include "../../Scene/SceneStructure/AllSceneInterfaceInclude.h"
+#include "../../../LowerLayer/Resource/Light/LightStructure/AllLightsInclude.h"
 using namespace RenderStateComponent;
 using namespace ShaderPathComponent;
 using namespace RenderPassComponent;
@@ -33971,7 +34146,6 @@ private:
 ========================================
 #pragma once
 #include "ScenePreset/RenderingTestScene/RenderingTestScene.h"
-#include "ScenePreset/TestScene/TestScene.h"
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\Diplomat\SceneContextDiplomat.cpp ===
@@ -35313,10 +35487,14 @@ private:
 #include "PreCompileHeader.h"
 #include "RenderingTestScene.h"
 #include "../../../GameObject/GameObjectPreset/GridFloor/GridFloor.h"
+#include "../../../GameObject/GameObjectPreset/LightTester/LightTester.h"
+#include "../../../GameObject/GameObjectPreset/ManyCubes/ManyCubes.h"
 #include "../../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
 void RenderingTestScene::Init()
 {
 	CreateObj<GridFloor>("GridFloor");
+	CreateObj<LightTester>("LightTester");
+	CreateObj<ManyCubes>("ManyCubes");
 }
 
 ========================================
@@ -35329,34 +35507,6 @@ class RenderingTestScene : public SceneBehavior
 public:
 	//パブリックで
 	RenderingTestScene(InstancingLicense license_):SceneBehavior(license_){}
-	//ここの中でゲームオブジェクトの生成などの処理を書く。一発しか呼びません。
-	//アクセス修飾子はどれでも
-	virtual void Init()override;
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "TestScene.h"
-#include "../../../GameObject/GameObjectPreset/GridFloor/GridFloor.h"
-#include "../../../../LowerLayer/Resource/Camera/PresetCameras/PresetCameraIncludes.h"
-void TestScene::Init()
-{
-	CreateObj<GridFloor>("GridFloor");
-	CreateCamera<SocketTag::kNone,DefaultDebugCamera>("TestCam");
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h ===
-========================================
-#pragma once
-#include "SceneBehavior.h"
-class TestScene : public SceneBehavior
-{
-public:
-	//パブリックで
-	TestScene(InstancingLicense license_) :SceneBehavior(license_) {}
 	//ここの中でゲームオブジェクトの生成などの処理を書く。一発しか呼びません。
 	//アクセス修飾子はどれでも
 	virtual void Init()override;
@@ -39335,5 +39485,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 765
-Effective Lines  : 29464
+Total Files      : 767
+Effective Lines  : 29604

@@ -40,9 +40,10 @@ private:
 
 	static constexpr float kSphericalRad = 7.5f;
 	static constexpr float kAzimuthY = -180.0f * MathConstants::kInv_Radian;
-	static constexpr float kPolarY = 45.0f * MathConstants::kInv_Radian;
+	static constexpr float kPolarY = 75.0f * MathConstants::kInv_Radian;
 	static constexpr float kRotateSpeed = 3.5f;
-	static constexpr float kRadiusChangeSpeed = 8.0f;
+	static constexpr float kFreeModeRotateSpeed = MathConstants::kPi * 0.5f;
+	static constexpr float kRadiusChangeSpeed = 9.5f;
 	static constexpr float kRotateInterpolationCoe = 1.0f;
 	static constexpr float kMoveSpeed = 5.0f;
 

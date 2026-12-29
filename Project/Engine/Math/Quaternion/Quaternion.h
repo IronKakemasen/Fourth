@@ -11,6 +11,26 @@
 			DirectX::XMStoreFloat4(&data, DirectX::XMQuaternionIdentity());
 		}
 
+		Vector3 RotateVector(Vector3 const& localVector_) const
+		{
+			DirectX::XMVECTOR q = DirectX::XMLoadFloat4(&data);
+
+			DirectX::XMVECTOR v = DirectX::XMVectorSet
+			(
+				localVector_.data.x,
+				localVector_.data.y,
+				localVector_.data.z,
+				0.0f
+			);
+
+			DirectX::XMVECTOR result = DirectX::XMVector3Rotate(v, q);
+
+			Vector3 rotated;
+			DirectX::XMStoreFloat3(&rotated.data, result);
+
+			return rotated;
+		}
+
 		inline Quaternion(float x_, float y_, float z_, float w_) : data(x_, y_, z_, w_) {};
 
 		inline void Identity()

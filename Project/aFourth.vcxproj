@@ -629,6 +629,7 @@
     <ClCompile Include="Engine\Utility\Miyajison\WriteNode\WriteNode.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
@@ -1102,6 +1103,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\LightBehavior.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

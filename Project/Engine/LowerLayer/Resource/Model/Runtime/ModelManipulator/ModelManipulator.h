@@ -13,8 +13,6 @@ class ModelManipulator
 {
 	struct Target
 	{
-		Target(Model* model_):model(model_){ assert(model); }
-
 		friend class ModelManipulator;
 
 		//トランスフォーム(親)とモデルをペアリングする
@@ -33,6 +31,7 @@ class ModelManipulator
 
 	private:
 
+		Target(Model* model_) :model(model_) { assert(model); }
 		Model* model = nullptr;
 	};
 
@@ -43,6 +42,8 @@ public:
 	ModelManipulator();
 	
 	void AddModel(Model* model_);
+	void AddModels(std::vector<Model*>& models_);
+
 	Target& RefTarget(UINT index_);
 
 	//デバッグ用

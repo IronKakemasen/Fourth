@@ -24,10 +24,11 @@ private:
 	struct Base
 	{
 		Vector3 pos;
+		//ワールド空間での視線方向
 		Vector3 lookDir;
-		float rotationZ{};
+		Vector3 rotation;
 		Quaternion quaternion;
-		float rotationInterpolationCoe = 0.15f;
+		float rotationInterpolationCoe = 0.1f;
 		//ポジションのみを追跡したい場合
 		Transform const* followTarget = nullptr;
 		Transform* parent = nullptr;
@@ -58,12 +59,14 @@ public:
 	//パラメータ変動
 	void TranslatePosition(const Vector3& dstPos_);
 	void LookAt(const Vector3& dstDirection_);
-	void RotateZ(float dstRotation_);
+	void ChangeRotation(Vector3 const& dstRotation_);
 	void RotationInterpolationCoe(float dst_);
 	void FovY(float dst_);
 
 	Vector3 const& WatchLookDir()const;
 	Vector3 const& WatchPos()const;
+	Vector3 const& WatchRotation()const;
+	Vector3 CalcForward()const;
 
 private:
 
