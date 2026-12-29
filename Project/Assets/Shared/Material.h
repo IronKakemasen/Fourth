@@ -96,8 +96,8 @@ namespace Material
         std::string normalTexture = "";
         std::string emissiveTexture = "";
         Vector4<float> baseColor = { float(kInvalid),float(kInvalid),float(kInvalid),float(kInvalid) };
-        float roughness = float(kInvalid);
-        float metallic = float(kInvalid);
+        float roughness = 0.72f;
+        float metallic = 0.9f;
         StaticSampler::SamplerState albedoTexSamplerState = StaticSampler::SamplerState::kLinearClamp;
     };
 
@@ -107,12 +107,13 @@ namespace Material
         friend class ModelManipulator;
 
     private:
+
         SRVHeapIndex albedoTexture = kInvalid;
         SRVHeapIndex normalTexture = kInvalid;
         SRVHeapIndex emissiveTexture = kInvalid;
         Vector4<float> baseColor = { float(kInvalid),float(kInvalid),float(kInvalid),float(kInvalid) };
-        float roughness = float(kInvalid);
-        float metallic = float(kInvalid);
+        float roughness = 0.72f;
+        float metallic = 0.9f;
         StaticSampler::SamplerState albedoTexSamplerState = StaticSampler::SamplerState::kLinearClamp;
 
     public:

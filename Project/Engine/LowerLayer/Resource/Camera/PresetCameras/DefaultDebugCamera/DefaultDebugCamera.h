@@ -43,7 +43,7 @@ private:
 	static constexpr float kPolarY = 45.0f * MathConstants::kInv_Radian;
 	static constexpr float kRotateSpeed = 3.5f;
 	static constexpr float kRadiusChangeSpeed = 8.0f;
-	static constexpr float kRotateInterpolationCoe = 0.05f;
+	static constexpr float kRotateInterpolationCoe = 1.0f;
 	static constexpr float kMoveSpeed = 5.0f;
 
 };

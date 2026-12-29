@@ -114,7 +114,7 @@ void CameraBehavior::CameraTransform::UpdateProjectionMatrixReverseZ()
 //回転更新処理
 void CameraBehavior::CameraTransform::RotationUpdate()
 {
-	base.lookDir = base.lookDir.GetNormalize();
+	base.lookDir = base.lookDir.GetNormalized();
 	base.lookDir.data.y = Comparison::Clamp(base.lookDir.data.y, -0.99f, 0.99f);
 
 	//次の回転クォータニオン

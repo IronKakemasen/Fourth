@@ -48,7 +48,7 @@ namespace Light
 
 	struct DirectionalLightCPU
 	{
-		Vector3 dir = { 0.0f,-1.0f , 1.0f };
+		Vector3 dir = { 0.0f,1.0f , 0.0f};
 		Vector3 color = { 1.0f,1.0f,1.0f};
 		float intensity = 1.0f;
 		bool isActive = true;
@@ -59,23 +59,23 @@ namespace Light
 		Vector3 worldPos;
 		float intensity = 1.0f;
 		Vector3 color = { 1.0f,1.0f,1.0f };
-		float radius = 10.0f;
+		float radius = 200.0f;
 		bool isActive = true;
 	};
 
 	struct PointLightGPU
 	{
 		Vector3 worldPos;
-		float intensity = 1.0f;
-		Vector3 color = { 1.0f,1.0f,1.0f };
-		float invSqrRadius = 10.0f;
+		float intensity{};
+		Vector3 color{};
+		float invSqrRadius = 1.0f;
 	};
 
 	struct DirectionalLightGPU
 	{
-		Vector3 dir = { 0.0f,-1.0f , 1.0f };
-		Vector3 color = { 1.0f,1.0f,1.0f };
-		float intensity = 1.0f;
+		Vector3 dir = { 0.0f,1.0f , 1.0f };
+		Vector3 color{};
+		float intensity{};
 	};
 
 

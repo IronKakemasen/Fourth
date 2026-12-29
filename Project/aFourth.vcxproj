@@ -163,6 +163,7 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectPreset\LightTester\LightTester.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneFileSaver.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
     <ClCompile Include="Engine\Utility\Counter\Counter.cpp" />
@@ -617,7 +618,6 @@
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManipulator\ModelManipulator.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.cpp" />
-    <ClCompile Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Input\Runtime\MappedInput\MappedInput.cpp" />
     <ClCompile Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\MiniWindow\MiniWindow.cpp" />
     <ClCompile Include="External\AI\Audio\SoundLoader.cpp" />
@@ -661,6 +661,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\Lights.h" />
     <ClInclude Include="Engine\Math\Coords\CartesianCoords.h" />
     <ClInclude Include="Engine\Math\Coords\SphericalCoords.h" />
+    <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectPreset\LightTester\LightTester.h" />
     <ClInclude Include="Engine\Utility\Counter\Counter.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Audio\AudioContext.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\Diplomat\ExecutionAgent\FrameExecutionAgentLicences.h" />
@@ -1056,7 +1057,6 @@
     <ClInclude Include="Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\WorkspaceWindow\WorkspaceWindow.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\ModelManipulator\ModelManipulator.h" />
     <ClInclude Include="Engine\MiddleLayer\Scene\Runtime\FrontlineSystems\SceneFrontlineSystems.h" />
-    <ClInclude Include="Engine\MiddleLayer\Scene\ScenePreset\TestScene\TestScene.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Frame\FrameContext.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\InputContext.h" />
     <ClInclude Include="Engine\LowerLayer\Platform\Input\Runtime\InputInterface\InputInterface.h" />

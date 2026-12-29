@@ -76,7 +76,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
 		if (!src.isActive) continue;
 
 		auto& dst = batchCache[numNeedBatch];
-		dst.dir = src.dir;
+		dst.dir = (src.dir.LengthSq() > 0.0f) ? src.dir.GetNormalized() : Vector3{1.0f, 0.0f, 0.0f};
 		dst.color = src.color;
 		dst.intensity = src.intensity;
 

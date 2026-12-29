@@ -62,7 +62,7 @@ void LightManipulator::Debug(GameObjectContextProof proof_)
 				ImGuiInterface::DragVector3("WorldPos", param.worldPos, 0.025f);
 				editColor("Color", param.color);
 				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
-				ImGuiInterface::Slider("Radius", param.radius, 0.0f, 100.0f);
+				ImGuiInterface::Slider("Radius", param.radius, 0.0f, 1000.0f);
 				
 				ImGuiInterface::TreePop();
 			}

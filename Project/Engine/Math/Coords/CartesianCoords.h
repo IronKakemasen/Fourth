@@ -8,7 +8,7 @@ namespace CartesianCoords
 	{
 		static const Vector3 kUp = { 0.0f,1.0f,0.0f };
 
-		return kUp.GetCross(LookDir_).GetNormalize();
+		return kUp.GetCross(LookDir_).GetNormalized();
 	}
 
 
