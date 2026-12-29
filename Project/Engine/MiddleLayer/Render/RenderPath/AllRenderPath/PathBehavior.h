@@ -70,9 +70,6 @@ protected:
 		);
 	}
 
-
-
-
 	//名前。pathシーケンス初期化のために所持する
 	std::string name;
 

@@ -41,4 +41,6 @@ template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_);
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManipulator>(GameObjectBehavior* obj_);
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<LightManipulator>(GameObjectBehavior* obj_);
 

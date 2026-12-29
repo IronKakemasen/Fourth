@@ -152,6 +152,16 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kPointLight>
 	uploadStBuf->WriteRange(frameIndex_, batchCache, size_t(numNeedBatch));
 }
 
+std::array<UINT, (UINT)Light::Type::kCount> LightContext::LightDataBatcher::WatchNumLightsAreActivate(AgentKey key_)const
+{
+	std::array<UINT, (UINT)Light::Type::kCount> numLightsAreActivate;
+	for (UINT i{};i < (UINT)Light::Type::kCount;++i)
+	{
+		numLightsAreActivate[i] = batchInfoArr[i].numBatched;
+	}
+
+	return numLightsAreActivate;
+}
 
 UploadStructuredBuffer* LightContext::LightDataBatcher::BatchInfo::GetBuf(BufferContextDiplomat& bufferContextDiplomat_)
 {

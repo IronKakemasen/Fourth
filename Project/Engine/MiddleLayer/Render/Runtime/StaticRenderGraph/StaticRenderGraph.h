@@ -9,7 +9,7 @@ class DescriptorHeapContextDiplomat;
 class CommandContextDiplomat;
 class SceneContextDiplomat;
 class DebugContextDiplomat;
-
+class LightContextDiplomat;
 
 class RenderContext::StaticRenderGraph
 {
@@ -55,7 +55,8 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_,
 		SceneContextDiplomat& sceneContextDiplomat_,
 		SwapChainContextDiplomat& swapChainContextDiplomat_,
-		DebugContextDiplomat& debugContextDiplomat_
+		DebugContextDiplomat& debugContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	);
 
 private:
@@ -82,9 +83,11 @@ private:
 			std::vector<BufferTraits::BufferTag> refBufferTagTrace;
 			static constexpr UINT kNumRefBufferType = 2;
 			std::array<std::vector<BufferUniqueID>, kNumRefBufferType > refBuffersArr;
+			
 			///パスが参照するバッファのsrvHeapIndexを詰めるためのバッファのID
 			///UploadStructuredBufferなのでダブルです。中身の初期化もしていません
 			BufferUniqueID targetFillInRefBufferID;
+			
 			//フロントバッファで参照する最終カラーバッファのID
 			BufferUniqueID finalColorBufferID = kInvalid;
 		};

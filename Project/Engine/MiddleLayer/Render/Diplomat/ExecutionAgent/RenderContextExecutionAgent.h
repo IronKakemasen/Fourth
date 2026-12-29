@@ -6,7 +6,7 @@ class DescriptorHeapContextDiplomat;
 class CommandContextDiplomat;
 class SceneContextDiplomat;
 class DebugContextDiplomat;
-
+class LightContextDiplomat;
 
 class RenderContext::ExecutionAgent
 {
@@ -27,7 +27,8 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_,
 		SceneContextDiplomat& sceneContextDiplomat_,
 		SwapChainContextDiplomat& swapChainContextDiplomat_,
-		DebugContextDiplomat& debugContextDiplomat_
+		DebugContextDiplomat& debugContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	);
 
 

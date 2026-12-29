@@ -21,7 +21,8 @@ void RenderContext::ExecutionAgent::RenderGraphRun
 	BufferContextDiplomat& bufferContextDiplomat_,
 	SceneContextDiplomat& sceneContextDiplomat_,
 	SwapChainContextDiplomat& swapChainContextDiplomat_,
-	DebugContextDiplomat& debugContextDiplomat_
+	DebugContextDiplomat& debugContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	staticRenderGraph.Run
@@ -34,7 +35,8 @@ void RenderContext::ExecutionAgent::RenderGraphRun
 		bufferContextDiplomat_,
 		sceneContextDiplomat_,
 		swapChainContextDiplomat_,
-		debugContextDiplomat_
+		debugContextDiplomat_,
+		lightContextDiplomat_
 	);
 
 }

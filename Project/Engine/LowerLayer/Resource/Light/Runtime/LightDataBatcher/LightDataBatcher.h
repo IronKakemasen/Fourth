@@ -24,6 +24,9 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 
+	//各種ライトのアクティブ数をルートコンスタンツでRenderContextに送ってもらうため
+	std::array<UINT, (UINT)Light::Type::kCount> WatchNumLightsAreActivate(AgentKey key_)const;
+
 private:
 
 	template<Light::Type type>

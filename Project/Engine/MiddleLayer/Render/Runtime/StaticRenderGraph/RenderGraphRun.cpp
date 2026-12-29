@@ -18,7 +18,8 @@ void RenderContext::StaticRenderGraph::Run
 	BufferContextDiplomat& bufferContextDiplomat_,
 	SceneContextDiplomat& sceneContextDiplomat_,
 	SwapChainContextDiplomat& swapChainContextDiplomat_,
-	DebugContextDiplomat& debugContextDiplomat_
+	DebugContextDiplomat& debugContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//runtimeCmdWrapperにアクセス
@@ -32,7 +33,8 @@ void RenderContext::StaticRenderGraph::Run
 		frameIndex_,
 		descriptorHeapContextDiplomat_,
 		runtimeCmdWrapper,
-		bufferContextDiplomat_
+		bufferContextDiplomat_,
+		lightContextDiplomat_
 	);
 
 	//全Pathの更新処理

@@ -18818,11 +18818,18 @@ private:
 #pragma once
 #include "LightContextExecutionAgent.h"
 class SceneContext;
+class RenderContext;
 struct LightContext::ExecutionAgent::SceneContextProof
 {
 private:
 	friend class SceneContext;
 	explicit SceneContextProof() = default;
+};
+struct LightContext::ExecutionAgent::RenderContextProof
+{
+private:
+	friend class RenderContext;
+	explicit RenderContextProof() = default;
 };
 
 ========================================
@@ -18855,6 +18862,13 @@ void LightContext::ExecutionAgent::BatchLightData
 {
 	lightDataBatcher.Batch(AgentKey{}, containers_, frameIndex_, bufferContextDiplomat_);
 }
+std::array<UINT, (UINT)Light::Type::kCount> LightContext::ExecutionAgent::WatchNumLightsAreActivate
+(
+	RenderContextProof proof_
+)const
+{
+	return lightDataBatcher.WatchNumLightsAreActivate(AgentKey{});
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Diplomat\ExecutionAgent\LightContextExecutionAgent.h ===
@@ -18865,6 +18879,7 @@ class LightContext::ExecutionAgent
 {
 public:
 	struct SceneContextProof;
+	struct RenderContextProof;
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
@@ -18881,6 +18896,11 @@ public:
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
+	//各種ライトのアクティブ数を見る
+	std::array<UINT, (UINT)Light::Type::kCount> WatchNumLightsAreActivate
+	(
+		RenderContextProof proof_
+	)const;
 private:
 	FSDispatcher& fsDispatcher;
 	LightDataBatcher& lightDataBatcher;
@@ -19581,6 +19601,15 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kPointLight>
 	//書き込む
 	uploadStBuf->WriteRange(frameIndex_, batchCache, size_t(numNeedBatch));
 }
+std::array<UINT, (UINT)Light::Type::kCount> LightContext::LightDataBatcher::WatchNumLightsAreActivate(AgentKey key_)const
+{
+	std::array<UINT, (UINT)Light::Type::kCount> numLightsAreActivate;
+	for (UINT i{};i < (UINT)Light::Type::kCount;++i)
+	{
+		numLightsAreActivate[i] = batchInfoArr[i].numBatched;
+	}
+	return numLightsAreActivate;
+}
 UploadStructuredBuffer* LightContext::LightDataBatcher::BatchInfo::GetBuf(BufferContextDiplomat& bufferContextDiplomat_)
 {
 	//バッファディスパッチャーを借りてバッファIDから実体を検索
@@ -19614,6 +19643,8 @@ public:
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
+	//各種ライトのアクティブ数をルートコンスタンツでRenderContextに送ってもらうため
+	std::array<UINT, (UINT)Light::Type::kCount> WatchNumLightsAreActivate(AgentKey key_)const;
 private:
 	template<Light::Type type>
 	void BatchLightData
@@ -29339,11 +29370,12 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	auto* dstObj = AccessObj(objLibrary_);
 	//まずはゲームオブジェクト共通のパラメータのデバッグ表示
 	CommonDebug(dstObj);
-	//次に固有のパラメータ
-	CallObjDebugFunc(dstObj, debugInterface_);
 	//次にアタッチしたシステム群
 	DebugAttachableSystem<Transform>(dstObj);
 	DebugAttachableSystem<ModelManipulator>(dstObj);
+	DebugAttachableSystem<LightManipulator>(dstObj);
+	//次に固有のパラメータ
+	CallObjDebugFunc(dstObj, debugInterface_);
 #endif // !NDEBUG
 }
 GameObjectBehavior* GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::AccessObj(ObjLibrary& objLibrary_)
@@ -29377,6 +29409,13 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugA
 	auto* modelManipulator = obj_->GetSystemPtr<ModelManipulator>();
 	if (!modelManipulator) return;
 	modelManipulator->Debug(ModelManipulator::GameObjectContextProof{});
+}
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<LightManipulator>(GameObjectBehavior* obj_)
+{
+	auto* lightManipulator = obj_->GetSystemPtr<LightManipulator>();
+	if (!lightManipulator) return;
+	lightManipulator->Debug(LightManipulator::GameObjectContextProof{});
 }
 bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFocusedObjName
 (
@@ -29444,6 +29483,8 @@ template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_);
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<ModelManipulator>(GameObjectBehavior* obj_);
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<LightManipulator>(GameObjectBehavior* obj_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\GameObject\Runtime\FrontSystems\GameObjLibrary\GameObjLibrary.cpp ===
@@ -29830,7 +29871,8 @@ void RenderContext::ExecutionAgent::RenderGraphRun
 	BufferContextDiplomat& bufferContextDiplomat_,
 	SceneContextDiplomat& sceneContextDiplomat_,
 	SwapChainContextDiplomat& swapChainContextDiplomat_,
-	DebugContextDiplomat& debugContextDiplomat_
+	DebugContextDiplomat& debugContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	staticRenderGraph.Run
@@ -29843,7 +29885,8 @@ void RenderContext::ExecutionAgent::RenderGraphRun
 		bufferContextDiplomat_,
 		sceneContextDiplomat_,
 		swapChainContextDiplomat_,
-		debugContextDiplomat_
+		debugContextDiplomat_,
+		lightContextDiplomat_
 	);
 }
 
@@ -29856,6 +29899,7 @@ class DescriptorHeapContextDiplomat;
 class CommandContextDiplomat;
 class SceneContextDiplomat;
 class DebugContextDiplomat;
+class LightContextDiplomat;
 class RenderContext::ExecutionAgent
 {
 public:
@@ -29873,7 +29917,8 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_,
 		SceneContextDiplomat& sceneContextDiplomat_,
 		SwapChainContextDiplomat& swapChainContextDiplomat_,
-		DebugContextDiplomat& debugContextDiplomat_
+		DebugContextDiplomat& debugContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	);
 private:
 	StaticRenderGraph& staticRenderGraph;
@@ -32197,7 +32242,8 @@ void RenderContext::StaticRenderGraph::Run
 	BufferContextDiplomat& bufferContextDiplomat_,
 	SceneContextDiplomat& sceneContextDiplomat_,
 	SwapChainContextDiplomat& swapChainContextDiplomat_,
-	DebugContextDiplomat& debugContextDiplomat_
+	DebugContextDiplomat& debugContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//runtimeCmdWrapperにアクセス
@@ -32210,7 +32256,8 @@ void RenderContext::StaticRenderGraph::Run
 		frameIndex_,
 		descriptorHeapContextDiplomat_,
 		runtimeCmdWrapper,
-		bufferContextDiplomat_
+		bufferContextDiplomat_,
+		lightContextDiplomat_
 	);
 	//全Pathの更新処理
 	pathOperator->Run
@@ -32311,6 +32358,7 @@ class DescriptorHeapContextDiplomat;
 class CommandContextDiplomat;
 class SceneContextDiplomat;
 class DebugContextDiplomat;
+class LightContextDiplomat;
 class RenderContext::StaticRenderGraph
 {
 	//レンダーグラフの初期化手助けクラス
@@ -32350,7 +32398,8 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_,
 		SceneContextDiplomat& sceneContextDiplomat_,
 		SwapChainContextDiplomat& swapChainContextDiplomat_,
-		DebugContextDiplomat& debugContextDiplomat_
+		DebugContextDiplomat& debugContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	);
 private:
 	struct BuildOutput
@@ -33427,6 +33476,7 @@ private:
 #include "../../../../../../LowerLayer/Buffer/GlobalConstantBuffers/GlobalConstantBuffers.h"
 #include "../../../../../../LowerLayer/Dx12/DescriptorHeap/DescriptorHeapContextDiplomats.h"
 #include "../../../../../../LowerLayer/Dx12/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
+#include "../../../../../../LowerLayer/Resource/Light/LightContextDiplomats.h"
 #include "../../../../../../../Assets/Shared/ConstantBuffers.h"
 using namespace ProjectConfig::Render;
 using namespace ConstantBuffers;
@@ -33439,7 +33489,8 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 	UINT const frameIndex_,
 	DescriptorHeapContextDiplomat& descriptorHeapContextDiplomat_,
 	RenderCmdWrapper& renderCmdWrapper_,
-	BufferContextDiplomat& bufferContextDiplomat_
+	BufferContextDiplomat& bufferContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//srvDescriptorHeapにアクセス
@@ -33461,6 +33512,8 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 		renderCmdWrapper_,
 		globalConstantBuffers.WatchGPUAddressContainer()
 	);
+	//ライトのルートコンスタンツをセット
+	SetRootConstants(renderCmdWrapper_, lightContextDiplomat_);
 }
 void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetGraphicsRootSignature
 (
@@ -33490,12 +33543,38 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetDescriptorHeaps
 	ID3D12DescriptorHeap* descriptorHeaps[] = { descriptorHeap_ };
 	renderCmdWrapper_.SetDescriptorHeaps(1, descriptorHeaps);
 }
+template<>
+void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetRootConstants
+(
+	RenderCmdWrapper& renderCmdWrapper_,
+	LightContextDiplomat& diplomat_
+)
+{
+	//ライトコンテキストの代行者から、各種ライトのこのフレームでアクティブな個数を教えてもらう
+	auto& agent = diplomat_.Access<LightContext::ExecutionAgent>();
+	auto numLightsAreActivateArr = agent.WatchNumLightsAreActivate(LightContext::ExecutionAgent::RenderContextProof{});
+	//ライトのルートコンスタンツをセット
+	LightConstantsCPUGPU lightConstants;
+	auto* firstPtr = &lightConstants.numDirLightsAreActive;
+	for (UINT i{};i < (UINT)Light::Type::kCount;++i)
+	{
+		*(firstPtr + i) = numLightsAreActivateArr[i];
+	}
+	renderCmdWrapper_.SetGraphicsRoot32BitConstants
+	(
+		(UINT)RootConstantsBindSlots::kLightConstants,
+		ConstantBuffers::Num32BitValuesTable(RootConstantsBindSlots::kLightConstants),
+		&lightConstants,
+		0
+	);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\CommonCmdExecutor\CommonCmdExecutor.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
+//外部
 #include "../../../../../../LowerLayer/Dx12/Command/CommandContext.h"
 class RenderContext::StaticRenderGraph::CommonCmdExecutor
 {
@@ -33506,9 +33585,9 @@ public:
 		UINT const frameIndex_,
 		DescriptorHeapContextDiplomat& descriptorHeapContextDiplomat_,
 		RenderCmdWrapper& renderCmdWrapper_,
-		BufferContextDiplomat& bufferContextDiplomat_
+		BufferContextDiplomat& bufferContextDiplomat_,
+		LightContextDiplomat& lightContextDiplomat_
 	);
-	//以下ヘルパー
 private:
 	void SetGlobalConstantViews
 	(
@@ -33516,17 +33595,26 @@ private:
 		RenderCmdWrapper& renderCmdWrapper_,
 		std::array<std::vector<D3D12_GPU_VIRTUAL_ADDRESS>, (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer> const& constantsGPU_
 	);
-	void SetGraphicsRootSignature
-	(
-		RenderCmdWrapper& renderCmdWrapper_
-	);
+	void SetGraphicsRootSignature(RenderCmdWrapper& renderCmdWrapper_);
 	void SetDescriptorHeaps
 	(
 		ID3D12DescriptorHeap* descriptorHeap_,
 		RenderCmdWrapper& renderCmdWrapper_
 	);
+	template<typename Diplomat>
+	void SetRootConstants
+	(
+		RenderCmdWrapper& renderCmdWrapper_,
+		Diplomat& diplomat_
+	);
 	ID3D12RootSignature* graphicsRootSig;
 };
+template<>
+void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetRootConstants
+(
+	RenderCmdWrapper& renderCmdWrapper_,
+	LightContextDiplomat& diplomat_
+);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\FinalRenderer\FinalRenderer.cpp ===
@@ -34197,7 +34285,7 @@ void SceneContext::ScenePipeline::BatchSceneData
 	CameraContextDiplomat& cameraContextDiplomat_,
 	BufferContextDiplomat& bufferContextDiplomat_,
 	MaterialContextDiplomat& materialContextDiplomat_,
-	LightContextDiplomat& LightContextDiplomat_
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//シーンで使用したデータのバッチング
@@ -34210,7 +34298,7 @@ void SceneContext::ScenePipeline::BatchSceneData
 		cameraContextDiplomat_,
 		bufferContextDiplomat_,
 		materialContextDiplomat_,
-		LightContextDiplomat_
+		lightContextDiplomat_
 	);
 }
 void SceneContext::ScenePipeline::Init(NexusFieldProof proof_, AgentKey key_)
@@ -34255,7 +34343,7 @@ public:
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
-		LightContextDiplomat& LightContextDiplomat_
+		LightContextDiplomat& lightContextDiplomat_
 	);
 	//シーンを作成する
 	//エンジンインターフェースの初期化で呼び出される
@@ -34804,7 +34892,7 @@ public:
 		CameraContextDiplomat& cameraContextDiplomat_,
 		BufferContextDiplomat& bufferContextDiplomat_,
 		MaterialContextDiplomat& materialContextDiplomat_,
-		LightContextDiplomat& LightContextDiplomat_
+		LightContextDiplomat& lightContextDiplomat_
 	);
 };
 
@@ -37415,7 +37503,8 @@ void Nexus::Run(aFourthProof proof_)
 		bufferContext->RefDiplomat(),
 		sceneContext->RefDiplomat(),
 		swapChainContext->RefDiplomat(),
-		debug_Diplomat
+		debug_Diplomat,
+		lightContext->RefDiplomat()
 	);
 	//コマンドを送る
 	cmd_ExecutionAgent.ExecuteCommands(CommandContext::NexusFieldProof{},frameIndex);
@@ -39246,4 +39335,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 765
-Effective Lines  : 29381
+Effective Lines  : 29464

@@ -58,12 +58,13 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::ShowOb
 	//まずはゲームオブジェクト共通のパラメータのデバッグ表示
 	CommonDebug(dstObj);
 
-	//次に固有のパラメータ
-	CallObjDebugFunc(dstObj, debugInterface_);
-
 	//次にアタッチしたシステム群
 	DebugAttachableSystem<Transform>(dstObj);
 	DebugAttachableSystem<ModelManipulator>(dstObj);
+	DebugAttachableSystem<LightManipulator>(dstObj);
+
+	//次に固有のパラメータ
+	CallObjDebugFunc(dstObj, debugInterface_);
 
 #endif // !NDEBUG
 
@@ -91,9 +92,7 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::Common
 	ImGuiInterface::Checkbox("IsActive", reinterpret_cast<bool&>(obj_->status));
 	ImGuiInterface::Separator();
 	ImGuiInterface::Separator();
-
 }
-
 
 template<>
 void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<Transform>(GameObjectBehavior* obj_)
@@ -111,7 +110,15 @@ void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugA
 	if (!modelManipulator) return;
 	
 	modelManipulator->Debug(ModelManipulator::GameObjectContextProof{});
+}
 
+template<>
+void GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::DebugAttachableSystem<LightManipulator>(GameObjectBehavior* obj_)
+{
+	auto* lightManipulator = obj_->GetSystemPtr<LightManipulator>();
+	if (!lightManipulator) return;
+
+	lightManipulator->Debug(LightManipulator::GameObjectContextProof{});
 }
 
 bool GameObjectContext::FrontlineSystems::GameObjController::ObjDebugger::FindFocusedObjName
