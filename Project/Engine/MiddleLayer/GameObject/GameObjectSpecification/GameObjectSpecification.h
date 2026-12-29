@@ -5,6 +5,8 @@
 
 #include "../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 #include "../../Scene/SceneStructure/AllSceneInterfaceInclude.h"
+#include "../../../LowerLayer/Resource/Light/LightStructure/AllLightsInclude.h"
+
 
 using namespace RenderStateComponent;
 using namespace ShaderPathComponent;

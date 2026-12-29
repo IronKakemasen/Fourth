@@ -23,7 +23,7 @@ public:
 	{
 		Light::CheckIsValid<type>();
 
-		return std::make_unique<Light::LightTypeTraits<type>::LightClass>(Local_CreateLicence{});
+		return std::make_unique<Light::LightClass<type>>(Local_CreateLicence{});
 	}
 };
 

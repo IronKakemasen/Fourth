@@ -56,7 +56,7 @@ void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
 
 		//中心座標を視線方向と-y軸方向の間にする
 		auto& trans = RefTransform();
-		Vector3 centerVec = (trans.WatchLookDir() + Vector3{ 0,-1,0 }).GetNormalize();
+		Vector3 centerVec = (trans.WatchLookDir() + Vector3{ 0,-1,0 }).GetNormalized();
 
 		sphericalCoords.CalcSpherical(trans.WatchPos(), trans.WatchPos() + centerVec * kSphericalRad);
 	}
@@ -76,7 +76,7 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntime
 
 	//計算用
 	Vector3 lookDirBuf{};
-	Vector3 const curLookDir = RefTransform().WatchLookDir().GetNormalize();
+	Vector3 const curLookDir = RefTransform().WatchLookDir().GetNormalized();
 
 	auto const rightDir = CartesianCoords::CalcLocalXAxis(curLookDir);
 	
@@ -100,7 +100,7 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntime
 		lookDirBuf += Vector3{ 0.0f, 1.0f, 0.0f };
 	}
 
-	Vector3 lookDirResult = curLookDir + lookDirBuf.GetNormalize() * rotateSpeed;
+	Vector3 lookDirResult = curLookDir + lookDirBuf.GetNormalized() * rotateSpeed;
 	trans.LookAt(lookDirResult);
 
 	//前後に進む
@@ -162,7 +162,7 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kSpherical>(SceneRu
 	trans.TranslatePosition(cartesianCoord);
 	
 	//中心を見るように
-	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalize();
+	Vector3 lookDir = (sphericalCoords.center - cartesianCoord).GetNormalized();
 	trans.LookAt(lookDir);
 
 }

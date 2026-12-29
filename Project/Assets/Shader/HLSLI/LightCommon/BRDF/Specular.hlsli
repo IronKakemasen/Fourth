@@ -46,18 +46,22 @@ float G2_Smith(float NL_, float NV_, float m_)
 
 float3 CookTorranceBRDF
 (
-    float3 lightDir_, float3 toCamera_, 
-    float3 normal_,float NV_, 
-    float NL_ , float3 Ks_, 
+    float3 lightDir_, float3 toCamera_,
+    float3 normal_, float NV_,
+    float NL_, float3 Ks_,
     float roughnessSq_
 )
 {
+    const float minCos = 1e-4f;
+    float NV = max(NV_, minCos);
+    float NL = max(NL_, minCos);
+
     float3 H = normalize(toCamera_ + lightDir_);
     float NH = saturate(dot(normal_, H));
     
     float D = Distribution_GGX(roughnessSq_, NH);
-    float G2 = G2_Smith(NL_, NV_, roughnessSq_);
+    float G2 = G2_Smith(NL, NV, roughnessSq_);
     float3 Fr = SchlickFrensnel(H, toCamera_, Ks_);
         
-    return float3((Fr * D * G2) / (4.0f * NV_ * NL_));
+    return (Fr * D * G2) / (4.0f * NV * NL);
 }

@@ -42,7 +42,7 @@ void ModelManipulator::Target::FindParent(Transform& parent_)
 	parent_.BeParent(&refTransforms);
 }
 
-void ModelManipulator::Target::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
+void ModelManipulator::Target::ChangeBlendMode(BlendMode dst_)
 {
 	assert(model);
 
@@ -222,7 +222,7 @@ void ModelManipulator::DebugCommons(Model* dst_)
     }
 
 
-    if (ImGuiInterface::TreeNodeBool("Scene Rendering Material"))
+    if (ImGuiInterface::TreeNodeBool("Rendering Material"))
     {
         for (UINT i = 0; i < Material::kNumParamExists; ++i)
         {

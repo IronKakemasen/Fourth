@@ -1,18 +1,20 @@
 #pragma once
+
 #include "../../../../Shared/StructuredBufferLightData.h"
 #include "../../../../Shared/ConstantBuffers.h"
 #include "IncidentLight.hlsli"
 
+
 StructuredBuffer<PointLight> FetchPointLights()
 {
     StructuredBuffer<LightSrvIndices> lightSrvIndices = ResourceDescriptorHeap[gLightArrBufSrvIndicesSrv];
+    
     return ResourceDescriptorHeap[lightSrvIndices[0].pointLightArrSrv];
 }
 
-
-float SmoothDistanceAttenuation(float sqrDistance_, float invSqrtRadius_)
+float SmoothDistanceAttenuation(float sqrDistance_, float invSqrRadius_)
 {
-    float factor = sqrDistance_ * invSqrtRadius_;
+    float factor = sqrDistance_ * invSqrRadius_;
     float smoothFactor = saturate(1.0f - (factor * factor));
     return smoothFactor * smoothFactor;
 }
@@ -39,12 +41,12 @@ float3 CalcPointLightRadiance(float3 worldPos_, PointLight pLight_)
     return pLight_.color * att * inv_4Pi * pLight_.intensity;
 }
 
-IncidentLight CalcPointLightsIncidentLight(float3 world_, PointLight pLight_)
+IncidentLight CalcPointLightIncidentLight(float3 worldPos_, PointLight pLight_)
 {
     IncidentLight incidentLight;
     
-    incidentLight.radiance = CalcPointLightRadiance(world_, pLight_);
-    incidentLight.directionToLight = normalize(pLight_.worldPos - world_);
+    incidentLight.radiance = CalcPointLightRadiance(worldPos_, pLight_);
+    incidentLight.directionToLight = normalize(pLight_.worldPos - worldPos_);
     
     return incidentLight;
 }
