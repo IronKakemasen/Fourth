@@ -5,7 +5,7 @@ struct CameraDesc
 {
 	Vector3 pos{};
 	Vector3 lookDir = { 0,0,1 };
-	float rotationZ{};
+	Vector3 rotation{};
 	float rotationInterpolationCoe = 1.0f;
 
 	float farClip = 1000.0f;

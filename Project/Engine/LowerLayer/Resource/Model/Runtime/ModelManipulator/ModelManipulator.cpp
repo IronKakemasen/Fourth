@@ -15,7 +15,15 @@ ModelManipulator::ModelManipulator()
 
 void ModelManipulator::AddModel(Model* model_)
 {
-    targets.emplace_back(model_);
+    targets.emplace_back(Target(model_));
+}
+
+void ModelManipulator::AddModels(std::vector<Model*>& models_)
+{
+    for (auto* model : models_)
+    {
+        targets.emplace_back(Target(model));
+    }
 }
 
 

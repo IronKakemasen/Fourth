@@ -2,8 +2,6 @@
 #include "DefaultDebugCamera.h"
 #include "CameraSpecification.h"
 
-#include "Coords/CartesianCoords.h"
-
 DefaultDebugCamera::DefaultDebugCamera(InstantiateLicence licence_) 
 	:CameraBehavior(licence_)
 {
@@ -54,11 +52,18 @@ void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
 	{
 		mode = Mode(!bool(mode));
 
-		//中心座標を視線方向と-y軸方向の間にする
 		auto& trans = RefTransform();
-		Vector3 centerVec = (trans.WatchLookDir() + Vector3{ 0,-1,0 }).GetNormalized();
+		Vector3 const& cameraPos = trans.WatchPos();
+		Vector3 forward = trans.CalcForward();
 
-		sphericalCoords.CalcSpherical(trans.WatchPos(), trans.WatchPos() + centerVec * kSphericalRad);
+		//現在の視線方向上に中心を設定
+		Vector3 centerPos = cameraPos + forward * kSphericalRad;
+
+		//追加回転をリセット
+		trans.ChangeRotation({ 0.0f, 0.0f, 0.0f });
+
+		//球面座標を逆算
+		sphericalCoords.CalcSpherical(cameraPos, centerPos);
 	}
 }
 
@@ -71,46 +76,42 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntime
 	auto& trans = RefTransform();
 
 	float const deltaTime = frame.WatchDeltaTime();
-	float const rotateSpeed = kRotateSpeed * deltaTime;
+	float const rotateSpeed = kFreeModeRotateSpeed * deltaTime;
 	float const moveSpeed = kMoveSpeed * deltaTime;
 
 	//計算用
-	Vector3 lookDirBuf{};
-	Vector3 const curLookDir = RefTransform().WatchLookDir().GetNormalized();
-
-	auto const rightDir = CartesianCoords::CalcLocalXAxis(curLookDir);
+	Vector3 dstRotation = RefTransform().WatchRotation();
 	
 	//横
 	if (input.Action("DC_L"))
 	{
-		lookDirBuf -= rightDir;
+		dstRotation.data.y -= rotateSpeed;
 	}
 	else if (input.Action("DC_R"))
 	{
-		lookDirBuf += rightDir;
+		dstRotation.data.y += rotateSpeed;
 	}
 
 	//縦
 	if (input.Action("DC_D"))
 	{
-		lookDirBuf -= Vector3{0.0f, 1.0f, 0.0f};
+		dstRotation.data.x += rotateSpeed;
 	}
 	else if (input.Action("DC_U"))
 	{
-		lookDirBuf += Vector3{ 0.0f, 1.0f, 0.0f };
+		dstRotation.data.x -= rotateSpeed;
 	}
 
-	Vector3 lookDirResult = curLookDir + lookDirBuf.GetNormalized() * rotateSpeed;
-	trans.LookAt(lookDirResult);
+	trans.ChangeRotation(dstRotation);
 
 	//前後に進む
 	if (input.Action("DC_F"))
 	{
-		trans.TranslatePosition(trans.WatchPos() + curLookDir * moveSpeed);		
+		trans.TranslatePosition(trans.WatchPos() + trans.CalcForward() * moveSpeed);
 	}
 	else if (input.Action("DC_B"))
 	{
-		trans.TranslatePosition(trans.WatchPos() - curLookDir * moveSpeed);
+		trans.TranslatePosition(trans.WatchPos() - trans.CalcForward() * moveSpeed);
 	}
 
 }

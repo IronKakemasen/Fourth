@@ -35,6 +35,8 @@ struct SphericalCoords
 
 		Vector3 direction = position_ - center;
 
+		radius = direction.Getlength();
+
 		azimuthY = std::atan2(direction.data.x, direction.data.z);
 
 		polarY = std::atan2

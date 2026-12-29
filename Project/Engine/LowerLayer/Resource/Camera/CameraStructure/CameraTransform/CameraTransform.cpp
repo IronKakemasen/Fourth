@@ -26,7 +26,7 @@ void CameraBehavior::CameraTransform::SetDesc(std::optional<CameraDesc> const& d
 	{
 		cameraDesc = std::make_unique<CameraDesc>(*desc_);
 		base.pos = cameraDesc->pos;
-		base.rotationZ = cameraDesc->rotationZ;
+		base.rotation = cameraDesc->rotation;
 		base.lookDir = cameraDesc->lookDir;
 		base.rotationInterpolationCoe = cameraDesc->rotationInterpolationCoe;
 
@@ -42,7 +42,7 @@ void CameraBehavior::CameraTransform::Clear()
 	if (!cameraDesc)
 	{
 		base.pos = {};
-		base.rotationZ = {};
+		base.rotation = {};
 		base.lookDir = { 0,0,1 };
 		base.rotationInterpolationCoe = 1.0f;
 
@@ -54,7 +54,7 @@ void CameraBehavior::CameraTransform::Clear()
 	else
 	{
 		base.pos = cameraDesc->pos;
-		base.rotationZ = cameraDesc->rotationZ;
+		base.rotation = cameraDesc->rotation;
 		base.lookDir = cameraDesc->lookDir;
 		base.rotationInterpolationCoe = cameraDesc->rotationInterpolationCoe;
 
@@ -111,27 +111,34 @@ void CameraBehavior::CameraTransform::UpdateProjectionMatrixReverseZ()
 
 }
 
-//回転更新処理
 void CameraBehavior::CameraTransform::RotationUpdate()
 {
-	base.lookDir = base.lookDir.GetNormalized();
-	base.lookDir.data.y = Comparison::Clamp(base.lookDir.data.y, -0.99f, 0.99f);
+	//ワールド空間の視線方向から姿勢を計算
+	Quaternion baseQuaternion = Quaternion::CreateQuaternion(base.lookDir);
 
-	//次の回転クォータニオン
-	Quaternion nextQuaternion = Quaternion::CreateQuaternion(base.lookDir);
 
-	//rotationに値が入って入れば
-	if (std::fabsf(base.rotationZ) > 0.0f)
+	//ワールド空間上のｙ軸
+	Vector3 up = { 0,1,0 };
+	//xとz軸は基本姿勢のローカル軸をワールド空間に変換する
+	Vector3 right = baseQuaternion.RotateVector({1,0,0});
+	Vector3 forward = baseQuaternion.RotateVector({0,0,1});
+
+	//ワールド空間の視線方向に対する追加回転
+	Quaternion nextQuaternion = baseQuaternion;
+
+	if (base.rotation.LengthSq() > 0.0f)
 	{
-		nextQuaternion = nextQuaternion.Multiply
-		(
-			Quaternion::CreateQuaternion({ 0.0f,0.0f,1.0f }, base.rotationZ)
-		);
+		Quaternion pitch = Quaternion::CreateQuaternion(right, base.rotation.data.x);
+		Quaternion yaw = Quaternion::CreateQuaternion(up, base.rotation.data.y);
+		Quaternion roll = Quaternion::CreateQuaternion(forward, base.rotation.data.z);
+
+		Quaternion additionalRotation = pitch.Multiply(yaw).Multiply(roll);
+
+		nextQuaternion = baseQuaternion.Multiply(additionalRotation);
 	}
 
-	//回転補完
+	//回転補間
 	base.quaternion = base.quaternion.Slerp(nextQuaternion, base.rotationInterpolationCoe);
-
 }
 
 void CameraBehavior::CameraTransform::BeChild(Transform* parent_)
@@ -176,9 +183,9 @@ void CameraBehavior::CameraTransform::LookAt(const Vector3& dstDirection_)
 	base.lookDir = dstDirection_;
 }
 
-void CameraBehavior::CameraTransform::RotateZ(float dstRotation_)
+void CameraBehavior::CameraTransform::ChangeRotation(Vector3 const& dstRotation_)
 {
-	base.rotationZ = dstRotation_;
+	base.rotation = dstRotation_;
 }
 
 void CameraBehavior::CameraTransform::RotationInterpolationCoe(float dst_)
@@ -196,9 +203,19 @@ Vector3 const& CameraBehavior::CameraTransform::WatchLookDir()const
 	return base.lookDir;
 }
 
+Vector3 CameraBehavior::CameraTransform::CalcForward()const
+{
+	return base.quaternion.RotateVector({ 0.0f,0.0f,1.0f });
+}
+
 Vector3 const& CameraBehavior::CameraTransform::WatchPos()const
 {
 	return base.pos;
+}
+
+Vector3 const& CameraBehavior::CameraTransform::WatchRotation()const
+{
+	return base.rotation;
 }
 
 void CameraBehavior::CameraTransform::Debug()
@@ -230,12 +247,7 @@ void CameraBehavior::CameraTransform::Debug()
 	{
 		ImGuiInterface::DragVector3("Position", base.pos, 0.025f);
 		ImGuiInterface::DragVector3("LookDirection", base.lookDir, 0.01f);
-
-		float rotationZ = base.rotationZ * MathConstants::kRadian;
-
-		ImGuiInterface::Slider("Rotation Z", rotationZ, -180.0f, 180.0f);
-
-		base.rotationZ = rotationZ * MathConstants::kInv_Radian;
+		ImGuiInterface::DragVector3("rotation", base.rotation, 0.01f);
 
 		ImGuiInterface::Slider
 		(
