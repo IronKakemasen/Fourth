@@ -26,7 +26,8 @@ namespace ConstantBuffers
 		kModelConstants = ConstantBufferBindSlots::kCount,
 		kPassConstants,
 		kFinalColorBufferSrv,
-		kMaterialID
+		kMaterialID,
+		kLightConstants
 
 		,kCount
 	};
@@ -39,7 +40,7 @@ namespace ConstantBuffers
 		
 		static constexpr uint8_t table[numRootConstants]
 		{
-			2,2,1,1
+			2,2,1,1,2
 		};
 
 		return table[dstIndex];
@@ -57,6 +58,12 @@ namespace ConstantBuffers
 		uint32_t refBufferOffset{};
 		uint32_t cameraOffset{};
 	};
+
+	struct LightConstantsCPUGPU
+	{
+		UINT numDirLightsAreActive{};
+		UINT numPointLightsAreActive{};
+	};
 }
 
 
@@ -73,6 +80,12 @@ struct PassConstants
 {
 	uint refBufferOffset;
 	uint cameraOffset;
+};
+
+struct LightConstants
+{
+	uint numDirLightsAreActive;
+	uint numPointLightsAreActive;
 };
 
 
@@ -138,6 +151,7 @@ cbuffer MaterialIDCB : register(b11)
 	uint gMaterialID;
 }
 
+ConstantBuffer<LightConstants> gLightConstants : register(b12);
 
 
 #endif

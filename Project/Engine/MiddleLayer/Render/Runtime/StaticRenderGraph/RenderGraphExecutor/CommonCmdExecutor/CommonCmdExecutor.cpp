@@ -10,7 +10,10 @@
 						 
 #include "../../../../../../LowerLayer/Dx12/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
 
+#include "../../../../../../LowerLayer/Resource/Light/LightContextDiplomats.h"
+
 #include "../../../../../../../Assets/Shared/ConstantBuffers.h"
+
 
 using namespace ProjectConfig::Render;
 using namespace ConstantBuffers;
@@ -27,7 +30,8 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 	UINT const frameIndex_,
 	DescriptorHeapContextDiplomat& descriptorHeapContextDiplomat_,
 	RenderCmdWrapper& renderCmdWrapper_,
-	BufferContextDiplomat& bufferContextDiplomat_
+	BufferContextDiplomat& bufferContextDiplomat_,
+	LightContextDiplomat& lightContextDiplomat_
 )
 {
 	//srvDescriptorHeapにアクセス
@@ -53,6 +57,10 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::ExecuteCommonCmds
 		renderCmdWrapper_,
 		globalConstantBuffers.WatchGPUAddressContainer()
 	);
+
+	//ライトのルートコンスタンツをセット
+	SetRootConstants(renderCmdWrapper_, lightContextDiplomat_);
+
 }
 
 
@@ -87,3 +95,34 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetDescriptorHeaps
 	ID3D12DescriptorHeap* descriptorHeaps[] = { descriptorHeap_ };
 	renderCmdWrapper_.SetDescriptorHeaps(1, descriptorHeaps);
 }
+
+
+template<>
+void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetRootConstants
+(
+	RenderCmdWrapper& renderCmdWrapper_,
+	LightContextDiplomat& diplomat_
+)
+{
+	//ライトコンテキストの代行者から、各種ライトのこのフレームでアクティブな個数を教えてもらう
+	auto& agent = diplomat_.Access<LightContext::ExecutionAgent>();
+	auto numLightsAreActivateArr = agent.WatchNumLightsAreActivate(LightContext::ExecutionAgent::RenderContextProof{});
+
+	//ライトのルートコンスタンツをセット
+	LightConstantsCPUGPU lightConstants;
+	auto* firstPtr = &lightConstants.numDirLightsAreActive;
+	for (UINT i{};i < (UINT)Light::Type::kCount;++i)
+	{
+		*(firstPtr + i) = numLightsAreActivateArr[i];
+	}
+
+	renderCmdWrapper_.SetGraphicsRoot32BitConstants
+	(
+		(UINT)RootConstantsBindSlots::kLightConstants,
+		ConstantBuffers::Num32BitValuesTable(RootConstantsBindSlots::kLightConstants),
+		&lightConstants,
+		0
+	);
+
+}
+

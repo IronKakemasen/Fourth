@@ -8,7 +8,8 @@ class LightContext::ExecutionAgent
 public:
 	
 	struct SceneContextProof;
-	
+	struct RenderContextProof;
+
 	ExecutionAgent
 	(
 		NexusFieldProof proof_,
@@ -27,6 +28,13 @@ public:
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
+
+	//各種ライトのアクティブ数を見る
+	std::array<UINT, (UINT)Light::Type::kCount> WatchNumLightsAreActivate
+	(
+		RenderContextProof proof_
+	)const;
+
 
 private:
 

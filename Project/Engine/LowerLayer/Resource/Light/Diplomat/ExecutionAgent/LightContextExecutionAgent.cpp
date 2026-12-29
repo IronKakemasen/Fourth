@@ -29,3 +29,11 @@ void LightContext::ExecutionAgent::BatchLightData
 {
 	lightDataBatcher.Batch(AgentKey{}, containers_, frameIndex_, bufferContextDiplomat_);
 }
+
+std::array<UINT, (UINT)Light::Type::kCount> LightContext::ExecutionAgent::WatchNumLightsAreActivate
+(
+	RenderContextProof proof_
+)const
+{
+	return lightDataBatcher.WatchNumLightsAreActivate(AgentKey{});
+}

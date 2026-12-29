@@ -111,7 +111,8 @@ void Nexus::Run(aFourthProof proof_)
 		bufferContext->RefDiplomat(),
 		sceneContext->RefDiplomat(),
 		swapChainContext->RefDiplomat(),
-		debug_Diplomat
+		debug_Diplomat,
+		lightContext->RefDiplomat()
 	);
 
 	//コマンドを送る
