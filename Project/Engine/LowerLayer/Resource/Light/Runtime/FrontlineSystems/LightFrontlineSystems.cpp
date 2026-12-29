@@ -24,9 +24,9 @@ LightContext::FrontlineSystems::~FrontlineSystems()
 }
 
 template<Type type>
-void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_)
+void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_, std::string const& name_)
 {
-	lightContainer->Import<type>(std::move(light_));
+	lightContainer->Import<type>(std::move(light_),name_);
 }
 
 LightContext::FrontlineSystems::LightContainer const* LightContext::FrontlineSystems::WatchLightContainer()const
@@ -38,10 +38,12 @@ LightContext::FrontlineSystems::LightContainer const* LightContext::FrontlineSys
 template
 void LightContext::FrontlineSystems::ImportLight<Type::kDirectionalLight>
 (
-	std::unique_ptr<LightClass<Type::kDirectionalLight>>&& light_
+	std::unique_ptr<LightClass<Type::kDirectionalLight>>&& light_,
+	std::string const& name_
 );
 template
 void LightContext::FrontlineSystems::ImportLight<Type::kPointLight>
 (
-	std::unique_ptr<LightClass<Type::kPointLight>>&& light_
+	std::unique_ptr<LightClass<Type::kPointLight>>&& light_,
+	std::string const& name_
 );

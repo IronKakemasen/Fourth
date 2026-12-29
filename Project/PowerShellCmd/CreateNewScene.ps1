@@ -85,7 +85,8 @@ $mappedAction = @'
         "DC_B",
         "DC_U",
         "DC_D",
-        "DC_C"
+        "DC_C",
+        "ChangeTile"
     ],
     "GamePad": {},
     "Keyboard": {
@@ -184,6 +185,20 @@ $mappedAction = @'
                 [
                     "CTRL",
                     "UP"
+                ]
+            ]
+        },
+        "ChangeTile": {
+            "Detections": [
+                [
+                    "Trigger",
+                    "Press"
+                ]
+            ],
+            "Inputs": [
+                [
+                    "T",
+                    "CTRL"
                 ]
             ]
         },

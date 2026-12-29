@@ -4,6 +4,8 @@
 
 class DirectionalLight : public LightBehavior<Light::Type::kDirectionalLight>
 {
+	friend class LightManipulator;
+	friend class LightContext;
 
 public:
 
@@ -20,4 +22,8 @@ public:
 	
 	//オン・オフを切り替える
 	void ChangeIsActive(bool dst_);
+
+private:
+	virtual void Debug()override;
+
 };

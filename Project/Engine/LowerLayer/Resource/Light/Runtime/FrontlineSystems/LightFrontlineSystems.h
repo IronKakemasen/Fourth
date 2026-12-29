@@ -6,6 +6,8 @@
 
 class LightContext::FrontlineSystems
 {
+	class LightDebugger;
+
 public:
 
 	//作成したライトの保管場所。シーンにつき一つ。っていうかそもそもFrontlineSystems自体がそう
@@ -16,12 +18,12 @@ public:
 
 	//ライトのユニークを作成し、そのポインタを返す
 	template<Light::Type type>
-	auto* CreateLight()
+	auto* CreateLight(std::string const& name_)
 	{
 		auto lightUnique = lightCreator.CreateLightCPU<type>();
 		auto* lightPtr = lightUnique.get();
 
-		ImportLight<type>(std::move(lightUnique));
+		ImportLight<type>(std::move(lightUnique), name_);
 
 		return lightPtr;
 	}
@@ -31,7 +33,7 @@ public:
 private:
 
 	template<Light::Type type>
-	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_);
+	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_, std::string const& name_);
 
 	std::unique_ptr<LightContainer> lightContainer;
 	LightCreator& lightCreator;

@@ -25,9 +25,9 @@ void DefaultDebugCamera::Debug(SceneDebugInterface& debugInterface_)
 
 	imguiInterface.Text("Current Mode: ");
 	imguiInterface.SameLine();
+	
 	if (mode == Mode::kFree)imguiInterface.Text("Free");
 	else imguiInterface.Text("Spherical");
-
 
 	imguiInterface.Text(description.c_str());
 

@@ -6,31 +6,18 @@
 void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 	auto& audio = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kAudio>();
-	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
 
-	static bool b{};
-	if (!b)
-	{
-		b = true;
-		//audio.PlayBGM("440_BPM180");
-		audio.PlaySE("yoroshiku");
-
-	}
-
+	ChangeTile(sceneRuntimeInterface_);
 }
 
-//ゲームオブジェクトのリセットに使用。シーンが切り替わった時に呼ばれる
 void GridFloor::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 
 }
 
-//実質、コンストラクタの代わり
 void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 {
 	auto& fileLoad = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kFileLoad>();
-
-
 	auto& gameObjInterface = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kGameObject>();
 
 	RenderState renderState;
@@ -56,8 +43,25 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 
 }
 
-//更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
-//検索などはできる
+void GridFloor::ChangeTile(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+
+	if (input.Action("ChangeTile"))
+	{
+		curMaterial++;
+		if (curMaterial > (UINT)Material::Type::kGridLine)
+		{
+			curMaterial = 0;
+		}
+
+		auto* modelManipulator = GetSystemPtr<ModelManipulator>();
+
+		modelManipulator->RefTarget(0).ChangeMaterialType(Material::Type(curMaterial));
+	}
+
+}
+
 void GridFloor::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 

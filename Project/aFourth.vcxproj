@@ -464,6 +464,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightDebugger.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Window\WindowContext.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
@@ -1104,6 +1105,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\LightBehavior.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightDebugger.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

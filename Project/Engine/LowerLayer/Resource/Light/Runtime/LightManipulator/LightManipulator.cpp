@@ -23,14 +23,6 @@ void LightManipulator::Debug(GameObjectContextProof proof_)
 			return;
 		}
 
-		//色をVector4に替えて編集する
-		auto editColor = [](char const* label_, Vector3& color_)
-		{
-			Vector4<float> col{ color_.data.x, color_.data.y, color_.data.z, 1.0f };
-			ImGuiInterface::ColorEdit4(label_, col);
-			color_ = Vector3(col.x, col.y, col.z);
-		};
-
 		//ディレクショナルライト
 		UINT dirCnt{};
 		for (auto& target : dirTargets)
@@ -40,11 +32,8 @@ void LightManipulator::Debug(GameObjectContextProof proof_)
 			
 			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
 			{
-				ImGuiInterface::Checkbox("IsActive", param.isActive);
-				ImGuiInterface::DragVector3("Direction", param.dir);
-				editColor("Color", param.color);
-				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
-				
+				target.light->Debug();
+
 				ImGuiInterface::TreePop();
 			}
 		}
@@ -58,12 +47,8 @@ void LightManipulator::Debug(GameObjectContextProof proof_)
 			
 			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
 			{
-				ImGuiInterface::Checkbox("IsActive", param.isActive);
-				ImGuiInterface::DragVector3("WorldPos", param.worldPos, 0.025f);
-				editColor("Color", param.color);
-				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
-				ImGuiInterface::Slider("Radius", param.radius, 0.0f, 1000.0f);
-				
+				target.light->Debug();
+
 				ImGuiInterface::TreePop();
 			}
 		}

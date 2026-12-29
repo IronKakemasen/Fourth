@@ -3,6 +3,8 @@
 
 class PointLight : public LightBehavior<Light::Type::kPointLight>
 {
+	friend class LightManipulator;
+	friend class LightContext;
 
 public:
 
@@ -22,4 +24,8 @@ public:
 
 	//ライトの届く半径を変更する
 	void ChangeRadius(float dst_);
+
+private:
+	virtual void Debug()override;
+
 };
