@@ -631,6 +631,8 @@
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneDataIOHelper\SceneDataIOHelper.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
@@ -1106,6 +1108,8 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.h" />
     <ClInclude Include="Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightDebugger.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

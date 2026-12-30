@@ -33,6 +33,12 @@ LightContext::LightCreator::BufferCreator::Output LightContext::LightCreator::Bu
 	lightArrBufArr[(UINT)Type::kPointLight] = CreateLightArrBuffer<Type::kPointLight>(bufferContextDiplomat_);
 	output.lightBufIDArr[(UINT)Type::kPointLight] = lightArrBufArr[(UINT)Type::kPointLight].first;
 
+	lightArrBufArr[(UINT)Type::kSpotLight] = CreateLightArrBuffer<Type::kSpotLight>(bufferContextDiplomat_);
+	output.lightBufIDArr[(UINT)Type::kSpotLight] = lightArrBufArr[(UINT)Type::kSpotLight].first;
+
+	lightArrBufArr[(UINT)Type::kRectLight] = CreateLightArrBuffer<Type::kRectLight>(bufferContextDiplomat_);
+	output.lightBufIDArr[(UINT)Type::kRectLight] = lightArrBufArr[(UINT)Type::kRectLight].first;
+
 	//次に、それらライト配列バッファのSrvHeapIndex群のバッファを作成する
 	auto* lightSrvIndicesBuf = CreateLightSrvIndicesBuf(lightArrBufArr, bufferContextDiplomat_);
 
@@ -146,9 +152,18 @@ LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreato
 (
 	BufferContextDiplomat& bufferContextDiplomat_
 );
-
 template
 LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kDirectionalLight>
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kSpotLight>
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kRectLight>
 (
 	BufferContextDiplomat& bufferContextDiplomat_
 );

@@ -1,2 +1,2 @@
-﻿key: "StaticMS" , value: "Assets/Shader/MS/Model/"
-key: "FullScreenTriangleMS" , value: "Assets/Shader/MS/Offscreen/"
+﻿key: "FullScreenTriangleMS" , value: "Assets/Shader/MS/Offscreen/"
+key: "StaticMS" , value: "Assets/Shader/MS/RenderObj/"

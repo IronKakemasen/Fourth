@@ -40,7 +40,7 @@ namespace ConstantBuffers
 		
 		static constexpr uint8_t table[numRootConstants]
 		{
-			2,2,1,1,2
+			2,2,1,1,4
 		};
 
 		return table[dstIndex];
@@ -63,6 +63,9 @@ namespace ConstantBuffers
 	{
 		UINT dirLightActiveCnt{};
 		UINT pointLightActiveCnt{};
+		UINT spotLightActiveCnt{};
+		UINT rectLightActiveCnt{};
+
 	};
 }
 

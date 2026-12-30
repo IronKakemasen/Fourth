@@ -11,48 +11,43 @@ void LightManipulator::Debug(GameObjectContextProof proof_)
 {
 	if (ImGuiInterface::TreeNodeBool("LightManipulator"))
 	{
-		auto& dirTargets = RefTargets<DirectionalLight>();
-		auto& pointTargets = RefTargets<PointLight>();
-		
-		//操作対象のライトを所持していなかったらリターン
-		if (dirTargets.empty() && pointTargets.empty())
-		{
-			ImGuiInterface::Text("No Light Have been Set");
-			ImGuiInterface::TreePop();
-			
-			return;
-		}
-
-		//ディレクショナルライト
-		UINT dirCnt{};
-		for (auto& target : dirTargets)
-		{
-			auto& param = target.light->lightParam;
-			std::string treeName = "DirectionalLight[" + std::to_string(dirCnt++) + "]";
-			
-			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
-			{
-				target.light->Debug();
-
-				ImGuiInterface::TreePop();
-			}
-		}
-
-		//ポイントライト
-		UINT pointCnt{};
-		for (auto& target : pointTargets)
-		{
-			auto& param = target.light->lightParam;
-			std::string treeName = "PointLight[" + std::to_string(pointCnt++) + "]";
-			
-			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
-			{
-				target.light->Debug();
-
-				ImGuiInterface::TreePop();
-			}
-		}
+		DebugLights<Light::Type::kDirectionalLight>();
+		DebugLights<Light::Type::kPointLight>();
+		DebugLights<Light::Type::kSpotLight>();
+		DebugLights<Light::Type::kRectLight>();
 
 		ImGuiInterface::TreePop();
 	}
 }
+
+template<Light::Type type>
+void LightManipulator::DebugLights()
+{
+	auto& targets = RefTargets<Light::LightClass<type>>();
+
+	//操作対象のライトを所持していなかったらリターン
+	if (targets.empty()) return;
+
+	UINT cnt{};
+	for (auto& target : targets)
+	{
+		auto& param = target.light->lightParam;
+		std::string treeName = Light::LightTypeTraits<type>::kName + "[" + std::to_string(cnt++) + "]";
+
+		if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+		{
+			target.light->Debug();
+
+			ImGuiInterface::TreePop();
+		}
+	}
+}
+
+template
+void LightManipulator::DebugLights<Light::Type::kDirectionalLight>();
+template
+void LightManipulator::DebugLights<Light::Type::kSpotLight>();
+template
+void LightManipulator::DebugLights<Light::Type::kPointLight>();
+template
+void LightManipulator::DebugLights<Light::Type::kRectLight>();
