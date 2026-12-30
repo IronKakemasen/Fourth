@@ -198,13 +198,11 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kSpotLight>
 		
 		auto& dst = batchCache[numNeedBatch];
 		
-		//内角<=外角、外角は(0,90)度の範囲に収める
-		float const outerDeg = std::clamp(src.outerAngleDeg, kMinOuterAngleDeg, kMaxOuterAngleDeg);
-		float const innerDeg = std::clamp(src.innerAngleDeg, 0.0f, outerDeg);
-		float const cosOuter = std::cos(outerDeg * kDegToRad);
-		float const cosInner = std::cos(innerDeg * kDegToRad);
+		float outerDeg = std::clamp(src.outerAngleDeg, kMinOuterAngleDeg, kMaxOuterAngleDeg);
+		float innerDeg = std::clamp(src.innerAngleDeg, 0.0f, outerDeg);
+		float cosOuter = std::cos(outerDeg * kDegToRad);
+		float cosInner = std::cos(innerDeg * kDegToRad);
 		
-		//角度減衰: saturate(dot * scale + offset)
 		float const angleScale = 1.0f / Comparison::Max(cosInner - cosOuter, kMinCosRange);
 		dst.worldPos = src.worldPos;
 		dst.intensity = src.intensity;
@@ -215,7 +213,6 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kSpotLight>
 		dst.angleOffset = -cosOuter * angleScale;
 		
 		//バッチする回数プラス
-		
 		numNeedBatch++;
 
 #ifdef _DEBUG
@@ -262,7 +259,6 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kRectLight>
 		
 		auto& dst = batchCache[numNeedBatch];
 		
-		//回転(x:ピッチ y:ヨー z:ロール)から面の2軸を作る。単位クォータニオンなので直交・正規化済み
 		Quaternion rotation;
 		
 		DirectX::XMStoreFloat4
@@ -282,6 +278,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kRectLight>
 		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
 		dst.axisX = rotation.RotateVector(Vector3{ 1.0f, 0.0f, 0.0f });
 		dst.axisY = rotation.RotateVector(Vector3{ 0.0f, 1.0f, 0.0f });
+		dst.lightNormal = dst.axisX.GetCross(dst.axisY).GetNormalized();
 		dst.halfWidth = Comparison::Max(src.width, 0.0f) * 0.5f;
 		dst.halfHeight = Comparison::Max(src.height, 0.0f) * 0.5f;
 		

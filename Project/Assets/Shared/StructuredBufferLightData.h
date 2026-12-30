@@ -82,11 +82,11 @@ namespace Light
 	struct RectLightCPU
 	{
 		Vector3 worldPos;
-		Vector3 rotationDeg;
+		Vector3 rotationDeg = {90.0f,0.0f,0.0f};
 		Vector3 color = { 1.0f,1.0f,1.0f };
 		float intensity = 1.0f;
-		float radius = 200.0f;
-		float width = 2.0f;
+		float radius = 10.0f;
+		float width = 4.0f;
 		float height = 2.0f;
 		bool isActive = true;
 	};
@@ -121,12 +121,13 @@ namespace Light
 	{
 		Vector3 worldPos;
 		float intensity{};
-		Vector3 color{};
+		Vector3 color;
 		float invSqrRadius = 1.0f;
 		Vector3 axisX = { 1.0f,0.0f,0.0f };
 		Vector3 axisY = { 0.0f,1.0f,0.0f };
 		float halfWidth{};
 		float halfHeight{};
+		Vector3 lightNormal;
 	};
 
 	struct LightSrvIndices
@@ -228,6 +229,7 @@ struct RectLight
 	float3 axisY;
 	float halfWidth;
 	float halfHeight;
+	float3 lightNormal;
 };
 
 struct LightSrvIndices

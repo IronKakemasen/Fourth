@@ -37,6 +37,12 @@ void LightTester::Awake(SceneInitInterface& sceneInitInterface_)
 	pointLightB->ChangeIntensity(800.0f);
 	pointLightB->ChangeRadius(40.0f);
 	lightManipulator.AddLight(pointLightB);
+
+	auto* rectLightA = gameObjInterface.CreateLight<Light::Type::kRectLight>();
+	rectLightA->ChangeWorldPos({ 0.0f, 1.5f, -1.0f });
+	rectLightA->ChangeColor({ 0.0f, 1.0f, 0.75f});
+	lightManipulator.AddLight(rectLightA);
+
 }
 
 void LightTester::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
