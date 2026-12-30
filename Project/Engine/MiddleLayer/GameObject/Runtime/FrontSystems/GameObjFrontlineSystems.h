@@ -52,7 +52,7 @@ public:
 	);
 
 	//ゲームオブジェクトコントローラーの更新を呼ぶ
-	void UpdateObjController
+	void Update
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,

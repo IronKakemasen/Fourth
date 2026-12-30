@@ -63,5 +63,9 @@ void RectLight::Debug()
 	ImGuiInterface::Slider("Height", lightParam.height, 0.0f, 100.0f);
 }
 
+bool RectLight::IsActive()
+{
+	return lightParam.isActive;
+}
 
 

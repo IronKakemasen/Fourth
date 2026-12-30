@@ -64,7 +64,7 @@ public:
 
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* UpdateCameraController
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Update
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,

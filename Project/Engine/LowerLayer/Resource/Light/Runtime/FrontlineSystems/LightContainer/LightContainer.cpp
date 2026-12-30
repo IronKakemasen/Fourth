@@ -32,7 +32,11 @@ LightContext::FrontlineSystems::LightContainer::ContainersConstRef LightContext:
 
 #ifndef NDEBUG
 
-void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr(std::string const& name_, void* light_)
+void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr
+(
+	std::string const& name_,
+	LightInterface* light_
+)
 {
 	std::string nameCnv = name_ + "[" + std::to_string(lightMap.size()) + "]";
 

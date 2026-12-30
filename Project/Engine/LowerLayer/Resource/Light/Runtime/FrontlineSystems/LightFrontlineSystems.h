@@ -2,7 +2,7 @@
 #include "../../LightContext.h"
 #include "../../LightCreator/LightCreator.h"
 
-
+class DebugContextDiplomat;
 
 class LightContext::FrontlineSystems
 {
@@ -15,6 +15,8 @@ public:
 
 	FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_);
 	~FrontlineSystems();
+
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 
 	//ライトのユニークを作成し、そのポインタを返す
 	template<Light::Type type>
@@ -36,6 +38,7 @@ private:
 	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_, std::string const& name_);
 
 	std::unique_ptr<LightContainer> lightContainer;
+	std::unique_ptr<LightDebugger> lightDebugger;
 	LightCreator& lightCreator;
 
 };

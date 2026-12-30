@@ -2,6 +2,8 @@
 #include "LightFrontlineSystems.h"
 #include "LightContainer/LightContainer.h"
 #include "../../LightStructure/AllLightsInclude.h"
+#include "LightDebugger/LightDebugger.h"
+
 
 namespace
 {
@@ -16,12 +18,22 @@ LightContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, LightCr
 {
 	lightContainer = std::make_unique<LightContainer>(proof_);
 	Logger::Log("Instantiate: LightContainer", fileName);
+
+	lightDebugger = std::make_unique<LightDebugger>(proof_);
+	Logger::Log("Instantiate: lightDebugger", fileName);
+
 }
 
 LightContext::FrontlineSystems::~FrontlineSystems()
 {
 
 }
+
+void LightContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDiplomat_)
+{
+	lightDebugger->Debug(*lightContainer, debugContextDiplomat_);
+}
+
 
 template<Type type>
 void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_, std::string const& name_)

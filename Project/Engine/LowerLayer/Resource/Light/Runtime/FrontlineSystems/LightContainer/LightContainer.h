@@ -29,7 +29,7 @@ public:
 		RegisterLightPtr
 		(
 			!name_.empty() ? name_: Light::LightTypeTraits<type>::kName,
-			lightPtr
+			reinterpret_cast<LightInterface*>(lightPtr)
 		);
 #endif
 	}
@@ -39,7 +39,7 @@ public:
 #ifndef NDEBUG
 
 	std::vector<std::string> const& WatchNameList()const { return lightNameList; }
-	std::map<std::string, void*>& RefLightMap() { return lightMap; }
+	std::map<std::string, LightInterface*>& RefLightMap() { return lightMap; }
 
 #endif
 
@@ -58,12 +58,10 @@ private:
 
 #ifndef NDEBUG
 
-	//めんどくさくてとうとうvoid*に手を染めてしまった
-	//デバッグ用だしたまにはいいよね
-	std::map<std::string, void*> lightMap;
+	std::map<std::string, LightInterface*> lightMap;
 	std::vector<std::string> lightNameList;
 
-	void RegisterLightPtr(std::string const& name_, void* light_);
+	void RegisterLightPtr(std::string const& name_, LightInterface* light_);
 
 #endif // NDEBUG
 

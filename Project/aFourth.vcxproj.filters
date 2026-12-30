@@ -1125,6 +1125,12 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightHierarchyWindow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightInspectorWindow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\LowerLayer\Platform\Window\WindowContext.h">

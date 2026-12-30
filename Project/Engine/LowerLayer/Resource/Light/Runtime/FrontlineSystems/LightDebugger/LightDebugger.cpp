@@ -7,7 +7,17 @@ LightContext::FrontlineSystems::LightDebugger::LightDebugger(NexusFieldProof pro
 
 }
 
-void LightContext::FrontlineSystems::LightDebugger::Debug(LightContainer& lightContainer_)
+void LightContext::FrontlineSystems::LightDebugger::Debug
+(
+	LightContainer& lightContainer_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
+
+#ifndef NDEBUG
+
+	hierarchyWindow.RegisterLightName(lightContainer_, debugContextDiplomat_);
+
+#endif
 
 }

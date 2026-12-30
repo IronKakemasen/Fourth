@@ -9,8 +9,7 @@
 class GameObjectBehavior;
 class CameraBehavior;
 struct SoundDataAI;
-template<Light::Type type>
-class LightBehavior;
+class LightInterface;
 class Model;
 
 template<typename T>
@@ -18,11 +17,7 @@ concept InspectableClass =
 std::same_as<T, GameObjectBehavior> ||
 std::same_as<T, Model> ||
 std::same_as<T, SoundDataAI> ||
-std::same_as<T, LightBehavior<Light::Type::kDirectionalLight>> ||
-std::same_as<T, LightBehavior<Light::Type::kPointLight>> ||
-std::same_as<T, LightBehavior<Light::Type::kSpotLight>>  ||
-std::same_as<T, LightBehavior<Light::Type::kRectLight>>  ||
-
+std::same_as<T, LightInterface> ||
 std::same_as<T, CameraBehavior>;
 
 
@@ -85,30 +80,8 @@ struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<Mode
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kModel;
 };
 template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kDirectionalLight>>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightInterface>
 {
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
 };
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kPointLight>>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kSpotLight>>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kRectLight>>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
-};
-
-
-
-
-
-
-
 

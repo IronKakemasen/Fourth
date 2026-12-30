@@ -49,7 +49,7 @@ void GameObjectContext::FrontlineSystems::ImportObj
 	objLibrary->Import(objName_,std::move(obj_));
 }
 
-void GameObjectContext::FrontlineSystems::UpdateObjController
+void GameObjectContext::FrontlineSystems::Update
 (
 	SceneRuntimeInterface& runtimeInterface_,
 	SceneDebugInterface& debugInterface_,
