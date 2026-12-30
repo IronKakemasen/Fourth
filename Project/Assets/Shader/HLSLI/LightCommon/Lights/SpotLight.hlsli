@@ -3,6 +3,7 @@
 #include "../../../../Shared/StructuredBufferLightData.h"
 #include "../../../../Shared/ConstantBuffers.h"
 #include "IncidentLight.hlsli"
+#include "LightCalculation.hlsli"
 
 
 
@@ -14,30 +15,26 @@ StructuredBuffer<SpotLight> FetchSpotLights()
 }
 
 
-float3 CalcSpotLightRadiance(float3 worldPos_, SpotLight sLight_)
+float3 CalcSpotLightRadiance(float3 toLight_, float3 directionToLight_, SpotLight sLight_)
 {
-    float3 toLight = sLight_.worldPos - worldPos_;
-    float distanceSq = dot(toLight, toLight);
+    static const float inv_4Pi = 1.0f / (4.0f * 3.14159265359f);
 
-    float distAttenuation = saturate(1.0f - distanceSq * sLight_.invSqrRadius);
-    distAttenuation *= distAttenuation;
+    float distAttenuation = CalcDistanceAttenuation(toLight_, sLight_.invSqrRadius);
 
-    float3 directionToLight = normalize(toLight);
-    float cosAngle = dot(-directionToLight, sLight_.dir);
-
+    float cosAngle = dot(-directionToLight_, sLight_.dir);
     float angleAttenuation = saturate(cosAngle * sLight_.angleScale + sLight_.angleOffset);
-
     angleAttenuation *= angleAttenuation;
 
-    return sLight_.color * sLight_.intensity * distAttenuation * angleAttenuation;
+    return sLight_.color * sLight_.intensity * inv_4Pi * distAttenuation * angleAttenuation;
 }
 
 IncidentLight CalcSpotLightIncidentLight(float3 worldPos_, SpotLight sLight_)
 {
     IncidentLight incidentLight;
 
-    incidentLight.radiance = CalcSpotLightRadiance(worldPos_, sLight_);
-    incidentLight.directionToLight = normalize(sLight_.worldPos - worldPos_);
+    float3 toLight = sLight_.worldPos - worldPos_;
+    incidentLight.directionToLight = toLight * rsqrt(max(dot(toLight, toLight), 1e-6f));
+    incidentLight.radiance = CalcSpotLightRadiance(toLight, incidentLight.directionToLight, sLight_);
 
     return incidentLight;
 }

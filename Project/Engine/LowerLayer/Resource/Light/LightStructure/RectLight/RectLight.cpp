@@ -57,7 +57,7 @@ void RectLight::Debug()
 	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos, 0.025f);
 	ImGuiInterface::DragVector3("RotationDeg", lightParam.rotationDeg, 0.1f);
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
-	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("Width", lightParam.width, 0.0f, 100.0f);
 	ImGuiInterface::Slider("Height", lightParam.height, 0.0f, 100.0f);

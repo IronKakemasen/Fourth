@@ -44,8 +44,8 @@ void LightTester::Awake(SceneInitInterface& sceneInitInterface_)
 	lightManipulator.AddLight(rectLightA);
 
 	auto* spotLightA = gameObjInterface.CreateLight<Light::Type::kSpotLight>();
-	spotLightA->ChangeWorldPos({ 0.0f, 20.0f, 1.0f});
-	spotLightA->ChangeColor({ 0.75f, 1.0f, 0.25f});
+	spotLightA->ChangeWorldPos({ 0.0f, 12.5f, 2.5f});
+	spotLightA->ChangeColor({ 0.75f, 1.0f, 0.0f});
 	lightManipulator.AddLight(spotLightA);
 
 }

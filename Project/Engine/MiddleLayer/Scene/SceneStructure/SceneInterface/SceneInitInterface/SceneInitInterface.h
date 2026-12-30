@@ -86,7 +86,7 @@ private:
 
 		//ライトを作成し、そのポインタを返す
 		template<Light::Type type>
-		auto* CreateLight(std::string const& name_ = "light")
+		auto* CreateLight(std::string const& name_ = "")
 		{
 			return lightSystems.CreateLight<type>(name_);
 		}

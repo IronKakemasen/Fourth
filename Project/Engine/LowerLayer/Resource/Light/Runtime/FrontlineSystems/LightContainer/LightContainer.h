@@ -26,7 +26,11 @@ public:
 
 #ifndef NDEBUG
 
-		RegisterLightPtr(name_, lightPtr);
+		RegisterLightPtr
+		(
+			!name_.empty() ? name_: Light::LightTypeTraits<type>::kName,
+			lightPtr
+		);
 #endif
 	}
 
