@@ -1,6 +1,9 @@
 #pragma once
 #include "../../LightStructure/AllLightsFwd.h"
 
+
+#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
+
 class GameObjectContext;
 
 class LightManipulator
@@ -51,10 +54,16 @@ private:
 	template<LightConcept Light>
 	auto& RefTargets() { return std::get<std::deque<Target<Light>>>(targetsTuple); }
 
+	template<Light::Type type>
+	void DebugLights();
+
 	std::tuple
 	<
 		std::deque<Target<DirectionalLight>>,
-		std::deque<Target<PointLight>>
+		std::deque<Target<PointLight>>,
+		std::deque<Target<SpotLight>>,
+		std::deque<Target<RectLight>>
+
 	>targetsTuple;
 
 };

@@ -1,17 +1,26 @@
 #pragma once
 #include "../ImGuiDebugger.h"
 
-
+//外部
+#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 
 //ヒエラルキーウィンドウに表示できるクラスたち
 class GameObjectBehavior;
 class CameraBehavior;
+class Model;
+template<Light::Type type>
+class LightBehavior;
 
 
 //ヒエラルキーウィンドウに表示できるクラスのコンセプト
 template<typename T>
 concept DisplayableClass =
 std::same_as<T, GameObjectBehavior> ||
+std::same_as<T, Model> ||
+std::same_as<T, LightBehavior<Light::Type::kDirectionalLight>> ||
+std::same_as<T, LightBehavior<Light::Type::kPointLight>> ||
+std::same_as<T, LightBehavior<Light::Type::kSpotLight>>  ||
+std::same_as<T, LightBehavior<Light::Type::kRectLight>>  ||
 std::same_as<T, CameraBehavior>;
 
 class DebugContext::ImGuiDebugger::HierarchyWindow
@@ -128,6 +137,20 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 	static constexpr UINT kListSize = 8;
 	static inline char const* kName = "Camera";
 };
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kModel>
+{
+	static constexpr UINT kListSize = 100;
+	static inline char const* kName = "Model";
+};
+
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kLight>
+{
+	static constexpr UINT kListSize = 40;
+	static inline char const* kName = "Light";
+};
+
 
 template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<GameObjectBehavior>
@@ -138,4 +161,29 @@ template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<CameraBehavior>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kCamera;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<Model>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kModel;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kDirectionalLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kPointLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kSpotLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kRectLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
 };

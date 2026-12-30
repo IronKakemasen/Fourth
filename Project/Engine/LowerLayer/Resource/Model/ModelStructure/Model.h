@@ -54,14 +54,6 @@ public:
 	Model(Model&&) = delete;
 	Model& operator=(Model&&) = delete;
 
-private:
-
-	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
-	friend class ModelContext;
-	friend class RenderContext;
-	friend class ModelManipulator;
-	friend class SceneInitInterface;
-
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
 	void ChangeMaterialType(Material::Type dst_);
@@ -100,7 +92,17 @@ private:
 
 		return changeableParams.transforms[index_];
 	}
+
 	std::span<Transform> RefTransforms() { return changeableParams.transforms; }
+
+private:
+
+	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
+	friend class ModelContext;
+	friend class RenderContext;
+	friend class ModelManipulator;
+	friend class SceneInitInterface;
+
 
 	//そのパスで描画するかどうかで利用
 	bool DoesDraw

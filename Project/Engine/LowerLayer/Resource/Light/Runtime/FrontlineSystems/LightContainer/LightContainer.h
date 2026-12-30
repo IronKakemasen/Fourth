@@ -10,7 +10,9 @@ public:
 	using ContainersConstRef = std::tuple
 	<
 		Lights<Light::Type::kDirectionalLight> const&,
-		Lights<Light::Type::kPointLight> const&
+		Lights<Light::Type::kPointLight> const&,
+		Lights<Light::Type::kSpotLight> const&,
+		Lights<Light::Type::kRectLight> const&
 	>;
 
 	LightContainer(NexusFieldProof proof_);
@@ -45,7 +47,9 @@ private:
 	using Containers = std::tuple
 	<
 		std::unique_ptr<Lights<Light::Type::kDirectionalLight>>,
-		std::unique_ptr<Lights<Light::Type::kPointLight>>
+		std::unique_ptr<Lights<Light::Type::kPointLight>>,
+		std::unique_ptr<Lights<Light::Type::kSpotLight>>,
+		std::unique_ptr<Lights<Light::Type::kRectLight>>
 	>;
 
 #ifndef NDEBUG

@@ -65,3 +65,8 @@ float3 CookTorranceBRDF
         
     return (Fr * D * G2) / (4.0f * NV * NL);
 }
+
+float3 CalcSpecularCoe(float3 baseCol_ ,float metallic_)
+{
+    return lerp(float3(0.04f, 0.04f, 0.04f), baseCol_, metallic_);
+}

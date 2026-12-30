@@ -47,3 +47,15 @@ void LightContext::FrontlineSystems::ImportLight<Type::kPointLight>
 	std::unique_ptr<LightClass<Type::kPointLight>>&& light_,
 	std::string const& name_
 );
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kSpotLight>
+(
+	std::unique_ptr<LightClass<Type::kSpotLight>>&& light_,
+	std::string const& name_
+);
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kRectLight>
+(
+	std::unique_ptr<LightClass<Type::kRectLight>>&& light_,
+	std::string const& name_
+);

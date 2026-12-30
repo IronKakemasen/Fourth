@@ -82,3 +82,17 @@ void LightContext::LightDataBatcher::BatchLightData<Light::Type::kPointLight>
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 );
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Light::Type::kSpotLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Light::Type::kRectLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);

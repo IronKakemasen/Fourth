@@ -18,6 +18,8 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof pr
 
     Reserve<HierarchyDealClasses::kGameObject>();
     Reserve<HierarchyDealClasses::kCamera>();
+    Reserve<HierarchyDealClasses::kModel>();
+    Reserve<HierarchyDealClasses::kLight>();
 
     ErrorMessageOutput::Assert::DetectError
     (
@@ -92,6 +94,13 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeShowList()
     ImGuiInterface::SameLine();
 
     ChangeRadioButton<HierarchyDealClasses::kCamera>();
+
+    ChangeRadioButton<HierarchyDealClasses::kModel>();
+
+    ImGuiInterface::SameLine();
+
+    ChangeRadioButton<HierarchyDealClasses::kLight>();
+
 }
 
 void DebugContext::ImGuiDebugger::HierarchyWindow::ShowList
@@ -101,12 +110,18 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowList
 {
     ShowChildWindow<HierarchyDealClasses::kGameObject>(curSelect_);
     ShowChildWindow<HierarchyDealClasses::kCamera>(curSelect_);
+    ShowChildWindow<HierarchyDealClasses::kModel>(curSelect_);
+    ShowChildWindow<HierarchyDealClasses::kLight>(curSelect_);
+
 }
 
 void DebugContext::ImGuiDebugger::HierarchyWindow::ClearNameLists()
 {
     Clear<HierarchyDealClasses::kGameObject>();
     Clear<HierarchyDealClasses::kCamera>();
+    Clear<HierarchyDealClasses::kModel>();
+    Clear<HierarchyDealClasses::kLight>();
+
 }
 
 template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
@@ -211,9 +226,23 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext:
 (
     std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 );
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext::ImGuiDebugger::HierarchyDealClasses::kModel>
+(
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+);
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext::ImGuiDebugger::HierarchyDealClasses::kLight>
+(
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+);
 
 
 template
 void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>();
 template
 void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>();
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kModel>();
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kLight>();

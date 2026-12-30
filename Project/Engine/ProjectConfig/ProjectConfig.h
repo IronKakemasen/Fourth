@@ -61,8 +61,9 @@ namespace ProjectConfig
 			//直接光のバッファ
 			kDirectionalLight = 1,
 			//ポイントライトのバッファ
-			kPointLight = 30
-
+			kPointLight = 15,
+			kSpotLight = 5 ,
+			kRectLight = 10
 
 		};
 
@@ -116,7 +117,7 @@ namespace ProjectConfig
 			static float constexpr kSceneViewWindowRateY = kSceneViewImageRateY + 0.071f;
 
 			//ヒエラルキーウィンドウのサイズ
-			static float constexpr kHierarchyWindowRateX = 0.125f;
+			static float constexpr kHierarchyWindowRateX = 0.135f;
 			static float constexpr kHierarchyWindowRateY = 1.0f - kLittleSpaceY * 2.0f;
 
 			//インスペクターウィンドウのサイズ

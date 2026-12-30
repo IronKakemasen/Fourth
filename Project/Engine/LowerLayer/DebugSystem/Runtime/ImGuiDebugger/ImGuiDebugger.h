@@ -18,6 +18,9 @@ private:
 	{
 		kGameObject,
 		kCamera,
+		kModel,
+		kLight,
+
 		kSound,
 
 		kCount
@@ -27,6 +30,8 @@ private:
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
 		kCamera = InspectorDealClasses::kCamera,
+		kModel = InspectorDealClasses::kModel,
+		kLight = InspectorDealClasses::kLight,
 
 		kCount
 	};

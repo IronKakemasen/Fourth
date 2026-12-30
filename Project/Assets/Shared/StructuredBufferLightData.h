@@ -15,6 +15,8 @@ namespace Light
 	{
 		kDirectionalLight,
 		kPointLight,
+		kSpotLight,
+		kRectLight,
 
 		kCount
 	};
@@ -30,7 +32,9 @@ namespace Light
 		static std::string table[(UINT)Type::kCount]
 		{
 			"DirectionalLight",
-			"PointLight"
+			"PointLight",
+			"SpotLight",
+			"RectLight"
 		};
 
 		ErrorMessageOutput::Assert::DetectError
@@ -63,6 +67,30 @@ namespace Light
 		bool isActive = true;
 	};
 
+	struct SpotLightCPU
+	{
+		Vector3 worldPos;
+		Vector3 dir = { 0.0f,-1.0f,0.0f };
+		Vector3 color = { 1.0f,1.0f,1.0f };
+		float intensity = 1.0f;
+		float radius = 200.0f;
+		float innerAngleDeg = 20.0f;
+		float outerAngleDeg = 30.0f;
+		bool isActive = true;
+	};
+
+	struct RectLightCPU
+	{
+		Vector3 worldPos;
+		Vector3 rotationDeg;
+		Vector3 color = { 1.0f,1.0f,1.0f };
+		float intensity = 1.0f;
+		float radius = 200.0f;
+		float width = 2.0f;
+		float height = 2.0f;
+		bool isActive = true;
+	};
+
 	struct PointLightGPU
 	{
 		Vector3 worldPos;
@@ -78,11 +106,36 @@ namespace Light
 		float intensity{};
 	};
 
+	struct SpotLightGPU
+	{
+		Vector3 worldPos;
+		float intensity{};
+		Vector3 color{};
+		float invSqrRadius = 1.0f;
+		Vector3 dir = { 0.0f,-1.0f,0.0f };
+		float angleScale{};
+		float angleOffset{};
+	};
+
+	struct RectLightGPU
+	{
+		Vector3 worldPos;
+		float intensity{};
+		Vector3 color{};
+		float invSqrRadius = 1.0f;
+		Vector3 axisX = { 1.0f,0.0f,0.0f };
+		Vector3 axisY = { 0.0f,1.0f,0.0f };
+		float halfWidth{};
+		float halfHeight{};
+	};
 
 	struct LightSrvIndices
 	{
 		SRVHeapIndex dirLightArrSrv = kInvalid;
 		SRVHeapIndex pointLightArrSrv = kInvalid;
+		SRVHeapIndex spotLightArrSrv = kInvalid;
+		SRVHeapIndex rectLightArrSrv = kInvalid;
+
 	};
 	static_assert
 	(
@@ -111,6 +164,26 @@ namespace Light
 		static inline std::string const kName = "PointLight";
 	};
 
+	template<>
+	struct LightTypeTraits<Light::Type::kSpotLight>
+	{
+		using LightClass = typename SpotLight;
+		using LightClassGPU = typename SpotLightGPU;
+		using LightClassCPU = typename SpotLightCPU;
+		static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kSpotLight;
+		static inline std::string const kName = "SpotLight";
+	};
+
+	template<>
+	struct LightTypeTraits<Light::Type::kRectLight>
+	{
+		using LightClass = typename RectLight;
+		using LightClassGPU = typename RectLightGPU;
+		using LightClassCPU = typename RectLightCPU;
+		static constexpr UINT kNumCreate = (UINT)ProjectConfig::Render::BufferSize::kRectLight;
+		static inline std::string const kName = "RectLight";
+	};
+
 	template<Light::Type type>
 	using LightClass = Light::LightTypeTraits<type>::LightClass;
 }
@@ -134,11 +207,38 @@ struct PointLight
 	float invSqrRadius;
 };
 
+struct SpotLight
+{
+	float3 worldPos;
+	float intensity;
+	float3 color;
+	float invSqrRadius;
+	float3 dir;
+	float angleScale;
+	float angleOffset;
+};
+
+struct RectLight
+{
+	float3 worldPos;
+	float intensity;
+	float3 color;
+	float invSqrRadius;
+	float3 axisX;
+	float3 axisY;
+	float halfWidth;
+	float halfHeight;
+};
+
 struct LightSrvIndices
 {
 	uint dirLightArrSrv;
 	uint pointLightArrSrv;
+	uint spotLightArrSrv;
+	uint rectLightArrSrv;
+
 };
+
 
 #endif
 

@@ -6161,6 +6161,8 @@ private:
 	{
 		kGameObject,
 		kCamera,
+		kModel,
+		kLight,
 		kSound,
 		kCount
 	};
@@ -6168,6 +6170,8 @@ private:
 	{
 		kGameObject = InspectorDealClasses::kGameObject,
 		kCamera = InspectorDealClasses::kCamera,
+		kModel = InspectorDealClasses::kModel,
+		kLight = InspectorDealClasses::kLight,
 		kCount
 	};
 	enum class WorkspaceDealClasses
@@ -6252,6 +6256,8 @@ DebugContext::ImGuiDebugger::HierarchyWindow::HierarchyWindow(NexusFieldProof pr
 #ifndef NDEBUG
     Reserve<HierarchyDealClasses::kGameObject>();
     Reserve<HierarchyDealClasses::kCamera>();
+    Reserve<HierarchyDealClasses::kModel>();
+    Reserve<HierarchyDealClasses::kLight>();
     ErrorMessageOutput::Assert::DetectError
     (
         callChecker == HierarchyDealClasses::kCount,
@@ -6305,6 +6311,9 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeShowList()
     ChangeRadioButton<HierarchyDealClasses::kGameObject>();
     ImGuiInterface::SameLine();
     ChangeRadioButton<HierarchyDealClasses::kCamera>();
+    ChangeRadioButton<HierarchyDealClasses::kModel>();
+    ImGuiInterface::SameLine();
+    ChangeRadioButton<HierarchyDealClasses::kLight>();
 }
 void DebugContext::ImGuiDebugger::HierarchyWindow::ShowList
 (
@@ -6313,11 +6322,15 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowList
 {
     ShowChildWindow<HierarchyDealClasses::kGameObject>(curSelect_);
     ShowChildWindow<HierarchyDealClasses::kCamera>(curSelect_);
+    ShowChildWindow<HierarchyDealClasses::kModel>(curSelect_);
+    ShowChildWindow<HierarchyDealClasses::kLight>(curSelect_);
 }
 void DebugContext::ImGuiDebugger::HierarchyWindow::ClearNameLists()
 {
     Clear<HierarchyDealClasses::kGameObject>();
     Clear<HierarchyDealClasses::kCamera>();
+    Clear<HierarchyDealClasses::kModel>();
+    Clear<HierarchyDealClasses::kLight>();
 }
 template<DebugContext::ImGuiDebugger::HierarchyDealClasses tag>
 void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton()
@@ -6409,22 +6422,46 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext:
     std::pair<HierarchyDealClasses, std::string const*>& curSelect_
 );
 template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext::ImGuiDebugger::HierarchyDealClasses::kModel>
+(
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+);
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ShowChildWindow<DebugContext::ImGuiDebugger::HierarchyDealClasses::kLight>
+(
+    std::pair<HierarchyDealClasses, std::string const*>& curSelect_
+);
+template
 void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kGameObject>();
 template
 void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kCamera>();
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kModel>();
+template
+void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContext::ImGuiDebugger::HierarchyDealClasses::kLight>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\DebugSystem\Runtime\ImGuiDebugger\HierarchyWindow\HierarchyWindow.h ===
 ========================================
 #pragma once
 #include "../ImGuiDebugger.h"
+//外部
+#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 //ヒエラルキーウィンドウに表示できるクラスたち
 class GameObjectBehavior;
 class CameraBehavior;
+class Model;
+template<Light::Type type>
+class LightBehavior;
 //ヒエラルキーウィンドウに表示できるクラスのコンセプト
 template<typename T>
 concept DisplayableClass =
 std::same_as<T, GameObjectBehavior> ||
+std::same_as<T, Model> ||
+std::same_as<T, LightBehavior<Light::Type::kDirectionalLight>> ||
+std::same_as<T, LightBehavior<Light::Type::kPointLight>> ||
+std::same_as<T, LightBehavior<Light::Type::kSpotLight>>  ||
+std::same_as<T, LightBehavior<Light::Type::kRectLight>>  ||
 std::same_as<T, CameraBehavior>;
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
@@ -6436,13 +6473,14 @@ public:
 	template<DisplayableClass T>
 	void AddToActiveList(AgentKey key_, std::string const& name_)
 	{
-		//このライセンスが作れないのなら、許可が無いということ
+		if (radioButton != DisplayClassTraits<T>::kTag) return;
 		activeListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 	//非アクティブリストへの追加
 	template<DisplayableClass T>
 	void AddToInActiveList(AgentKey key_, std::string const& name_)
 	{
+		if (radioButton != DisplayClassTraits<T>::kTag) return;
 		inActiveListArr[UINT(DisplayClassTraits<T>::kTag)].emplace_back(&name_);
 	}
 private:
@@ -6515,6 +6553,18 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImG
 	static inline char const* kName = "Camera";
 };
 template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kModel>
+{
+	static constexpr UINT kListSize = 100;
+	static inline char const* kName = "Model";
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::TagTraits<DebugContext::ImGuiDebugger::HierarchyDealClasses::kLight>
+{
+	static constexpr UINT kListSize = 40;
+	static inline char const* kName = "Light";
+};
+template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<GameObjectBehavior>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kGameObject;
@@ -6523,6 +6573,31 @@ template<>
 struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<CameraBehavior>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kCamera;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<Model>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kModel;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kDirectionalLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kPointLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kSpotLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kRectLight>>
+{
+	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
 };
 
 ========================================
@@ -6640,6 +6715,8 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 	{
 		"< GameObject >",
 		"< Camera >",
+		"< Model >",
+		"< Light >",
 		"< Sound >"
 	};
 	return nameTable[UINT(type_)];
@@ -6651,9 +6728,24 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 #pragma once
 #include "../ImGuiDebugger.h"
 #include "../ImGuiInterface/ImGuiInterface.h"
+//外部
+#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 class GameObjectBehavior;
 class CameraBehavior;
 struct SoundDataAI;
+template<Light::Type type>
+class LightBehavior;
+class Model;
+template<typename T>
+concept InspectableClass =
+std::same_as<T, GameObjectBehavior> ||
+std::same_as<T, Model> ||
+std::same_as<T, SoundDataAI> ||
+std::same_as<T, LightBehavior<Light::Type::kDirectionalLight>> ||
+std::same_as<T, LightBehavior<Light::Type::kPointLight>> ||
+std::same_as<T, LightBehavior<Light::Type::kSpotLight>>  ||
+std::same_as<T, LightBehavior<Light::Type::kRectLight>>  ||
+std::same_as<T, CameraBehavior>;
 class DebugContext::ImGuiDebugger::InspectorWindow
 {
 public:
@@ -6663,11 +6755,11 @@ public:
 	static inline char const* kWindowName = "--- Inspector ---";
 	static constexpr ImGuiInterface::WindowAttach kWindowAttach = ImGuiInterface::WindowAttach::kNoCollapse | ImGuiInterface::WindowAttach::kNoResize | ImGuiInterface::WindowAttach::kNoMove;
 	//指定したクラスが選択されているのなら名前が帰ってくる
-	template<typename ClassType>
+	template<InspectableClass T>
 	std::string WatchCurSelectName(AgentKey key_)
 	{
 		//現在選択しているクラスのタグと一致している場合は名前が帰ってくる
-		if (curSelectTagName.first == DisplayClassTraits<ClassType>::kTag)
+		if (curSelectTagName.first == InspectableClassTraits<T>::kTag)
 		{
 			return curSelectTagName.second;
 		}
@@ -6676,24 +6768,49 @@ public:
 private:
 	//ヒエラルキーウィンドウに表示したいクラスからタグへ
 	template<typename DisplayClass>
-	struct DisplayClassTraits;
+	struct InspectableClassTraits;
 	char const* NameTable(InspectorDealClasses type_)const;
 	std::pair<InspectorDealClasses, std::string> curSelectTagName;
 };
 template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<GameObjectBehavior>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<GameObjectBehavior>
 {
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kGameObject;
 };
 template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<CameraBehavior>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<CameraBehavior>
 {
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kCamera;
 };
 template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::DisplayClassTraits<SoundDataAI>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<SoundDataAI>
 {
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kSound;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<Model>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kModel;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kDirectionalLight>>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kPointLight>>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kSpotLight>>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
+};
+template<>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kRectLight>>
+{
+	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
 };
 
 ========================================
@@ -7232,6 +7349,14 @@ void ImGuiInterface::ColorEdit4(char const* label_, Vector4<float>& vec4_)
 	ImGui::ColorEdit4(label_, &vec4_.x);
 #endif
 }
+void ImGuiInterface::ColorEdit3(char const* label_, Vector3& vec3_)
+{
+#ifndef NDEBUG
+	Vector4<float> col{ vec3_.data.x, vec3_.data.y, vec3_.data.z, 1.0f };
+	ImGuiInterface::ColorEdit4(label_, col);
+	vec3_ = { col.x, col.y, col.z };
+#endif
+}
 void ImGuiInterface::SameLine()
 {
 #ifndef NDEBUG
@@ -7694,8 +7819,10 @@ public:
 	static void OutputMatrix4x4(char const* label_, Matrix4x4 const& matrix4x4_);
 	//カラー(Vector4<float>)
 	static void ColorEdit4(char const* label_, Vector4<float>& vec4_);
+	//カラーVector3
+	static void ColorEdit3(char const* label_, Vector3& vec3_);
 	//ラジオボタン
-	static bool RadioButtonBool(char const* label_, int value_, int dst_);
+	static bool RadioButtonBool(char const* label_, int value_, int dst_);	
 	//折り畳み
 	static bool TreeNodeBool(char const* label_);
 	static void TreePop();
@@ -17373,9 +17500,10 @@ void CameraBehavior::CameraTransform::RotationUpdate()
 {
 	//ワールド空間の視線方向から姿勢を計算
 	Quaternion baseQuaternion = Quaternion::CreateQuaternion(base.lookDir);
-	//基本姿勢からワールド空間の各方向を取得
+	//ワールド空間上のｙ軸
+	Vector3 up = { 0,1,0 };
+	//xとz軸は基本姿勢のローカル軸をワールド空間に変換する
 	Vector3 right = baseQuaternion.RotateVector({1,0,0});
-	Vector3 up = baseQuaternion.RotateVector({0,1,0});
 	Vector3 forward = baseQuaternion.RotateVector({0,0,1});
 	//ワールド空間の視線方向に対する追加回転
 	Quaternion nextQuaternion = baseQuaternion;
@@ -17385,7 +17513,7 @@ void CameraBehavior::CameraTransform::RotationUpdate()
 		Quaternion yaw = Quaternion::CreateQuaternion(up, base.rotation.data.y);
 		Quaternion roll = Quaternion::CreateQuaternion(forward, base.rotation.data.z);
 		Quaternion additionalRotation = pitch.Multiply(yaw).Multiply(roll);
-		nextQuaternion = additionalRotation.Multiply(baseQuaternion);
+		nextQuaternion = baseQuaternion.Multiply(additionalRotation);
 	}
 	//回転補間
 	base.quaternion = base.quaternion.Slerp(nextQuaternion, base.rotationInterpolationCoe);
@@ -17849,6 +17977,8 @@ void DefaultDebugCamera::ChangeMode(SceneRuntimeInterface& runtimeInterface_)
 		Vector3 forward = trans.CalcForward();
 		//現在の視線方向上に中心を設定
 		Vector3 centerPos = cameraPos + forward * kSphericalRad;
+		//追加回転をリセット
+		trans.ChangeRotation({ 0.0f, 0.0f, 0.0f });
 		//球面座標を逆算
 		sphericalCoords.CalcSpherical(cameraPos, centerPos);
 	}
@@ -17867,20 +17997,20 @@ void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kFree>(SceneRuntime
 	//横
 	if (input.Action("DC_L"))
 	{
-		dstRotation.data.x -= rotateSpeed;
+		dstRotation.data.y -= rotateSpeed;
 	}
 	else if (input.Action("DC_R"))
 	{
-		dstRotation.data.x += rotateSpeed;
+		dstRotation.data.y += rotateSpeed;
 	}
 	//縦
 	if (input.Action("DC_D"))
 	{
-		dstRotation.data.y -= rotateSpeed;
+		dstRotation.data.x += rotateSpeed;
 	}
 	else if (input.Action("DC_U"))
 	{
-		dstRotation.data.y += rotateSpeed;
+		dstRotation.data.x -= rotateSpeed;
 	}
 	trans.ChangeRotation(dstRotation);
 	//前後に進む
@@ -17979,10 +18109,10 @@ private:
 	static constexpr float kAzimuthY = -180.0f * MathConstants::kInv_Radian;
 	static constexpr float kPolarY = 75.0f * MathConstants::kInv_Radian;
 	static constexpr float kRotateSpeed = 3.5f;
-	static constexpr float kFreeModeRotateSpeed = MathConstants::kPi * 0.5f;
+	static constexpr float kFreeModeRotateSpeed = MathConstants::kPi;
 	static constexpr float kRadiusChangeSpeed = 9.5f;
 	static constexpr float kRotateInterpolationCoe = 1.0f;
-	static constexpr float kMoveSpeed = 5.0f;
+	static constexpr float kMoveSpeed = 6.5f;
 };
 template<>
 void DefaultDebugCamera::Maniplate<DefaultDebugCamera::Mode::kSpherical>(SceneRuntimeInterface& runtimeInterface_);
@@ -19042,6 +19172,10 @@ LightContext::LightCreator::BufferCreator::Output LightContext::LightCreator::Bu
 	output.lightBufIDArr[(UINT)Type::kDirectionalLight] = lightArrBufArr[(UINT)Type::kDirectionalLight].first;
 	lightArrBufArr[(UINT)Type::kPointLight] = CreateLightArrBuffer<Type::kPointLight>(bufferContextDiplomat_);
 	output.lightBufIDArr[(UINT)Type::kPointLight] = lightArrBufArr[(UINT)Type::kPointLight].first;
+	lightArrBufArr[(UINT)Type::kSpotLight] = CreateLightArrBuffer<Type::kSpotLight>(bufferContextDiplomat_);
+	output.lightBufIDArr[(UINT)Type::kSpotLight] = lightArrBufArr[(UINT)Type::kSpotLight].first;
+	lightArrBufArr[(UINT)Type::kRectLight] = CreateLightArrBuffer<Type::kRectLight>(bufferContextDiplomat_);
+	output.lightBufIDArr[(UINT)Type::kRectLight] = lightArrBufArr[(UINT)Type::kRectLight].first;
 	//次に、それらライト配列バッファのSrvHeapIndex群のバッファを作成する
 	auto* lightSrvIndicesBuf = CreateLightSrvIndicesBuf(lightArrBufArr, bufferContextDiplomat_);
 	//最後にlightSrvIndicesBufのSrvHeapIndexを記録する定数バッファを作成
@@ -19142,6 +19276,16 @@ LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreato
 (
 	BufferContextDiplomat& bufferContextDiplomat_
 );
+template
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kSpotLight>
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template
+LightContext::LightCreator::BufferCreator::LightArrBuf LightContext::LightCreator::BufferCreator::CreateLightArrBuffer < Light::Type::kRectLight>
+(
+	BufferContextDiplomat& bufferContextDiplomat_
+);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightCreator\BufferCreator\LightBufferCreator.h ===
@@ -19191,10 +19335,14 @@ private:
 #pragma once
 class DirectionalLight;
 class PointLight;
+class SpotLight;
+class RectLight;
 template<typename T>
 concept LightConcept =
 std::same_as<T, DirectionalLight> ||
-std::same_as<T, PointLight>;
+std::same_as<T, PointLight>||
+std::same_as<T, SpotLight>||
+std::same_as<T, RectLight>;
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\AllLightsInclude.h ===
@@ -19202,6 +19350,8 @@ std::same_as<T, PointLight>;
 #pragma once
 #include "DirectionalLight/DirectionalLight.h"
 #include "PointLight/PointLight.h"
+#include "SpotLight/SpotLight.h"
+#include "RectLight/RectLight.h"
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\LightBehavior.h ===
@@ -19219,17 +19369,17 @@ private:
 template<Light::Type type>
 class LightBehavior
 {
-	//インターフェースを汚染させないため
-	friend class LightContext;
-	friend class LightManipulator;
 	using LightParam = Light::LightTypeTraits<type>::LightClassCPU;
 public:
 	LightBehavior(Local_CreateLicence licence_) {};
 	virtual ~LightBehavior() = default;
 protected:
+	//インターフェースを汚染させないため
+	friend class LightContext;
 	//ライト固有のパラメーター
 	LightParam lightParam;
 private:
+	virtual void Debug() = 0;
 	//バッチングのときに
 	LightParam const& WatchParam()const { return lightParam; }
 };
@@ -19239,6 +19389,8 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "DirectionalLight.h"
+//外部
+#include "ImGuiInterface.h"
 DirectionalLight::DirectionalLight(Local_CreateLicence licence_)
 	:LightBehavior(licence_)
 {
@@ -19259,6 +19411,13 @@ void DirectionalLight::ChangeIsActive(bool dst_)
 {
 	lightParam.isActive = dst_;
 }
+void DirectionalLight::Debug()
+{
+	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
+	ImGuiInterface::DragVector3("Direction", lightParam.dir);
+	ImGuiInterface::ColorEdit3("Color", lightParam.color);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.h ===
@@ -19267,6 +19426,8 @@ void DirectionalLight::ChangeIsActive(bool dst_)
 #include "../LightBehavior.h"
 class DirectionalLight : public LightBehavior<Light::Type::kDirectionalLight>
 {
+	friend class LightManipulator;
+	friend class LightContext;
 public:
 	DirectionalLight(Local_CreateLicence licence_);
 	//向きを変更する
@@ -19277,6 +19438,8 @@ public:
 	void ChangeIntensity(float dst_);
 	//オン・オフを切り替える
 	void ChangeIsActive(bool dst_);
+private:
+	virtual void Debug()override;
 };
 
 ========================================
@@ -19284,6 +19447,8 @@ public:
 ========================================
 #include "PreCompileHeader.h"
 #include "PointLight.h"
+//外部
+#include "ImGuiInterface.h"
 PointLight::PointLight(Local_CreateLicence licence_)
 :LightBehavior(licence_)
 {
@@ -19308,6 +19473,14 @@ void PointLight::ChangeRadius(float dst_)
 {
 	lightParam.radius = dst_;
 }
+void PointLight::Debug()
+{
+	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
+	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos , 0.025f);
+	ImGuiInterface::ColorEdit3("Color", lightParam.color);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.h ===
@@ -19316,6 +19489,8 @@ void PointLight::ChangeRadius(float dst_)
 #include "../LightBehavior.h"
 class PointLight : public LightBehavior<Light::Type::kPointLight>
 {
+	friend class LightManipulator;
+	friend class LightContext;
 public:
 	PointLight(Local_CreateLicence licence_);
 	//ワールド座標変更
@@ -19328,6 +19503,68 @@ public:
 	void ChangeIsActive(bool dst_);
 	//ライトの届く半径を変更する
 	void ChangeRadius(float dst_);
+private:
+	virtual void Debug()override;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "RectLight.h"
+//外部
+#include "ImGuiInterface.h"
+RectLight::RectLight(Local_CreateLicence licence_)
+	:LightBehavior(licence_)
+{
+}
+void RectLight::Debug()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.h ===
+========================================
+#pragma once
+#include "../LightBehavior.h"
+class RectLight : public LightBehavior<Light::Type::kRectLight>
+{
+	friend class LightManipulator;
+	friend class LightContext;
+public:
+	RectLight(Local_CreateLicence licence_);
+private:
+	virtual void Debug()override;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SpotLight.h"
+//外部
+#include "ImGuiInterface.h"
+SpotLight::SpotLight(Local_CreateLicence licence_)
+	:LightBehavior(licence_)
+{
+}
+void SpotLight::Debug()
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.h ===
+========================================
+#pragma once
+#include "../LightBehavior.h"
+class SpotLight : public LightBehavior<Light::Type::kSpotLight>
+{
+	friend class LightManipulator;
+	friend class LightContext;
+public:
+	SpotLight(Local_CreateLicence licence_);
+private:
+	virtual void Debug()override;
 };
 
 ========================================
@@ -19352,9 +19589,9 @@ LightContext::FrontlineSystems::~FrontlineSystems()
 {
 }
 template<Type type>
-void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_)
+void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_, std::string const& name_)
 {
-	lightContainer->Import<type>(std::move(light_));
+	lightContainer->Import<type>(std::move(light_),name_);
 }
 LightContext::FrontlineSystems::LightContainer const* LightContext::FrontlineSystems::WatchLightContainer()const
 {
@@ -19363,12 +19600,26 @@ LightContext::FrontlineSystems::LightContainer const* LightContext::FrontlineSys
 template
 void LightContext::FrontlineSystems::ImportLight<Type::kDirectionalLight>
 (
-	std::unique_ptr<LightClass<Type::kDirectionalLight>>&& light_
+	std::unique_ptr<LightClass<Type::kDirectionalLight>>&& light_,
+	std::string const& name_
 );
 template
 void LightContext::FrontlineSystems::ImportLight<Type::kPointLight>
 (
-	std::unique_ptr<LightClass<Type::kPointLight>>&& light_
+	std::unique_ptr<LightClass<Type::kPointLight>>&& light_,
+	std::string const& name_
+);
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kSpotLight>
+(
+	std::unique_ptr<LightClass<Type::kSpotLight>>&& light_,
+	std::string const& name_
+);
+template
+void LightContext::FrontlineSystems::ImportLight<Type::kRectLight>
+(
+	std::unique_ptr<LightClass<Type::kRectLight>>&& light_,
+	std::string const& name_
 );
 
 ========================================
@@ -19379,6 +19630,7 @@ void LightContext::FrontlineSystems::ImportLight<Type::kPointLight>
 #include "../../LightCreator/LightCreator.h"
 class LightContext::FrontlineSystems
 {
+	class LightDebugger;
 public:
 	//作成したライトの保管場所。シーンにつき一つ。っていうかそもそもFrontlineSystems自体がそう
 	class LightContainer;
@@ -19386,17 +19638,17 @@ public:
 	~FrontlineSystems();
 	//ライトのユニークを作成し、そのポインタを返す
 	template<Light::Type type>
-	auto* CreateLight()
+	auto* CreateLight(std::string const& name_)
 	{
 		auto lightUnique = lightCreator.CreateLightCPU<type>();
 		auto* lightPtr = lightUnique.get();
-		ImportLight<type>(std::move(lightUnique));
+		ImportLight<type>(std::move(lightUnique), name_);
 		return lightPtr;
 	}
 	LightContainer const* WatchLightContainer()const;
 private:
 	template<Light::Type type>
-	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_);
+	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_, std::string const& name_);
 	std::unique_ptr<LightContainer> lightContainer;
 	LightCreator& lightCreator;
 };
@@ -19415,9 +19667,9 @@ public:
 	{
 		lights.reserve(Light::LightTypeTraits<type>::kNumCreate);
 	};
-	void Add(std::unique_ptr<Light::LightClass<type>>&& light_)
+	auto* Add(std::unique_ptr<Light::LightClass<type>>&& light_)
 	{
-		lights.emplace_back(std::move(light_));
+		auto* lightPtr = &lights.emplace_back(std::move(light_));
 		numCreated++;
 #ifdef _DEBUG
 		ErrorMessageOutput::Assert::DetectError
@@ -19427,6 +19679,7 @@ public:
 			"LightContainer.h"
 		);
 #endif // !_DEBUG
+		return lightPtr;
 	}
 	auto const& WatchLights()const { return lights; }
 private:
@@ -19446,6 +19699,8 @@ LightContext::FrontlineSystems::LightContainer::LightContainer(NexusFieldProof p
 {
 	Access<Type::kDirectionalLight>() = std::make_unique<Lights<Type::kDirectionalLight>>(proof_);
 	Access<Type::kPointLight>() = std::make_unique<Lights<Type::kPointLight>>(proof_);
+	Access<Type::kSpotLight>() = std::make_unique<Lights<Type::kSpotLight>>(proof_);
+	Access<Type::kRectLight>() = std::make_unique<Lights<Type::kRectLight>>(proof_);
 }
 LightContext::FrontlineSystems::LightContainer::~LightContainer()
 {
@@ -19455,9 +19710,19 @@ LightContext::FrontlineSystems::LightContainer::ContainersConstRef LightContext:
 	return std::tie
 	(
 		*std::get<std::unique_ptr<Lights<Type::kDirectionalLight>>>(containers),
-		*std::get<std::unique_ptr<Lights<Type::kPointLight>>>(containers)
+		*std::get<std::unique_ptr<Lights<Type::kPointLight>>>(containers),
+		*std::get<std::unique_ptr<Lights<Type::kSpotLight>>>(containers),
+		*std::get<std::unique_ptr<Lights<Type::kRectLight>>>(containers)
 	);
 }
+#ifndef NDEBUG
+void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr(std::string const& name_, void* light_)
+{
+	std::string nameCnv = name_ + "[" + std::to_string(lightMap.size()) + "]";
+	lightMap[nameCnv] = light_;
+	lightNameList.emplace_back(nameCnv);
+}
+#endif // NDEBUG
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightContainer\LightContainer.h ===
@@ -19471,25 +19736,78 @@ public:
 	using ContainersConstRef = std::tuple
 	<
 		Lights<Light::Type::kDirectionalLight> const&,
-		Lights<Light::Type::kPointLight> const&
+		Lights<Light::Type::kPointLight> const&,
+		Lights<Light::Type::kSpotLight> const&,
+		Lights<Light::Type::kRectLight> const&
 	>;
 	LightContainer(NexusFieldProof proof_);
 	~LightContainer();
 	template<Light::Type type>
-	void Import(std::unique_ptr<Light::LightClass<type>>&& light_)
+	void Import(std::unique_ptr<Light::LightClass<type>>&& light_,std::string const& name_)
 	{
-		Access<type>()->Add(std::move(light_));
+		auto* lightPtr = Access<type>()->Add(std::move(light_));
+#ifndef NDEBUG
+		RegisterLightPtr(name_, lightPtr);
+#endif
 	}
 	ContainersConstRef WatchContainers()const;
+#ifndef NDEBUG
+	std::vector<std::string> const& WatchNameList()const { return lightNameList; }
+	std::map<std::string, void*>& RefLightMap() { return lightMap; }
+#endif
 private:
 	template<Light::Type type>
 	auto& Access() { return std::get<std::unique_ptr<Lights<type>>>(containers); }
 	using Containers = std::tuple
 	<
 		std::unique_ptr<Lights<Light::Type::kDirectionalLight>>,
-		std::unique_ptr<Lights<Light::Type::kPointLight>>
+		std::unique_ptr<Lights<Light::Type::kPointLight>>,
+		std::unique_ptr<Lights<Light::Type::kSpotLight>>,
+		std::unique_ptr<Lights<Light::Type::kRectLight>>
 	>;
+#ifndef NDEBUG
+	//めんどくさくてとうとうvoid*に手を染めてしまった
+	//デバッグ用だしたまにはいいよね
+	std::map<std::string, void*> lightMap;
+	std::vector<std::string> lightNameList;
+	void RegisterLightPtr(std::string const& name_, void* light_);
+#endif // NDEBUG
 	Containers containers;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "LightDebugger.h"
+LightContext::FrontlineSystems::LightDebugger::LightDebugger(NexusFieldProof proof_)
+{
+}
+void LightContext::FrontlineSystems::LightDebugger::Debug(LightContainer& lightContainer_)
+{
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightDebugger.h ===
+========================================
+#pragma once
+#include "../LightFrontlineSystems.h"
+class LightContext::FrontlineSystems::LightDebugger
+{
+	class HierarchyWindow
+	{
+	public:
+	private:
+	};
+	class InspectorWindow
+	{
+	public:
+	private:
+	};
+public:
+	LightDebugger(NexusFieldProof proof_);
+	void Debug(LightContainer& lightContainer_);
+private:
 };
 
 ========================================
@@ -19502,6 +19820,7 @@ private:
 #include "../../../../Buffer/BufferContextDiplomats.h"
 #include "../../../../Buffer/Runtime/BufferDispatcher/BufferDispatcher.h"
 #include "../../../../Buffer/BufferDefinition/AllBuffersInclude.h"
+#include "../../../../../Math/Quaternion/Quaternion.h"
 using namespace Light;
 LightContext::LightDataBatcher::LightDataBatcher(NexusFieldProof proof_)
 {
@@ -19532,6 +19851,18 @@ void LightContext::LightDataBatcher::Batch
 		bufferContextDiplomat_
 	);
 	BatchLightData<Type::kPointLight>
+	(
+		containers_,
+		frameIndex_,
+		bufferContextDiplomat_
+	);
+	BatchLightData<Type::kSpotLight>
+	(
+		containers_,
+		frameIndex_,
+		bufferContextDiplomat_
+	);
+	BatchLightData<Type::kRectLight>
 	(
 		containers_,
 		frameIndex_,
@@ -19610,6 +19941,113 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kPointLight>
 	if (numNeedBatch == 0) return;
 	//バッファIDから実体を取得
 	auto* uploadStBuf = batchInfoArr[(UINT)Type::kPointLight].GetBuf(bufferContextDiplomat_);
+	//書き込む
+	uploadStBuf->WriteRange(frameIndex_, batchCache, size_t(numNeedBatch));
+}
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Type::kSpotLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//範囲バッチングするための受け皿
+	static std::vector<LightTypeTraits<Type::kSpotLight>::LightClassGPU>
+		batchCache(LightTypeTraits<Type::kSpotLight>::kNumCreate);
+	//角度の制限と変換用
+	constexpr float kDegToRad = MathConstants::kPi / 180.0f;
+	constexpr float kMinOuterAngleDeg = 0.1f;
+	constexpr float kMaxOuterAngleDeg = 89.0f;
+	constexpr float kMinCosRange = 1.0e-4f;
+	//ソースデータ
+	auto const& lights = WatchLights<Type::kSpotLight>(containers_);
+	//バッチする数
+	auto& numNeedBatch = StartBatching<Type::kSpotLight>();
+	for (auto const& light : lights)
+	{
+		auto const& src = light->lightParam;
+		if (!src.isActive) continue;
+		auto& dst = batchCache[numNeedBatch];
+		//内角<=外角、外角は(0,90)度の範囲に収める
+		float const outerDeg = std::clamp(src.outerAngleDeg, kMinOuterAngleDeg, kMaxOuterAngleDeg);
+		float const innerDeg = std::clamp(src.innerAngleDeg, 0.0f, outerDeg);
+		float const cosOuter = std::cos(outerDeg * kDegToRad);
+		float const cosInner = std::cos(innerDeg * kDegToRad);
+		//角度減衰: saturate(dot * scale + offset)
+		float const angleScale = 1.0f / Comparison::Max(cosInner - cosOuter, kMinCosRange);
+		dst.worldPos = src.worldPos;
+		dst.intensity = src.intensity;
+		dst.color = src.color;
+		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
+		dst.dir = (src.dir.LengthSq() > 0.0f) ? src.dir.GetNormalized() : Vector3{ 0.0f, -1.0f, 0.0f };
+		dst.angleScale = angleScale;
+		dst.angleOffset = -cosOuter * angleScale;
+		//バッチする回数プラス
+		numNeedBatch++;
+#ifdef _DEBUG
+		//随所で個数制限はしているけども念のため
+		if (numNeedBatch >= batchCache.size()) break;
+#endif // _DEBUG
+	}
+	//アクティブなライトの数が0ならリターン
+	if (numNeedBatch == 0) return;
+	//バッファIDから実体を取得
+	auto* uploadStBuf = batchInfoArr[(UINT)Type::kSpotLight].GetBuf(bufferContextDiplomat_);
+	//書き込む
+	uploadStBuf->WriteRange(frameIndex_, batchCache, size_t(numNeedBatch));
+}
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Type::kRectLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+)
+{
+	//範囲バッチングするための受け皿
+	static std::vector<LightTypeTraits<Type::kRectLight>::LightClassGPU>
+		batchCache(LightTypeTraits<Type::kRectLight>::kNumCreate);
+	//ソースデータ
+	auto const& lights = WatchLights<Type::kRectLight>(containers_);
+	//バッチする数
+	auto& numNeedBatch = StartBatching<Type::kRectLight>();
+	for (auto const& light : lights)
+	{
+		auto const& src = light->lightParam;
+		if (!src.isActive) continue;
+		auto& dst = batchCache[numNeedBatch];
+		//回転(x:ピッチ y:ヨー z:ロール)から面の2軸を作る。単位クォータニオンなので直交・正規化済み
+		Quaternion rotation;
+		DirectX::XMStoreFloat4
+		(
+			&rotation.data,
+			DirectX::XMQuaternionRotationRollPitchYaw
+			(
+				src.rotationDeg.data.x * MathConstants::kInv_Radian,
+				src.rotationDeg.data.y * MathConstants::kInv_Radian,
+				src.rotationDeg.data.z * MathConstants::kInv_Radian
+			)
+		);
+		dst.worldPos = src.worldPos;
+		dst.intensity = src.intensity;
+		dst.color = src.color;
+		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
+		dst.axisX = rotation.RotateVector(Vector3{ 1.0f, 0.0f, 0.0f });
+		dst.axisY = rotation.RotateVector(Vector3{ 0.0f, 1.0f, 0.0f });
+		dst.halfWidth = Comparison::Max(src.width, 0.0f) * 0.5f;
+		dst.halfHeight = Comparison::Max(src.height, 0.0f) * 0.5f;
+		//バッチする回数プラス
+		numNeedBatch++;
+#ifdef _DEBUG
+		//随所で個数制限はしているけども念のため
+		if (numNeedBatch >= batchCache.size()) break;
+#endif // _DEBUG
+	}
+	//アクティブなライトの数が0ならリターン
+	if (numNeedBatch == 0) return;
+	//バッファIDから実体を取得
+	auto* uploadStBuf = batchInfoArr[(UINT)Type::kRectLight].GetBuf(bufferContextDiplomat_);
 	//書き込む
 	uploadStBuf->WriteRange(frameIndex_, batchCache, size_t(numNeedBatch));
 }
@@ -19702,6 +20140,20 @@ void LightContext::LightDataBatcher::BatchLightData<Light::Type::kPointLight>
 	UINT const frameIndex_,
 	BufferContextDiplomat& bufferContextDiplomat_
 );
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Light::Type::kSpotLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template<>
+void LightContext::LightDataBatcher::BatchLightData<Light::Type::kRectLight>
+(
+	FrontlineSystems::LightContainer::ContainersConstRef const& containers_,
+	UINT const frameIndex_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.cpp ===
@@ -19715,62 +20167,46 @@ void LightManipulator::Debug(GameObjectContextProof proof_)
 {
 	if (ImGuiInterface::TreeNodeBool("LightManipulator"))
 	{
-		auto& dirTargets = RefTargets<DirectionalLight>();
-		auto& pointTargets = RefTargets<PointLight>();
-		//操作対象のライトを所持していなかったらリターン
-		if (dirTargets.empty() && pointTargets.empty())
-		{
-			ImGuiInterface::Text("No Light Have been Set");
-			ImGuiInterface::TreePop();
-			return;
-		}
-		//色をVector4に替えて編集する
-		auto editColor = [](char const* label_, Vector3& color_)
-		{
-			Vector4<float> col{ color_.data.x, color_.data.y, color_.data.z, 1.0f };
-			ImGuiInterface::ColorEdit4(label_, col);
-			color_ = Vector3(col.x, col.y, col.z);
-		};
-		//ディレクショナルライト
-		UINT dirCnt{};
-		for (auto& target : dirTargets)
-		{
-			auto& param = target.light->lightParam;
-			std::string treeName = "DirectionalLight[" + std::to_string(dirCnt++) + "]";
-			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
-			{
-				ImGuiInterface::Checkbox("IsActive", param.isActive);
-				ImGuiInterface::DragVector3("Direction", param.dir);
-				editColor("Color", param.color);
-				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
-				ImGuiInterface::TreePop();
-			}
-		}
-		//ポイントライト
-		UINT pointCnt{};
-		for (auto& target : pointTargets)
-		{
-			auto& param = target.light->lightParam;
-			std::string treeName = "PointLight[" + std::to_string(pointCnt++) + "]";
-			if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
-			{
-				ImGuiInterface::Checkbox("IsActive", param.isActive);
-				ImGuiInterface::DragVector3("WorldPos", param.worldPos, 0.025f);
-				editColor("Color", param.color);
-				ImGuiInterface::Slider("Intensity", param.intensity, 0.0f, 10.0f);
-				ImGuiInterface::Slider("Radius", param.radius, 0.0f, 1000.0f);
-				ImGuiInterface::TreePop();
-			}
-		}
+		DebugLights<Light::Type::kDirectionalLight>();
+		DebugLights<Light::Type::kPointLight>();
+		DebugLights<Light::Type::kSpotLight>();
+		DebugLights<Light::Type::kRectLight>();
 		ImGuiInterface::TreePop();
 	}
 }
+template<Light::Type type>
+void LightManipulator::DebugLights()
+{
+	auto& targets = RefTargets<Light::LightClass<type>>();
+	//操作対象のライトを所持していなかったらリターン
+	if (targets.empty()) return;
+	UINT cnt{};
+	for (auto& target : targets)
+	{
+		auto& param = target.light->lightParam;
+		std::string treeName = Light::LightTypeTraits<type>::kName + "[" + std::to_string(cnt++) + "]";
+		if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+		{
+			target.light->Debug();
+			ImGuiInterface::TreePop();
+		}
+	}
+}
+template
+void LightManipulator::DebugLights<Light::Type::kDirectionalLight>();
+template
+void LightManipulator::DebugLights<Light::Type::kSpotLight>();
+template
+void LightManipulator::DebugLights<Light::Type::kPointLight>();
+template
+void LightManipulator::DebugLights<Light::Type::kRectLight>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightManipulator\LightManipulator.h ===
 ========================================
 #pragma once
 #include "../../LightStructure/AllLightsFwd.h"
+#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 class GameObjectContext;
 class LightManipulator
 {
@@ -19806,10 +20242,14 @@ public:
 private:
 	template<LightConcept Light>
 	auto& RefTargets() { return std::get<std::deque<Target<Light>>>(targetsTuple); }
+	template<Light::Type type>
+	void DebugLights();
 	std::tuple
 	<
 		std::deque<Target<DirectionalLight>>,
-		std::deque<Target<PointLight>>
+		std::deque<Target<PointLight>>,
+		std::deque<Target<SpotLight>>,
+		std::deque<Target<RectLight>>
 	>targetsTuple;
 };
 struct LightManipulator::GameObjectContextProof
@@ -23519,12 +23959,6 @@ public:
 	Model& operator=(const Model&) = delete;
 	Model(Model&&) = delete;
 	Model& operator=(Model&&) = delete;
-private:
-	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
-	friend class ModelContext;
-	friend class RenderContext;
-	friend class ModelManipulator;
-	friend class SceneInitInterface;
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
 	void ChangeMaterialType(Material::Type dst_);
@@ -23556,6 +23990,12 @@ private:
 		return changeableParams.transforms[index_];
 	}
 	std::span<Transform> RefTransforms() { return changeableParams.transforms; }
+private:
+	//モデルクラスは上位層でも触るクラスであり、インターフェースを汚したくないので
+	friend class ModelContext;
+	friend class RenderContext;
+	friend class ModelManipulator;
+	friend class SceneInitInterface;
 	//そのパスで描画するかどうかで利用
 	bool DoesDraw
 	(
@@ -28063,9 +28503,10 @@ private:
 	{
 		//ワールド空間の視線方向から基本姿勢を計算
 		Quaternion baseQuaternion = Quaternion::CreateQuaternion(lookDir);
-		//基本姿勢からワールド空間の各方向を取得
+		//ワールド空間上のｙ軸
+		Vector3 up = { 0,1,0 };
+		//xとz軸は基本姿勢のローカル軸をワールド空間に変換する
 		Vector3 right = baseQuaternion.RotateVector(kRight);
-		Vector3 up = baseQuaternion.RotateVector(kUp);
 		Vector3 forward = baseQuaternion.RotateVector(kBeyond);
 		//ワールド空間の向いている方向に対する追加回転
 		Quaternion nextQuaternion = baseQuaternion;
@@ -28075,7 +28516,7 @@ private:
 			Quaternion yaw = Quaternion::CreateQuaternion(up, rotation.data.y);
 			Quaternion roll = Quaternion::CreateQuaternion(forward, rotation.data.z);
 			Quaternion additionalRotation = pitch.Multiply(yaw).Multiply(roll);
-			nextQuaternion = additionalRotation.Multiply(baseQuaternion);
+			nextQuaternion = baseQuaternion.Multiply(additionalRotation);
 		}
 		//回転補間
 		quaternion = quaternion.Slerp(nextQuaternion, rotationInterpolationCoe);
@@ -28813,20 +29254,11 @@ public:
 void GridFloor::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 	auto& audio = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kAudio>();
-	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
-	static bool b{};
-	if (!b)
-	{
-		b = true;
-		//audio.PlayBGM("440_BPM180");
-		audio.PlaySE("yoroshiku");
-	}
+	ChangeTile(sceneRuntimeInterface_);
 }
-//ゲームオブジェクトのリセットに使用。シーンが切り替わった時に呼ばれる
 void GridFloor::Reset(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 }
-//実質、コンストラクタの代わり
 void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 {
 	auto& fileLoad = sceneInitInterface_.RefSystem<SceneInitInterface::SystemTag::kFileLoad>();
@@ -28844,11 +29276,24 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	auto& modelManipulator = gameObjInterface.AttachSystem<ModelManipulator>(*this);
 	modelManipulator.AddModel(plane);
+	plane->RefMaterials(0).GetPtr < Material::Type::kStandard>()->ChangeColor({ 0.25f,0.25f,0.25f,1.0f});
 	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
 	modelManipulator.RefTarget(0).FindParent(trans);
 }
-//更新処理の直前に呼ばれる。他のゲームオブジェクトはこの時点で生成されているので
-//検索などはできる
+void GridFloor::ChangeTile(SceneRuntimeInterface& sceneRuntimeInterface_)
+{
+	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
+	if (input.Action("ChangeTile"))
+	{
+		curMaterial++;
+		if (curMaterial > (UINT)Material::Type::kGridLine)
+		{
+			curMaterial = 0;
+		}
+		auto* modelManipulator = GetSystemPtr<ModelManipulator>();
+		modelManipulator->RefTarget(0).ChangeMaterialType(Material::Type(curMaterial));
+	}
+}
 void GridFloor::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
 }
@@ -28878,6 +29323,8 @@ private:
 	virtual void Start(SceneRuntimeInterface& sceneRuntimeInterface_)override;
 	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
+	void ChangeTile(SceneRuntimeInterface& sceneRuntimeInterface_);
+	UINT curMaterial{};
 };
 
 ========================================
@@ -36301,9 +36748,9 @@ private:
 		);
 		//ライトを作成し、そのポインタを返す
 		template<Light::Type type>
-		auto* CreateLight()
+		auto* CreateLight(std::string const& name_ = "light")
 		{
-			return lightSystems.CreateLight<type>();
+			return lightSystems.CreateLight<type>(name_);
 		}
 		//ゲームオブジェクトにシステムをアタッチする
 		template<typename SystemType>
@@ -37788,7 +38235,9 @@ namespace ProjectConfig
 			//直接光のバッファ
 			kDirectionalLight = 1,
 			//ポイントライトのバッファ
-			kPointLight = 30
+			kPointLight = 15,
+			kSpotLight = 5 ,
+			kRectLight = 10
 		};
 		constexpr D3D_SHADER_MODEL kRequiredShaderModel = D3D_SHADER_MODEL_6_6;
 		constexpr DXGI_FORMAT kSwapChainBufferFormat	= DXGI_FORMAT_R16G16B16A16_FLOAT;
@@ -37826,7 +38275,7 @@ namespace ProjectConfig
 			static float constexpr kSceneViewWindowRateX = kSceneViewImageRateX + 0.0125f;
 			static float constexpr kSceneViewWindowRateY = kSceneViewImageRateY + 0.071f;
 			//ヒエラルキーウィンドウのサイズ
-			static float constexpr kHierarchyWindowRateX = 0.125f;
+			static float constexpr kHierarchyWindowRateX = 0.135f;
 			static float constexpr kHierarchyWindowRateY = 1.0f - kLittleSpaceY * 2.0f;
 			//インスペクターウィンドウのサイズ
 			static float constexpr kInspectorWindowRateX = (1.0f - (kSceneViewWindowRateX + kHierarchyWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX;
@@ -39485,5 +39934,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 767
-Effective Lines  : 29604
+Total Files      : 773
+Effective Lines  : 29970

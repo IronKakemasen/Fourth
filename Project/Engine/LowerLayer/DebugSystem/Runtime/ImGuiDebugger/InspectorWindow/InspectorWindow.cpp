@@ -48,8 +48,11 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 	{
 		"< GameObject >",
 		"< Camera >",
+		"< Model >",
+		"< Light >",
 		"< Sound >"
 	};
+
 
 	return nameTable[UINT(type_)];
 }
