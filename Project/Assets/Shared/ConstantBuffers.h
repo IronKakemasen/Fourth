@@ -89,6 +89,8 @@ struct LightConstants
 {
 	uint dirLightActiveCnt;
 	uint pointLightActiveCnt;
+	uint spotLightActiveCnt;
+	uint rectLightActiveCnt;
 };
 
 

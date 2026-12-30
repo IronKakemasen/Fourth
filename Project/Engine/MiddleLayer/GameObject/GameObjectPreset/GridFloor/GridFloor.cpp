@@ -38,7 +38,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 	auto& modelManipulator = gameObjInterface.AttachSystem<ModelManipulator>(*this);
 	modelManipulator.AddModel(plane);
 
-	plane->RefMaterials(0).GetPtr < Material::Type::kStandard>()->ChangeColor({ 0.25f,0.25f,0.25f,1.0f});
+	plane->RefMaterials(0).GetPtr < Material::Type::kStandard>()->ChangeColor({ 0.125f,0.125f,0.125f,1.0f});
 
 	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
 	modelManipulator.RefTarget(0).FindParent(trans);
