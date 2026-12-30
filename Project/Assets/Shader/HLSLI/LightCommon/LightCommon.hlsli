@@ -3,6 +3,8 @@
 #include "Lights/DirectionalLight.hlsli"
 #include "Lights/PointLight.hlsli"
 #include "Lights/RectLight.hlsli"
+#include "Lights/SpotLight.hlsli"
+
 
 #include "BRDF/BRDF.hlsli"
 
@@ -72,6 +74,22 @@ float3 CalcTotalReflectedLightColor
     for (uint o = 0; o < activeCntRectLights; ++o)
     {
         IncidentLight incidentLight = CalcRectLightIncidentLight(worldPos_,rectLights[o]);
+
+        totalReflectedCol += CalcReflectedLightColor
+        (
+            diffuse,
+            incidentLight,
+            toCamera_, normal_,
+            NV_, Ks_, roughnessSq_
+        );
+    }
+
+    StructuredBuffer<SpotLight> spotLights = FetchSpotLights();
+    uint activeCntSpotLights = gLightConstants.spotLightActiveCnt;
+    
+    for (uint s = 0; s < activeCntSpotLights; ++s)
+    {
+        IncidentLight incidentLight = CalcSpotLightIncidentLight(worldPos_, spotLights[s]);
 
         totalReflectedCol += CalcReflectedLightColor
         (

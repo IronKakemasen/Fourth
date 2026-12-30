@@ -91,7 +91,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
 		if (!src.isActive) continue;
 
 		auto& dst = batchCache[numNeedBatch];
-		dst.dir = (src.dir.LengthSq() > 0.0f) ? src.dir.GetNormalized() : Vector3{1.0f, 0.0f, 0.0f};
+		dst.dir = src.dir.GetNormalized();
 		dst.color = src.color;
 		dst.intensity = src.intensity;
 
@@ -208,7 +208,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kSpotLight>
 		dst.intensity = src.intensity;
 		dst.color = src.color;
 		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
-		dst.dir = (src.dir.LengthSq() > 0.0f) ? src.dir.GetNormalized() : Vector3{ 0.0f, -1.0f, 0.0f };
+		dst.dir = src.dir.GetNormalized();
 		dst.angleScale = angleScale;
 		dst.angleOffset = -cosOuter * angleScale;
 		

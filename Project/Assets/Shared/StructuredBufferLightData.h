@@ -69,7 +69,7 @@ namespace Light
 
 	struct SpotLightCPU
 	{
-		Vector3 worldPos;
+		Vector3 worldPos = {0,20,0};
 		Vector3 dir = { 0.0f,-1.0f,0.0f };
 		Vector3 color = { 1.0f,1.0f,1.0f };
 		float intensity = 1.0f;
