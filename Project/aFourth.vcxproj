@@ -163,6 +163,8 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Audio\Runtime\Audio\SoundDebugger\AudioWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameMiniWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightHierarchyWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightInspectorWindow.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectPreset\LightTester\LightTester.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneFileSaver.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp" />

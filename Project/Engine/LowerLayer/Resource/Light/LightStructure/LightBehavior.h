@@ -13,8 +13,16 @@ private:
 	explicit Local_CreateLicence() = default;
 };
 
+class LightInterface 
+{
+public:
+	virtual bool IsActive()= 0;
+	virtual ~LightInterface() = default;
+
+};
+
 template<Light::Type type>
-class LightBehavior
+class LightBehavior:public LightInterface
 {
 
 	using LightParam = Light::LightTypeTraits<type>::LightClassCPU;

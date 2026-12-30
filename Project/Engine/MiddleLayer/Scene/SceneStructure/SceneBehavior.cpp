@@ -43,11 +43,14 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	//フレームのスケーリング、再生・ストップを行う
 	GetSystem<FrameContext::FrontlineSystems>()->Update(debugContextDiplomat_);
 
+	//今のところライトのデバッグのみ
+	GetSystem<LightContext::FrontlineSystems>()->Update(debugContextDiplomat_);
+
 	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 
 	//ゲームオブジェクトの更新
-	GetSystem<GameObjectContext::FrontlineSystems>()->UpdateObjController
+	GetSystem<GameObjectContext::FrontlineSystems>()->Update
 	(
 		runtimeInterface,
 		debugInterface,
@@ -55,7 +58,7 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	);
 	
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->UpdateCameraController
+	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->Update
 	(
 		runtimeInterface, 
 		debugInterface,

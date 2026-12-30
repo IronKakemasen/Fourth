@@ -15,7 +15,7 @@ public:
 
 	auto* Add(std::unique_ptr<Light::LightClass<type>>&& light_)
 	{
-		auto* lightPtr = &lights.emplace_back(std::move(light_));
+		auto* lightPtr = lights.emplace_back(std::move(light_)).get();
 		numCreated++;
 
 #ifdef _DEBUG

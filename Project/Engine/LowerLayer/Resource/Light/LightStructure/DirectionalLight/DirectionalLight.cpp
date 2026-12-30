@@ -39,4 +39,8 @@ void DirectionalLight::Debug()
 	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
 }
 
+bool DirectionalLight::IsActive()
+{
+	return lightParam.isActive;
+}
 

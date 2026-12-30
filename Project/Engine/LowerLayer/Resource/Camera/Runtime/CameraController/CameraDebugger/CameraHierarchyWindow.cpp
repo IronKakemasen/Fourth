@@ -3,7 +3,6 @@
 
 
 //外部
-#include "ImGuiInterface.h"
 #include "../../../../../DebugSystem/DebugContextDiplomats.h"
 
 
@@ -36,8 +35,6 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Hierarch
 
 		if (isActive) debugAgent.AddToHierarchyWindowAsActive<CameraBehavior>(name);
 		else debugAgent.AddToHierarchyWindowAsInActive<CameraBehavior>(name);
-
 	}
-
 }
 

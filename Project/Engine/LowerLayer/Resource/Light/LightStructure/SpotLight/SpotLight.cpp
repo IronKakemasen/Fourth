@@ -63,3 +63,7 @@ void SpotLight::Debug()
 	ImGuiInterface::Slider("OuterAngleDeg", lightParam.outerAngleDeg, 0.0f, 90.0f);
 }
 
+bool SpotLight::IsActive()
+{
+	return lightParam.isActive;
+}

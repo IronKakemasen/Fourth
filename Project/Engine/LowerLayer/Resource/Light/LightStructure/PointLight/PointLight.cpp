@@ -45,5 +45,11 @@ void PointLight::Debug()
 	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
 }
 
+bool PointLight::IsActive()
+{
+	return lightParam.isActive;
+}
+
+
 
 

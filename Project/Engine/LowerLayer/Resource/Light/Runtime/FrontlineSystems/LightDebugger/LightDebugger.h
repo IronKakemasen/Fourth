@@ -7,8 +7,8 @@ class LightContext::FrontlineSystems::LightDebugger
 	{
 	public:
 
-
-	private:
+		//ヒエラルキーウィンドウにライトの名前を登録
+		void RegisterLightName(LightContainer& lightContainer_, DebugContextDiplomat& debugContextDiplomat_);
 
 	};
 
@@ -26,9 +26,11 @@ public:
 
 	LightDebugger(NexusFieldProof proof_);
 
-	void Debug(LightContainer& lightContainer_);
+	void Debug(LightContainer& lightContainer_,DebugContextDiplomat& debugContextDiplomat_);
 
 private:
 
+	HierarchyWindow hierarchyWindow;
+	InspectorWindow inspectorWindow;
 };
 
