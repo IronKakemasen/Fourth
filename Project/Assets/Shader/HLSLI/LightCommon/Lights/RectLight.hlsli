@@ -1,8 +1,9 @@
 #pragma once
 
- #include "../../../../Shared/StructuredBufferLightData.h"
+#include "../../../../Shared/StructuredBufferLightData.h"
 #include "../../../../Shared/ConstantBuffers.h"
 #include "IncidentLight.hlsli"
+#include "LightCalculation.hlsli"
 
 
 StructuredBuffer<RectLight> FetchRectLights()
@@ -29,43 +30,22 @@ float3 CalcRectLightRepresentativePoint
     return light_.worldPos + light_.axisX * x + light_.axisY * y;
 }
 
-float3 CalcRectLightDirectionToLight
-(
-    float3 worldPos_,
-    float3 representativePoint_
-)
-{
-    float3 toLight = representativePoint_ - worldPos_;
-    return toLight * rsqrt(max(dot(toLight, toLight), 1e-6f));
-}
-
-bool IsRectLightFrontFace
-(
-    float3 directionToLight_,
-    RectLight light_
-)
-{
-    float3 toShadingPoint = -directionToLight_;
-    float lightCos = dot(light_.lightNormal, toShadingPoint);
-
-    return lightCos > 0.0f;
-}
-
 float3 CalcRectLightRadiance
 (
     float distanceSq_,
-    float3 directionToLight_,
+    float lightCos_,
     RectLight light_
 )
 {
-    float3 toShadingPoint = -directionToLight_;
-    float lightCos = dot(light_.lightNormal, toShadingPoint);
+    static const float inv_4Pi = 1.0f / (4.0f * 3.14159265359f);
+    static const float minDistance = 0.01f;
 
-    float attenuation = saturate(1.0f - distanceSq_ * light_.invSqrRadius);
+    float area = 4.0f * light_.halfWidth * light_.halfHeight;
 
-    attenuation *= attenuation;
+    float attenuation = 1.0f / max(distanceSq_ + area, minDistance * minDistance);
+    attenuation *= SmoothDistanceAttenuation(distanceSq_, light_.invSqrRadius);
 
-    return light_.color * light_.intensity * lightCos * attenuation;
+    return light_.color * light_.intensity * inv_4Pi * lightCos_ * attenuation;
 }
 
 IncidentLight CalcRectLightIncidentLight
@@ -78,23 +58,20 @@ IncidentLight CalcRectLightIncidentLight
 
     float3 representativePoint = CalcRectLightRepresentativePoint(worldPos_, light_);
 
-    incidentLight.directionToLight = CalcRectLightDirectionToLight(worldPos_, representativePoint);
+    float3 toLight = representativePoint - worldPos_;
+    float distanceSq = dot(toLight, toLight);
 
-    if (!IsRectLightFrontFace(incidentLight.directionToLight, light_))
+    incidentLight.directionToLight = toLight * rsqrt(max(distanceSq, 1e-6f));
+
+    float lightCos = dot(light_.lightNormal, -incidentLight.directionToLight);
+
+    if (lightCos <= 0.0f)
     {
         incidentLight.radiance = 0.0f;
         return incidentLight;
     }
 
-    float3 toLight = representativePoint - worldPos_;
-    float distanceSq = dot(toLight, toLight);
-
-    incidentLight.radiance = CalcRectLightRadiance
-    (
-        distanceSq,
-        incidentLight.directionToLight,
-        light_
-    );
+    incidentLight.radiance = CalcRectLightRadiance(distanceSq, lightCos, light_);
 
     return incidentLight;
 }

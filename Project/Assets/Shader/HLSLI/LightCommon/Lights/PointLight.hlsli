@@ -2,6 +2,7 @@
 
 #include "../../../../Shared/StructuredBufferLightData.h"
 #include "../../../../Shared/ConstantBuffers.h"
+#include "LightCalculation.hlsli"
 #include "IncidentLight.hlsli"
 
 
@@ -10,13 +11,6 @@ StructuredBuffer<PointLight> FetchPointLights()
     StructuredBuffer<LightSrvIndices> lightSrvIndices = ResourceDescriptorHeap[gLightArrBufSrvIndicesSrv];
     
     return ResourceDescriptorHeap[lightSrvIndices[0].pointLightArrSrv];
-}
-
-float SmoothDistanceAttenuation(float sqrDistance_, float invSqrRadius_)
-{
-    float factor = sqrDistance_ * invSqrRadius_;
-    float smoothFactor = saturate(1.0f - (factor * factor));
-    return smoothFactor * smoothFactor;
 }
 
 float CalcDistanceAttenuation(float3 unnormalizedToObject_, float invSqrRadius_)

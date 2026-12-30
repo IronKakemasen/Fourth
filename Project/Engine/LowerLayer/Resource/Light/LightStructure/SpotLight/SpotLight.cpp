@@ -57,7 +57,7 @@ void SpotLight::Debug()
 	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos, 0.025f);
 	ImGuiInterface::DragVector3("Dir", lightParam.dir, 0.01f);
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
-	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("InnerAngleDeg", lightParam.innerAngleDeg, 0.0f, 90.0f);
 	ImGuiInterface::Slider("OuterAngleDeg", lightParam.outerAngleDeg, 0.0f, 90.0f);

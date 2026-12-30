@@ -19518,8 +19518,48 @@ RectLight::RectLight(Local_CreateLicence licence_)
 	:LightBehavior(licence_)
 {
 }
+void RectLight::ChangeWorldPos(const Vector3& worldPos)
+{
+	lightParam.worldPos = worldPos;
+}
+void RectLight::ChangeRotationDeg(const Vector3& rotationDeg)
+{
+	lightParam.rotationDeg = rotationDeg;
+}
+void RectLight::ChangeColor(const Vector3& color)
+{
+	lightParam.color = color;
+}
+void RectLight::ChangeIntensity(float intensity)
+{
+	lightParam.intensity = intensity;
+}
+void RectLight::ChangeRadius(float radius)
+{
+	lightParam.radius = radius;
+}
+void RectLight::ChangeWidth(float width)
+{
+	lightParam.width = width;
+}
+void RectLight::ChangeHeight(float height)
+{
+	lightParam.height = height;
+}
+void RectLight::ChangeIsActive(bool isActive)
+{
+	lightParam.isActive = isActive;
+}
 void RectLight::Debug()
 {
+	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
+	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos, 0.025f);
+	ImGuiInterface::DragVector3("RotationDeg", lightParam.rotationDeg, 0.1f);
+	ImGuiInterface::ColorEdit3("Color", lightParam.color);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
+	ImGuiInterface::Slider("Width", lightParam.width, 0.0f, 100.0f);
+	ImGuiInterface::Slider("Height", lightParam.height, 0.0f, 100.0f);
 }
 
 ========================================
@@ -19533,6 +19573,14 @@ class RectLight : public LightBehavior<Light::Type::kRectLight>
 	friend class LightContext;
 public:
 	RectLight(Local_CreateLicence licence_);
+	void ChangeWorldPos(const Vector3& worldPos);
+	void ChangeRotationDeg(const Vector3& rotationDeg);
+	void ChangeColor(const Vector3& color);
+	void ChangeIntensity(float intensity);
+	void ChangeRadius(float radius);
+	void ChangeWidth(float width);
+	void ChangeHeight(float height);
+	void ChangeIsActive(bool isActive);
 private:
 	virtual void Debug()override;
 };
@@ -19548,8 +19596,48 @@ SpotLight::SpotLight(Local_CreateLicence licence_)
 	:LightBehavior(licence_)
 {
 }
+void SpotLight::ChangeWorldPos(const Vector3& worldPos)
+{
+	lightParam.worldPos = worldPos;
+}
+void SpotLight::ChangeDir(const Vector3& dir)
+{
+	lightParam.dir = dir;
+}
+void SpotLight::ChangeColor(const Vector3& color)
+{
+	lightParam.color = color;
+}
+void SpotLight::ChangeIntensity(float intensity)
+{
+	lightParam.intensity = intensity;
+}
+void SpotLight::ChangeRadius(float radius)
+{
+	lightParam.radius = radius;
+}
+void SpotLight::ChangeInnerAngleDeg(float innerAngleDeg)
+{
+	lightParam.innerAngleDeg = innerAngleDeg;
+}
+void SpotLight::ChangeOuterAngleDeg(float outerAngleDeg)
+{
+	lightParam.outerAngleDeg = outerAngleDeg;
+}
+void SpotLight::ChangeIsActive(bool isActive)
+{
+	lightParam.isActive = isActive;
+}
 void SpotLight::Debug()
 {
+	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
+	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos, 0.025f);
+	ImGuiInterface::DragVector3("Dir", lightParam.dir, 0.01f);
+	ImGuiInterface::ColorEdit3("Color", lightParam.color);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
+	ImGuiInterface::Slider("InnerAngleDeg", lightParam.innerAngleDeg, 0.0f, 90.0f);
+	ImGuiInterface::Slider("OuterAngleDeg", lightParam.outerAngleDeg, 0.0f, 90.0f);
 }
 
 ========================================
@@ -19563,6 +19651,14 @@ class SpotLight : public LightBehavior<Light::Type::kSpotLight>
 	friend class LightContext;
 public:
 	SpotLight(Local_CreateLicence licence_);
+	void ChangeWorldPos(const Vector3& worldPos);
+	void ChangeDir(const Vector3& dir);
+	void ChangeColor(const Vector3& color);
+	void ChangeIntensity(float intensity);
+	void ChangeRadius(float radius);
+	void ChangeInnerAngleDeg(float innerAngleDeg);
+	void ChangeOuterAngleDeg(float outerAngleDeg);
+	void ChangeIsActive(bool isActive);
 private:
 	virtual void Debug()override;
 };
@@ -19747,7 +19843,11 @@ public:
 	{
 		auto* lightPtr = Access<type>()->Add(std::move(light_));
 #ifndef NDEBUG
-		RegisterLightPtr(name_, lightPtr);
+		RegisterLightPtr
+		(
+			!name_.empty() ? name_: Light::LightTypeTraits<type>::kName,
+			lightPtr
+		);
 #endif
 	}
 	ContainersConstRef WatchContainers()const;
@@ -19889,7 +19989,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kDirectionalLight>
 		auto const& src = light->lightParam;
 		if (!src.isActive) continue;
 		auto& dst = batchCache[numNeedBatch];
-		dst.dir = (src.dir.LengthSq() > 0.0f) ? src.dir.GetNormalized() : Vector3{1.0f, 0.0f, 0.0f};
+		dst.dir = src.dir.GetNormalized();
 		dst.color = src.color;
 		dst.intensity = src.intensity;
 		//バッチする回数プラス
@@ -19969,18 +20069,16 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kSpotLight>
 		auto const& src = light->lightParam;
 		if (!src.isActive) continue;
 		auto& dst = batchCache[numNeedBatch];
-		//内角<=外角、外角は(0,90)度の範囲に収める
-		float const outerDeg = std::clamp(src.outerAngleDeg, kMinOuterAngleDeg, kMaxOuterAngleDeg);
-		float const innerDeg = std::clamp(src.innerAngleDeg, 0.0f, outerDeg);
-		float const cosOuter = std::cos(outerDeg * kDegToRad);
-		float const cosInner = std::cos(innerDeg * kDegToRad);
-		//角度減衰: saturate(dot * scale + offset)
+		float outerDeg = std::clamp(src.outerAngleDeg, kMinOuterAngleDeg, kMaxOuterAngleDeg);
+		float innerDeg = std::clamp(src.innerAngleDeg, 0.0f, outerDeg);
+		float cosOuter = std::cos(outerDeg * kDegToRad);
+		float cosInner = std::cos(innerDeg * kDegToRad);
 		float const angleScale = 1.0f / Comparison::Max(cosInner - cosOuter, kMinCosRange);
 		dst.worldPos = src.worldPos;
 		dst.intensity = src.intensity;
 		dst.color = src.color;
 		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
-		dst.dir = (src.dir.LengthSq() > 0.0f) ? src.dir.GetNormalized() : Vector3{ 0.0f, -1.0f, 0.0f };
+		dst.dir = src.dir.GetNormalized();
 		dst.angleScale = angleScale;
 		dst.angleOffset = -cosOuter * angleScale;
 		//バッチする回数プラス
@@ -20017,7 +20115,6 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kRectLight>
 		auto const& src = light->lightParam;
 		if (!src.isActive) continue;
 		auto& dst = batchCache[numNeedBatch];
-		//回転(x:ピッチ y:ヨー z:ロール)から面の2軸を作る。単位クォータニオンなので直交・正規化済み
 		Quaternion rotation;
 		DirectX::XMStoreFloat4
 		(
@@ -20035,6 +20132,7 @@ void LightContext::LightDataBatcher::BatchLightData<Type::kRectLight>
 		dst.invSqrRadius = (src.radius > 0.0f) ? 1.0f / (src.radius * src.radius) : 0.0f;
 		dst.axisX = rotation.RotateVector(Vector3{ 1.0f, 0.0f, 0.0f });
 		dst.axisY = rotation.RotateVector(Vector3{ 0.0f, 1.0f, 0.0f });
+		dst.lightNormal = dst.axisX.GetCross(dst.axisY).GetNormalized();
 		dst.halfWidth = Comparison::Max(src.width, 0.0f) * 0.5f;
 		dst.halfHeight = Comparison::Max(src.height, 0.0f) * 0.5f;
 		//バッチする回数プラス
@@ -29276,7 +29374,7 @@ void GridFloor::Awake(SceneInitInterface& sceneInitInterface_)
 		("Plane200x200Obj", renderStates, 1, "GridFloor")[0];
 	auto& modelManipulator = gameObjInterface.AttachSystem<ModelManipulator>(*this);
 	modelManipulator.AddModel(plane);
-	plane->RefMaterials(0).GetPtr < Material::Type::kStandard>()->ChangeColor({ 0.25f,0.25f,0.25f,1.0f});
+	plane->RefMaterials(0).GetPtr < Material::Type::kStandard>()->ChangeColor({ 0.1f,0.1f,0.1f,1.0f});
 	auto& trans = gameObjInterface.AttachSystem<Transform>(*this);
 	modelManipulator.RefTarget(0).FindParent(trans);
 }
@@ -29360,6 +29458,14 @@ void LightTester::Awake(SceneInitInterface& sceneInitInterface_)
 	pointLightB->ChangeIntensity(800.0f);
 	pointLightB->ChangeRadius(40.0f);
 	lightManipulator.AddLight(pointLightB);
+	auto* rectLightA = gameObjInterface.CreateLight<Light::Type::kRectLight>();
+	rectLightA->ChangeWorldPos({ 0.0f, 1.5f, -1.0f });
+	rectLightA->ChangeColor({ 0.0f, 1.0f, 0.75f});
+	lightManipulator.AddLight(rectLightA);
+	auto* spotLightA = gameObjInterface.CreateLight<Light::Type::kSpotLight>();
+	spotLightA->ChangeWorldPos({ 0.0f, 20.0f, 1.0f});
+	spotLightA->ChangeColor({ 0.75f, 1.0f, 0.25f});
+	lightManipulator.AddLight(spotLightA);
 }
 void LightTester::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
@@ -36748,7 +36854,7 @@ private:
 		);
 		//ライトを作成し、そのポインタを返す
 		template<Light::Type type>
-		auto* CreateLight(std::string const& name_ = "light")
+		auto* CreateLight(std::string const& name_ = "")
 		{
 			return lightSystems.CreateLight<type>(name_);
 		}
@@ -39935,4 +40041,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 773
-Effective Lines  : 29970
+Effective Lines  : 30079

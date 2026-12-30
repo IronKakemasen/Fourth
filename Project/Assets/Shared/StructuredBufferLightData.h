@@ -69,11 +69,11 @@ namespace Light
 
 	struct SpotLightCPU
 	{
-		Vector3 worldPos = {0,20,0};
+		Vector3 worldPos = {0,3.0f,0};
 		Vector3 dir = { 0.0f,-1.0f,0.0f };
 		Vector3 color = { 1.0f,1.0f,1.0f };
-		float intensity = 1.0f;
-		float radius = 200.0f;
+		float intensity = 300.0f;
+		float radius = 30.0f;
 		float innerAngleDeg = 20.0f;
 		float outerAngleDeg = 30.0f;
 		bool isActive = true;
@@ -84,7 +84,7 @@ namespace Light
 		Vector3 worldPos;
 		Vector3 rotationDeg = {90.0f,0.0f,0.0f};
 		Vector3 color = { 1.0f,1.0f,1.0f };
-		float intensity = 1.0f;
+		float intensity = 300.0f;
 		float radius = 10.0f;
 		float width = 4.0f;
 		float height = 2.0f;
