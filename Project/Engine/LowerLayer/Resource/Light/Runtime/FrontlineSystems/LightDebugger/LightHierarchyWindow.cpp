@@ -26,7 +26,7 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 		}
 		else
 		{
-			debugAgent.AddToHierarchyWindowAsActive<LightInterface>(name);
+			debugAgent.AddToHierarchyWindowAsInActive<LightInterface>(name);
 		}
 	}
 

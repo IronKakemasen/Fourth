@@ -17,6 +17,7 @@ void LightContext::FrontlineSystems::LightDebugger::Debug
 #ifndef NDEBUG
 
 	hierarchyWindow.RegisterLightName(lightContainer_, debugContextDiplomat_);
+	inspectorWindow.ShowLightParamInInspectorWindow(lightContainer_, debugContextDiplomat_);
 
 #endif
 

@@ -27,6 +27,6 @@ public:
 
 private:
 	virtual void Debug()override;
-	virtual bool IsActive()override;
+	virtual bool IsActive()const override;
 
 };

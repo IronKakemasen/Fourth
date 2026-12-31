@@ -6445,23 +6445,17 @@ void DebugContext::ImGuiDebugger::HierarchyWindow::ChangeRadioButton<DebugContex
 ========================================
 #pragma once
 #include "../ImGuiDebugger.h"
-//外部
-#include "../../../../../../Assets/Shared/StructuredBufferLightData.h"
 //ヒエラルキーウィンドウに表示できるクラスたち
 class GameObjectBehavior;
 class CameraBehavior;
 class Model;
-template<Light::Type type>
-class LightBehavior;
+class LightInterface;
 //ヒエラルキーウィンドウに表示できるクラスのコンセプト
 template<typename T>
 concept DisplayableClass =
 std::same_as<T, GameObjectBehavior> ||
 std::same_as<T, Model> ||
-std::same_as<T, LightBehavior<Light::Type::kDirectionalLight>> ||
-std::same_as<T, LightBehavior<Light::Type::kPointLight>> ||
-std::same_as<T, LightBehavior<Light::Type::kSpotLight>>  ||
-std::same_as<T, LightBehavior<Light::Type::kRectLight>>  ||
+std::same_as<T, LightInterface> ||
 std::same_as<T, CameraBehavior>;
 class DebugContext::ImGuiDebugger::HierarchyWindow
 {
@@ -6580,22 +6574,7 @@ struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<Model>
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kModel;
 };
 template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kDirectionalLight>>
-{
-	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kPointLight>>
-{
-	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kSpotLight>>
-{
-	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightBehavior<Light::Type::kRectLight>>
+struct DebugContext::ImGuiDebugger::HierarchyWindow::DisplayClassTraits<LightInterface>
 {
 	static constexpr HierarchyDealClasses kTag = HierarchyDealClasses::kLight;
 };
@@ -6733,18 +6712,14 @@ char const* DebugContext::ImGuiDebugger::InspectorWindow::NameTable(InspectorDea
 class GameObjectBehavior;
 class CameraBehavior;
 struct SoundDataAI;
-template<Light::Type type>
-class LightBehavior;
+class LightInterface;
 class Model;
 template<typename T>
 concept InspectableClass =
 std::same_as<T, GameObjectBehavior> ||
 std::same_as<T, Model> ||
 std::same_as<T, SoundDataAI> ||
-std::same_as<T, LightBehavior<Light::Type::kDirectionalLight>> ||
-std::same_as<T, LightBehavior<Light::Type::kPointLight>> ||
-std::same_as<T, LightBehavior<Light::Type::kSpotLight>>  ||
-std::same_as<T, LightBehavior<Light::Type::kRectLight>>  ||
+std::same_as<T, LightInterface> ||
 std::same_as<T, CameraBehavior>;
 class DebugContext::ImGuiDebugger::InspectorWindow
 {
@@ -6793,22 +6768,7 @@ struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<Mode
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kModel;
 };
 template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kDirectionalLight>>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kPointLight>>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kSpotLight>>
-{
-	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
-};
-template<>
-struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightBehavior<Light::Type::kRectLight>>
+struct DebugContext::ImGuiDebugger::InspectorWindow::InspectableClassTraits<LightInterface>
 {
 	static constexpr InspectorDealClasses kTag = InspectorDealClasses::kLight;
 };
@@ -18144,7 +18104,7 @@ void CameraContext::FrontlineSystems::ImportCamera(std::unique_ptr<CameraBehavio
 {
 	cameraLibrary->Import(std::move(camera_), name_);
 }
-std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::UpdateCameraController
+std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* CameraContext::FrontlineSystems::Update
 (
 	SceneRuntimeInterface& runtimeInterface_,
 	SceneDebugInterface& debugInterface_,
@@ -18241,7 +18201,7 @@ public:
 	}
 	//カメラのアップデート
 	//socketMapにあるカメラのアップデートを呼ぶ。バッチングは別機関で行う
-	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* UpdateCameraController
+	std::unordered_map<StructuredBufferCameraData::SocketTag, CameraBehavior*>* Update
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
@@ -18512,7 +18472,6 @@ private:
 #include "CameraDebugger.h"
 #include "../../CameraLibrary/CameraLibrary.h"
 //外部
-#include "ImGuiInterface.h"
 #include "../../../../../DebugSystem/DebugContextDiplomats.h"
 void CameraContext::FrontlineSystems::CameraController::CameraDebugger::HierarchyWindow::AddCameraNameToHierarchy
 (
@@ -19366,8 +19325,14 @@ private:
 	friend class LightContext;
 	explicit Local_CreateLicence() = default;
 };
+class LightInterface 
+{
+public:
+	virtual bool IsActive()= 0;
+	virtual ~LightInterface() = default;
+};
 template<Light::Type type>
-class LightBehavior
+class LightBehavior:public LightInterface
 {
 	using LightParam = Light::LightTypeTraits<type>::LightClassCPU;
 public:
@@ -19418,6 +19383,10 @@ void DirectionalLight::Debug()
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
 	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
 }
+bool DirectionalLight::IsActive()
+{
+	return lightParam.isActive;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\DirectionalLight\DirectionalLight.h ===
@@ -19440,6 +19409,7 @@ public:
 	void ChangeIsActive(bool dst_);
 private:
 	virtual void Debug()override;
+	virtual bool IsActive()override;
 };
 
 ========================================
@@ -19481,6 +19451,10 @@ void PointLight::Debug()
 	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
 	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
 }
+bool PointLight::IsActive()
+{
+	return lightParam.isActive;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\LightStructure\PointLight\PointLight.h ===
@@ -19505,6 +19479,7 @@ public:
 	void ChangeRadius(float dst_);
 private:
 	virtual void Debug()override;
+	virtual bool IsActive()override;
 };
 
 ========================================
@@ -19556,10 +19531,14 @@ void RectLight::Debug()
 	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos, 0.025f);
 	ImGuiInterface::DragVector3("RotationDeg", lightParam.rotationDeg, 0.1f);
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
-	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("Width", lightParam.width, 0.0f, 100.0f);
 	ImGuiInterface::Slider("Height", lightParam.height, 0.0f, 100.0f);
+}
+bool RectLight::IsActive()
+{
+	return lightParam.isActive;
 }
 
 ========================================
@@ -19583,6 +19562,7 @@ public:
 	void ChangeIsActive(bool isActive);
 private:
 	virtual void Debug()override;
+	virtual bool IsActive()override;
 };
 
 ========================================
@@ -19634,10 +19614,14 @@ void SpotLight::Debug()
 	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos, 0.025f);
 	ImGuiInterface::DragVector3("Dir", lightParam.dir, 0.01f);
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
-	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("InnerAngleDeg", lightParam.innerAngleDeg, 0.0f, 90.0f);
 	ImGuiInterface::Slider("OuterAngleDeg", lightParam.outerAngleDeg, 0.0f, 90.0f);
+}
+bool SpotLight::IsActive()
+{
+	return lightParam.isActive;
 }
 
 ========================================
@@ -19661,6 +19645,7 @@ public:
 	void ChangeIsActive(bool isActive);
 private:
 	virtual void Debug()override;
+	virtual bool IsActive()override;
 };
 
 ========================================
@@ -19670,6 +19655,7 @@ private:
 #include "LightFrontlineSystems.h"
 #include "LightContainer/LightContainer.h"
 #include "../../LightStructure/AllLightsInclude.h"
+#include "LightDebugger/LightDebugger.h"
 namespace
 {
 	auto const fileName = "LightFrontlineSystems.cpp";
@@ -19680,9 +19666,15 @@ LightContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, LightCr
 {
 	lightContainer = std::make_unique<LightContainer>(proof_);
 	Logger::Log("Instantiate: LightContainer", fileName);
+	lightDebugger = std::make_unique<LightDebugger>(proof_);
+	Logger::Log("Instantiate: lightDebugger", fileName);
 }
 LightContext::FrontlineSystems::~FrontlineSystems()
 {
+}
+void LightContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDiplomat_)
+{
+	lightDebugger->Debug(*lightContainer, debugContextDiplomat_);
 }
 template<Type type>
 void LightContext::FrontlineSystems::ImportLight(std::unique_ptr<LightClass<type>>&& light_, std::string const& name_)
@@ -19724,6 +19716,7 @@ void LightContext::FrontlineSystems::ImportLight<Type::kRectLight>
 #pragma once
 #include "../../LightContext.h"
 #include "../../LightCreator/LightCreator.h"
+class DebugContextDiplomat;
 class LightContext::FrontlineSystems
 {
 	class LightDebugger;
@@ -19732,6 +19725,7 @@ public:
 	class LightContainer;
 	FrontlineSystems(NexusFieldProof proof_, LightCreator& lightCreator_);
 	~FrontlineSystems();
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 	//ライトのユニークを作成し、そのポインタを返す
 	template<Light::Type type>
 	auto* CreateLight(std::string const& name_)
@@ -19746,6 +19740,7 @@ private:
 	template<Light::Type type>
 	void ImportLight(std::unique_ptr<Light::LightClass<type>>&& light_, std::string const& name_);
 	std::unique_ptr<LightContainer> lightContainer;
+	std::unique_ptr<LightDebugger> lightDebugger;
 	LightCreator& lightCreator;
 };
 
@@ -19765,7 +19760,7 @@ public:
 	};
 	auto* Add(std::unique_ptr<Light::LightClass<type>>&& light_)
 	{
-		auto* lightPtr = &lights.emplace_back(std::move(light_));
+		auto* lightPtr = lights.emplace_back(std::move(light_)).get();
 		numCreated++;
 #ifdef _DEBUG
 		ErrorMessageOutput::Assert::DetectError
@@ -19812,7 +19807,11 @@ LightContext::FrontlineSystems::LightContainer::ContainersConstRef LightContext:
 	);
 }
 #ifndef NDEBUG
-void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr(std::string const& name_, void* light_)
+void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr
+(
+	std::string const& name_,
+	LightInterface* light_
+)
 {
 	std::string nameCnv = name_ + "[" + std::to_string(lightMap.size()) + "]";
 	lightMap[nameCnv] = light_;
@@ -19846,14 +19845,14 @@ public:
 		RegisterLightPtr
 		(
 			!name_.empty() ? name_: Light::LightTypeTraits<type>::kName,
-			lightPtr
+			reinterpret_cast<LightInterface*>(lightPtr)
 		);
 #endif
 	}
 	ContainersConstRef WatchContainers()const;
 #ifndef NDEBUG
 	std::vector<std::string> const& WatchNameList()const { return lightNameList; }
-	std::map<std::string, void*>& RefLightMap() { return lightMap; }
+	std::map<std::string, LightInterface*>& RefLightMap() { return lightMap; }
 #endif
 private:
 	template<Light::Type type>
@@ -19866,11 +19865,9 @@ private:
 		std::unique_ptr<Lights<Light::Type::kRectLight>>
 	>;
 #ifndef NDEBUG
-	//めんどくさくてとうとうvoid*に手を染めてしまった
-	//デバッグ用だしたまにはいいよね
-	std::map<std::string, void*> lightMap;
+	std::map<std::string, LightInterface*> lightMap;
 	std::vector<std::string> lightNameList;
-	void RegisterLightPtr(std::string const& name_, void* light_);
+	void RegisterLightPtr(std::string const& name_, LightInterface* light_);
 #endif // NDEBUG
 	Containers containers;
 };
@@ -19883,8 +19880,15 @@ private:
 LightContext::FrontlineSystems::LightDebugger::LightDebugger(NexusFieldProof proof_)
 {
 }
-void LightContext::FrontlineSystems::LightDebugger::Debug(LightContainer& lightContainer_)
+void LightContext::FrontlineSystems::LightDebugger::Debug
+(
+	LightContainer& lightContainer_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
 {
+#ifndef NDEBUG
+	hierarchyWindow.RegisterLightName(lightContainer_, debugContextDiplomat_);
+#endif
 }
 
 ========================================
@@ -19897,7 +19901,8 @@ class LightContext::FrontlineSystems::LightDebugger
 	class HierarchyWindow
 	{
 	public:
-	private:
+		//ヒエラルキーウィンドウにライトの名前を登録
+		void RegisterLightName(LightContainer& lightContainer_, DebugContextDiplomat& debugContextDiplomat_);
 	};
 	class InspectorWindow
 	{
@@ -19906,9 +19911,46 @@ class LightContext::FrontlineSystems::LightDebugger
 	};
 public:
 	LightDebugger(NexusFieldProof proof_);
-	void Debug(LightContainer& lightContainer_);
+	void Debug(LightContainer& lightContainer_,DebugContextDiplomat& debugContextDiplomat_);
 private:
+	HierarchyWindow hierarchyWindow;
+	InspectorWindow inspectorWindow;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightHierarchyWindow.cpp ===
+========================================
+#include "LightDebugger.h"
+#include "../LightContainer/LightContainer.h"
+#include "../../../LightStructure/AllLightsInclude.h"
+//外部
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLightName
+(
+	LightContainer& lightContainer_, 
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	//デバッグエージェントでヒエラルキーウィンドウにカメラの名前を登録する
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& lightMap = lightContainer_.RefLightMap();
+	for (auto const& [name, light] : lightMap)
+	{
+		if (!light) continue;
+		if (light->IsActive()) 
+		{
+			debugAgent.AddToHierarchyWindowAsActive<LightInterface>(name);
+		}
+		else
+		{
+			debugAgent.AddToHierarchyWindowAsActive<LightInterface>(name);
+		}
+	}
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightInspectorWindow.cpp ===
+========================================
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.cpp ===
@@ -29463,8 +29505,8 @@ void LightTester::Awake(SceneInitInterface& sceneInitInterface_)
 	rectLightA->ChangeColor({ 0.0f, 1.0f, 0.75f});
 	lightManipulator.AddLight(rectLightA);
 	auto* spotLightA = gameObjInterface.CreateLight<Light::Type::kSpotLight>();
-	spotLightA->ChangeWorldPos({ 0.0f, 20.0f, 1.0f});
-	spotLightA->ChangeColor({ 0.75f, 1.0f, 0.25f});
+	spotLightA->ChangeWorldPos({ 0.0f, 12.5f, 2.5f});
+	spotLightA->ChangeColor({ 0.75f, 1.0f, 0.0f});
 	lightManipulator.AddLight(spotLightA);
 }
 void LightTester::Start(SceneRuntimeInterface& sceneRuntimeInterface_)
@@ -29751,7 +29793,7 @@ void GameObjectContext::FrontlineSystems::ImportObj
 {
 	objLibrary->Import(objName_,std::move(obj_));
 }
-void GameObjectContext::FrontlineSystems::UpdateObjController
+void GameObjectContext::FrontlineSystems::Update
 (
 	SceneRuntimeInterface& runtimeInterface_,
 	SceneDebugInterface& debugInterface_,
@@ -29817,7 +29859,7 @@ public:
 		SceneInterfacesPtr sceneInterfacesPtr_
 	);
 	//ゲームオブジェクトコントローラーの更新を呼ぶ
-	void UpdateObjController
+	void Update
 	(
 		SceneRuntimeInterface& runtimeInterface_,
 		SceneDebugInterface& debugInterface_,
@@ -36128,17 +36170,19 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	auto& debugInterface = *std::get<std::unique_ptr<SceneDebugInterface>>(interfaces);
 	//フレームのスケーリング、再生・ストップを行う
 	GetSystem<FrameContext::FrontlineSystems>()->Update(debugContextDiplomat_);
+	//今のところライトのデバッグのみ
+	GetSystem<LightContext::FrontlineSystems>()->Update(debugContextDiplomat_);
 	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 	//ゲームオブジェクトの更新
-	GetSystem<GameObjectContext::FrontlineSystems>()->UpdateObjController
+	GetSystem<GameObjectContext::FrontlineSystems>()->Update
 	(
 		runtimeInterface,
 		debugInterface,
 		debugContextDiplomat_
 	);
 	//このシーンで使うカメラのアップデート
-	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->UpdateCameraController
+	output->usingCamera = GetSystem<CameraContext::FrontlineSystems>()->Update
 	(
 		runtimeInterface, 
 		debugInterface,
@@ -40040,5 +40084,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 773
-Effective Lines  : 30079
+Total Files      : 775
+Effective Lines  : 30109
