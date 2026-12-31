@@ -16,8 +16,20 @@ class LightContext::FrontlineSystems::LightDebugger
 	{
 	public:
 
+		void ShowLightParamInInspectorWindow
+		(
+			LightContainer& lightContainer_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+
 
 	private:
+
+		void FindFocusedLight(LightContainer& lightContainer_, std::string const& dstName_);
+		void DebugLights();
+
+		LightInterface* focusedLight = nullptr;
+		std::string focusedLightName;
 
 	};
 

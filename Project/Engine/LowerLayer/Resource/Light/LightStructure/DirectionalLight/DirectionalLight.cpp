@@ -36,10 +36,10 @@ void DirectionalLight::Debug()
 	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
 	ImGuiInterface::DragVector3("Direction", lightParam.dir);
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
-	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 1000.0f);
 }
 
-bool DirectionalLight::IsActive()
+bool DirectionalLight::IsActive()const
 {
 	return lightParam.isActive;
 }

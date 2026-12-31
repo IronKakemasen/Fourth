@@ -84,7 +84,6 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Inspecto
 		focusedCameraName = dstName_;
 
 		focusedCamera = cameraLibrary_.Export(dstName_);
-		if (!focusedCamera) return;
 	}
 }
 

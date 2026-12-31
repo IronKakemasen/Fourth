@@ -16,7 +16,10 @@ private:
 class LightInterface 
 {
 public:
-	virtual bool IsActive()= 0;
+
+	virtual bool IsActive()const = 0;
+	virtual void Debug() = 0;
+
 	virtual ~LightInterface() = default;
 
 };
@@ -41,8 +44,6 @@ protected:
 	LightParam lightParam;
 
 private:
-
-	virtual void Debug() = 0;
 
 	//バッチングのときに
 	LightParam const& WatchParam()const { return lightParam; }

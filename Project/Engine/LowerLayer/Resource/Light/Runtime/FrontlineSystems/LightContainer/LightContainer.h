@@ -29,7 +29,7 @@ public:
 		RegisterLightPtr
 		(
 			!name_.empty() ? name_: Light::LightTypeTraits<type>::kName,
-			reinterpret_cast<LightInterface*>(lightPtr)
+			static_cast<LightInterface*>(lightPtr)
 		);
 #endif
 	}
