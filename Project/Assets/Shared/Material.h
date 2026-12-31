@@ -10,7 +10,7 @@
 #include "../../Engine/Math/Vector/Vector4.h"
 
 class ModelContext;
-class ModelManipulator;
+class Materials;
 
 namespace Material
 {
@@ -104,7 +104,7 @@ namespace Material
     struct StandardGPU
     {
         friend class ModelContext;
-        friend class ModelManipulator;
+        friend class Materials;
 
     private:
 
@@ -140,7 +140,7 @@ namespace Material
 
     struct GridLineCPUGPU
     {
-        friend class ModelManipulator;
+        friend class Materials;
 
     private:
 

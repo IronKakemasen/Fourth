@@ -46,6 +46,9 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	//今のところライトのデバッグのみ
 	GetSystem<LightContext::FrontlineSystems>()->Update(debugContextDiplomat_);
 
+	//今のところモデルのデバッグのみ
+	GetSystem<ModelContext::FrontlineSystems>()->Update(debugContextDiplomat_);
+
 	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 
