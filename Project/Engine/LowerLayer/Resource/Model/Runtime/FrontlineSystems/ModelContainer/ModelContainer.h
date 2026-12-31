@@ -33,10 +33,15 @@ public:
 	template<Model::MeshUpdateType type>
 	std::vector<Model*> const& WatchSeparatedByModelType()const;
 
-
 	//ランタイムでPSO切り替えコストを低減させるために、モデルクラスをおなじrenderStateごとに分別する
 	void SeparateModels(Local_InitLicence licence_);
 
+#ifndef NDEBUG
+
+	//デバッグ用
+	std::map<std::string, Model*>& RefModelMapForDebug();
+
+#endif
 
 private:
 
@@ -49,6 +54,17 @@ private:
 
 	//staticかdynamicかで仕分けられている
 	std::array < std::vector<Model*>, (UINT)Model::MeshUpdateType::kCount > separatedByModelType;
+
+#ifndef NDEBUG
+
+	//デバッグ用
+	std::map<std::string, Model*> modelMapForDebug;
+
+	void RegisterModelPtr(std::string const& name_, Model* model_);
+
+#endif // !NDEBUG
+
+
 };
 
 struct ModelContext::FrontlineSystems::ModelContainer::Local_InitLicence

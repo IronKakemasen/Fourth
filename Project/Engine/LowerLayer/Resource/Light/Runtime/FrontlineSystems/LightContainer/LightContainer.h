@@ -38,7 +38,6 @@ public:
 
 #ifndef NDEBUG
 
-	std::vector<std::string> const& WatchNameList()const { return lightNameList; }
 	std::map<std::string, LightInterface*>& RefLightMap() { return lightMap; }
 
 #endif
@@ -59,7 +58,6 @@ private:
 #ifndef NDEBUG
 
 	std::map<std::string, LightInterface*> lightMap;
-	std::vector<std::string> lightNameList;
 
 	void RegisterLightPtr(std::string const& name_, LightInterface* light_);
 

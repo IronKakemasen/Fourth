@@ -8,6 +8,7 @@ class SceneContext;
 class FrameContext;
 class AudioContext;
 class LightContext;
+class ModelContext;
 
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
@@ -25,6 +26,7 @@ private:
 	friend class CameraContext;
 	friend class AudioContext;
 	friend class LightContext;
+	friend class ModelContext;
 
 	explicit InspectorWindowWriterLicence() = default;
 };

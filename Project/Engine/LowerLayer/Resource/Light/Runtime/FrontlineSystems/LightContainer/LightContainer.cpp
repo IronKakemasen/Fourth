@@ -41,7 +41,6 @@ void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr
 	std::string nameCnv = name_ + "[" + std::to_string(lightMap.size()) + "]";
 
 	lightMap[nameCnv] = light_;
-	lightNameList.emplace_back(nameCnv);
 }
 
 #endif // NDEBUG

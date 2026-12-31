@@ -4,9 +4,6 @@
 
 void ManyCubes::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
-	auto& audio = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kAudio>();
-	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
-	auto& obj = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kGameObject>();
 	auto& frame = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
 
 	float scaledDelta = frame.WatchScaledDeltaTime();

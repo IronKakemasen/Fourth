@@ -2,9 +2,12 @@
 #include "ModelDescription/ModelDescription.h"
 
 
+
+
 //外部
 #include "../../../../Math/Transform/Transform.h"
 #include "../../Material/Materials/Materials.h"
+
 
 class ModelContext;
 class RenderContext;
@@ -23,10 +26,8 @@ class Model
 		RenderStateComponent::BlendMode blendMode{};
 		//現在選択しているマテリアルタイプ
 		Material::Type materialType{};
-
 		//マテリアル。可変長になっているのは、サブメッシュ分用意しているから
 		std::vector<Materials> materialsContainer;
-		
 		//トランスフォーム。サブメッシュ分用意されている
 		std::vector<Transform> transforms;
 	};
@@ -39,7 +40,6 @@ public:
 		kStatic,
 		//ランタイム時にデータが変動する
 		kDynamic,
-
 		kCount
 	};
 
@@ -53,43 +53,38 @@ public:
 	Model& operator=(const Model&) = delete;
 	Model(Model&&) = delete;
 	Model& operator=(Model&&) = delete;
-
+	
 	//上位レイヤーでモデルのパラメーターを弄るときに
 	void ChangeBlendMode(RenderStateComponent::BlendMode dst_);
 	void ChangeMaterialType(Material::Type dst_);
 	void ChangeVisible(bool dst_);
 	auto const& WatchName()const { return modelDesc.WatchRenderStates()[0].modelName; }
-
+	
 	Materials& RefMaterials(size_t index_)
 	{
 #ifdef _DEBUG
-
 		ErrorMessageOutput::Assert::DetectError
 		(
 			index_ < changeableParams.materialsContainer.size(),
 			modelDesc.WatchRenderStates()[0].modelName + "には" + std::to_string(index_) + "番目のマテリアルはない",
 			"Model.h"
 		);
-
 #endif
 		return changeableParams.materialsContainer[index_];
 	}
-
+	
 	std::span<Materials> RefMaterialsContainer() { return changeableParams.materialsContainer; }
-
+	
 	Transform& RefTransform(size_t index_)
 	{
 #ifdef _DEBUG
-
 		ErrorMessageOutput::Assert::DetectError
 		(
 			index_ < changeableParams.transforms.size(),
 			modelDesc.WatchRenderStates()[0].modelName + "には" + std::to_string(index_) + "番目のトランスフォームはない",
 			"Model.h"
 		);
-
 #endif
-
 		return changeableParams.transforms[index_];
 	}
 
@@ -102,8 +97,7 @@ private:
 	friend class RenderContext;
 	friend class ModelManipulator;
 	friend class SceneInitInterface;
-
-
+	
 	//そのパスで描画するかどうかで利用
 	bool DoesDraw
 	(
@@ -112,9 +106,9 @@ private:
 	)const
 	{
 		return
-		changeableParams.isVisible &&
-		changeableParams.blendMode == blendMode_ &&
-		changeableParams.materialType == materialType_;
+			changeableParams.isVisible &&
+			changeableParams.blendMode == blendMode_ &&
+			changeableParams.materialType == materialType_;
 	}
 
 	//たぶんimguiでモデルの情報を表示するときに使うと思う
@@ -126,12 +120,13 @@ private:
 	//ドローコマンドオンリー
 	auto const& WatchMeshletSize()const { return modelDesc.WatchMeshletSize(); }
 	auto const& WatchMaterials(size_t index_)const { return changeableParams.materialsContainer[index_]; }
-
 	auto const& WatchMaterialsContainer()const { return changeableParams.materialsContainer; }
 	auto const& WatchTransform(size_t index_)const { return changeableParams.transforms[index_]; }
+	
+	//ImGuiで共通パラメーターと全マテリアルを表示・編集する。デバッグ用
+	void Debug();
 
 	ChangeableParams changeableParams;
 	ModelDescription modelDesc;
-
 };
 

@@ -5412,6 +5412,7 @@ class CameraContext;
 class SceneContext;
 class FrameContext;
 class AudioContext;
+class LightContext;
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
 private:
@@ -5424,6 +5425,7 @@ private:
 	friend class GameObjectContext;
 	friend class CameraContext;
 	friend class AudioContext;
+	friend class LightContext;
 	explicit InspectorWindowWriterLicence() = default;
 };
 struct DebugContext::ExecutionAgent::RelatedMiniWindowProof
@@ -18572,7 +18574,6 @@ void CameraContext::FrontlineSystems::CameraController::CameraDebugger::Inspecto
 	{
 		focusedCameraName = dstName_;
 		focusedCamera = cameraLibrary_.Export(dstName_);
-		if (!focusedCamera) return;
 	}
 }
 std::string CameraContext::FrontlineSystems::CameraController::CameraDebugger::InspectorWindow::GetSocketName
@@ -19328,7 +19329,8 @@ private:
 class LightInterface 
 {
 public:
-	virtual bool IsActive()= 0;
+	virtual bool IsActive()const = 0;
+	virtual void Debug() = 0;
 	virtual ~LightInterface() = default;
 };
 template<Light::Type type>
@@ -19344,7 +19346,6 @@ protected:
 	//ライト固有のパラメーター
 	LightParam lightParam;
 private:
-	virtual void Debug() = 0;
 	//バッチングのときに
 	LightParam const& WatchParam()const { return lightParam; }
 };
@@ -19381,9 +19382,9 @@ void DirectionalLight::Debug()
 	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
 	ImGuiInterface::DragVector3("Direction", lightParam.dir);
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
-	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 1000.0f);
 }
-bool DirectionalLight::IsActive()
+bool DirectionalLight::IsActive()const
 {
 	return lightParam.isActive;
 }
@@ -19409,7 +19410,7 @@ public:
 	void ChangeIsActive(bool dst_);
 private:
 	virtual void Debug()override;
-	virtual bool IsActive()override;
+	virtual bool IsActive()const override;
 };
 
 ========================================
@@ -19448,10 +19449,10 @@ void PointLight::Debug()
 	ImGuiInterface::Checkbox("IsActive", lightParam.isActive);
 	ImGuiInterface::DragVector3("WorldPos", lightParam.worldPos , 0.025f);
 	ImGuiInterface::ColorEdit3("Color", lightParam.color);
-	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 10.0f);
+	ImGuiInterface::Slider("Intensity", lightParam.intensity, 0.0f, 1000.0f);
 	ImGuiInterface::Slider("Radius", lightParam.radius, 0.0f, 1000.0f);
 }
-bool PointLight::IsActive()
+bool PointLight::IsActive()const
 {
 	return lightParam.isActive;
 }
@@ -19479,7 +19480,7 @@ public:
 	void ChangeRadius(float dst_);
 private:
 	virtual void Debug()override;
-	virtual bool IsActive()override;
+	virtual bool IsActive()const override;
 };
 
 ========================================
@@ -19536,7 +19537,7 @@ void RectLight::Debug()
 	ImGuiInterface::Slider("Width", lightParam.width, 0.0f, 100.0f);
 	ImGuiInterface::Slider("Height", lightParam.height, 0.0f, 100.0f);
 }
-bool RectLight::IsActive()
+bool RectLight::IsActive()const
 {
 	return lightParam.isActive;
 }
@@ -19562,7 +19563,7 @@ public:
 	void ChangeIsActive(bool isActive);
 private:
 	virtual void Debug()override;
-	virtual bool IsActive()override;
+	virtual bool IsActive()const override;
 };
 
 ========================================
@@ -19619,7 +19620,7 @@ void SpotLight::Debug()
 	ImGuiInterface::Slider("InnerAngleDeg", lightParam.innerAngleDeg, 0.0f, 90.0f);
 	ImGuiInterface::Slider("OuterAngleDeg", lightParam.outerAngleDeg, 0.0f, 90.0f);
 }
-bool SpotLight::IsActive()
+bool SpotLight::IsActive()const
 {
 	return lightParam.isActive;
 }
@@ -19645,7 +19646,7 @@ public:
 	void ChangeIsActive(bool isActive);
 private:
 	virtual void Debug()override;
-	virtual bool IsActive()override;
+	virtual bool IsActive()const override;
 };
 
 ========================================
@@ -19845,7 +19846,7 @@ public:
 		RegisterLightPtr
 		(
 			!name_.empty() ? name_: Light::LightTypeTraits<type>::kName,
-			reinterpret_cast<LightInterface*>(lightPtr)
+			static_cast<LightInterface*>(lightPtr)
 		);
 #endif
 	}
@@ -19888,6 +19889,7 @@ void LightContext::FrontlineSystems::LightDebugger::Debug
 {
 #ifndef NDEBUG
 	hierarchyWindow.RegisterLightName(lightContainer_, debugContextDiplomat_);
+	inspectorWindow.ShowLightParamInInspectorWindow(lightContainer_, debugContextDiplomat_);
 #endif
 }
 
@@ -19907,7 +19909,16 @@ class LightContext::FrontlineSystems::LightDebugger
 	class InspectorWindow
 	{
 	public:
+		void ShowLightParamInInspectorWindow
+		(
+			LightContainer& lightContainer_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
 	private:
+		void FindFocusedLight(LightContainer& lightContainer_, std::string const& dstName_);
+		void DebugLights();
+		LightInterface* focusedLight = nullptr;
+		std::string focusedLightName;
 	};
 public:
 	LightDebugger(NexusFieldProof proof_);
@@ -19943,7 +19954,7 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 		}
 		else
 		{
-			debugAgent.AddToHierarchyWindowAsActive<LightInterface>(name);
+			debugAgent.AddToHierarchyWindowAsInActive<LightInterface>(name);
 		}
 	}
 }
@@ -19951,6 +19962,64 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightInspectorWindow.cpp ===
 ========================================
+#include "LightDebugger.h"
+#include "../LightContainer/LightContainer.h"
+#include "../../../LightStructure/AllLightsInclude.h"
+//外部
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+#include "StringProcessing/StringProcessing.h"
+void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::ShowLightParamInInspectorWindow
+(
+	LightContainer& lightContainer_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<LightInterface>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	//名前入ってなかったらリターン
+	if (currentFocusedName.empty())
+	{
+		focusedLightName.clear();
+		focusedLight = nullptr;
+		return;
+	}
+	//検索して名前がヒットしなくてもリターン
+	FindFocusedLight(lightContainer_, currentFocusedName);
+	if (!focusedLight) return;
+	ImGuiInterface::Window inspectorWindow
+	(
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
+	);
+	DebugLights();
+}
+void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::FindFocusedLight
+(
+	LightContainer& lightContainer_, 
+	std::string const& dstName_
+)
+{
+	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
+	if (focusedLightName.size() == 0 || focusedLightName != dstName_)
+	{
+		focusedLightName = dstName_;
+		auto const& lightMap = lightContainer_.RefLightMap();
+		auto it = lightMap.find(dstName_);
+		if (it == lightMap.end())
+		{
+			focusedLight = nullptr;
+			return;
+		}
+		focusedLight = it->second;
+	}
+}
+void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::DebugLights()
+{
+	focusedLight->Debug();
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Light\Runtime\LightDataBatcher\LightDataBatcher.cpp ===
@@ -40085,4 +40154,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 775
-Effective Lines  : 30109
+Effective Lines  : 30167

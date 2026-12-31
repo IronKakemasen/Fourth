@@ -165,6 +165,8 @@
     <ClCompile Include="Engine\LowerLayer\Platform\Frame\Runtime\FrontlineSystems\FrameDebugger\FrameWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightHierarchyWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightInspectorWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelHierarchyWindow.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelInspectorWindow.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectPreset\LightTester\LightTester.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneFileSaver.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
@@ -635,6 +637,7 @@
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectPreset\ManyCubes\ManyCubes.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.cpp" />
+    <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
@@ -1112,6 +1115,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\Runtime\FrontlineSystems\LightDebugger\LightDebugger.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.h" />
+    <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

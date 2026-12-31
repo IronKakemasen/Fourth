@@ -1,7 +1,7 @@
 #include "PreCompileHeader.h"
 #include "ModelFrontlineSystems.h"
 #include "ModelContainer/ModelContainer.h"
-
+#include "ModelDebugger/ModelDebugger.h"
 namespace
 {
 	auto const fileName = "ModelFrontlineSystems.h";
@@ -13,6 +13,8 @@ ModelContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, ModelCr
 	modelContainer.reset(new ModelContainer(proof_));
 	Logger::Log("Instantiate: modelContainer", fileName);
 
+	modelDebugger = std::make_unique<ModelDebugger>(proof_);
+	Logger::Log("Instantiate: modelDebugger", fileName);
 }
 
 ModelContext::FrontlineSystems::~FrontlineSystems()
@@ -53,7 +55,7 @@ std::vector<Model*> ModelContext::FrontlineSystems::AddModel(std::vector<std::un
 {
 	std::vector<Model*> modelsPtr;
 	modelsPtr.reserve(modelUniques_.size());
-
+	
 	for (auto itr = modelUniques_.begin();itr != modelUniques_.end();++itr)
 	{
 		modelsPtr.emplace_back((*itr).get());
@@ -61,7 +63,6 @@ std::vector<Model*> ModelContext::FrontlineSystems::AddModel(std::vector<std::un
 	}
 
 	return modelsPtr;
-
 }
 
 void ModelContext::FrontlineSystems::SeparateModels()
@@ -69,18 +70,20 @@ void ModelContext::FrontlineSystems::SeparateModels()
 	modelContainer->SeparateModels(ModelContainer::Local_InitLicence{});
 }
 
+void ModelContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDiplomat_)
+{
+	modelDebugger->Debug(*modelContainer, debugContextDiplomat_);
+}
+
 ModelContext::FrontlineSystems::ModelContainer const* ModelContext::FrontlineSystems::WatchModelContainer()const
 {
 	return modelContainer.get();
 }
 
-
 template
 void ModelContext::FrontlineSystems::UpdateModelTransform<Model::MeshUpdateType::kDynamic>();
 template
 void ModelContext::FrontlineSystems::UpdateModelTransform<Model::MeshUpdateType::kStatic>();
-
-
 template
 void ModelContext::FrontlineSystems::ResetModelTransformFrameFlag<Model::MeshUpdateType::kDynamic>();
 template
@@ -90,3 +93,4 @@ template
 std::vector<Model*> ModelContext::FrontlineSystems::AddModel<Model::MeshUpdateType::kStatic>(std::vector<std::unique_ptr<Model>>&& modelUniques_);
 template
 std::vector<Model*> ModelContext::FrontlineSystems::AddModel<Model::MeshUpdateType::kDynamic>(std::vector<std::unique_ptr<Model>>&& modelUniques_);
+

@@ -9,7 +9,6 @@
 #include "../../../../../DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
 
-#include "StringProcessing/StringProcessing.h"
 
 
 void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::ShowLightParamInInspectorWindow
@@ -52,7 +51,7 @@ void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::FindFocused
 	std::string const& dstName_
 )
 {
-	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
+	//ライト名のキャッシュが空だったり、別のライト名が引数に来た時に検索する
 	if (focusedLightName.size() == 0 || focusedLightName != dstName_)
 	{
 		focusedLightName = dstName_;

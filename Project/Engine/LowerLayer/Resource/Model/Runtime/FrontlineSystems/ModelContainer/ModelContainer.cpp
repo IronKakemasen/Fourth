@@ -46,6 +46,14 @@ void ModelContext::FrontlineSystems::ModelContainer::Add(Local_InitLicence licen
 
 #endif // _DEBUG
 
+#ifndef NDEBUG
+
+	auto const& name = model->WatchName();
+	RegisterModelPtr(name.empty() ? "Model" : name, model);
+
+#endif // !NDEBUG
+
+
 }
 
 template<Model::MeshUpdateType type>
@@ -59,6 +67,28 @@ std::vector<Model*> const& ModelContext::FrontlineSystems::ModelContainer::Watch
 {
 	return separatedByModelType[UINT(type)];
 }
+
+#ifndef NDEBUG
+
+std::map<std::string, Model*>& ModelContext::FrontlineSystems::ModelContainer::RefModelMapForDebug()
+{
+	return modelMapForDebug;
+}
+
+
+void ModelContext::FrontlineSystems::ModelContainer::RegisterModelPtr
+(
+	std::string const& name_,
+	Model* model_
+)
+{
+	std::string nameCnv = name_ + "[" + std::to_string(modelMapForDebug.size()) + "]";
+
+	modelMapForDebug[nameCnv] = model_;
+}
+
+#endif // !NDEBUG
+
 
 
 

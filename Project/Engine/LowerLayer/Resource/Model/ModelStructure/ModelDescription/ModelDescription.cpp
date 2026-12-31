@@ -60,12 +60,15 @@ ModelDescription::ModelDescription
 
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ +  errorMsg, fileName);
 
+
+#endif // _DEBUG
+
 	UINT cnt{};
 	for (auto& renderState : renderStates)
 	{
-		renderState.modelName = modelName_ + "[" + std::to_string(cnt++) + "]";
-	}
+		renderState.modelName = modelName_;
 
-#endif // _DEBUG
+		if (cnt > 0)renderState.modelName += "[" + std::to_string(cnt++) + "]";
+	}
 
 }
