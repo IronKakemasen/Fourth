@@ -25,12 +25,22 @@ public:
 		RenderCmdWrapper& renderCmdWrapper_
 	);
 
-	//Runの呼びだしタイミングとは別
-	std::pair<std::string , D3D12_GPU_DESCRIPTOR_HANDLE> Debug
+	//デバッグのために全てのレンダーターゲットのステートをReadに変える
+	void ChangeAllrenderTargetReading
 	(
 		BufferContextDiplomat& bufferContextDiplomat_,
 		RenderCmdWrapper& renderCmdWrapper_
 	);
+
+	//Runの呼びだしタイミングとは別
+	std::pair<std::string , D3D12_GPU_DESCRIPTOR_HANDLE> RunPathDebug
+	(
+		BufferContextDiplomat& bufferContextDiplomat_,
+		RenderCmdWrapper& renderCmdWrapper_
+	);
+
+	//デバッグ切り替え用フィルモードの切り替え
+	void ChangeDebugFillMode(RenderStateComponent::FillMode mode_);
 
 private:
 
@@ -40,8 +50,6 @@ private:
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
-
-	//Pathのデバッグ
 
 	PSO_PoolDispatcher& pso_PoolDispatcher;
 	//モデル描画用のフィルモード

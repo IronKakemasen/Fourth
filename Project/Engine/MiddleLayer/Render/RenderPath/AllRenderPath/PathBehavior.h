@@ -47,6 +47,14 @@ public:
 		RenderCmdWrapper& cmdWrapper_
 	);
 
+	//全てのパスの所有しているレンダーターゲット用のバッファのステートを変える
+	//デバッグ用
+	void ChangeAllrenderTargetReading
+	(
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
+	);
+
 protected:
 
 	//Passの更新処理を呼ぶ

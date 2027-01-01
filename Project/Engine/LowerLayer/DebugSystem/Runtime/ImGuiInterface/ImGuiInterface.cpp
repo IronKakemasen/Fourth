@@ -18,7 +18,8 @@ namespace
 ImGuiInterface::Window::Window
 (
 	char const* name_, 
-	WindowAttach attach_
+	WindowAttach attach_,
+	bool* open_ 
 )	
 {
 #ifndef NDEBUG
@@ -27,7 +28,7 @@ ImGuiInterface::Window::Window
 	visible = ImGui::Begin
 	(
 		name_,
-		nullptr,
+		open_,
 		ImGuiWindowFlags(ConvertAttachFlagsToImGuiStyle(attach_))
 	);
 
@@ -344,6 +345,17 @@ void ImGuiInterface::PlotLines
 
 #endif
 }
+
+void ImGuiInterface::AlwaysFocus()
+{
+#ifndef NDEBUG
+
+	ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+
+#endif
+
+}
+
 void ImGuiInterface::EndColumns()
 {
 #ifndef NDEBUG

@@ -53,7 +53,8 @@ public:
 		Window
 		(
 			char const* name_,
-			WindowAttach attach_ = WindowAttach::kNone
+			WindowAttach attach_ = WindowAttach::kNone,
+			bool* open_ = nullptr
 		);
 
 		~Window();
@@ -177,6 +178,10 @@ public:
 		float width_ = 0.0f,
 		float height_ = 0.0f
 	);
+
+	//ウィンドウを常にフォーカスさせる
+	static void AlwaysFocus();
+
 
 	template<FavoriteColor colorType>
 	static auto const& Color() { return ColorTable<colorType>::kCol; }

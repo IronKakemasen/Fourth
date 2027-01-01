@@ -7049,7 +7049,8 @@ namespace
 ImGuiInterface::Window::Window
 (
 	char const* name_, 
-	WindowAttach attach_
+	WindowAttach attach_,
+	bool* open_ 
 )	
 {
 #ifndef NDEBUG
@@ -7057,7 +7058,7 @@ ImGuiInterface::Window::Window
 	visible = ImGui::Begin
 	(
 		name_,
-		nullptr,
+		open_,
 		ImGuiWindowFlags(ConvertAttachFlagsToImGuiStyle(attach_))
 	);
 	//デバッグ用に
@@ -7745,7 +7746,8 @@ public:
 		Window
 		(
 			char const* name_,
-			WindowAttach attach_ = WindowAttach::kNone
+			WindowAttach attach_ = WindowAttach::kNone,
+			bool* open_ = nullptr
 		);
 		~Window();
 		Window(Window const&) = delete;
@@ -31429,49 +31431,78 @@ void RenderContext::PassBehavior::CreateBarrier(IRenderTarget* buffer_)
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PassBehavior::Debug
+std::pair<std::optional<D3D12_GPU_DESCRIPTOR_HANDLE>,UINT> RenderContext::PassBehavior::Debug
 (
 	std::string const& passName_,
-	BufferContext::BufferDispatcher& bufDispatcher_
+	BufferContext::BufferDispatcher& bufDispatcher_,
+	RenderCmdWrapper& cmdWrapper_
 )
 {
-	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> selectedGpuHandle;
+	std::pair<std::optional<D3D12_GPU_DESCRIPTOR_HANDLE>, UINT> result;
+#ifndef NDEBUG
 	//バッファからSrvDescriptorHeapのGPUハンドルをもらって描画する
-	//この時点で、書き込みは完了している前提
 	ImGuiInterface::TextColored
 	(
 		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
-		passName_.c_str()
+		("\"" + passName_ + "\"").c_str()
 	);
-	ImGuiInterface::BeginColumns(("##" + passName_).c_str(), 5);
+	ImGuiInterface::BeginColumns(("##" + passName_).c_str(), 4,false);
 	auto const& colorBuffersInfo = runtimePassInfo->WatchColorBuffersInfo();
 	UINT cnt{};
 	for (auto const& colorBuffer : colorBuffersInfo)
 	{
-		ImGuiInterface::NextColumn();
-		auto const* buf = FindBufferWithID<ColorBuffer>(colorBuffer.bufferID, bufDispatcher_);
+		auto* buf = FindBufferWithID<ColorBuffer>(colorBuffer.bufferID, bufDispatcher_);
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
-		std::string label = "ColorBuffer[" + std::to_string(cnt++) + "]##" + passName_;
-		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		std::string label = "ColorBuffer[" + std::to_string(cnt) + "]##" + passName_;
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSizeX, kDebugImageSizeY))
 		{
-			selectedGpuHandle = gpuHandle;
+			result.first = gpuHandle;
+			result.second = cnt;
 		}
+		cnt++;
+		ImGuiInterface::NextColumn();
 	}
-	ImGuiInterface::NextColumn();
 	auto const& depthStencilBufferInfo = runtimePassInfo->WatchDepthStencilBufferInfo();
 	if (depthStencilBufferInfo)
 	{
-		auto const* buf = FindBufferWithID<ColorBuffer>(depthStencilBufferInfo->bufferID, bufDispatcher_);
+		auto* buf = FindBufferWithID<DepthStencilBuffer>(depthStencilBufferInfo->bufferID, bufDispatcher_);
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
 		std::string label = "DepthBuffer##" + passName_;
-		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSizeX, kDebugImageSizeY))
 		{
-			selectedGpuHandle =  gpuHandle;
+			result.first = gpuHandle;
+			result.second = ++cnt;
 		}
 	}
 	ImGuiInterface::EndColumns();
 	ImGuiInterface::Separator();
-	return selectedGpuHandle;
+#endif // !NDEBUG
+	return result;
+}
+//所持しているバッファのステートをすべてReadへ変える
+//IMGUiでテクスチャとして読み込むためのデバッグ用
+void RenderContext::PassBehavior::ChangeOwnedBufferStateReading
+(
+	BufferContext::BufferDispatcher& bufDispatcher_,
+	RenderCmdWrapper& cmdWrapper_
+)
+{
+#ifndef NDEBUG
+	auto const& colorBuffersInfo = runtimePassInfo->WatchColorBuffersInfo();
+	for (auto const& colorBuffer : colorBuffersInfo)
+	{
+		auto* buf = FindBufferWithID<ColorBuffer>(colorBuffer.bufferID, bufDispatcher_);
+		CreateBarrier<BufferUsage::kRead>(buf);
+	}
+	auto const& depthStencilBufferInfo = runtimePassInfo->WatchDepthStencilBufferInfo();
+	if (depthStencilBufferInfo)
+	{
+		auto* buf = FindBufferWithID<DepthStencilBuffer>(depthStencilBufferInfo->bufferID, bufDispatcher_);
+		CreateBarrier<BufferUsage::kRead>(buf);
+	}
+	//参照するバッファのステートを切り替えるバリアを張る
+	PitchBarrierCached(cmdWrapper_);
+#endif // !NDEBUG
 }
 template
 void RenderContext::PassBehavior::CreateBarrier<BufferUsage::kRead>(IRenderTarget* buffer_);
@@ -31513,13 +31544,19 @@ public:
 		[[maybe_unused]] BufferContext::BufferDispatcher& bufDispatcher_
 	) = 0;
 	//書き込んだカラーバッファ、深度バッファをImGuiウィンドウで描画する
-	//そのパスが所持しているバッファはUpdate()後に書き込みが完了しているものとして設計しているので、
-	//RuntimePassInfoに存在する所持しているバッファをテクスチャとしてImGuiウィンドウにぺたる
-	//クリックしたイメージのGPUハンドルを返す
-	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> Debug
+	//クリックしたイメージのGPUハンドルとインデックスを返す
+	std::pair<std::optional<D3D12_GPU_DESCRIPTOR_HANDLE>, UINT> Debug
 	(
 		std::string const& passName_,
-		BufferContext::BufferDispatcher& bufDispatcher_
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
+	);
+	//所持しているバッファのステートをすべてReadへ変える
+	//IMGUiでテクスチャとして読み込むためのデバッグ用
+	void ChangeOwnedBufferStateReading
+	(
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
 	);
 	//レンダーターゲットのあれこれの描画コマンドをたたく
 	//自身の所持するバッファと書き込み共有バッファを全てレンダーターゲットへステート遷移
@@ -31564,7 +31601,8 @@ private:
 	//とりあえず10確保しておこう
 	static constexpr UINT kBarrierCacheCapacity = 10;
 	//デバッグ用イメージのサイズ
-	static constexpr float kDebugImageSize = 60.0f;
+	static constexpr float kDebugImageSizeX = 150;
+	static constexpr float kDebugImageSizeY = 100;
 	//Pass自身が所持するバッファをすべてに描画先バリアを張る
 	//その後、検索したバッファを返す
 	std::pair<std::array<ColorBuffer*, D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT>, DepthStencilBuffer*> TransitionDstWriteBuffersWriting
@@ -32748,33 +32786,70 @@ RenderContext::PathBehavior::PathBehavior(NexusFieldProof proof_, std::string co
 	:name(name_)
 {
 }
-std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PathBehavior::RunPassDebug(BufferContext::BufferDispatcher& bufDispatcher_)
+std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PathBehavior::RunPassDebug
+(
+    BufferContext::BufferDispatcher& bufDispatcher_,
+    RenderCmdWrapper& cmdWrapper_
+)
 {
-    std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> selectedGpuHandle;
+    std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> result;
     std::apply
     (
-        [&bufDispatcher_,&selectedGpuHandle](auto*... pass)
+        [&bufDispatcher_,&cmdWrapper_ ,&result](auto*... pass)
         {
             (
                 [&]()
                 {
                     if (pass == nullptr) return;
-                    std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> tmp = 
+                    std::string passName = PassClassTraits<std::remove_pointer_t<decltype(pass)>>::kName;
+                    auto handle_index = 
                     static_cast<PassBehavior*>(pass)->Debug
                     (
-                        PassClassTraits<
-                        std::remove_pointer_t<decltype(pass)>
-                        >::kName,
-                        bufDispatcher_
+                        passName,
+                        bufDispatcher_,
+                        cmdWrapper_
                     );
-                    if (tmp.has_value()) selectedGpuHandle = tmp;
+                    if (handle_index.first.has_value())
+                    {
+                        if (result.first.empty())
+                        {
+                            result.first = passName + std::to_string(handle_index.second);
+                            result.second = *handle_index.first;
+                        }
+                    }
+                }(),
+                ...
+            );
+        },
+        passes
+    );
+    return result;
+}
+void RenderContext::PathBehavior::ChangeAllrenderTargetReading
+(
+    BufferContext::BufferDispatcher& bufDispatcher_,
+    RenderCmdWrapper& cmdWrapper_
+)
+{
+    std::apply
+    (
+        [&bufDispatcher_, &cmdWrapper_](auto*... pass)
+        {
+            (
+                [&]()
+                {
+                    if (pass == nullptr) return;
+                    pass->ChangeOwnedBufferStateReading
+                    (
+                        bufDispatcher_,
+                        cmdWrapper_
+                    );
                 }(),
                     ...
             );
         },
         passes
     );
-    return selectedGpuHandle;
 }
 
 ========================================
@@ -32811,6 +32886,20 @@ public:
 		RenderCmdWrapper& cmdWrapper_,
 		BufferContext::BufferDispatcher& bufDispatcher_
 	) = 0;
+	//Passのデバッグを回す
+	//戻り値は、選択したバッファのgpuHandleとパスの名前
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RunPassDebug
+	(
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
+	);
+	//全てのパスの所有しているレンダーターゲット用のバッファのステートを変える
+	//デバッグ用
+	void ChangeAllrenderTargetReading
+	(
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
+	);
 protected:
 	//Passの更新処理を呼ぶ
 	template<typename PassType>
@@ -32837,8 +32926,6 @@ protected:
 			bufDispatcher_
 		);
 	}
-	//Passのデバッグを回す
-	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RunPassDebug(BufferContext::BufferDispatcher& bufDispatcher_);
 	//名前。pathシーケンス初期化のために所持する
 	std::string name;
 	//パフォーマンス稼ぎたいのでanyではなくtupleで
@@ -33377,6 +33464,7 @@ RenderContext::StaticRenderGraph::BuildOutput RenderContext::StaticRenderGraph::
 #include "RenderGraphExecutor/CommonCmdExecutor/CommonCmdExecutor.h"
 #include "RenderGraphExecutor/PathOperator/PathOperator.h"
 #include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
+#include "Debugger/RenderGraphDebugger.h"
 //外部
 #include "../../../../LowerLayer/Dx12/Command/CommandContextDiplomats.h"
 void RenderContext::StaticRenderGraph::Run
@@ -33414,6 +33502,22 @@ void RenderContext::StaticRenderGraph::Run
 		bufferContextDiplomat_,
 		runtimeCmdWrapper
 	);
+#ifndef NDEBUG
+	//デバッグ用に全てのレンダーターゲットのステートをReadに変える
+	pathOperator->ChangeAllrenderTargetReading
+	(
+		bufferContextDiplomat_,
+		runtimeCmdWrapper
+	);
+	//描画デバッグ
+	debugger->Debug
+	(
+		*pathOperator,
+		runtimeCmdWrapper,
+		bufferContextDiplomat_,
+		debugContextDiplomat_
+	);
+#endif // !NDEBUG
 	//最終描画
 	finalRenderer->RenderBackBuffer
 	(
@@ -33434,6 +33538,7 @@ void RenderContext::StaticRenderGraph::Run
 #include "RenderGraphExecutor/PathOperator/PathOperator.h"
 #include "RenderGraphExecutor/CommonCmdExecutor/CommonCmdExecutor.h"
 #include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
+#include "Debugger/RenderGraphDebugger.h"
 namespace
 {
 	auto const fileName = "StaticRenderGraph.cpp";
@@ -33487,6 +33592,9 @@ RenderContext::StaticRenderGraph::StaticRenderGraph
 		buildOutput.pso_Builder.finalRenderingPso,
 		buildOutput.passSetUpper.finalColorBufferID
 	);
+	Logger::Log("Instantiate: FinalRenderer", fileName);
+	debugger = std::make_unique<Debugger>(proof_);
+	Logger::Log("Instantiate: Debugger", fileName);
 	Logger::End("StaticRenderGraph: Constructor");
 }
 RenderContext::StaticRenderGraph::~StaticRenderGraph()
@@ -33520,6 +33628,8 @@ class RenderContext::StaticRenderGraph
 	class CommonCmdExecutor;
 	//最終描画をする
 	class FinalRenderer;
+	//デバッグをする
+	class Debugger;
 public:
 	StaticRenderGraph
 	(
@@ -33603,7 +33713,277 @@ private:
 	std::unique_ptr<CommonCmdExecutor> commonCmdExecutor;	
 	//スワップチェーンバッファに最終描画結果を表示する
 	std::unique_ptr<FinalRenderer> finalRenderer;
+	//描画関連のデバッグをする
+	std::unique_ptr<Debugger> debugger;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "RenderGraphDebugger.h"
+#include "../RenderGraphExecutor/PathOperator/PathOperator.h"
+RenderContext::StaticRenderGraph::Debugger::Debugger(NexusFieldProof proof_)
+{
+}
+void RenderContext::StaticRenderGraph::Debugger::Debug
+(
+	PathOperator& pathOperator_,
+	RenderCmdWrapper& renderCmdWrapper_,
+	BufferContextDiplomat& bufferContextDiplomat_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	//ワークスペースウィンドウにツールを展開
+	workspaceWindow.ExpandToolsInWindow
+	(
+		pathOperator_,
+		renderCmdWrapper_,
+		bufferContextDiplomat_,
+		debugContextDiplomat_
+	);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.h ===
+========================================
+#pragma once
+#include "../StaticRenderGraph.h"
+#include "../../../../../LowerLayer/RenderStateComponent.h"
+class RenderContext::StaticRenderGraph::Debugger
+{
+	class WorkspaceWindow
+	{
+	public:
+		void ExpandToolsInWindow
+		(
+			PathOperator& pathOperator_,
+			RenderCmdWrapper& renderCmdWrapper_,
+			BufferContextDiplomat& bufferContextDiplomat_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+	private:
+		//書き込んだレンダーターゲット達のサムネを表示
+		void ShowRenderTargetsThumbnail
+		(
+			PathOperator& pathOperator_,
+			RenderCmdWrapper& renderCmdWrapper_,
+			BufferContextDiplomat& bufferContextDiplomat_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+		//ワークスペースウィンドウでクリックしたレンダーターゲットのサムネを
+		//大きいウィンドウで出力する
+		void CreateAnotherViewWindow();
+		//レンダリングの設定を変更する
+		void ChangeRenderingSettings(PathOperator& pathOperator_);
+		//選択したサムネイルのレンダーターゲットのハンドルと名前をセットする
+		void SetRenderingHandle(std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_);
+		//selectedHandleCacheArrに格納されている情報をもとにウィンドウを作る
+		void ShowAnotherViewWindow();
+		void Select(std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_,UINT index_);
+		bool IsShowing(std::string const& passName_);
+		//同時に存在できるビューウィンドウの数
+		static constexpr UINT kNumAnotherViewWindowLimit = 2;
+		RenderStateComponent::FillMode curDebugFillMode = RenderStateComponent::FillMode::kSolid;
+		//選択したサムネイルのキャッシュ
+		std::array<std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE>, kNumAnotherViewWindowLimit> selectedHandleCacheArr;
+		//ウィンドウ作成・アクティブ検知用に選択したパスの名前とビューハンドルを記録しておく
+		std::unordered_map<std::string, bool> passNamesActiveFlagMap;
+	};
+public:
+	Debugger(NexusFieldProof proof_);
+	void Debug
+	(
+		PathOperator& pathOperator_,
+		RenderCmdWrapper& renderCmdWrapper_,
+		BufferContextDiplomat& bufferContextDiplomat_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
+private:
+	WorkspaceWindow workspaceWindow;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderWorkspaceWindow.cpp ===
+========================================
+#include "RenderGraphDebugger.h"
+#include "../RenderGraphExecutor/PathOperator/PathOperator.h"
+#include "../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+using namespace RenderStateComponent;
+using namespace ProjectConfig::Debug;
+using namespace ProjectConfig;
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ExpandToolsInWindow
+(
+	PathOperator& pathOperator_,
+	RenderCmdWrapper& renderCmdWrapper_,
+	BufferContextDiplomat& bufferContextDiplomat_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	ImGuiInterface::Window workspaceWindow
+	(
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
+	);
+	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+	{
+		if (ImGuiInterface::BeginTabItemBool("Render"))
+		{
+			if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+			{
+				if (ImGuiInterface::BeginTabItemBool("RenderTargets"))
+				{
+					//各パスの描画結果一覧を表示して、選択する
+					ShowRenderTargetsThumbnail
+					(
+						pathOperator_,
+						renderCmdWrapper_,
+						bufferContextDiplomat_,
+						debugContextDiplomat_
+					);
+					ImGuiInterface::EndTabItem();
+				}
+				if (ImGuiInterface::BeginTabItemBool("Settings"))
+				{
+					//描画設定の変更
+					ChangeRenderingSettings(pathOperator_);
+					ImGuiInterface::EndTabItem();
+				}
+				ImGuiInterface::EndTabBar();
+			}
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+	ShowAnotherViewWindow();
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowAnotherViewWindow()
+{
+	static float const imageWidth = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
+	static float const imageHeight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
+	//選択しているバッファのビューをテクスチャとしてウィンドウに描画
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first.empty()) continue;
+		std::string windowName =
+			"View[" + std::to_string(i) + "]: " + selectedHandleCacheArr[i].first;
+		ImGuiInterface::Window window
+		(
+			windowName.c_str(),
+			ImGuiInterface::WindowAttach::kNone,
+			&passNamesActiveFlagMap[selectedHandleCacheArr[i].first]
+		);
+		//最終描画結果をImGUiウィンドウで描画
+		ImGuiInterface::Image
+		(
+			selectedHandleCacheArr[i].second,
+			imageWidth,
+			imageHeight
+		);
+	}
+	//passNamesActiveFlagMapのファルスフラグが立っているやつの名前と
+	//selectedHandleCacheArrの名前が一致していたらそいつの名前を空にする
+	UINT cnt{};
+	for (auto const& [name, flag] : passNamesActiveFlagMap)
+	{
+		if (!flag)
+		{
+			for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+			{
+				if (name == selectedHandleCacheArr[i].first)
+				{
+					selectedHandleCacheArr[i].first.clear();
+					cnt++;
+					break;
+				}
+			}
+		}
+		if (cnt >= kNumAnotherViewWindowLimit) break;
+	}
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowRenderTargetsThumbnail
+(
+	PathOperator& pathOperator_,
+	RenderCmdWrapper& renderCmdWrapper_,
+	BufferContextDiplomat& bufferContextDiplomat_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	SetRenderingHandle
+	(
+		pathOperator_.RunPathDebug(bufferContextDiplomat_, renderCmdWrapper_)
+	);
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ChangeRenderingSettings(PathOperator& pathOperator_)
+{
+	ImGuiInterface::TextDisabled("FillMode: ");
+	ImGuiInterface::SameLine();
+	for (UINT i{};i < (UINT)FillMode::kCount;++i)
+	{
+		if
+		(
+			ImGuiInterface::RadioButtonBool
+			(
+				FillModeToString(FillMode(i)).c_str(),
+				(UINT)curDebugFillMode,
+				i
+			)
+		)
+		{
+			curDebugFillMode = FillMode(i);
+		}
+		if(i == 0) ImGuiInterface::SameLine();
+	}
+	pathOperator_.ChangeDebugFillMode(curDebugFillMode);
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::SetRenderingHandle
+(
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_
+)
+{
+	//選択していなかったならリターン
+	if (src_.first.empty()) return;
+	if (IsShowing(src_.first)) return;
+	//選択したビューを既に表示しているならリターン
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first == src_.first) return;
+	}
+	//空いているウィンドウがあればそこにセットする
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first.empty())
+		{
+			Select(src_, i);
+			selectedHandleCacheArr[i].second = src_.second;
+			return;
+		}
+	}
+	//ウィンドウが空いていなくて、新参者が来たらけつ番目のウィンドウに入れる
+	Select(src_, kNumAnotherViewWindowLimit - 1);
+}
+bool RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::IsShowing(std::string const& passName_)
+{
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first == passName_) return true;
+	}
+	return false;
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::Select
+(
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_, 
+	UINT index_
+)
+{
+	selectedHandleCacheArr[index_] = src_;
+	auto it = passNamesActiveFlagMap.find(src_.first);
+	if (it == passNamesActiveFlagMap.end())
+	{
+		passNamesActiveFlagMap[src_.first];
+	}
+	passNamesActiveFlagMap[src_.first] = true;
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\GraphicsPSO_Builder\GraphicsPSO_Builder.cpp ===
@@ -34992,8 +35372,57 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 	auto const* srcModelContainer = sceneOutput.WatchModelContainer();
 	for (auto* path : allPathPtr)
 	{
-		path->Run(srcModelContainer->WatchSeparatedByRenderState(), modelFillMode, pso_PoolDispatcher, renderCmdWrapper_, bufferDispatcher);
+		path->Run
+		(
+			srcModelContainer->WatchSeparatedByRenderState(),
+			modelFillMode, 
+			pso_PoolDispatcher, 
+			renderCmdWrapper_, 
+			bufferDispatcher
+		);
 	}
+}
+std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::StaticRenderGraph::PathOperator::RunPathDebug
+(
+	BufferContextDiplomat& bufferContextDiplomat_,
+	RenderCmdWrapper& renderCmdWrapper_
+)
+{
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> result;
+	//BufferDispatcherにアクセス
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
+	//全Pathのサムネイル登録とバリアは毎回必要なのでbreakせず最後まで回す
+	for (auto* path : allPathPtr)
+	{
+		auto selected = path->RunPassDebug(bufferDispatcher, renderCmdWrapper_);
+		//選択があったものだけ採用する。先に見つかった選択を優先
+		if (result.first.empty() && !selected.first.empty())
+		{
+			result = std::move(selected);
+		}
+	}
+	return result;	
+}
+void RenderContext::StaticRenderGraph::PathOperator::ChangeAllrenderTargetReading
+(
+	BufferContextDiplomat& bufferContextDiplomat_,
+	RenderCmdWrapper& renderCmdWrapper_
+)
+{
+	//BufferDispatcherにアクセス
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
+	for (auto* path : allPathPtr)
+	{
+		path->ChangeAllrenderTargetReading(bufferDispatcher, renderCmdWrapper_);
+	}
+}
+void RenderContext::StaticRenderGraph::PathOperator::ChangeDebugFillMode(RenderStateComponent::FillMode mode_)
+{
+	modelFillMode = mode_;
 }
 
 ========================================
@@ -35022,6 +35451,20 @@ public:
 		BufferContextDiplomat& bufferContextDiplomat_,
 		RenderCmdWrapper& renderCmdWrapper_
 	);
+	//デバッグのために全てのレンダーターゲットのステートをReadに変える
+	void ChangeAllrenderTargetReading
+	(
+		BufferContextDiplomat& bufferContextDiplomat_,
+		RenderCmdWrapper& renderCmdWrapper_
+	);
+	//Runの呼びだしタイミングとは別
+	std::pair<std::string , D3D12_GPU_DESCRIPTOR_HANDLE> RunPathDebug
+	(
+		BufferContextDiplomat& bufferContextDiplomat_,
+		RenderCmdWrapper& renderCmdWrapper_
+	);
+	//デバッグ切り替え用フィルモードの切り替え
+	void ChangeDebugFillMode(RenderStateComponent::FillMode mode_);
 private:
 	//全Pass分の参照テクスチャを更新する
 	void FillInRefBufferSrvIndices
@@ -35029,7 +35472,6 @@ private:
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
-	//Pathのデバッグ
 	PSO_PoolDispatcher& pso_PoolDispatcher;
 	//モデル描画用のフィルモード
 	RenderStateComponent::FillMode modelFillMode = RenderStateComponent::FillMode::kSolid;
@@ -38813,6 +39255,9 @@ namespace ProjectConfig
 			//ワークスペースウィンドウのサイズ
 			static float constexpr kWorkspaceWindowRateX = (1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
 			static float constexpr kWorkspaceWindowRateY = (1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
+			//追加で表示するビューウィンドウのサイズ
+			static float constexpr kAnotherViewWindowRateX = kSceneViewWindowRateX;
+			static float constexpr kAnotherViewWindowRateY = kSceneViewWindowRateY;
 			//ヒエラルキーウィンドウのポジション
 			static float constexpr kHierarchyWindowPosX	= kLittleSpaceX;
 			static float constexpr kHierarchyWindowPosY	= kLittleSpaceY;
@@ -38825,6 +39270,9 @@ namespace ProjectConfig
 			//ワークスペースウィンドウのポジション
 			static float constexpr kWorkspaceWindowPosX	= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
 			static float constexpr kWorkspaceWindowPosY	= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
+			//追加で表示するビューウィンドウのポジション
+			static float constexpr kAnotherViewWindowPosX = kInspectorWindowPosX;
+			static float constexpr kAnotherViewWindowPosY = kInspectorWindowPosY;
 		};
 #endif
 	}
@@ -40464,5 +40912,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 779
-Effective Lines  : 30395
+Total Files      : 782
+Effective Lines  : 30777

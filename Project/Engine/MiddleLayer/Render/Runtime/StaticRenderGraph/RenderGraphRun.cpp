@@ -2,6 +2,8 @@
 #include "RenderGraphExecutor/CommonCmdExecutor/CommonCmdExecutor.h"
 #include "RenderGraphExecutor/PathOperator/PathOperator.h"
 #include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
+#include "Debugger/RenderGraphDebugger.h"
+
 
 //外部
 #include "../../../../LowerLayer/Dx12/Command/CommandContextDiplomats.h"
@@ -46,6 +48,26 @@ void RenderContext::StaticRenderGraph::Run
 		runtimeCmdWrapper
 	);
 
+#ifndef NDEBUG
+
+	//デバッグ用に全てのレンダーターゲットのステートをReadに変える
+	pathOperator->ChangeAllrenderTargetReading
+	(
+		bufferContextDiplomat_,
+		runtimeCmdWrapper
+	);
+
+	//描画デバッグ
+	debugger->Debug
+	(
+		*pathOperator,
+		runtimeCmdWrapper,
+		bufferContextDiplomat_,
+		debugContextDiplomat_
+	);
+
+#endif // !NDEBUG
+
 	//最終描画
 	finalRenderer->RenderBackBuffer
 	(
@@ -56,6 +78,7 @@ void RenderContext::StaticRenderGraph::Run
 		debugContextDiplomat_,
 		commandContextDiplomat_
 	);
+
 
 }
 

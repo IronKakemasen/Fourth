@@ -1143,6 +1143,9 @@
     <ClCompile Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderWorkspaceWindow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\LowerLayer\Platform\Window\WindowContext.h">
