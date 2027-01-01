@@ -69,6 +69,9 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 	std::vector<std::unique_ptr<Model>> modelUniques;
 	modelUniques.reserve(numCreate_);
 
+	//生成数。ネーミング用
+	UINT numCreate{};
+
 	for (UINT i = 0;i < numCreate_;++i)
 	{
 		//モデルの要素を組み立てる
@@ -77,7 +80,7 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 		///一つのDescに詰める
 		ModelDescription modelDesc
 		(
-			modelName_ + std::to_string(numCreate++),
+			numCreate_ > 1 ? modelName_ + std::to_string(numCreate++) : modelName_,
 			modelConstants,
 			modelRenderStates_,
 			meshletSize

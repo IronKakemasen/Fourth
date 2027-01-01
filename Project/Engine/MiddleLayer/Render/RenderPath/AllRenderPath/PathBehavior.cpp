@@ -32,7 +32,7 @@ std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PathBehavior:
 
                     std::string passName = PassClassTraits<std::remove_pointer_t<decltype(pass)>>::kName;
 
-                    std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> tmp = 
+                    auto handle_index = 
                     static_cast<PassBehavior*>(pass)->Debug
                     (
                         passName,
@@ -40,14 +40,17 @@ std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PathBehavior:
                         cmdWrapper_
                     );
 
-                    if (tmp.has_value()) 
+                    if (handle_index.first.has_value())
                     {
-                        result.first = passName;
-                        result.second = *tmp;
+                        if (result.first.empty())
+                        {
+                            result.first = passName + std::to_string(handle_index.second);
+                            result.second = *handle_index.first;
+                        }
                     }
 
                 }(),
-                    ...
+                ...
             );
         },
         passes
@@ -55,3 +58,33 @@ std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PathBehavior:
 
     return result;
 }
+
+void RenderContext::PathBehavior::ChangeAllrenderTargetReading
+(
+    BufferContext::BufferDispatcher& bufDispatcher_,
+    RenderCmdWrapper& cmdWrapper_
+)
+{
+    std::apply
+    (
+        [&bufDispatcher_, &cmdWrapper_](auto*... pass)
+        {
+            (
+                [&]()
+                {
+                    if (pass == nullptr) return;
+
+                    pass->ChangeOwnedBufferStateReading
+                    (
+                        bufDispatcher_,
+                        cmdWrapper_
+                    );
+
+                }(),
+                    ...
+            );
+        },
+        passes
+    );
+}
+

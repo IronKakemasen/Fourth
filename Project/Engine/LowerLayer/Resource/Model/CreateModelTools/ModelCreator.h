@@ -63,8 +63,6 @@ private:
 		std::string const& modelFileName_
 	);
 
-	//生成数。ネーミング用
-	UINT numCreate{};
 	//モデルディスク組み立て役
 	std::unique_ptr<ModelDescAssembler> modelDescAssembler;
 	//PSO生成時に生成された全モデルのレンダーステートパターンが必要

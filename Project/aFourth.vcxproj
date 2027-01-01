@@ -168,6 +168,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelHierarchyWindow.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelInspectorWindow.cpp" />
     <ClCompile Include="Engine\MiddleLayer\GameObject\GameObjectPreset\LightTester\LightTester.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderWorkspaceWindow.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneFileSaver.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Scene\Runtime\ScenePipeline\SceneController\SceneDebugger\SceneMiniWindow.cpp" />
     <ClCompile Include="Engine\Utility\Counter\Counter.cpp" />

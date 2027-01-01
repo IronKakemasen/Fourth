@@ -112,6 +112,11 @@ namespace ProjectConfig
 			static float constexpr kSceneViewImageRateX	 = 0.575f;
 			static float constexpr kSceneViewImageRateY	 = kSceneViewImageRateX;
 
+			//アナザービューのサイズ
+			static float constexpr kAnotherViewImageRateX = kSceneViewImageRateX * 0.5f;
+			static float constexpr kAnotherViewImageRateY = kSceneViewImageRateY * 0.5f;
+
+
 			//シーンビューウィンドウのサイズ
 			static float constexpr kSceneViewWindowRateX = kSceneViewImageRateX + 0.0125f;
 			static float constexpr kSceneViewWindowRateY = kSceneViewImageRateY + 0.071f;
@@ -128,6 +133,9 @@ namespace ProjectConfig
 			static float constexpr kWorkspaceWindowRateX = (1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
 			static float constexpr kWorkspaceWindowRateY = (1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
 
+			//追加で表示するビューウィンドウのサイズ
+			static float constexpr kAnotherViewWindowRateX = kSceneViewWindowRateX * 0.525f;
+			static float constexpr kAnotherViewWindowRateY = kSceneViewWindowRateY * 0.565f;
 
 
 			//ヒエラルキーウィンドウのポジション

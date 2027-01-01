@@ -39,15 +39,22 @@ public:
 	) = 0;
 
 	//書き込んだカラーバッファ、深度バッファをImGuiウィンドウで描画する
-	//そのパスが所持しているバッファはUpdate()後に書き込みが完了しているものとして設計しているので、
-	//RuntimePassInfoに存在する所持しているバッファをテクスチャとしてImGuiウィンドウにぺたる
-	//クリックしたイメージのGPUハンドルを返す
-	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> Debug
+	//クリックしたイメージのGPUハンドルとインデックスを返す
+	std::pair<std::optional<D3D12_GPU_DESCRIPTOR_HANDLE>, UINT> Debug
 	(
 		std::string const& passName_,
 		BufferContext::BufferDispatcher& bufDispatcher_,
 		RenderCmdWrapper& cmdWrapper_
 	);
+
+	//所持しているバッファのステートをすべてReadへ変える
+	//IMGUiでテクスチャとして読み込むためのデバッグ用
+	void ChangeOwnedBufferStateReading
+	(
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
+	);
+
 
 	//レンダーターゲットのあれこれの描画コマンドをたたく
 	//自身の所持するバッファと書き込み共有バッファを全てレンダーターゲットへステート遷移
@@ -103,8 +110,8 @@ private:
 	//とりあえず10確保しておこう
 	static constexpr UINT kBarrierCacheCapacity = 10;
 	//デバッグ用イメージのサイズ
-	static constexpr float kDebugImageSize = 60.0f;
-
+	static constexpr float kDebugImageSizeX = 150;
+	static constexpr float kDebugImageSizeY = 100;
 
 	//Pass自身が所持するバッファをすべてに描画先バリアを張る
 	//その後、検索したバッファを返す

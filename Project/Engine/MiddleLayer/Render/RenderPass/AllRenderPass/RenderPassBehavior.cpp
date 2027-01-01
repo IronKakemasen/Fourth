@@ -443,60 +443,61 @@ void RenderContext::PassBehavior::CreateBarrier(IRenderTarget* buffer_)
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PassBehavior::Debug
+std::pair<std::optional<D3D12_GPU_DESCRIPTOR_HANDLE>,UINT> RenderContext::PassBehavior::Debug
 (
 	std::string const& passName_,
 	BufferContext::BufferDispatcher& bufDispatcher_,
 	RenderCmdWrapper& cmdWrapper_
 )
 {
-	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> selectedGpuHandle;
+	std::pair<std::optional<D3D12_GPU_DESCRIPTOR_HANDLE>, UINT> result;
+
+#ifndef NDEBUG
 
 	//バッファからSrvDescriptorHeapのGPUハンドルをもらって描画する
 
 	ImGuiInterface::TextColored
 	(
 		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
-		passName_.c_str()
+		("\"" + passName_ + "\"").c_str()
 	);
 
-	ImGuiInterface::BeginColumns(("##" + passName_).c_str(), 5);
+	ImGuiInterface::BeginColumns(("##" + passName_).c_str(), 4,false);
 
 	auto const& colorBuffersInfo = runtimePassInfo->WatchColorBuffersInfo();
 	UINT cnt{};
 	for (auto const& colorBuffer : colorBuffersInfo)
 	{
-		ImGuiInterface::NextColumn();
-
 		auto* buf = FindBufferWithID<ColorBuffer>(colorBuffer.bufferID, bufDispatcher_);
-
-		CreateBarrier<BufferUsage::kRead>(buf);
 
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
 
-		std::string label = "ColorBuffer[" + std::to_string(cnt++) + "]##" + passName_;
+		std::string label = "ColorBuffer[" + std::to_string(cnt) + "]##" + passName_;
 		
-		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSizeX, kDebugImageSizeY))
 		{
-			selectedGpuHandle = gpuHandle;
+			result.first = gpuHandle;
+			result.second = cnt;
 		}
-	}
 
-	ImGuiInterface::NextColumn();
+		cnt++;
+
+		ImGuiInterface::NextColumn();
+	}
 
 	auto const& depthStencilBufferInfo = runtimePassInfo->WatchDepthStencilBufferInfo();
 	if (depthStencilBufferInfo)
 	{
 		auto* buf = FindBufferWithID<DepthStencilBuffer>(depthStencilBufferInfo->bufferID, bufDispatcher_);
-		CreateBarrier<BufferUsage::kRead>(buf);
 		
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
 
 		std::string label = "DepthBuffer##" + passName_;
 
-		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSizeX, kDebugImageSizeY))
 		{
-			selectedGpuHandle =  gpuHandle;
+			result.first = gpuHandle;
+			result.second = ++cnt;
 		}
 
 	}
@@ -504,12 +505,42 @@ std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PassBehavior::Debug
 	
 	ImGuiInterface::Separator();
 
+#endif // !NDEBUG
+
+	return result;
+}
+
+//所持しているバッファのステートをすべてReadへ変える
+//IMGUiでテクスチャとして読み込むためのデバッグ用
+void RenderContext::PassBehavior::ChangeOwnedBufferStateReading
+(
+	BufferContext::BufferDispatcher& bufDispatcher_,
+	RenderCmdWrapper& cmdWrapper_
+)
+{
+#ifndef NDEBUG
+
+	auto const& colorBuffersInfo = runtimePassInfo->WatchColorBuffersInfo();
+	for (auto const& colorBuffer : colorBuffersInfo)
+	{
+		auto* buf = FindBufferWithID<ColorBuffer>(colorBuffer.bufferID, bufDispatcher_);
+
+		CreateBarrier<BufferUsage::kRead>(buf);
+	}
+
+	auto const& depthStencilBufferInfo = runtimePassInfo->WatchDepthStencilBufferInfo();
+	if (depthStencilBufferInfo)
+	{
+		auto* buf = FindBufferWithID<DepthStencilBuffer>(depthStencilBufferInfo->bufferID, bufDispatcher_);
+		CreateBarrier<BufferUsage::kRead>(buf);
+	}
+
 	//参照するバッファのステートを切り替えるバリアを張る
 	PitchBarrierCached(cmdWrapper_);
 
-	return selectedGpuHandle;
-}
+#endif // !NDEBUG
 
+}
 
 
 

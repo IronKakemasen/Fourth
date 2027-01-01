@@ -102,7 +102,6 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 	auto const& sceneOutput = sAgent.WatchCurSceneOutput(proof);
 	auto const* srcModelContainer = sceneOutput.WatchModelContainer();
 
-	
 	for (auto* path : allPathPtr)
 	{
 		path->Run
@@ -116,7 +115,7 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 	}
 }
 
-std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::StaticRenderGraph::PathOperator::Debug
+std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::StaticRenderGraph::PathOperator::RunPathDebug
 (
 	BufferContextDiplomat& bufferContextDiplomat_,
 	RenderCmdWrapper& renderCmdWrapper_
@@ -129,10 +128,39 @@ std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::StaticRenderG
 	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
 	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
 
+	//全Pathのサムネイル登録とバリアは毎回必要なのでbreakせず最後まで回す
 	for (auto* path : allPathPtr)
 	{
-		result = path->RunPassDebug(bufferDispatcher, renderCmdWrapper_);
-	}
+		auto selected = path->RunPassDebug(bufferDispatcher, renderCmdWrapper_);
 
-	return result;
+		//選択があったものだけ採用する。先に見つかった選択を優先
+		if (result.first.empty() && !selected.first.empty())
+		{
+			result = std::move(selected);
+		}
+	}
+	return result;	
+}
+
+void RenderContext::StaticRenderGraph::PathOperator::ChangeAllrenderTargetReading
+(
+	BufferContextDiplomat& bufferContextDiplomat_,
+	RenderCmdWrapper& renderCmdWrapper_
+)
+{
+	//BufferDispatcherにアクセス
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
+
+	for (auto* path : allPathPtr)
+	{
+		path->ChangeAllrenderTargetReading(bufferDispatcher, renderCmdWrapper_);
+	}
+}
+
+
+void RenderContext::StaticRenderGraph::PathOperator::ChangeDebugFillMode(RenderStateComponent::FillMode mode_)
+{
+	modelFillMode = mode_;
 }
