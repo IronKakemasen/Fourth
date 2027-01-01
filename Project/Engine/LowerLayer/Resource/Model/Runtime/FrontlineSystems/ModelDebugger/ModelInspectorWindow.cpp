@@ -13,6 +13,9 @@ void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::ShowModelPa
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
+
+#ifndef NDEBUG
+
 	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<Model>
@@ -37,6 +40,8 @@ void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::ShowModelPa
 	);
 
 	DebugModel();
+
+#endif
 }
 
 void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::FindFocusedModel
@@ -45,6 +50,8 @@ void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::FindFocused
 	std::string const& dstName_
 )
 {
+#ifndef NDEBUG
+
 	//名前のキャッシュが空だったり、別の名前が引数に来た時だけ検索する
 	if (focusedModelName.size() == 0 || focusedModelName != dstName_)
 	{
@@ -59,6 +66,9 @@ void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::FindFocused
 		}
 		focusedModel = it->second;
 	}
+
+#endif
+
 }
 
 void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::DebugModel()

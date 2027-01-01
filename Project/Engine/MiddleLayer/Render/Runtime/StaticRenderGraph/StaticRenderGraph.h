@@ -26,6 +26,8 @@ class RenderContext::StaticRenderGraph
 	class CommonCmdExecutor;
 	//最終描画をする
 	class FinalRenderer;
+	//デバッグをする
+	class Debugger;
 
 public:
 
@@ -101,7 +103,6 @@ private:
 		RootSigBuilder rootSigBuilder;
 		PathBuilder pathBuilder;
 		PassSetUpper passSetUpper;
-
 	};
 
 	BuildOutput Build
@@ -124,6 +125,10 @@ private:
 	std::unique_ptr<CommonCmdExecutor> commonCmdExecutor;	
 	//スワップチェーンバッファに最終描画結果を表示する
 	std::unique_ptr<FinalRenderer> finalRenderer;
+	//描画関連のデバッグをする
+	std::unique_ptr<Debugger> debugger;
 
+
+	
 };
 

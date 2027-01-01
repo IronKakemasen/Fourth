@@ -242,6 +242,7 @@ namespace RenderPassComponent
 	enum class Pass
 	{
 		kSceneOpaque,
+        //kSceneTransparent,
         kSceneCompositor,
 		kCount
 	};
@@ -5413,6 +5414,7 @@ class SceneContext;
 class FrameContext;
 class AudioContext;
 class LightContext;
+class ModelContext;
 struct DebugContext::ExecutionAgent::RenderContextProof
 {
 private:
@@ -5426,6 +5428,7 @@ private:
 	friend class CameraContext;
 	friend class AudioContext;
 	friend class LightContext;
+	friend class ModelContext;
 	explicit InspectorWindowWriterLicence() = default;
 };
 struct DebugContext::ExecutionAgent::RelatedMiniWindowProof
@@ -7472,6 +7475,19 @@ void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_,
 	);
 #endif
 }
+bool ImGuiInterface::ImageButton(char const* label_, D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_)
+{
+#ifndef NDEBUG
+	return ImGui::ImageButton
+	(
+		label_,
+		ImMapTextures(gpuHandle_.ptr),
+		ImVec2(sizeX_, sizeY_)
+	);
+#else
+	return false;
+#endif
+}
 bool ImGuiInterface::SelectableBool(char const* label_, bool selected_)
 {
 #ifndef NDEBUG
@@ -7801,6 +7817,7 @@ public:
 	static bool MenuItemBool(char const* label_);
 	//テクスチャ描画
 	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
+	static bool ImageButton(char const* label_, D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
 	//セレクト可能
 	static bool SelectableBool(char const* label_, bool selected_ = false);
 	//タブバー
@@ -19816,7 +19833,6 @@ void LightContext::FrontlineSystems::LightContainer::RegisterLightPtr
 {
 	std::string nameCnv = name_ + "[" + std::to_string(lightMap.size()) + "]";
 	lightMap[nameCnv] = light_;
-	lightNameList.emplace_back(nameCnv);
 }
 #endif // NDEBUG
 
@@ -19852,7 +19868,6 @@ public:
 	}
 	ContainersConstRef WatchContainers()const;
 #ifndef NDEBUG
-	std::vector<std::string> const& WatchNameList()const { return lightNameList; }
 	std::map<std::string, LightInterface*>& RefLightMap() { return lightMap; }
 #endif
 private:
@@ -19867,7 +19882,6 @@ private:
 	>;
 #ifndef NDEBUG
 	std::map<std::string, LightInterface*> lightMap;
-	std::vector<std::string> lightNameList;
 	void RegisterLightPtr(std::string const& name_, LightInterface* light_);
 #endif // NDEBUG
 	Containers containers;
@@ -19942,6 +19956,7 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
+#ifndef NDEBUG
 	//デバッグエージェントでヒエラルキーウィンドウにカメラの名前を登録する
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	auto const& lightMap = lightContainer_.RefLightMap();
@@ -19957,6 +19972,7 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 			debugAgent.AddToHierarchyWindowAsInActive<LightInterface>(name);
 		}
 	}
+#endif
 }
 
 ========================================
@@ -19968,7 +19984,6 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 //外部
 #include "../../../../../DebugSystem/DebugContextDiplomats.h"
 #include "../../../../../DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
-#include "StringProcessing/StringProcessing.h"
 void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::ShowLightParamInInspectorWindow
 (
 	LightContainer& lightContainer_,
@@ -20002,7 +20017,8 @@ void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::FindFocused
 	std::string const& dstName_
 )
 {
-	//カメラ名のキャッシュが空だったり、別のカメラ名が引数に来た時に検索する
+#ifndef NDEBUG
+	//ライト名のキャッシュが空だったり、別のライト名が引数に来た時に検索する
 	if (focusedLightName.size() == 0 || focusedLightName != dstName_)
 	{
 		focusedLightName = dstName_;
@@ -20015,6 +20031,7 @@ void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::FindFocused
 		}
 		focusedLight = it->second;
 	}
+#endif
 }
 void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::DebugLights()
 {
@@ -21299,14 +21316,41 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "Materials.h"
+//外部
+#include "ImGuiInterface.h"
 Materials::Materials(UINT materialID_)
-:materialID(materialID_)
+	:materialID(materialID_)
 {
 	//全パラメーターのマテリアルのダーティカウントをダブルバッファ分にしておく(オン)にする
 	for (UINT i = 0;i < Material::kNumParamExists;++i)
 	{
 		dirtyArr[i] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
 	}
+}
+template<>
+void Materials::DebugParams<Material::Type::kStandard>()
+{
+	static constexpr float kMinRoughness = 0.045f;
+	auto* standardGPU = GetPtr<Material::Type::kStandard>();
+	if (!standardGPU) return;
+	ImGuiInterface::BulletText("[StandardGPU]");
+	ImGuiInterface::ColorEdit4("BaseColor", standardGPU->baseColor);
+	ImGuiInterface::Slider("Roughness", standardGPU->roughness, kMinRoughness, 1.0f);
+	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
+}
+template<>
+void Materials::DebugParams<Material::Type::kGridLine>()
+{
+	auto* gridLine = GetPtr<Material::Type::kGridLine>();
+	if (!gridLine) return;
+	ImGuiInterface::BulletText("[GridLine]");
+	ImGuiInterface::ColorEdit4("GridColor", gridLine->gridColor);
+	ImGuiInterface::ColorEdit4("BackGroundColor", gridLine->backgroundColor);
+}
+void Materials::Debug()
+{
+	DebugParams<Material::Type::kStandard>();
+	DebugParams<Material::Type::kGridLine>();
 }
 
 ========================================
@@ -21316,6 +21360,7 @@ Materials::Materials(UINT materialID_)
 //外部
 #include "../../../../../Assets/Shared/Material.h"
 class MaterialContext;
+class Model;
 class ModelContext;
 class RenderContext;
 class Materials
@@ -21336,23 +21381,29 @@ public:
         Material::CheckIsMaterialTypeAttachable<type>();
         auto* paramPtr = GetMaterialPtr<type>();
         //ダーティカウントリセット
-        if(paramPtr) dirtyArr[UINT(type)] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
+        if (paramPtr) dirtyArr[UINT(type)] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
         return paramPtr;
     }
 private:
     //インターフェースを絞るため
     friend class MaterialContext;
+    friend class Model;
     friend class ModelContext;
     friend class RenderContext;
     //IDはMaterialIndexDispatcherが割り当てる
     Materials(UINT materialID_);
+    //ImGuiで持っているマテリアルのパラメーターのデバッグ用
+    void Debug();
+    //マテリアルタイプごとのデバッグ表示
+    template<Material::Type type>
+    void DebugParams();
     //マテリアルタイプからマテリアルの実データを取り出す
     //ヌルの可能性はある
     template<Material::Type type>
     auto* GetMaterialPtr()
     {
         return
-        std::get<std::unique_ptr<typename Material::MaterialTypeTraits<type>::dataType>>(params).get();
+            std::get<std::unique_ptr<typename Material::MaterialTypeTraits<type>::dataType>>(params).get();
     }
     template<Material::Type type>
     auto* GetMaterialConstPtr()const
@@ -21363,7 +21414,7 @@ private:
     //マテリアルダーティチェックして、ダーティーだったらそのマテリアルのポインタを返す
     //ほぼバッチング専用
     template<Material::Type type>
-    auto* GetMaterialPtrIfDirty()const 
+    auto* GetMaterialPtrIfDirty()const
     {
         auto* dstMaterial = GetMaterialConstPtr<type>();
         if (dirtyArr[(UINT)type] == 0)
@@ -24044,6 +24095,8 @@ private:
 ========================================
 #include "PreCompileHeader.h"
 #include "Model.h"
+//外部
+#include "ImGuiInterface.h"
 namespace
 {
 	auto const fileName = "Model.cpp";
@@ -24058,7 +24111,6 @@ Model::Model
 	//変更可能描画コンポーネントの初期設定は添え字0番に
 	changeableParams.blendMode = modelDesc_.WatchRenderStates()[0].blendModes[0];
 	changeableParams.materialType = modelDesc_.WatchRenderStates()[0].materialTypes[0];
-	///gennkouuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 	changeableParams.materialsContainer = std::move(materialsContainer_);
 	//サブメッシュ分のトランスフォームを確保
 	auto const numMeshes = modelDesc_.WatchModelConstants().size();
@@ -24078,7 +24130,7 @@ void Model::ChangeBlendMode(RenderStateComponent::BlendMode dst_)
 	{
 		for (auto const blendMode : renderState.blendModes)
 		{
-			if (dst_== blendMode)
+			if (dst_ == blendMode)
 			{
 				hasConfigured = true;
 				break;
@@ -24119,6 +24171,96 @@ void Model::ChangeMaterialType(Material::Type dst_)
 		fileName
 	);
 	changeableParams.materialType = dst_;
+}
+void Model::Debug()
+{
+	auto const& renderStates = modelDesc.WatchRenderStates();
+	ImGuiInterface::Checkbox("IsVisible", changeableParams.isVisible);
+	ImGuiInterface::Text("Related Render Passes");
+	for (auto const& renderState : renderStates)
+	{
+		std::string const& passName = RenderPassComponent::PassString(renderState.pass);
+		ImGuiInterface::BulletText(passName.c_str());
+	}
+	ImGuiInterface::Separator();
+	ImGuiInterface::Separator();
+	std::array<bool, (UINT)RenderStateComponent::BlendMode::kDependsModel> availableBlendModes{};
+	std::array<bool, Material::kNumParamExists> availableMaterials{};
+	for (auto const& renderState : renderStates)
+	{
+		//利用可能なブレンドモードのフラグを立てる
+		for (auto blendMode : renderState.blendModes)
+		{
+			availableBlendModes[(UINT)blendMode] = true;
+		}
+		//利用可能なマテリアルバージョン
+		for (auto materialType : renderState.materialTypes)
+		{
+			availableMaterials[(UINT)materialType] = true;
+		}
+	}
+	if (ImGuiInterface::TreeNodeBool("Scene Rendering Blend Mode"))
+	{
+		for (UINT i = 0; i < (UINT)RenderStateComponent::BlendMode::kDependsModel; ++i)
+		{
+			if (!availableBlendModes[i])
+			{
+				continue;
+			}
+			RenderStateComponent::BlendMode blendMode = RenderStateComponent::BlendMode(i);
+			std::string blendModeName = RenderStateComponent::BlendModeToString(blendMode);
+			if
+			(
+				ImGuiInterface::RadioButtonBool
+				(
+					blendModeName.c_str(),
+					(int)changeableParams.blendMode,
+					(int)blendMode
+				)
+			)
+			{
+				ChangeBlendMode(blendMode);
+			}
+		}
+		ImGuiInterface::TreePop();
+	}
+	if (ImGuiInterface::TreeNodeBool("Rendering Material"))
+	{
+		for (UINT i = 0; i < Material::kNumParamExists; ++i)
+		{
+			if (!availableMaterials[i])
+			{
+				continue;
+			}
+			Material::Type materialType = Material::Type(i);
+			std::string const& materialName = Material::MaterialString(materialType);
+			if
+			(
+				ImGuiInterface::RadioButtonBool
+				(
+					materialName.c_str(),
+					(int)changeableParams.materialType,
+					(int)materialType
+				)
+			)
+			{
+				ChangeMaterialType(materialType);
+			}
+		}
+		ImGuiInterface::TreePop();
+	}
+	//サブメッシュ分含むマテリアルのパラメーター
+	UINT cnt{};
+	for (auto& materials : changeableParams.materialsContainer)
+	{
+		std::string treeName = (cnt == 0) ? std::string("Main") : "Sub." + std::to_string(cnt);
+		cnt++;
+		if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
+		{
+			materials.Debug();
+			ImGuiInterface::TreePop();
+		}
+	}
 }
 
 ========================================
@@ -24213,9 +24355,9 @@ private:
 	)const
 	{
 		return
-		changeableParams.isVisible &&
-		changeableParams.blendMode == blendMode_ &&
-		changeableParams.materialType == materialType_;
+			changeableParams.isVisible &&
+			changeableParams.blendMode == blendMode_ &&
+			changeableParams.materialType == materialType_;
 	}
 	//たぶんimguiでモデルの情報を表示するときに使うと思う
 	auto const& WatchChangeables()const { return changeableParams; }
@@ -24228,6 +24370,8 @@ private:
 	auto const& WatchMaterials(size_t index_)const { return changeableParams.materialsContainer[index_]; }
 	auto const& WatchMaterialsContainer()const { return changeableParams.materialsContainer; }
 	auto const& WatchTransform(size_t index_)const { return changeableParams.transforms[index_]; }
+	//ImGuiで共通パラメーターと全マテリアルを表示・編集する。デバッグ用
+	void Debug();
 	ChangeableParams changeableParams;
 	ModelDescription modelDesc;
 };
@@ -24367,12 +24511,14 @@ ModelDescription::ModelDescription
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ + errorMsg, fileName);
 	if (modelConstants.size() == 0)		errorMsg += "「modelConstantsが空」";
 	ErrorMessageOutput::Assert::DetectError(errorMsg.length() == 0, modelName_ +  errorMsg, fileName);
+#endif // _DEBUG
 	UINT cnt{};
 	for (auto& renderState : renderStates)
 	{
-		renderState.modelName = modelName_ + "[" + std::to_string(cnt++) + "]";
+		renderState.modelName = modelName_;
+		if (cnt > 0)renderState.modelName += "[" + std::to_string(cnt) + "]";
+		cnt++;
 	}
-#endif // _DEBUG
 }
 
 ========================================
@@ -24421,6 +24567,7 @@ private:
 #include "PreCompileHeader.h"
 #include "ModelFrontlineSystems.h"
 #include "ModelContainer/ModelContainer.h"
+#include "ModelDebugger/ModelDebugger.h"
 namespace
 {
 	auto const fileName = "ModelFrontlineSystems.h";
@@ -24430,6 +24577,8 @@ ModelContext::FrontlineSystems::FrontlineSystems(NexusFieldProof proof_, ModelCr
 {
 	modelContainer.reset(new ModelContainer(proof_));
 	Logger::Log("Instantiate: modelContainer", fileName);
+	modelDebugger = std::make_unique<ModelDebugger>(proof_);
+	Logger::Log("Instantiate: modelDebugger", fileName);
 }
 ModelContext::FrontlineSystems::~FrontlineSystems()
 {
@@ -24476,6 +24625,10 @@ void ModelContext::FrontlineSystems::SeparateModels()
 {
 	modelContainer->SeparateModels(ModelContainer::Local_InitLicence{});
 }
+void ModelContext::FrontlineSystems::Update(DebugContextDiplomat& debugContextDiplomat_)
+{
+	modelDebugger->Debug(*modelContainer, debugContextDiplomat_);
+}
 ModelContext::FrontlineSystems::ModelContainer const* ModelContext::FrontlineSystems::WatchModelContainer()const
 {
 	return modelContainer.get();
@@ -24499,8 +24652,10 @@ std::vector<Model*> ModelContext::FrontlineSystems::AddModel<Model::MeshUpdateTy
 #pragma once
 #include "../../CreateModelTools/ModelCreator.h"
 struct RenderStateKey;
+class DebugContextDiplomat;
 class ModelContext::FrontlineSystems
 {
+	class ModelDebugger;
 public:
 	//モデルのコンテナ。シーン1つにつき1こ。モデルの本体、renderState別と、
 	//modelType別に分類されたコンテナも持つ
@@ -24536,11 +24691,14 @@ public:
 	void ResetModelTransformFrameFlag();
 	//モデルコンテナの分別を行う
 	void SeparateModels();
+	//デバッグ表示(ヒエラルキー、インスペクター)の更新
+	void Update(DebugContextDiplomat& debugContextDiplomat_);
 	ModelContainer const* WatchModelContainer()const;
 private:
 	template<Model::MeshUpdateType modelType>
 	std::vector<Model*> AddModel(std::vector<std::unique_ptr<Model>>&& modelUniques_);
 	std::unique_ptr<ModelContainer> modelContainer;
+	std::unique_ptr<ModelDebugger> modelDebugger;
 	ModelCreator& modelCreator;
 };
 
@@ -24647,6 +24805,10 @@ void ModelContext::FrontlineSystems::ModelContainer::Add(Local_InitLicence licen
 		Logger::Log("Add: " + model->WatchName() + "to Dynamic Container", fileName);
 	}
 #endif // _DEBUG
+#ifndef NDEBUG
+	auto const& name = model->WatchName();
+	RegisterModelPtr(name.empty() ? "Model" : name, model);
+#endif // !NDEBUG
 }
 template<Model::MeshUpdateType type>
 std::vector<Model*>& ModelContext::FrontlineSystems::ModelContainer::RefSeparatedByModelType()
@@ -24658,6 +24820,21 @@ std::vector<Model*> const& ModelContext::FrontlineSystems::ModelContainer::Watch
 {
 	return separatedByModelType[UINT(type)];
 }
+#ifndef NDEBUG
+std::map<std::string, Model*>& ModelContext::FrontlineSystems::ModelContainer::RefModelMapForDebug()
+{
+	return modelMapForDebug;
+}
+void ModelContext::FrontlineSystems::ModelContainer::RegisterModelPtr
+(
+	std::string const& name_,
+	Model* model_
+)
+{
+	std::string nameCnv = name_ + "[" + std::to_string(modelMapForDebug.size()) + "]";
+	modelMapForDebug[nameCnv] = model_;
+}
+#endif // !NDEBUG
 template
 void ModelContext::FrontlineSystems::ModelContainer::Add<Model::MeshUpdateType::kStatic>(Local_InitLicence licence_, std::unique_ptr<Model>&& model_);
 template
@@ -24700,6 +24877,10 @@ public:
 	std::vector<Model*> const& WatchSeparatedByModelType()const;
 	//ランタイムでPSO切り替えコストを低減させるために、モデルクラスをおなじrenderStateごとに分別する
 	void SeparateModels(Local_InitLicence licence_);
+#ifndef NDEBUG
+	//デバッグ用
+	std::map<std::string, Model*>& RefModelMapForDebug();
+#endif
 private:
 	//モデルの本体が詰まってる
 	std::vector<std::unique_ptr<Model>> container;
@@ -24708,6 +24889,11 @@ private:
 	std::vector<SeparatedByRenderState> separatedByRenderState;
 	//staticかdynamicかで仕分けられている
 	std::array < std::vector<Model*>, (UINT)Model::MeshUpdateType::kCount > separatedByModelType;
+#ifndef NDEBUG
+	//デバッグ用
+	std::map<std::string, Model*> modelMapForDebug;
+	void RegisterModelPtr(std::string const& name_, Model* model_);
+#endif // !NDEBUG
 };
 struct ModelContext::FrontlineSystems::ModelContainer::Local_InitLicence
 {
@@ -24813,6 +24999,166 @@ private:
 	//レンダーステートキーをuint32_tに詰める
 	std::unique_ptr<KeyPackager> keyPackager;
 };
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "ModelDebugger.h"
+ModelContext::FrontlineSystems::ModelDebugger::ModelDebugger(NexusFieldProof proof_)
+{
+}
+void ModelContext::FrontlineSystems::ModelDebugger::Debug
+(
+	ModelContainer& modelContainer_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+#ifndef NDEBUG
+	hierarchyWindow.RegisterModelName(modelContainer_, debugContextDiplomat_);
+	inspectorWindow.ShowModelParamInInspectorWindow(modelContainer_, debugContextDiplomat_);
+#endif
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.h ===
+========================================
+#pragma once
+#include "../ModelFrontlineSystems.h"
+class ModelContext::FrontlineSystems::ModelDebugger
+{
+	class HierarchyWindow
+	{
+	public:
+		//ヒエラルキーウィンドウにモデルの名前を登録
+		void RegisterModelName
+		(
+			ModelContainer& modelContainer_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+	};
+	class InspectorWindow
+	{
+	public:
+		//ヒエラルキーでフォーカスされているモデルのパラメーターをインスペクターに表示
+		void ShowModelParamInInspectorWindow
+		(
+			ModelContainer& modelContainer_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+	private:
+		void FindFocusedModel(ModelContainer& modelContainer_, std::string const& dstName_);
+		void DebugModel();
+		Model* focusedModel = nullptr;
+		std::string focusedModelName;
+	};
+public:
+	ModelDebugger(NexusFieldProof proof_);
+	void Debug
+	(
+		ModelContainer& modelContainer_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
+private:
+	HierarchyWindow hierarchyWindow;
+	InspectorWindow inspectorWindow;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelHierarchyWindow.cpp ===
+========================================
+#include "ModelDebugger.h"
+#include "../ModelContainer/ModelContainer.h"
+//外部
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+void ModelContext::FrontlineSystems::ModelDebugger::HierarchyWindow::RegisterModelName
+(
+	ModelContainer& modelContainer_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+#ifndef NDEBUG
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& modelMap = modelContainer_.RefModelMapForDebug();
+	for (auto const& [name, model] : modelMap)
+	{
+		if (!model) continue;
+		//表示中ならアクティブ、非表示ならインアクティブとして登録
+		if (model->changeableParams.isVisible)
+		{
+			debugAgent.AddToHierarchyWindowAsActive<Model>(name);
+		}
+		else
+		{
+			debugAgent.AddToHierarchyWindowAsInActive<Model>(name);
+		}
+	}
+#endif // !NDEBUG
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelInspectorWindow.cpp ===
+========================================
+#include "ModelDebugger.h"
+#include "../ModelContainer/ModelContainer.h"
+//外部
+#include "../../../../../DebugSystem/DebugContextDiplomats.h"
+#include "../../../../../DebugSystem/Runtime/ImGuiDebugger/InspectorWindow/InspectorWindow.h"
+void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::ShowModelParamInInspectorWindow
+(
+	ModelContainer& modelContainer_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+#ifndef NDEBUG
+	//デバッグエージェントから現在、ヒエラルキーウィンドウでフォーカスしている名前を教えてもらう
+	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
+	auto const& currentFocusedName = debugAgent.WatchCurrentFocusedName<Model>
+		(DebugContext::ExecutionAgent::InspectorWindowWriterLicence{});
+	//名前入ってなかったらリターン
+	if (currentFocusedName.empty())
+	{
+		focusedModelName.clear();
+		focusedModel = nullptr;
+		return;
+	}
+	//検索して名前がヒットしなくてもリターン
+	FindFocusedModel(modelContainer_, currentFocusedName);
+	if (!focusedModel) return;
+	ImGuiInterface::Window inspectorWindow
+	(
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowName,
+		DebugContext::ImGuiDebugger::InspectorWindow::kWindowAttach
+	);
+	DebugModel();
+#endif
+}
+void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::FindFocusedModel
+(
+	ModelContainer& modelContainer_,
+	std::string const& dstName_
+)
+{
+#ifndef NDEBUG
+	//名前のキャッシュが空だったり、別の名前が引数に来た時だけ検索する
+	if (focusedModelName.size() == 0 || focusedModelName != dstName_)
+	{
+		focusedModelName = dstName_;
+		auto const& modelMap = modelContainer_.RefModelMapForDebug();
+		auto it = modelMap.find(dstName_);
+		if (it == modelMap.end())
+		{
+			focusedModel = nullptr;
+			return;
+		}
+		focusedModel = it->second;
+	}
+#endif
+}
+void ModelContext::FrontlineSystems::ModelDebugger::InspectorWindow::DebugModel()
+{
+	focusedModel->Debug();
+}
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Model\Runtime\ModelDataBatcher\ModelDataBatcher.cpp ===
@@ -25014,26 +25360,26 @@ ModelManipulator::ModelManipulator()
 }
 void ModelManipulator::AddModel(Model* model_)
 {
-    targets.emplace_back(Target(model_));
+	targets.emplace_back(Target(model_));
 }
 void ModelManipulator::AddModels(std::vector<Model*>& models_)
 {
-    for (auto* model : models_)
-    {
-        targets.emplace_back(Target(model));
-    }
+	for (auto* model : models_)
+	{
+		targets.emplace_back(Target(model));
+	}
 }
 ModelManipulator::Target& ModelManipulator::RefTarget(UINT index_)
 {
 #ifdef _DEBUG
-    ErrorMessageOutput::Assert::DetectError
-    (
-        index_ < targets.size(),
-        "ModelManipulator::RefTarget()で添え字オーバー",
-        "ModelManipulator.cpp"
-    );
+	ErrorMessageOutput::Assert::DetectError
+	(
+		index_ < targets.size(),
+		"ModelManipulator::RefTarget()で添え字オーバー",
+		"ModelManipulator.cpp"
+	);
 #endif // _DEBUG
-    return targets[index_];
+	return targets[index_];
 }
 void ModelManipulator::Target::FindParent(Transform& parent_)
 {
@@ -25086,137 +25432,18 @@ void ModelManipulator::Debug(GameObjectContextProof proof_)
 			ImGuiInterface::TreePop();
 			return;
 		}
-        UINT targetCnt{};
-        for (auto& target : targets)
-        {
-            std::string treeNameTarget = ("Target[" + std::to_string(targetCnt++) + "]").c_str();
-            if (ImGuiInterface::TreeNodeBool(treeNameTarget.c_str()))
-            {
-                //共通パラメーターのデバッグ
-                DebugCommons(target.model);
-                //サブメッシュ分含むマテリアルのコンテナ
-                auto materialsContainer = target.model->RefMaterialsContainer();
-                UINT cnt{};
-                for (auto& materials : materialsContainer)
-                {
-                    std::string treeName{};
-                    if (cnt == 0)treeName = "Main";
-                    else treeName = "Sub." + std::to_string(cnt);
-                    cnt++;
-                    if (ImGuiInterface::TreeNodeBool(treeName.c_str()))
-                    {
-                        DebugParams<Material::Type::kStandard>(materials);
-                        DebugParams<Material::Type::kGridLine>(materials);
-                        ImGuiInterface::TreePop();
-                    }
-                }
-                ImGuiInterface::TreePop();
-            }
-        }
+		UINT targetCnt{};
+		for (auto& target : targets)
+		{
+			std::string treeNameTarget = "Target[" + std::to_string(targetCnt++) + "]";
+			if (ImGuiInterface::TreeNodeBool(treeNameTarget.c_str()))
+			{
+				target.model->Debug();
+				ImGuiInterface::TreePop();
+			}
+		}
 		ImGuiInterface::TreePop();
 	}
-}
-void ModelManipulator::DebugCommons(Model* dst_)
-{
-    auto const& renderStates = dst_->modelDesc.WatchRenderStates();
-    ImGuiInterface::Checkbox
-    (
-        "IsVisible",
-        dst_->changeableParams.isVisible
-    );
-    ImGuiInterface::Text("Related Render Passes");
-    for (auto const& renderState : renderStates)
-    {
-        std::string const& passName = RenderPassComponent::PassString(renderState.pass);
-        ImGuiInterface::BulletText(passName.c_str());
-    }
-    ImGuiInterface::Separator();
-    ImGuiInterface::Separator();
-    std::array<bool, (UINT)BlendMode::kDependsModel> availableBlendModes{};
-    std::array<bool, Material::kNumParamExists> availableMaterials{};
-    for (auto const& renderState : renderStates)
-    {
-        //利用可能なブレンドモードのフラグを立てる
-        for (auto blendMode : renderState.blendModes)
-        {
-            availableBlendModes[(UINT)blendMode] = true;
-        }
-        //利用可能なマテリアルバージョン
-        for (auto materialType : renderState.materialTypes)
-        {
-            availableMaterials[(UINT)materialType] = true;
-        }
-    }
-    if (ImGuiInterface::TreeNodeBool("Scene Rendering Blend Mode"))
-    {
-        for (UINT i = 0; i < (UINT)BlendMode::kDependsModel; ++i)
-        {
-            if (!availableBlendModes[i])
-            {
-                continue;
-            }
-            BlendMode blendMode = BlendMode(i);
-            std::string blendModeName = BlendModeToString(blendMode);
-            if 
-            (
-                ImGuiInterface::RadioButtonBool
-                (
-                    blendModeName.c_str(),
-                    (int)dst_->changeableParams.blendMode,
-                     (int)blendMode
-                )
-            )
-            {
-                dst_->ChangeBlendMode(blendMode);
-            }
-        }
-        ImGuiInterface::TreePop();
-    }
-    if (ImGuiInterface::TreeNodeBool("Rendering Material"))
-    {
-        for (UINT i = 0; i < Material::kNumParamExists; ++i)
-        {
-            if (!availableMaterials[i])
-            {
-                continue;
-            }
-            Material::Type materialType = Material::Type(i);
-            std::string const& materialName =
-                Material::MaterialString(materialType);
-            if 
-            (
-                ImGuiInterface::RadioButtonBool
-                (
-                    materialName.c_str(),
-                    (int)dst_->changeableParams.materialType,
-                    (int)materialType
-                )
-            )
-            {
-                dst_->ChangeMaterialType(materialType);
-            }
-        }
-        ImGuiInterface::TreePop();
-    }
-}
-template<>
-void ModelManipulator::DebugParams<Material::Type::kStandard>(Materials& materials_)
-{
-	auto* standardGPU = materials_.GetPtr<Material::Type::kStandard>();
-	if (!standardGPU) return;
-	ImGuiInterface::BulletText("[StandardGPU]");
-	ImGuiInterface::ColorEdit4("BaseColor", standardGPU->baseColor);
-	ImGuiInterface::Slider("Roughness", standardGPU->roughness, 0.0f, 1.0f);
-	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
-}
-template<>
-void ModelManipulator::DebugParams<Material::Type::kGridLine>(Materials& materials_)
-{
-	auto* gridLine = materials_.GetPtr<Material::Type::kGridLine>();
-	if (!gridLine) return;
-	ImGuiInterface::BulletText("[GridLine]");
-	ImGuiInterface::ColorEdit4("GridColor", gridLine->gridColor);
-	ImGuiInterface::ColorEdit4("BackGroundColor", gridLine->backgroundColor);
 }
 
 ========================================
@@ -25260,10 +25487,6 @@ public:
 private:
 	//操作対象たち
 	std::deque<Target> targets;
-	//デバッグ用
-	template<Material::Type type>
-	void DebugParams(Materials& materials_);
-	void DebugCommons(Model* dst_);
 };
 struct ModelManipulator::GameObjectContextProof
 {
@@ -25271,10 +25494,6 @@ private:
 	friend class GameObjectContext;
 	explicit GameObjectContextProof() = default;
 };
-template<>
-void ModelManipulator::DebugParams<Material::Type::kStandard>(Materials& materials_);
-template<>
-void ModelManipulator::DebugParams<Material::Type::kGridLine>(Materials& materials_);
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\PSO\PSO_Context.cpp ===
@@ -29610,9 +29829,6 @@ private:
 #include "GameObjectSpecification.h"
 void ManyCubes::Update(SceneRuntimeInterface& sceneRuntimeInterface_)
 {
-	auto& audio = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kAudio>();
-	auto& input = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kInput>();
-	auto& obj = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kGameObject>();
 	auto& frame = sceneRuntimeInterface_.RefSystem<SceneRuntimeInterface::SystemTag::kFrame>();
 	float scaledDelta = frame.WatchScaledDeltaTime();
 	auto* manipulator = GetSystemPtr<ModelManipulator>();
@@ -30829,6 +31045,7 @@ using AllPassUnique = std::tuple
 #include "../../../../LowerLayer/Buffer/BufferDefinition/GPUBuffer/DepthStencilBuffer/DepthStencilBuffer.h"
 #include "../../../../LowerLayer/Dx12/Command/Runtime/RenderCmdWrapper/RenderCmdWrapper.h"
 #include "../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
+#include "ImGuiInterface.h"
 using namespace RenderStateComponent;
 using namespace ShaderPathComponent;
 RenderContext::PassBehavior::PassBehavior(NexusFieldProof proof_, std::unique_ptr<PassDesc>&& desc_)
@@ -31209,6 +31426,53 @@ void RenderContext::PassBehavior::CreateBarrier(IRenderTarget* buffer_)
 	//リソースの遷移先が現在と同じだった場合、バリアを作る必要が無いため
 	if(barrierOpt.has_value()) barrierCache.emplace_back(*barrierOpt);
 }
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PassBehavior::Debug
+(
+	std::string const& passName_,
+	BufferContext::BufferDispatcher& bufDispatcher_
+)
+{
+	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> selectedGpuHandle;
+	//バッファからSrvDescriptorHeapのGPUハンドルをもらって描画する
+	//この時点で、書き込みは完了している前提
+	ImGuiInterface::TextColored
+	(
+		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+		passName_.c_str()
+	);
+	ImGuiInterface::BeginColumns(("##" + passName_).c_str(), 5);
+	auto const& colorBuffersInfo = runtimePassInfo->WatchColorBuffersInfo();
+	UINT cnt{};
+	for (auto const& colorBuffer : colorBuffersInfo)
+	{
+		ImGuiInterface::NextColumn();
+		auto const* buf = FindBufferWithID<ColorBuffer>(colorBuffer.bufferID, bufDispatcher_);
+		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
+		std::string label = "ColorBuffer[" + std::to_string(cnt++) + "]##" + passName_;
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		{
+			selectedGpuHandle = gpuHandle;
+		}
+	}
+	ImGuiInterface::NextColumn();
+	auto const& depthStencilBufferInfo = runtimePassInfo->WatchDepthStencilBufferInfo();
+	if (depthStencilBufferInfo)
+	{
+		auto const* buf = FindBufferWithID<ColorBuffer>(depthStencilBufferInfo->bufferID, bufDispatcher_);
+		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
+		std::string label = "DepthBuffer##" + passName_;
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		{
+			selectedGpuHandle =  gpuHandle;
+		}
+	}
+	ImGuiInterface::EndColumns();
+	ImGuiInterface::Separator();
+	return selectedGpuHandle;
+}
 template
 void RenderContext::PassBehavior::CreateBarrier<BufferUsage::kRead>(IRenderTarget* buffer_);
 template
@@ -31248,6 +31512,15 @@ public:
 		RenderCmdWrapper& cmdWrapper_,
 		[[maybe_unused]] BufferContext::BufferDispatcher& bufDispatcher_
 	) = 0;
+	//書き込んだカラーバッファ、深度バッファをImGuiウィンドウで描画する
+	//そのパスが所持しているバッファはUpdate()後に書き込みが完了しているものとして設計しているので、
+	//RuntimePassInfoに存在する所持しているバッファをテクスチャとしてImGuiウィンドウにぺたる
+	//クリックしたイメージのGPUハンドルを返す
+	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> Debug
+	(
+		std::string const& passName_,
+		BufferContext::BufferDispatcher& bufDispatcher_
+	);
 	//レンダーターゲットのあれこれの描画コマンドをたたく
 	//自身の所持するバッファと書き込み共有バッファを全てレンダーターゲットへステート遷移
 	//Pass個人が呼ぶ必要はない
@@ -31290,6 +31563,8 @@ private:
 	std::vector<D3D12_RESOURCE_BARRIER> barrierCache;
 	//とりあえず10確保しておこう
 	static constexpr UINT kBarrierCacheCapacity = 10;
+	//デバッグ用イメージのサイズ
+	static constexpr float kDebugImageSize = 60.0f;
 	//Pass自身が所持するバッファをすべてに描画先バリアを張る
 	//その後、検索したバッファを返す
 	std::pair<std::array<ColorBuffer*, D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT>, DepthStencilBuffer*> TransitionDstWriteBuffersWriting
@@ -31420,24 +31695,24 @@ namespace RenderPassTraits
 	template<>
 	struct PassClassTraits<SceneOpaque>
 	{
-		static inline const std::string name = "SceneOpaque";
+		static inline const std::string kName = "SceneOpaque";
 		static constexpr RenderPassComponent::Pass kPassEnum = RenderPassComponent::Pass::kSceneOpaque;
 	};
 	template<>
 	struct PassClassTraits<SceneCompositor>
 	{
-		static inline const std::string name = "SceneCompositor";
+		static inline const std::string kName = "SceneCompositor";
 		static constexpr RenderPassComponent::Pass kPassEnum = RenderPassComponent::Pass::kSceneCompositor;
 	};
 	//名前から列挙型を特定
 	constexpr RenderPassComponent::Pass PassNameToPassType(std::string const& passName_)
 	{
 		RenderPassComponent::Pass pass = RenderPassComponent::Pass::kCount;
-		if (passName_ == PassClassTraits<SceneOpaque>::name)
+		if (passName_ == PassClassTraits<SceneOpaque>::kName)
 		{
 			pass = PassClassTraits<SceneOpaque>::kPassEnum;
 		}
-		else if (passName_ == PassClassTraits<SceneCompositor>::name)
+		else if (passName_ == PassClassTraits<SceneCompositor>::kName)
 		{
 			pass = PassClassTraits<SceneCompositor>::kPassEnum;
 		}
@@ -32466,9 +32741,40 @@ class CreateSceneTexture;
 ========================================
 #include "PreCompileHeader.h"
 #include "PathBehavior.h"
+#include "../../RenderPass/AllRenderPass/AllPassInclude.h"
+#include "../../RenderPass/AllRenderPass/RenderPassTraits.h"
+using namespace RenderPassTraits;
 RenderContext::PathBehavior::PathBehavior(NexusFieldProof proof_, std::string const& name_)
 	:name(name_)
 {
+}
+std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PathBehavior::RunPassDebug(BufferContext::BufferDispatcher& bufDispatcher_)
+{
+    std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> selectedGpuHandle;
+    std::apply
+    (
+        [&bufDispatcher_,&selectedGpuHandle](auto*... pass)
+        {
+            (
+                [&]()
+                {
+                    if (pass == nullptr) return;
+                    std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> tmp = 
+                    static_cast<PassBehavior*>(pass)->Debug
+                    (
+                        PassClassTraits<
+                        std::remove_pointer_t<decltype(pass)>
+                        >::kName,
+                        bufDispatcher_
+                    );
+                    if (tmp.has_value()) selectedGpuHandle = tmp;
+                }(),
+                    ...
+            );
+        },
+        passes
+    );
+    return selectedGpuHandle;
 }
 
 ========================================
@@ -32494,7 +32800,7 @@ public:
 	template<typename PassType>
 	void AddPass(NexusFieldProof proof_ , PassType* pass_)
 	{
-		std::get<PassType*>(passses) = pass_;
+		std::get<PassType*>(passes) = pass_;
 	}
 	auto const& WatchName()const { return  name; }
 	virtual void Run
@@ -32517,7 +32823,7 @@ protected:
 		BufferContext::BufferDispatcher& bufDispatcher_
 	)
 	{
-		auto* dstPass = std::get<PassType*>(passses);
+		auto* dstPass = std::get<PassType*>(passes);
 		//描画先設定の詰め込みであるBeginPassを呼ぶ
 		dstPass->BeginPass(cmdWrapper_, bufDispatcher_);
 		//対象パスが描画を担当するモデルコンテナを指定
@@ -32531,10 +32837,12 @@ protected:
 			bufDispatcher_
 		);
 	}
+	//Passのデバッグを回す
+	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RunPassDebug(BufferContext::BufferDispatcher& bufDispatcher_);
 	//名前。pathシーケンス初期化のために所持する
 	std::string name;
 	//パフォーマンス稼ぎたいのでanyではなくtupleで
-	AllPassPtr passses;
+	AllPassPtr passes;
 };
 
 ========================================
@@ -34721,6 +35029,7 @@ private:
 		UINT const frameIndex_,
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
+	//Pathのデバッグ
 	PSO_PoolDispatcher& pso_PoolDispatcher;
 	//モデル描画用のフィルモード
 	RenderStateComponent::FillMode modelFillMode = RenderStateComponent::FillMode::kSolid;
@@ -36241,6 +36550,8 @@ void SceneBehavior::Update(DebugContextDiplomat& debugContextDiplomat_)
 	GetSystem<FrameContext::FrontlineSystems>()->Update(debugContextDiplomat_);
 	//今のところライトのデバッグのみ
 	GetSystem<LightContext::FrontlineSystems>()->Update(debugContextDiplomat_);
+	//今のところモデルのデバッグのみ
+	GetSystem<ModelContext::FrontlineSystems>()->Update(debugContextDiplomat_);
 	//全トランスフォームのフレームフラグをリセットする
 	ResetAllTransformFrameFlags();
 	//ゲームオブジェクトの更新
@@ -40153,5 +40464,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 775
-Effective Lines  : 30167
+Total Files      : 779
+Effective Lines  : 30395

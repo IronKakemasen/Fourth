@@ -25,7 +25,7 @@ public:
 	template<typename PassType>
 	void AddPass(NexusFieldProof proof_ , PassType* pass_)
 	{
-		std::get<PassType*>(passses) = pass_;
+		std::get<PassType*>(passes) = pass_;
 	}
 
 	auto const& WatchName()const { return  name; }
@@ -38,6 +38,14 @@ public:
 		RenderCmdWrapper& cmdWrapper_,
 		BufferContext::BufferDispatcher& bufDispatcher_
 	) = 0;
+
+	//Passのデバッグを回す
+	//戻り値は、選択したバッファのgpuHandleとパスの名前
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RunPassDebug
+	(
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
+	);
 
 protected:
 
@@ -52,7 +60,7 @@ protected:
 		BufferContext::BufferDispatcher& bufDispatcher_
 	)
 	{
-		auto* dstPass = std::get<PassType*>(passses);
+		auto* dstPass = std::get<PassType*>(passes);
 
 		//描画先設定の詰め込みであるBeginPassを呼ぶ
 		dstPass->BeginPass(cmdWrapper_, bufDispatcher_);
@@ -70,10 +78,11 @@ protected:
 		);
 	}
 
+
 	//名前。pathシーケンス初期化のために所持する
 	std::string name;
 
 	//パフォーマンス稼ぎたいのでanyではなくtupleで
-	AllPassPtr passses;
+	AllPassPtr passes;
 };
 

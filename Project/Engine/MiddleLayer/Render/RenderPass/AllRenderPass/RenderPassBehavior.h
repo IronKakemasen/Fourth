@@ -14,6 +14,7 @@ class ColorBuffer;
 class DepthStencilBuffer;
 class GPUBufferBehavior;
 
+
 ///☆重要☆
 ///バッファのステート遷移は、使う人(Pass)が責任を持つことにします。
 ///自身の所持する描画用のバッファはもちろん、参照するバッファも
@@ -36,6 +37,17 @@ public:
 		RenderCmdWrapper& cmdWrapper_,
 		[[maybe_unused]] BufferContext::BufferDispatcher& bufDispatcher_
 	) = 0;
+
+	//書き込んだカラーバッファ、深度バッファをImGuiウィンドウで描画する
+	//そのパスが所持しているバッファはUpdate()後に書き込みが完了しているものとして設計しているので、
+	//RuntimePassInfoに存在する所持しているバッファをテクスチャとしてImGuiウィンドウにぺたる
+	//クリックしたイメージのGPUハンドルを返す
+	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> Debug
+	(
+		std::string const& passName_,
+		BufferContext::BufferDispatcher& bufDispatcher_,
+		RenderCmdWrapper& cmdWrapper_
+	);
 
 	//レンダーターゲットのあれこれの描画コマンドをたたく
 	//自身の所持するバッファと書き込み共有バッファを全てレンダーターゲットへステート遷移
@@ -80,7 +92,6 @@ protected:
 		RenderCmdWrapper& cmdWrapper_
 	);
 
-
 private:
 
 	//Passの設計図。初期化が済んだら、RuntimePassInfoへ情報を移して削除される
@@ -91,6 +102,9 @@ private:
 	std::vector<D3D12_RESOURCE_BARRIER> barrierCache;
 	//とりあえず10確保しておこう
 	static constexpr UINT kBarrierCacheCapacity = 10;
+	//デバッグ用イメージのサイズ
+	static constexpr float kDebugImageSize = 60.0f;
+
 
 	//Pass自身が所持するバッファをすべてに描画先バリアを張る
 	//その後、検索したバッファを返す
@@ -179,6 +193,9 @@ private:
 		const MatrixType* matrix_,
 		RenderCmdWrapper& cmdWrapper_
 	);
+
+
+
 };
 
 

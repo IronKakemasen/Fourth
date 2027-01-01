@@ -12,6 +12,8 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
+#ifndef NDEBUG
+
 	//デバッグエージェントでヒエラルキーウィンドウにカメラの名前を登録する
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 
@@ -30,6 +32,7 @@ void LightContext::FrontlineSystems::LightDebugger::HierarchyWindow::RegisterLig
 		}
 	}
 
+#endif
 
 }
 

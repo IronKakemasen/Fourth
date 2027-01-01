@@ -11,7 +11,7 @@ namespace RenderPassTraits
 	template<>
 	struct PassClassTraits<SceneOpaque>
 	{
-		static inline const std::string name = "SceneOpaque";
+		static inline const std::string kName = "SceneOpaque";
 		static constexpr RenderPassComponent::Pass kPassEnum = RenderPassComponent::Pass::kSceneOpaque;
 
 	};
@@ -19,7 +19,7 @@ namespace RenderPassTraits
 	template<>
 	struct PassClassTraits<SceneCompositor>
 	{
-		static inline const std::string name = "SceneCompositor";
+		static inline const std::string kName = "SceneCompositor";
 		static constexpr RenderPassComponent::Pass kPassEnum = RenderPassComponent::Pass::kSceneCompositor;
 
 	};
@@ -30,11 +30,11 @@ namespace RenderPassTraits
 	{
 		RenderPassComponent::Pass pass = RenderPassComponent::Pass::kCount;
 
-		if (passName_ == PassClassTraits<SceneOpaque>::name)
+		if (passName_ == PassClassTraits<SceneOpaque>::kName)
 		{
 			pass = PassClassTraits<SceneOpaque>::kPassEnum;
 		}
-		else if (passName_ == PassClassTraits<SceneCompositor>::name)
+		else if (passName_ == PassClassTraits<SceneCompositor>::kName)
 		{
 			pass = PassClassTraits<SceneCompositor>::kPassEnum;
 		}

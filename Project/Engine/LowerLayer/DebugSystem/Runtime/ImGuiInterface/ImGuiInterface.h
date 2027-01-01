@@ -146,6 +146,7 @@ public:
 
 	//テクスチャ描画
 	static void Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
+	static bool ImageButton(char const* label_, D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_);
 
 
 	//セレクト可能
@@ -214,6 +215,7 @@ public:
 
 	static bool IsItemDeactivatedAfterEdit();
 	static bool IsItemActive();
+
 private:
 
 	//おれのお気に入りのカラーテーブル

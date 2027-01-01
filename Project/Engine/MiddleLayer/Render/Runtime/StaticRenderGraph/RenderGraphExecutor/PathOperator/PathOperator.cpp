@@ -105,6 +105,34 @@ void RenderContext::StaticRenderGraph::PathOperator::Run
 	
 	for (auto* path : allPathPtr)
 	{
-		path->Run(srcModelContainer->WatchSeparatedByRenderState(), modelFillMode, pso_PoolDispatcher, renderCmdWrapper_, bufferDispatcher);
+		path->Run
+		(
+			srcModelContainer->WatchSeparatedByRenderState(),
+			modelFillMode, 
+			pso_PoolDispatcher, 
+			renderCmdWrapper_, 
+			bufferDispatcher
+		);
 	}
+}
+
+std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::StaticRenderGraph::PathOperator::Debug
+(
+	BufferContextDiplomat& bufferContextDiplomat_,
+	RenderCmdWrapper& renderCmdWrapper_
+)
+{
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> result;
+
+	//BufferDispatcherにアクセス
+	auto& bToolLender = bufferContextDiplomat_.Access<BufferContext::ToolLender>();
+	BufferContext::ToolLender::LicenceType<BufferContext::BufferDispatcher> bLicence;
+	auto& bufferDispatcher = bToolLender.Lend<BufferContext::BufferDispatcher>(bLicence);
+
+	for (auto* path : allPathPtr)
+	{
+		result = path->RunPassDebug(bufferDispatcher, renderCmdWrapper_);
+	}
+
+	return result;
 }

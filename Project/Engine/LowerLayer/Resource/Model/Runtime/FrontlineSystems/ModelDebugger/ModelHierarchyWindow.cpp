@@ -12,6 +12,9 @@ void ModelContext::FrontlineSystems::ModelDebugger::HierarchyWindow::RegisterMod
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
+
+#ifndef NDEBUG
+
 	auto& debugAgent = debugContextDiplomat_.Access<DebugContext::ExecutionAgent>();
 	auto const& modelMap = modelContainer_.RefModelMapForDebug();
 
@@ -29,4 +32,7 @@ void ModelContext::FrontlineSystems::ModelDebugger::HierarchyWindow::RegisterMod
 			debugAgent.AddToHierarchyWindowAsInActive<Model>(name);
 		}
 	}
+
+#endif // !NDEBUG
+
 }

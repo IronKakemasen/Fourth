@@ -25,6 +25,13 @@ public:
 		RenderCmdWrapper& renderCmdWrapper_
 	);
 
+	//Runの呼びだしタイミングとは別
+	std::pair<std::string , D3D12_GPU_DESCRIPTOR_HANDLE> Debug
+	(
+		BufferContextDiplomat& bufferContextDiplomat_,
+		RenderCmdWrapper& renderCmdWrapper_
+	);
+
 private:
 
 	//全Pass分の参照テクスチャを更新する
@@ -34,6 +41,7 @@ private:
 		BufferContextDiplomat& bufferContextDiplomat_
 	);
 
+	//Pathのデバッグ
 
 	PSO_PoolDispatcher& pso_PoolDispatcher;
 	//モデル描画用のフィルモード
