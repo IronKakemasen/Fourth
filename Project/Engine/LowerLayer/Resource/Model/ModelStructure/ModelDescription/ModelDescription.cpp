@@ -68,7 +68,8 @@ ModelDescription::ModelDescription
 	{
 		renderState.modelName = modelName_;
 
-		if (cnt > 0)renderState.modelName += "[" + std::to_string(cnt++) + "]";
+		if (cnt > 0)renderState.modelName += "[" + std::to_string(cnt) + "]";
+		cnt++;
 	}
 
 }

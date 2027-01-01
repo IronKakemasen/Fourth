@@ -3,6 +3,7 @@
 #include "RenderGraphExecutor/PathOperator/PathOperator.h"
 #include "RenderGraphExecutor/CommonCmdExecutor/CommonCmdExecutor.h"
 #include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
+#include "Debugger/RenderGraphDebugger.h"
 
 namespace
 {
@@ -63,7 +64,10 @@ RenderContext::StaticRenderGraph::StaticRenderGraph
 		buildOutput.pso_Builder.finalRenderingPso,
 		buildOutput.passSetUpper.finalColorBufferID
 	);
+	Logger::Log("Instantiate: FinalRenderer", fileName);
 
+	debugger = std::make_unique<Debugger>(proof_);
+	Logger::Log("Instantiate: Debugger", fileName);
 
 	Logger::End("StaticRenderGraph: Constructor");
 }

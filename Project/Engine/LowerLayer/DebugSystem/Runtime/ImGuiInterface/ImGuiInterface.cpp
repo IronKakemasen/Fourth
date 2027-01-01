@@ -622,6 +622,25 @@ void ImGuiInterface::Image(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_,
 
 }
 
+bool ImGuiInterface::ImageButton(char const* label_, D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle_, float sizeX_, float sizeY_)
+{
+
+#ifndef NDEBUG
+
+	return ImGui::ImageButton
+	(
+		label_,
+		ImMapTextures(gpuHandle_.ptr),
+		ImVec2(sizeX_, sizeY_)
+	);
+
+#else
+
+	return false;
+
+#endif
+
+}
 
 bool ImGuiInterface::SelectableBool(char const* label_, bool selected_)
 {

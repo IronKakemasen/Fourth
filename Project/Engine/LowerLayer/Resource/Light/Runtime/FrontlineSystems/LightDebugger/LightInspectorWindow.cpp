@@ -51,6 +51,9 @@ void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::FindFocused
 	std::string const& dstName_
 )
 {
+
+#ifndef NDEBUG
+
 	//ライト名のキャッシュが空だったり、別のライト名が引数に来た時に検索する
 	if (focusedLightName.size() == 0 || focusedLightName != dstName_)
 	{
@@ -68,6 +71,7 @@ void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::FindFocused
 		focusedLight = it->second;
 	}
 
+#endif
 }
 
 void LightContext::FrontlineSystems::LightDebugger::InspectorWindow::DebugLights()

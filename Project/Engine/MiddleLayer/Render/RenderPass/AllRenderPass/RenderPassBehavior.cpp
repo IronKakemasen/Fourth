@@ -14,6 +14,7 @@
 
 #include "../../../../LowerLayer/Resource/Model/ModelStructure/Model.h"
 
+#include "ImGuiInterface.h"
 
 
 using namespace RenderStateComponent;
@@ -439,6 +440,77 @@ void RenderContext::PassBehavior::CreateBarrier(IRenderTarget* buffer_)
 	//リソースの遷移先が現在と同じだった場合、バリアを作る必要が無いため
 	if(barrierOpt.has_value()) barrierCache.emplace_back(*barrierOpt);
 }
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> RenderContext::PassBehavior::Debug
+(
+	std::string const& passName_,
+	BufferContext::BufferDispatcher& bufDispatcher_,
+	RenderCmdWrapper& cmdWrapper_
+)
+{
+	std::optional<D3D12_GPU_DESCRIPTOR_HANDLE> selectedGpuHandle;
+
+	//バッファからSrvDescriptorHeapのGPUハンドルをもらって描画する
+
+	ImGuiInterface::TextColored
+	(
+		ImGuiInterface::Color<ImGuiInterface::kGreen>(),
+		passName_.c_str()
+	);
+
+	ImGuiInterface::BeginColumns(("##" + passName_).c_str(), 5);
+
+	auto const& colorBuffersInfo = runtimePassInfo->WatchColorBuffersInfo();
+	UINT cnt{};
+	for (auto const& colorBuffer : colorBuffersInfo)
+	{
+		ImGuiInterface::NextColumn();
+
+		auto* buf = FindBufferWithID<ColorBuffer>(colorBuffer.bufferID, bufDispatcher_);
+
+		CreateBarrier<BufferUsage::kRead>(buf);
+
+		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
+
+		std::string label = "ColorBuffer[" + std::to_string(cnt++) + "]##" + passName_;
+		
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		{
+			selectedGpuHandle = gpuHandle;
+		}
+	}
+
+	ImGuiInterface::NextColumn();
+
+	auto const& depthStencilBufferInfo = runtimePassInfo->WatchDepthStencilBufferInfo();
+	if (depthStencilBufferInfo)
+	{
+		auto* buf = FindBufferWithID<DepthStencilBuffer>(depthStencilBufferInfo->bufferID, bufDispatcher_);
+		CreateBarrier<BufferUsage::kRead>(buf);
+		
+		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = buf->OutProperSRVHandleGPU();
+
+		std::string label = "DepthBuffer##" + passName_;
+
+		if (ImGuiInterface::ImageButton(label.c_str(), gpuHandle, kDebugImageSize, kDebugImageSize))
+		{
+			selectedGpuHandle =  gpuHandle;
+		}
+
+	}
+	ImGuiInterface::EndColumns();
+	
+	ImGuiInterface::Separator();
+
+	//参照するバッファのステートを切り替えるバリアを張る
+	PitchBarrierCached(cmdWrapper_);
+
+	return selectedGpuHandle;
+}
+
+
 
 
 template

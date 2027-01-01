@@ -638,6 +638,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
@@ -1116,6 +1117,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\SpotLight\SpotLight.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.h" />
+    <ClInclude Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
