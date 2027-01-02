@@ -66,7 +66,7 @@ private:
 	///プール本体
 	std::vector<ID3D12PipelineState*> graphicsPSO_pool;
 	//closedHashMapのキャパ。想定されるPSOの数がキャパの4割位未満を目安
-	const uint32_t kHashMapCapacity = 128;
+	const uint32_t kHashMapCapacity = 256;
 
 	//closedHashMapのビットレイアウトを定める
 	void DefinePackageLayout();

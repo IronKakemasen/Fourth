@@ -82,6 +82,7 @@ namespace PipelineStateDesc
         ):shaderSet(shaderSet),rasterizerDesc(rasterizerDesc),renderTargetDescs(renderTargetDescs),depthStencilDesc(depthStencilDesc),sampleDesc(sampleDesc)
         {
         }
+
         PipelineStateComponent::ShaderSet shaderSet;
         PipelineStateComponent::RasterizerDesc rasterizerDesc;
         std::vector<PipelineStateComponent::RenderTargetDesc> renderTargetDescs;

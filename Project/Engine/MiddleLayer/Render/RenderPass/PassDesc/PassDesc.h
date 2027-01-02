@@ -23,6 +23,8 @@ private:
 
 	void DebugLog()const;
 
+	//PSOを指定するときに、描画対象のブレンドモードに依存するかどうかのフラグ
+	bool isBlendModeKeyDependsOnDst{};
 	//オフスクリーンパスの場合、シェーダーファイルは1つに限定される
 	std::optional<std::pair<std::string, std::string >> ms_psFileName;
 

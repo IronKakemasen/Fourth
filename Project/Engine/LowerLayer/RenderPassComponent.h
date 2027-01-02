@@ -8,7 +8,7 @@ namespace RenderPassComponent
 	enum class Pass
 	{
 		kSceneOpaque,
-        //kSceneTransparent,
+        kSceneTransparent,
         kSceneCompositor,
 
 

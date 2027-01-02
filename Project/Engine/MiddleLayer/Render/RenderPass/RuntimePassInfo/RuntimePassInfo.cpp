@@ -3,6 +3,9 @@
 #include "../PassDesc/PassDesc.h"
 #include "../AllRenderPass/RenderPassTraits.h"
 
+
+using namespace RenderStateComponent;
+
 RenderContext::RuntimePassInfo::RuntimePassInfo
 (
 	NexusFieldProof proof_,
@@ -34,8 +37,9 @@ void RenderContext::RuntimePassInfo::InputOtherParams
 void RenderContext::RuntimePassInfo::PickUpRuntimeRequirementsFromDesc(PassDesc const& desc_)
 {
 	pass = RenderPassTraits::PassNameToPassType(desc_.passName);
-
-//カラーバッファ
+	blendMode = desc_.isBlendModeKeyDependsOnDst ? BlendMode::kDependsModel : BlendMode::kDependsRenderPass;
+\
+	//カラーバッファ
 	{
 		auto const numColorBuffers = desc_.colorBuffersInfo.size();
 		colorBuffersInfo.resize(numColorBuffers);

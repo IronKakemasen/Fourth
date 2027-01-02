@@ -2,14 +2,14 @@
 
 class SceneOpaque;
 class SceneCompositor;
-
+class SceneTransparent;
 
 using AllPassPtr = std::tuple
 <
-	SceneOpaque*, SceneCompositor*
+	SceneOpaque*, SceneCompositor*, SceneTransparent*
 >;
 
-using AllPassTypes = std::tuple
+using AllPassClasses = std::tuple
 <
-	SceneOpaque, SceneCompositor
+	SceneOpaque, SceneCompositor, SceneTransparent
 >;

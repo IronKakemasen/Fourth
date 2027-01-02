@@ -55,6 +55,7 @@ private:
 		static inline std::string const kDepthBufferName 		 = "ownedDepthBufferName";
 		static inline std::string const kDsvFormatI		 		 = "dsvFormat";
 		static inline std::string const kSrvFormatI		 		 = "srvFormat";
+		static inline std::string const kDepthBlendMode			 = "depthBlendMode";
 		static inline std::string const kClearDepthF	 		 = "clearDepth";
 		static inline std::string const kClearStencilFlagB		 = "clearStencilFlag";
 		static inline std::string const kClearStencilI	 		 = "clearStencil";

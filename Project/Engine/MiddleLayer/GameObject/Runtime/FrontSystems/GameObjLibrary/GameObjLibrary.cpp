@@ -45,6 +45,8 @@ void GameObjectContext::FrontlineSystems::ObjLibrary::SortByPriority(std::vector
 	sortedByProority.reserve(objUniqueMap.size());
 	sortedByProorityNameList.reserve(objUniqueMap.size());
 
+	UINT cnt{};
+
 	for (auto const& srcName_ : priorityList_)
 	{
 		auto it = objMapCache->find(srcName_);
@@ -57,16 +59,10 @@ void GameObjectContext::FrontlineSystems::ObjLibrary::SortByPriority(std::vector
 
 #ifndef NDEBUG
 
-		UINT cnt{};
-
-#endif // !NDEBUG
-
 		auto& [done, objects] = it->second;
 		for (auto* objPtr : objects)
 		{
 			sortedByProority.emplace_back(objPtr);
-
-#ifndef NDEBUG
 
 			//デバッグUI表示用に記録しておく
 			auto objName = srcName_ +"[" + std::to_string(cnt++) + "]";
@@ -104,15 +100,9 @@ void GameObjectContext::FrontlineSystems::ObjLibrary::SortByPriority(std::vector
 
 #ifndef NDEBUG
 
-		UINT cnt{};
-
-#endif // !NDEBUG
-
 		for (auto* objPtr : doneFlag_objPtrVec.second)
 		{
 			sortedByProority.emplace_back(objPtr);
-
-#ifndef NDEBUG
 
 			//デバッグUI表示用に記録しておく
 			auto objName = name + "[" + std::to_string(cnt++) + "]";

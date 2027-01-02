@@ -47,7 +47,7 @@ namespace RenderPassTraitsAI
 
 	inline const auto& PassFactoryTable()
 	{
-		static const auto table = BuildTable(static_cast<AllPassTypes*>(nullptr));
+		static const auto table = BuildTable(static_cast<AllPassClasses*>(nullptr));
 		return table;
 	}
 }

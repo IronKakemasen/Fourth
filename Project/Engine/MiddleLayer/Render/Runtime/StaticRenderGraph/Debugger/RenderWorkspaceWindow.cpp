@@ -71,6 +71,9 @@ void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ExpandToolsInW
 
 void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowAnotherViewWindow()
 {
+
+#ifndef NDEBUG
+
 	static float const imageWidth = ImGuiLayout::kAnotherViewImageRateX * (float)Window::Width();
 	static float const imageHeight = ImGuiLayout::kAnotherViewImageRateY * (float)Window::Height();
 
@@ -124,6 +127,9 @@ void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowAnotherVie
 
 		if (cnt >= kNumAnotherViewWindowLimit) break;
 	}
+
+#endif // !NDEBUG
+
 }
 
 

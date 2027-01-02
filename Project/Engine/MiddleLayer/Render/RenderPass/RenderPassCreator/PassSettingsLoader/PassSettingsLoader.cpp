@@ -113,7 +113,6 @@ std::optional<RenderContext::RequiredBufferInfo::DepthStencilBuffer> RenderConte
 	std::string const& passName_
 )
 {
-
 	std::optional<RenderContext::RequiredBufferInfo::DepthStencilBuffer> depthStencilBufferInfo;
 
 	auto* miyajison = Miyajison::Get();
@@ -132,6 +131,12 @@ std::optional<RenderContext::RequiredBufferInfo::DepthStencilBuffer> RenderConte
 
 	depthStencilBufferInfo->srvFormat = (DXGI_FORMAT)
 		miyajison->LoadData<int>(DataKeyString::kSrcJsonFileName, { passName_,DataKeyString::kSrvFormatI });
+
+	//ブレンドモード
+	auto const blendModeString =
+		miyajison->LoadData<std::string>(DataKeyString::kSrcJsonFileName, { passName_,DataKeyString::kDepthBlendMode });
+	//名前からenumへ変換
+	depthStencilBufferInfo->blendMode = RenderStateComponent::BlendModeToEnum(blendModeString);
 
 	depthStencilBufferInfo->clearDepth =
 		miyajison->LoadData<float>(DataKeyString::kSrcJsonFileName, { passName_,DataKeyString::kClearDepthF });

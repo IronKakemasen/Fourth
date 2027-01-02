@@ -240,6 +240,8 @@ void RenderContext::PassBehavior::RenderModels
 	GraphicsPSO_Key psoKey;
 	psoKey.pass = runtimePassInfo->WatchPass();
 	psoKey.fill = fillMode_;
+	psoKey.blend = runtimePassInfo->WatchBlendMode();
+
 
 	//このPassで描画対象の全モデルの走査
 	for (auto const& [key, state_models] : modelContainer_)

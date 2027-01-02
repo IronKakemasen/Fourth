@@ -39,6 +39,7 @@ struct RenderContext::RequiredBufferInfo
 		uint32_t width{};
 		uint32_t height{};
 		ProjectConfig::Render::NumBuffer numBuffer{};
+		RenderStateComponent::BlendMode blendMode = RenderStateComponent::BlendMode::kDependsModel;
 		BufferUniqueID bufferID = kInvalid;
 
 	};

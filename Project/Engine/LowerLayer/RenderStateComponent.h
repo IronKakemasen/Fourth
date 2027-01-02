@@ -14,6 +14,8 @@ namespace RenderStateComponent
 
         ///RenderPass専用！！！
         ,kDependsModel
+        ,kRevealage
+        ,kAccumulation
     };
 
     enum class FillMode
@@ -39,6 +41,8 @@ namespace RenderStateComponent
         else if (blendModeString_ == "AlphaBlend")     blendMode = BlendMode::kAlphaBlend;
         else if (blendModeString_ == "Additive")       blendMode = BlendMode::kAdditive;
         else if (blendModeString_ == "DependsModel")   blendMode = BlendMode::kDependsModel;
+        else if (blendModeString_ == "Accumulation")   blendMode = BlendMode::kAccumulation;
+        else if (blendModeString_ == "Revealage")      blendMode = BlendMode::kRevealage;
 
 #ifdef _DEBUG
 
@@ -74,6 +78,8 @@ namespace RenderStateComponent
         else if (mode_ == BlendMode::kAlphaBlend)       blendModeString = "AlphaBlend";
         else if (mode_ == BlendMode::kAdditive)         blendModeString = "Additive";
         else if (mode_ == BlendMode::kDependsModel)     blendModeString = "DependsModel";
+        else if (mode_ == BlendMode::kRevealage)        blendModeString = "Revealage";
+        else if (mode_ == BlendMode::kAccumulation)     blendModeString = "Accumulation";
 
 
         return blendModeString;

@@ -640,6 +640,7 @@
     <ClCompile Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.cpp" />
     <ClCompile Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.cpp" />
     <ClCompile Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.cpp" />
+    <ClCompile Include="Engine\MiddleLayer\Render\RenderPass\AllRenderPass\SceneTransparent\SceneTransparent.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assets\Shared\StructuredBufferLightData.h" />
@@ -1119,6 +1120,7 @@
     <ClInclude Include="Engine\LowerLayer\Resource\Light\LightStructure\RectLight\RectLight.h" />
     <ClInclude Include="Engine\LowerLayer\Resource\Model\Runtime\FrontlineSystems\ModelDebugger\ModelDebugger.h" />
     <ClInclude Include="Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.h" />
+    <ClInclude Include="Engine\MiddleLayer\Render\RenderPass\AllRenderPass\SceneTransparent\SceneTransparent.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

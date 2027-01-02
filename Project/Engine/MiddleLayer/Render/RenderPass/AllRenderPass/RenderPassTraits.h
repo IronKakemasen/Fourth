@@ -24,6 +24,15 @@ namespace RenderPassTraits
 
 	};
 
+	template<>
+	struct PassClassTraits<SceneTransparent>
+	{
+		static inline const std::string kName = "SceneTransparent";
+		static constexpr RenderPassComponent::Pass kPassEnum = RenderPassComponent::Pass::kSceneTransparent;
+
+	};
+
+
 
 	//名前から列挙型を特定
 	constexpr RenderPassComponent::Pass PassNameToPassType(std::string const& passName_)
@@ -38,6 +47,11 @@ namespace RenderPassTraits
 		{
 			pass = PassClassTraits<SceneCompositor>::kPassEnum;
 		}
+		else if (passName_ == PassClassTraits<SceneTransparent>::kName)
+		{
+			pass = PassClassTraits<SceneTransparent>::kPassEnum;
+		}
+
 
 		ErrorMessageOutput::Assert::DetectError
 		(
@@ -66,5 +80,10 @@ namespace RenderPassTraits
 		using PassClass = SceneCompositor;
 	};
 
+	template<>
+	struct PassTypeToPassClass<RenderPassComponent::Pass::kSceneTransparent>
+	{
+		using PassClass = SceneTransparent;
+	};
 
 }
