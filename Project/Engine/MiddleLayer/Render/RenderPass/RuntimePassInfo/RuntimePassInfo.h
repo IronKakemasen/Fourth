@@ -40,6 +40,7 @@ struct RenderContext::RuntimePassInfo
 	};
 
 	auto const& WatchPass() const { return pass; }
+	auto const& WatchBlendMode() const { return blendMode; }
 	auto const& WatchColorBuffersInfo() const { return colorBuffersInfo; }
 	auto const& WatchDepthStencilBufferInfo() const { return depthStencilBufferInfo; }
 	auto const& WatchRootConstants() const { return rootConstants; }
@@ -59,6 +60,10 @@ private:
 
 	//Descから情報をピックする
 	RenderPassComponent::Pass pass;
+	//このパスのバッファの中に、描画対象のブレンドモードに依存しているものがいなければkDependsRenderPass
+	//いればkDependsModel
+	RenderStateComponent::BlendMode blendMode = RenderStateComponent::BlendMode::kDependsRenderPass;
+
 	std::vector<ColorBuffer> colorBuffersInfo;
 	std::optional<DepthStencilBuffer> depthStencilBufferInfo;
 	

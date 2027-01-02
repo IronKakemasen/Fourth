@@ -7293,6 +7293,12 @@ void ImGuiInterface::PlotLines
 	);
 #endif
 }
+void ImGuiInterface::AlwaysFocus()
+{
+#ifndef NDEBUG
+	ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+#endif
+}
 void ImGuiInterface::EndColumns()
 {
 #ifndef NDEBUG
@@ -7843,6 +7849,8 @@ public:
 		float width_ = 0.0f,
 		float height_ = 0.0f
 	);
+	//ウィンドウを常にフォーカスさせる
+	static void AlwaysFocus();
 	template<FavoriteColor colorType>
 	static auto const& Color() { return ColorTable<colorType>::kCol; }
 	static void AddTriangleFilled
@@ -22074,6 +22082,8 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 	//作成するモデルのユニーク
 	std::vector<std::unique_ptr<Model>> modelUniques;
 	modelUniques.reserve(numCreate_);
+	//生成数。ネーミング用
+	UINT numCreate{};
 	for (UINT i = 0;i < numCreate_;++i)
 	{
 		//モデルの要素を組み立てる
@@ -22081,7 +22091,7 @@ std::vector<std::unique_ptr<Model>> ModelContext::ModelCreator::Create
 		///一つのDescに詰める
 		ModelDescription modelDesc
 		(
-			modelName_ + std::to_string(numCreate++),
+			numCreate_ > 1 ? modelName_ + std::to_string(numCreate++) : modelName_,
 			modelConstants,
 			modelRenderStates_,
 			meshletSize
@@ -22256,8 +22266,6 @@ private:
 	(
 		std::string const& modelFileName_
 	);
-	//生成数。ネーミング用
-	UINT numCreate{};
 	//モデルディスク組み立て役
 	std::unique_ptr<ModelDescAssembler> modelDescAssembler;
 	//PSO生成時に生成された全モデルのレンダーステートパターンが必要
@@ -33859,20 +33867,23 @@ void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ExpandToolsInW
 }
 void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowAnotherViewWindow()
 {
-	static float const imageWidth = ImGuiLayout::kSceneViewImageRateX * (float)Window::Width();
-	static float const imageHeight = ImGuiLayout::kSceneViewImageRateY * (float)Window::Height();
+	static float const imageWidth = ImGuiLayout::kAnotherViewImageRateX * (float)Window::Width();
+	static float const imageHeight = ImGuiLayout::kAnotherViewImageRateY * (float)Window::Height();
 	//選択しているバッファのビューをテクスチャとしてウィンドウに描画
 	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
 	{
 		if (selectedHandleCacheArr[i].first.empty()) continue;
 		std::string windowName =
 			"View[" + std::to_string(i) + "]: " + selectedHandleCacheArr[i].first;
+		ImGuiInterface::SetNextWindowSize(ImGuiLayout::kAnotherViewWindowRateX, ImGuiLayout::kAnotherViewWindowRateY);
 		ImGuiInterface::Window window
 		(
 			windowName.c_str(),
-			ImGuiInterface::WindowAttach::kNone,
+			ImGuiInterface::WindowAttach::kNoResize|
+			ImGuiInterface::WindowAttach::kNoScrollbar,
 			&passNamesActiveFlagMap[selectedHandleCacheArr[i].first]
 		);
+		ImGuiInterface::AlwaysFocus();
 		//最終描画結果をImGUiウィンドウで描画
 		ImGuiInterface::Image
 		(
@@ -39243,6 +39254,9 @@ namespace ProjectConfig
 			//シーンビューのサイズ
 			static float constexpr kSceneViewImageRateX	 = 0.575f;
 			static float constexpr kSceneViewImageRateY	 = kSceneViewImageRateX;
+			//アナザービューのサイズ
+			static float constexpr kAnotherViewImageRateX = kSceneViewImageRateX * 0.5f;
+			static float constexpr kAnotherViewImageRateY = kSceneViewImageRateY * 0.5f;
 			//シーンビューウィンドウのサイズ
 			static float constexpr kSceneViewWindowRateX = kSceneViewImageRateX + 0.0125f;
 			static float constexpr kSceneViewWindowRateY = kSceneViewImageRateY + 0.071f;
@@ -39256,8 +39270,8 @@ namespace ProjectConfig
 			static float constexpr kWorkspaceWindowRateX = (1.0f - (kHierarchyWindowRateX + kInspectorWindowRateX + kLittleSpaceX * 3.0f)) - kLittleSpaceX ;
 			static float constexpr kWorkspaceWindowRateY = (1.0f - (kSceneViewWindowRateY + kLittleSpaceY * 3.0f));
 			//追加で表示するビューウィンドウのサイズ
-			static float constexpr kAnotherViewWindowRateX = kSceneViewWindowRateX;
-			static float constexpr kAnotherViewWindowRateY = kSceneViewWindowRateY;
+			static float constexpr kAnotherViewWindowRateX = kSceneViewWindowRateX * 0.525f;
+			static float constexpr kAnotherViewWindowRateY = kSceneViewWindowRateY * 0.565f;
 			//ヒエラルキーウィンドウのポジション
 			static float constexpr kHierarchyWindowPosX	= kLittleSpaceX;
 			static float constexpr kHierarchyWindowPosY	= kLittleSpaceY;
@@ -39270,9 +39284,6 @@ namespace ProjectConfig
 			//ワークスペースウィンドウのポジション
 			static float constexpr kWorkspaceWindowPosX	= kHierarchyWindowRateX + kLittleSpaceX * 2.0f;
 			static float constexpr kWorkspaceWindowPosY	= kSceneViewWindowPosY + kSceneViewWindowRateY + kLittleSpaceY;
-			//追加で表示するビューウィンドウのポジション
-			static float constexpr kAnotherViewWindowPosX = kInspectorWindowPosX;
-			static float constexpr kAnotherViewWindowPosY = kInspectorWindowPosY;
 		};
 #endif
 	}
@@ -40913,4 +40924,4 @@ namespace StringProcessing
 === SUMMARY ===
 ========================================
 Total Files      : 782
-Effective Lines  : 30777
+Effective Lines  : 30785

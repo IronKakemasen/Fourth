@@ -31,8 +31,85 @@
     "writeSharingDepthBufferName": ""
   },
 
+  "SceneTransparentOIT": {
+
+    "isOffScreen": false,
+
+    "doesOwnColorBuffers": true,
+    "ownedColorBufferNames": [ "Accumulation", "Revealage" ],
+    "blendModes": [ "Accumulation", "Revealage" ],
+    "colorFormats": [ 10, 61 ],
+    "clearColors": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+
+    ],
+    "colorWidths": [ -1, -1 ],
+    "colorHeights": [ -1, -1 ],
+    "numBuffer_Colors": [ 2 ],
 
 
+    "doesOwnDepthStencil": false,
+
+    "depthTest": 1,
+    "depthEnable": true,
+    "depthBias": 0,
+    "depthBiasClamp": 0.0,
+    "slopeScaledDepthBias": 0.0,
+
+    "referenceBufferNames": [ "opaqueDepth" ],
+
+    "writeSharingColorBufferNames": [],
+    "writeSharingDepthBufferName": ""
+
+  },
+
+  "SceneTransparent": {
+
+    "isOffScreen": false,
+
+    "doesOwnColorBuffers": true,
+    "ownedColorBufferNames": [ "Transparent"],
+    "blendModes": [ "DependsModel" ],
+    "colorFormats": [ 10],
+    "clearColors": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+
+    ],
+    "colorWidths": [ -1],
+    "colorHeights": [ -1],
+    "numBuffer_Colors": [ 1 ],
+
+
+    "doesOwnDepthStencil": false,
+
+    "depthTest": 1,
+    "depthEnable": true,
+    "depthBias": 0,
+    "depthBiasClamp": 0.0,
+    "slopeScaledDepthBias": 0.0,
+
+    "referenceBufferNames": [ "opaqueDepth" ],
+
+    "writeSharingColorBufferNames": [],
+    "writeSharingDepthBufferName": ""
+
+  },
 
 
 
@@ -61,6 +138,7 @@
     "ownedDepthBufferName": "opaqueDepth",
     "dsvFormat": 45,
     "srvFormat": 46,
+    "depthBlendMode": "DependsModel",
     "clearDepth": 0.0,
     "clearStencilFlag": false,
     "clearStencil": 0,

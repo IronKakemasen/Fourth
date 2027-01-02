@@ -19,6 +19,8 @@ void RenderContext::StaticRenderGraph::Debugger::Debug
 	DebugContextDiplomat& debugContextDiplomat_
 )
 {
+#ifndef NDEBUG
+
 	//ワークスペースウィンドウにツールを展開
 	workspaceWindow.ExpandToolsInWindow
 	(
@@ -27,4 +29,6 @@ void RenderContext::StaticRenderGraph::Debugger::Debug
 		bufferContextDiplomat_,
 		debugContextDiplomat_
 	);
+
+#endif
 }

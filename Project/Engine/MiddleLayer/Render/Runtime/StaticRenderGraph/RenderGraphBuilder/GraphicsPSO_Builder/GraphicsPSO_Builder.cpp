@@ -269,7 +269,8 @@ RenderContext::StaticRenderGraph::PSO_Builder::PsoDesc_Key RenderContext::Static
 
 			tmp.bufferName = colorBuffersInfo[i].bufferName;
 			tmp.rtvFormat = colorBuffersInfo[i].format;
-			//モデル依存かどうか問わず入力する
+			//描画対象依存かどうか問わず入力する
+			//描画対象依存である場合は、後にその描画対象の希望するブレンドモードをセットする
 			tmp.blendMode = colorBuffersInfo[i].blendMode;
 		}		
 
@@ -291,7 +292,6 @@ void RenderContext::StaticRenderGraph::PSO_Builder::InputDependingModelsInfo
 	RenderPassComponent::Pass const renderPass_,
 	std::vector<RenderState> const& allRenderStates_,
 	std::vector<PsoDesc_Key>& allPsoDesc_
-
 ) 
 {
 	///レンダーパスがオフスクリーンで専用のシェーダーファイルを持って ” いなければ ”
@@ -350,11 +350,16 @@ void RenderContext::StaticRenderGraph::PSO_Builder::InputDependingModelsInfo
 					psoDesc.first.shaderSet.pixelShaderName = *psFileName;
 				}
 
-				//PSO_KeyにblendModeを入力
-				psoDesc.second.blend = blendMode;
+				//もし、そのパスのバッファの中にブレンドモードを描画対象に依存する形にしていたら
+				//PSO_Keyにその描画対象が希望するblendModeを入力
+				if (passDesc_.isBlendModeKeyDependsOnDst)
+				{
+					//カラーバッファ
+					psoDesc.second.blend = blendMode;
+					//深度ステンシル
+					psoDesc.first.depthStencilDesc.blendMode = blendMode;
 
-				//深度ステンシル関連
-				psoDesc.first.depthStencilDesc.blendMode = blendMode;
+				}
 
 				//レンダーターゲット関連
 				for (auto& renderTargetDesc : psoDesc.first.renderTargetDescs)

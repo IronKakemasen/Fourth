@@ -6,6 +6,8 @@ namespace
 	std::string const fileName = "PassDesc.cpp";
 }
 
+using namespace RenderStateComponent;
+
 RenderContext::PassDesc::PassDesc
 (
 	std::string const& name_,
@@ -26,6 +28,25 @@ RenderContext::PassDesc::PassDesc
 	writeSharingColorBufferNames(writeSharingColorBufferNames_),
 	writeSharingDepthBufferName(writeSharingDepthBufferName_)
 {
+	//PSOを指定するときに、描画対象のブレンドモードに依存するかどうか判別
+	//バッファの中に一つでもkDependsModelがあったらトゥルー
+	for (auto const& coloBuf : colorBuffersInfo)
+	{
+		if (coloBuf.blendMode == BlendMode::kDependsModel)
+		{
+			isBlendModeKeyDependsOnDst = true;
+			return;
+		}
+	}
+	
+	if (depthStencilBufferInfo)
+	{
+		if (depthStencilBufferInfo->blendMode == BlendMode::kDependsModel)
+		{
+			isBlendModeKeyDependsOnDst = true;
+			return;
+		}
+	}
 
 }
 
@@ -59,6 +80,7 @@ void RenderContext::PassDesc::DebugLog()const
 		log += "BufferUnique: " + std::to_string((UINT)info.bufferID) + "\n";
 		log += "Format: " + std::to_string((UINT)info.dsvFormat) + "\n";
 		log += "Width x Height: " + std::to_string(info.width) + " x " + std::to_string(info.height) + "\n";
+		log += "BlendMode: " + RenderStateComponent::BlendModeToString(info.blendMode);
 		log += "NumBuffer: " + std::to_string((UINT)info.numBuffer);
 		log += "\n\n";
 	}
@@ -94,7 +116,6 @@ void RenderContext::PassDesc::DebugLog()const
 		log += "{ ";
 		for (auto const bufferName : referenceBufferNames)
 		{
-
 			log += bufferName + " , ";
 		}
 

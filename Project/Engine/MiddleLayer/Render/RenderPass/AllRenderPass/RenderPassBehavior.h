@@ -145,8 +145,11 @@ private:
 		dst_.cull = renderStateKey_.Get<RenderStateKey::Sequence::kCullMode>();
 		dst_.mesh = renderStateKey_.Get<RenderStateKey::Sequence::kMeshType>();
 		dst_.material = renderStateKey_.Get<RenderStateKey::Sequence::kMaterialType>();
-		//ブレンドモードキーはモデル依存
-		dst_.blend = renderStateKey_.Get<RenderStateKey::Sequence::kBlendMode>();
+		//ブレンドモードは描画対象依存形式なら
+		if (dst_.blend == RenderStateComponent::BlendMode::kDependsModel)
+		{
+			dst_.blend = renderStateKey_.Get<RenderStateKey::Sequence::kBlendMode>();
+		} 
 	}
 
 	//Passのルートコンスタンツを転送
