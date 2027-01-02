@@ -1,8 +1,10 @@
 #include "StaticRenderGraph.h"
-#include "RenderGraphBuilder/GraphicsPSO_Builder/GraphicsPSO_Builder.h"
-#include "RenderGraphBuilder/GraphicsRootSigBuilder/GraphicsRootSigBuilder.h"
-#include "RenderGraphBuilder/RenderPathBuilder/RenderPathBuilder.h"
-#include "RenderGraphBuilder/PassSetUpper/PassSetUpper.h"
+#include "Builder/GraphicsPSO_Builder/GraphicsPSO_Builder.h"
+#include "Builder/GraphicsRootSigBuilder/GraphicsRootSigBuilder.h"
+#include "Builder/RenderPathBuilder/RenderPathBuilder.h"
+#include "Builder/PassSetUpper/PassSetUpper.h"
+
+
 
 RenderContext::StaticRenderGraph::BuildOutput RenderContext::StaticRenderGraph::Build
 (

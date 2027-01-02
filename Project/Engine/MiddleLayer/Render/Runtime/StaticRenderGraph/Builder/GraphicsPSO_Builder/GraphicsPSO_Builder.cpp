@@ -159,9 +159,16 @@ std::vector<RenderContext::StaticRenderGraph::PSO_Builder::PsoDesc_Key> RenderCo
 		//パスの中身をログ出力。頼りはログのみ
 		passDesc.DebugLog();
 
-		//FillModeの個数分作る。ただしオフスクPassはWireFrameを用意する必要はないんで、
-		//そこで分岐する
-		for (UINT k = 0u;k < (UINT)FillMode::kCount;++k)
+		//FillModeの個数分作る。ただしオフスクPassはWireFrameを用意する必要はないんで、そこで分岐する
+		//Releaseではデバッグ用ワイヤーフレームを作成する必要はない
+		UINT numFillMode = (UINT)FillMode::kCount;
+#ifdef NDEBUG
+
+		numFillMode = 0;
+
+#endif // NDEBUG
+
+		for (UINT k = 0u;k < numFillMode;++k)
 		{
 			//オフスクリーンパスでかつワイヤーフレームならスキップ
 			if
@@ -273,6 +280,14 @@ RenderContext::StaticRenderGraph::PSO_Builder::PsoDesc_Key RenderContext::Static
 			//描画対象依存である場合は、後にその描画対象の希望するブレンドモードをセットする
 			tmp.blendMode = colorBuffersInfo[i].blendMode;
 		}		
+
+		//もし、そのパスのバッファの中に1つもブレンドモードを描画対象依存にしていなければ
+		//ここで、PsoKeyのブレンドモードをkDependsPassとして入力する
+		if (!passDesc_.isBlendModeKeyDependsOnDst)
+		{
+			psoCommon.second.blend = BlendMode::kDependsRenderPass;
+		}
+
 
 		psoCommon.first.psoName += passDesc_.passName + " X " + RenderStateComponent::FillModeToString(fillMode_);
 	}
@@ -415,10 +430,6 @@ void RenderContext::StaticRenderGraph::PSO_Builder::InputPassOnlyInfo
 	offscreenPassPsoDesc.second.mesh = MeshType::kOffscreen;
 	offscreenPassPsoDesc.second.material = Material::Type::kOffscreen;
 	offscreenPassPsoDesc.second.cull = CullMode::kBack;
-	///ここは悪影響が出るか分からんが、実際の各レンダーターゲットのブレンドモードの値は、
-	///入力しているので恐らく問題ない。あくまでPSO_Keyのため
-	///大事なのは、キー ≠ 全カラーバッファのブレンドモード
-	offscreenPassPsoDesc.second.blend = BlendMode::kDependsRenderPass;
 
 	//使用するシェーダーファイルのバイナリデータのポインタ
 	offscreenPassPsoDesc.first.shaderSet.meshShader = shaderLib->Export(ms_psFile->first);
