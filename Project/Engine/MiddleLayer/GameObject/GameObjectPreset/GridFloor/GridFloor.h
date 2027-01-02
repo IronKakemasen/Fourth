@@ -24,7 +24,7 @@ private:
 
 	void ChangeTile(SceneRuntimeInterface& sceneRuntimeInterface_);
 
-	UINT curMaterial{};
+	UINT curMaterial = 1;
 
 };
 

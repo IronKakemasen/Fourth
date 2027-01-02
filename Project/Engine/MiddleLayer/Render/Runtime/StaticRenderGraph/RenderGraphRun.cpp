@@ -1,7 +1,7 @@
 #include "StaticRenderGraph.h"
-#include "RenderGraphExecutor/CommonCmdExecutor/CommonCmdExecutor.h"
-#include "RenderGraphExecutor/PathOperator/PathOperator.h"
-#include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
+#include "Executor/CommonCmdExecutor/CommonCmdExecutor.h"
+#include "Executor/PathOperator/PathOperator.h"
+#include "Executor/FinalRenderer/FinalRenderer.h"
 #include "Debugger/RenderGraphDebugger.h"
 
 
