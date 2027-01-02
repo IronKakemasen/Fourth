@@ -28,5 +28,10 @@
                            "Args":  [
                                         "none"
                                     ]
-                       }
+                       },
+    "TransparentStandardPS":  {
+                                  "Args":  [
+                                               "none"
+                                           ]
+                              }
 }

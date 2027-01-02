@@ -1,4 +1,5 @@
 ﻿key: "FinalRenderingPS" , value: "Assets/Shader/PS/Offscreen/"
 key: "SceneCompositorPS" , value: "Assets/Shader/PS/Offscreen/"
 key: "StandardPS" , value: "Assets/Shader/PS/RenderObj/"
+key: "TransparentStandardPS" , value: "Assets/Shader/PS/RenderObj/"
 key: "FilteredGridPS" , value: "Assets/Shader/PS/ShaderToy/"

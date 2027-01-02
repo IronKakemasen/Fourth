@@ -46,6 +46,7 @@ namespace RenderPassComponent
         static std::string stringTable[(UINT)Pass::kCount]
         {
             "SceneOpaque",
+            "SceneTransparent",
             "SceneCompositor"
         };
 

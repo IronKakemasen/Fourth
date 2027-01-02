@@ -242,7 +242,7 @@ namespace RenderPassComponent
 	enum class Pass
 	{
 		kSceneOpaque,
-        //kSceneTransparent,
+        kSceneTransparent,
         kSceneCompositor,
 		kCount
 	};
@@ -271,6 +271,7 @@ namespace RenderPassComponent
         static std::string stringTable[(UINT)Pass::kCount]
         {
             "SceneOpaque",
+            "SceneTransparent",
             "SceneCompositor"
         };
         return stringTable[(UINT)pass_];
@@ -315,6 +316,8 @@ namespace RenderStateComponent
         ,kCount
         ///RenderPass専用！！！
         ,kDependsModel
+        ,kRevealage
+        ,kAccumulation
     };
     enum class FillMode
     {
@@ -336,6 +339,8 @@ namespace RenderStateComponent
         else if (blendModeString_ == "AlphaBlend")     blendMode = BlendMode::kAlphaBlend;
         else if (blendModeString_ == "Additive")       blendMode = BlendMode::kAdditive;
         else if (blendModeString_ == "DependsModel")   blendMode = BlendMode::kDependsModel;
+        else if (blendModeString_ == "Accumulation")   blendMode = BlendMode::kAccumulation;
+        else if (blendModeString_ == "Revealage")      blendMode = BlendMode::kRevealage;
 #ifdef _DEBUG
         ErrorMessageOutput::Assert::DetectError
         (
@@ -361,6 +366,8 @@ namespace RenderStateComponent
         else if (mode_ == BlendMode::kAlphaBlend)       blendModeString = "AlphaBlend";
         else if (mode_ == BlendMode::kAdditive)         blendModeString = "Additive";
         else if (mode_ == BlendMode::kDependsModel)     blendModeString = "DependsModel";
+        else if (mode_ == BlendMode::kRevealage)        blendModeString = "Revealage";
+        else if (mode_ == BlendMode::kAccumulation)     blendModeString = "Accumulation";
         return blendModeString;
     }
     inline D3D12_FILL_MODE Convert(FillMode fillMode_)
@@ -20893,6 +20900,9 @@ public:
 		case Material::Type::kGridLine:
 			Attach<Material::Type::kGridLine>(dst_);
 			break;
+		case Material::Type::kTransparent:
+			Attach<Material::Type::kTransparent>(dst_);
+			break;
 		default:
 			ErrorMessageOutput::Assert::OutputError
 			(
@@ -20952,6 +20962,7 @@ MaterialContext::MaterialBufferCreator::MaterialBufferCreator
 	//Material配列のバッファを作成
 	CreateMaterialArrBuffer<Material::Type::kStandard>(materialDataBatcher_, bufferContextDiplomat_);
 	CreateMaterialArrBuffer<Material::Type::kGridLine>(materialDataBatcher_, bufferContextDiplomat_);
+	CreateMaterialArrBuffer<Material::Type::kTransparent>(materialDataBatcher_, bufferContextDiplomat_);
 	//作成したマテリアル配列のsrvHeapIndexをキャッシュに登録してあるので、
 	//それをもとにマテリアル配列のsrvHeapIndex群のバッファを作成。
 	//そのバッファのポインタを返す
@@ -21124,6 +21135,12 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer<Material::T
 	BufferContextDiplomat& bufferContextDiplomat_
 );
 template
+void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer<Material::Type::kTransparent>
+(
+	MaterialDataBatcher& materialDataBatcher_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template
 void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialArrBufferSrvIndicesSrv>
 (
 	GPUBufferBehavior* uploadStructuredBuffer_,
@@ -21261,6 +21278,7 @@ MaterialContext::MaterialIndexDispatcher::MaterialIndexDispatcher(NexusFieldProo
 {
 	ReserveMaterialArrDispatchSize<Material::Type::kStandard>();
 	ReserveMaterialArrDispatchSize<Material::Type::kGridLine>();
+	ReserveMaterialArrDispatchSize<Material::Type::kTransparent>();
 	ErrorMessageOutput::Assert::DetectError
 	(
 		(UINT)typeSepuence  == Material::kNumParamExists,
@@ -21337,15 +21355,20 @@ Materials::Materials(UINT materialID_)
 		dirtyArr[i] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
 	}
 }
+void Materials::Debug()
+{
+	DebugParams<Material::Type::kStandard>();
+	DebugParams<Material::Type::kGridLine>();
+	DebugParams<Material::Type::kTransparent>();
+}
 template<>
 void Materials::DebugParams<Material::Type::kStandard>()
 {
-	static constexpr float kMinRoughness = 0.045f;
 	auto* standardGPU = GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
 	ImGuiInterface::BulletText("[StandardGPU]");
 	ImGuiInterface::ColorEdit4("BaseColor", standardGPU->baseColor);
-	ImGuiInterface::Slider("Roughness", standardGPU->roughness, kMinRoughness, 1.0f);
+	ImGuiInterface::Slider("Roughness", standardGPU->roughness, 0.045f, 1.0f);
 	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
 }
 template<>
@@ -21357,10 +21380,15 @@ void Materials::DebugParams<Material::Type::kGridLine>()
 	ImGuiInterface::ColorEdit4("GridColor", gridLine->gridColor);
 	ImGuiInterface::ColorEdit4("BackGroundColor", gridLine->backgroundColor);
 }
-void Materials::Debug()
+template<>
+void Materials::DebugParams<Material::Type::kTransparent>()
 {
-	DebugParams<Material::Type::kStandard>();
-	DebugParams<Material::Type::kGridLine>();
+	auto* transparent = GetPtr<Material::Type::kTransparent>();
+	if (!transparent) return;
+	ImGuiInterface::BulletText("[StandardGPU]");
+	ImGuiInterface::ColorEdit4("BaseColor", transparent->baseColor);
+	ImGuiInterface::Slider("Roughness", transparent->roughness, 0.045f, 1.0f);
+	ImGuiInterface::Slider("Metalic", transparent->metallic, 0.0f, 1.0f);
 }
 
 ========================================
@@ -21454,14 +21482,16 @@ private:
     //マテリアル配列インデックス群配列のID
     UINT materialID = kInvalid;
     //パラメーター群
-    std::tuple
-    <
-        std::unique_ptr<Material::StandardGPU>,
-        std::unique_ptr<Material::GridLineCPUGPU>
-    > params;
+    Material::MaterialUniqueTuple params;
     //バッファ書き込みダーティ判定用
     std::array<UINT, Material::kNumParamExists> dirtyArr;
 };
+template<>
+void Materials::DebugParams<Material::Type::kStandard>();
+template<>
+void Materials::DebugParams<Material::Type::kGridLine>();
+template<>
+void Materials::DebugParams<Material::Type::kTransparent>();
 
 ========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\LowerLayer\Resource\Material\Runtime\MaterialBatchFormat.h ===
@@ -21678,6 +21708,13 @@ void MaterialContext::MaterialDataBatcher::WriteInAllMaterialData
 			frameIndex_,
 			bufferDispatcher
 		);
+		WriteInMaterialData<Material::Type::kTransparent>
+		(
+			dst,
+			callCheck,
+			frameIndex_,
+			bufferDispatcher
+		);
 #ifdef _DEBUG
 		ErrorMessageOutput::Assert::DetectError
 		(
@@ -21754,6 +21791,14 @@ void MaterialContext::MaterialDataBatcher::WriteInMaterialData<Material::Type::k
 );
 template
 void MaterialContext::MaterialDataBatcher::WriteInMaterialData<Material::Type::kGridLine>
+(
+	MaterialBatchFormat const& src_,
+	Material::Type& callCheck_,
+	UINT frameIndex_,
+	BufferContext::BufferDispatcher& bufferDispatcher_
+);
+template
+void MaterialContext::MaterialDataBatcher::WriteInMaterialData<Material::Type::kTransparent>
 (
 	MaterialBatchFormat const& src_,
 	Material::Type& callCheck_,
@@ -26118,7 +26163,6 @@ void CreateBlendDesc::SetCommonDetails(D3D12_RENDER_TARGET_BLEND_DESC* desc_)
 	desc_->LogicOp = D3D12_LOGIC_OP_NOOP;
 	desc_->SrcBlendAlpha = D3D12_BLEND_ONE;
 	desc_->BlendOpAlpha = D3D12_BLEND_OP_ADD;
-	desc_->DestBlendAlpha = D3D12_BLEND_ZERO;
 }
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -26132,18 +26176,24 @@ void CreateBlendDesc::SetBranchedDetails(D3D12_RENDER_TARGET_BLEND_DESC* desc_, 
 		desc_->SrcBlend = D3D12_BLEND_ONE;
 		desc_->BlendOp = D3D12_BLEND_OP_ADD;
 		desc_->DestBlend = D3D12_BLEND_ZERO;
+		desc_->SrcBlendAlpha = D3D12_BLEND_ONE;
+		desc_->DestBlendAlpha = D3D12_BLEND_ZERO;
 		break;
 	case RenderStateComponent::BlendMode::kAdditive:
 		desc_->BlendEnable = TRUE;
 		desc_->SrcBlend = D3D12_BLEND_SRC_ALPHA;
 		desc_->BlendOp = D3D12_BLEND_OP_ADD;
 		desc_->DestBlend = D3D12_BLEND_ONE;
+		desc_->SrcBlendAlpha = D3D12_BLEND_ZERO;
+		desc_->DestBlendAlpha = D3D12_BLEND_ONE;
 		break;
 	case RenderStateComponent::BlendMode::kAlphaBlend:
 		desc_->BlendEnable = TRUE;
 		desc_->SrcBlend = D3D12_BLEND_SRC_ALPHA;
 		desc_->BlendOp = D3D12_BLEND_OP_ADD;
 		desc_->DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
+		desc_->SrcBlendAlpha = D3D12_BLEND_ONE;
+		desc_->DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
 		break;
 	}
 }
@@ -27860,6 +27910,9 @@ namespace ShaderTable
 		case RenderPassComponent::Pass::kSceneOpaque:
 			if (meshType_ == ShaderPathComponent::MeshType::kStatic)meshShader = "StaticMS";
 			break;
+		case RenderPassComponent::Pass::kSceneTransparent:
+			if (meshType_ == ShaderPathComponent::MeshType::kStatic)meshShader = "StaticMS";
+			break;
 		default:
 			ErrorMessageOutput::Assert::OutputError
 			(
@@ -27886,6 +27939,9 @@ namespace ShaderTable
 		case RenderPassComponent::Pass::kSceneOpaque:
 			if (materialType_ == Material::Type::kStandard)pixelShader = "StandardPS";
 			else if (materialType_ == Material::Type::kGridLine) pixelShader = "FilteredGridPS";
+			break;
+		case RenderPassComponent::Pass::kSceneTransparent:
+			if (materialType_ == Material::Type::kTransparent) pixelShader = "TransparentStandardPS";
 			break;
 		default:
 			ErrorMessageOutput::Assert::OutputError
@@ -29762,7 +29818,7 @@ private:
 	//そのゲームオブジェクト固有のパラメーターをデバッグしたいときはここへ。
 	virtual void Debug(SceneDebugInterface& debugInterface_)override;
 	void ChangeTile(SceneRuntimeInterface& sceneRuntimeInterface_);
-	UINT curMaterial{};
+	UINT curMaterial = 1;
 };
 
 ========================================
@@ -29882,6 +29938,31 @@ void ManyCubes::Awake(SceneInitInterface& sceneInitInterface_)
 			(
 				{ space.x * (-1.0f + float(i)), space.y * (1.0f + float(k))  - 1.25f, 3.0f }
 			);
+		}
+	}
+	{
+		RenderState transparentState;
+		transparentState.blendModes.emplace_back(BlendMode::kAdditive);
+		transparentState.pass = Pass::kSceneTransparent;
+		transparentState.cullMode = CullMode::kBack;
+		transparentState.meshType = MeshType::kStatic;
+		transparentState.materialTypes.emplace_back(Material::Type::kTransparent);
+		std::vector<RenderState> transparentStates;
+		transparentStates.emplace_back(std::move(transparentState));
+		auto transparentCubes = gameObjInterface.CreateModel<Model::MeshUpdateType::kDynamic, Materials::UpdateType::kDynamic>
+			("CubeGltf", transparentStates, 9, "TransparentCube");
+		modelManipulator.AddModels(transparentCubes);
+		float const offsetX = -7.5f;
+		UINT const baseIndex = 9;
+		for (UINT i{};i < 3;++i)
+		{
+			for (UINT k{};k < 3;++k)
+			{
+				modelManipulator.RefTarget(baseIndex + i * 3 + k).RefTransform(0).TranslatePosition
+				(
+					{ offsetX + space.x * (-1.0f + float(i)), space.y * (1.0f + float(k)) - 1.25f, 3.0f }
+				);
+			}
 		}
 	}
 }
@@ -30590,6 +30671,7 @@ void GameObjectContext::FrontlineSystems::ObjLibrary::SortByPriority(std::vector
 	std::vector < std::string > mismatchedList;
 	sortedByProority.reserve(objUniqueMap.size());
 	sortedByProorityNameList.reserve(objUniqueMap.size());
+	UINT cnt{};
 	for (auto const& srcName_ : priorityList_)
 	{
 		auto it = objMapCache->find(srcName_);
@@ -30599,13 +30681,10 @@ void GameObjectContext::FrontlineSystems::ObjLibrary::SortByPriority(std::vector
 			continue;
 		}
 #ifndef NDEBUG
-		UINT cnt{};
-#endif // !NDEBUG
 		auto& [done, objects] = it->second;
 		for (auto* objPtr : objects)
 		{
 			sortedByProority.emplace_back(objPtr);
-#ifndef NDEBUG
 			//デバッグUI表示用に記録しておく
 			auto objName = srcName_ +"[" + std::to_string(cnt++) + "]";
 			sortedByProorityNameList.emplace_back(objName);
@@ -30632,12 +30711,9 @@ void GameObjectContext::FrontlineSystems::ObjLibrary::SortByPriority(std::vector
 	{
 		if (doneFlag_objPtrVec.first) continue;
 #ifndef NDEBUG
-		UINT cnt{};
-#endif // !NDEBUG
 		for (auto* objPtr : doneFlag_objPtrVec.second)
 		{
 			sortedByProority.emplace_back(objPtr);
-#ifndef NDEBUG
 			//デバッグUI表示用に記録しておく
 			auto objName = name + "[" + std::to_string(cnt++) + "]";
 			sortedByProorityNameList.emplace_back(objName);
@@ -31020,13 +31096,14 @@ struct RenderContext::RenderPassState
 #pragma once
 class SceneOpaque;
 class SceneCompositor;
+class SceneTransparent;
 using AllPassPtr = std::tuple
 <
-	SceneOpaque*, SceneCompositor*
+	SceneOpaque*, SceneCompositor*, SceneTransparent*
 >;
-using AllPassTypes = std::tuple
+using AllPassClasses = std::tuple
 <
-	SceneOpaque, SceneCompositor
+	SceneOpaque, SceneCompositor, SceneTransparent
 >;
 
 ========================================
@@ -31035,10 +31112,12 @@ using AllPassTypes = std::tuple
 #pragma once
 #include "SceneOpaque/SceneOpaque.h"
 #include "SceneCompositor/SceneCompositor.h"
+#include "SceneTransparent/SceneTransparent.h"
 using AllPassUnique = std::tuple
 <
 	std::unique_ptr<SceneOpaque>,
-	std::unique_ptr<SceneCompositor>
+	std::unique_ptr<SceneCompositor>,
+	std::unique_ptr<SceneTransparent>
 >;
 
 ========================================
@@ -31197,8 +31276,8 @@ void RenderContext::PassBehavior::TransitionRefBuffersReading
 )
 {
 	//カラーバッファのと深度ステンシルバッファの参照先バッファID
-	auto const& refBuffersIDColors = runtimePassInfo->WatchReferenceBufferIDs<ColorBuffer>();
-	auto const& refBuffersIDDepths = runtimePassInfo->WatchReferenceBufferIDs<DepthStencilBuffer>();
+	auto const& refBuffersIDColors = runtimePassInfo->WatchReferenceBufferIDs<RuntimePassInfo::ColorBuffer>();
+	auto const& refBuffersIDDepths = runtimePassInfo->WatchReferenceBufferIDs<RuntimePassInfo::DepthStencilBuffer>();
 	//すでに描画先の設定は終わっているので、全ての参照バッファのステートをReadへ遷移させる
 	for (auto const& id : refBuffersIDColors)
 	{
@@ -31255,6 +31334,7 @@ void RenderContext::PassBehavior::RenderModels
 	//このPassで描画対象の全モデルの走査
 	for (auto const& [key, state_models] : modelContainer_)
 	{
+		psoKey.blend = runtimePassInfo->WatchBlendMode();
 		//レンダーステートキーからPSOキーの一部を入力
 		WritePsoKeyFromRenderStateKey(state_models.first, psoKey);
 		//psoDispatcherがキーをもとにpsoを検索
@@ -31268,7 +31348,14 @@ void RenderContext::PassBehavior::RenderModels
 		for (auto const& model : state_models.second)
 		{
 			//そのモデルを描画するかどうか
-			if (!model->DoesDraw(psoKey.blend, psoKey.material)) continue;
+			if 
+			(
+				!model->DoesDraw
+				(
+					state_models.first.Get<RenderStateKey::Sequence::kBlendMode>(), 
+					psoKey.material
+				)
+			) continue;
 			//以下マルチメッシュ分も含めてドローコール
 			auto const& meshletSize = model->WatchMeshletSize();
 			for (size_t i = 0;i < meshletSize.size();++i)
@@ -31639,8 +31726,11 @@ private:
 		dst_.cull = renderStateKey_.Get<RenderStateKey::Sequence::kCullMode>();
 		dst_.mesh = renderStateKey_.Get<RenderStateKey::Sequence::kMeshType>();
 		dst_.material = renderStateKey_.Get<RenderStateKey::Sequence::kMaterialType>();
-		//ブレンドモードキーはモデル依存
-		dst_.blend = renderStateKey_.Get<RenderStateKey::Sequence::kBlendMode>();
+		//ブレンドモードは描画対象依存形式なら
+		if (dst_.blend == RenderStateComponent::BlendMode::kDependsModel)
+		{
+			dst_.blend = renderStateKey_.Get<RenderStateKey::Sequence::kBlendMode>();
+		} 
 	}
 	//Passのルートコンスタンツを転送
 	void TransferRootConstants(RenderCmdWrapper& cmdWrapper_);
@@ -31750,6 +31840,12 @@ namespace RenderPassTraits
 		static inline const std::string kName = "SceneCompositor";
 		static constexpr RenderPassComponent::Pass kPassEnum = RenderPassComponent::Pass::kSceneCompositor;
 	};
+	template<>
+	struct PassClassTraits<SceneTransparent>
+	{
+		static inline const std::string kName = "SceneTransparent";
+		static constexpr RenderPassComponent::Pass kPassEnum = RenderPassComponent::Pass::kSceneTransparent;
+	};
 	//名前から列挙型を特定
 	constexpr RenderPassComponent::Pass PassNameToPassType(std::string const& passName_)
 	{
@@ -31761,6 +31857,10 @@ namespace RenderPassTraits
 		else if (passName_ == PassClassTraits<SceneCompositor>::kName)
 		{
 			pass = PassClassTraits<SceneCompositor>::kPassEnum;
+		}
+		else if (passName_ == PassClassTraits<SceneTransparent>::kName)
+		{
+			pass = PassClassTraits<SceneTransparent>::kPassEnum;
 		}
 		ErrorMessageOutput::Assert::DetectError
 		(
@@ -31782,6 +31882,11 @@ namespace RenderPassTraits
 	struct PassTypeToPassClass<RenderPassComponent::Pass::kSceneCompositor>
 	{
 		using PassClass = SceneCompositor;
+	};
+	template<>
+	struct PassTypeToPassClass<RenderPassComponent::Pass::kSceneTransparent>
+	{
+		using PassClass = SceneTransparent;
 	};
 }
 
@@ -31884,6 +31989,49 @@ private:
 };
 
 ========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\RenderPass\AllRenderPass\SceneTransparent\SceneTransparent.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "SceneTransparent.h"
+#include "../../PassDesc/PassDesc.h"
+SceneTransparent::SceneTransparent(RenderContext::NexusFieldProof proof_, std::unique_ptr<RenderContext::PassDesc>&& desc_)
+	:RenderContext::PassBehavior(proof_, std::move(desc_))
+{
+}
+void SceneTransparent::Update
+(
+	[[maybe_unused]] std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>> const& modelContainer_,
+	[[maybe_unused]] RenderStateComponent::FillMode const modelFillMode_,
+	RenderContext::PSO_PoolDispatcher& psoDispatcher_,
+	RenderCmdWrapper& cmdWrapper_,
+	[[maybe_unused]] BufferContext::BufferDispatcher& bufDispatcher_
+)
+{
+	//モデルの描画はもちろんします。
+	RenderModels(modelContainer_, modelFillMode_, psoDispatcher_, cmdWrapper_);
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\RenderPass\AllRenderPass\SceneTransparent\SceneTransparent.h ===
+========================================
+#pragma once
+#include "../RenderPassBehavior.h"
+class SceneTransparent :public RenderContext::PassBehavior
+{
+public:
+	SceneTransparent(RenderContext::NexusFieldProof proof_, std::unique_ptr<RenderContext::PassDesc>&& desc_);
+	virtual void Update
+	(
+		[[maybe_unused]] std::unordered_map<uint64_t, std::pair<RenderStateKey, std::vector<Model*>>> const& modelContainer_,
+		[[maybe_unused]] RenderStateComponent::FillMode const modelFillMode_,
+		RenderContext::PSO_PoolDispatcher& psoDispatcher_,
+		RenderCmdWrapper& cmdWrapper_,
+		[[maybe_unused]] BufferContext::BufferDispatcher& bufDispatcher_
+	)override;
+private:
+};
+
+========================================
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\RenderPass\PassDesc\BufferRequiredInfo.h ===
 ========================================
 #pragma once
@@ -31920,6 +32068,7 @@ struct RenderContext::RequiredBufferInfo
 		uint32_t width{};
 		uint32_t height{};
 		ProjectConfig::Render::NumBuffer numBuffer{};
+		RenderStateComponent::BlendMode blendMode = RenderStateComponent::BlendMode::kDependsModel;
 		BufferUniqueID bufferID = kInvalid;
 	};
 };
@@ -31933,6 +32082,7 @@ namespace
 {
 	std::string const fileName = "PassDesc.cpp";
 }
+using namespace RenderStateComponent;
 RenderContext::PassDesc::PassDesc
 (
 	std::string const& name_,
@@ -31953,6 +32103,24 @@ RenderContext::PassDesc::PassDesc
 	writeSharingColorBufferNames(writeSharingColorBufferNames_),
 	writeSharingDepthBufferName(writeSharingDepthBufferName_)
 {
+	//PSOを指定するときに、描画対象のブレンドモードに依存するかどうか判別
+	//バッファの中に一つでもkDependsModelがあったらトゥルー
+	for (auto const& coloBuf : colorBuffersInfo)
+	{
+		if (coloBuf.blendMode == BlendMode::kDependsModel)
+		{
+			isBlendModeKeyDependsOnDst = true;
+			return;
+		}
+	}
+	if (depthStencilBufferInfo)
+	{
+		if (depthStencilBufferInfo->blendMode == BlendMode::kDependsModel)
+		{
+			isBlendModeKeyDependsOnDst = true;
+			return;
+		}
+	}
 }
 void RenderContext::PassDesc::DebugLog()const
 {
@@ -31979,6 +32147,7 @@ void RenderContext::PassDesc::DebugLog()const
 		log += "BufferUnique: " + std::to_string((UINT)info.bufferID) + "\n";
 		log += "Format: " + std::to_string((UINT)info.dsvFormat) + "\n";
 		log += "Width x Height: " + std::to_string(info.width) + " x " + std::to_string(info.height) + "\n";
+		log += "BlendMode: " + RenderStateComponent::BlendModeToString(info.blendMode);
 		log += "NumBuffer: " + std::to_string((UINT)info.numBuffer);
 		log += "\n\n";
 	}
@@ -32041,6 +32210,8 @@ struct RenderContext::PassDesc
 	);
 private:
 	void DebugLog()const;
+	//PSOを指定するときに、描画対象のブレンドモードに依存するかどうかのフラグ
+	bool isBlendModeKeyDependsOnDst{};
 	//オフスクリーンパスの場合、シェーダーファイルは1つに限定される
 	std::optional<std::pair<std::string, std::string >> ms_psFileName;
 	//renderPassComponentの塊
@@ -32458,6 +32629,11 @@ std::optional<RenderContext::RequiredBufferInfo::DepthStencilBuffer> RenderConte
 		miyajison->LoadData<int>(DataKeyString::kSrcJsonFileName, { passName_,DataKeyString::kDsvFormatI});
 	depthStencilBufferInfo->srvFormat = (DXGI_FORMAT)
 		miyajison->LoadData<int>(DataKeyString::kSrcJsonFileName, { passName_,DataKeyString::kSrvFormatI });
+	//ブレンドモード
+	auto const blendModeString =
+		miyajison->LoadData<std::string>(DataKeyString::kSrcJsonFileName, { passName_,DataKeyString::kDepthBlendMode });
+	//名前からenumへ変換
+	depthStencilBufferInfo->blendMode = RenderStateComponent::BlendModeToEnum(blendModeString);
 	depthStencilBufferInfo->clearDepth =
 		miyajison->LoadData<float>(DataKeyString::kSrcJsonFileName, { passName_,DataKeyString::kClearDepthF });
 	//深度は常にクリアする前提
@@ -32582,6 +32758,7 @@ private:
 		static inline std::string const kDepthBufferName 		 = "ownedDepthBufferName";
 		static inline std::string const kDsvFormatI		 		 = "dsvFormat";
 		static inline std::string const kSrvFormatI		 		 = "srvFormat";
+		static inline std::string const kDepthBlendMode			 = "depthBlendMode";
 		static inline std::string const kClearDepthF	 		 = "clearDepth";
 		static inline std::string const kClearStencilFlagB		 = "clearStencilFlag";
 		static inline std::string const kClearStencilI	 		 = "clearStencil";
@@ -32609,6 +32786,7 @@ private:
 #include "RuntimePassInfo.h"
 #include "../PassDesc/PassDesc.h"
 #include "../AllRenderPass/RenderPassTraits.h"
+using namespace RenderStateComponent;
 RenderContext::RuntimePassInfo::RuntimePassInfo
 (
 	NexusFieldProof proof_,
@@ -32637,7 +32815,9 @@ void RenderContext::RuntimePassInfo::InputOtherParams
 void RenderContext::RuntimePassInfo::PickUpRuntimeRequirementsFromDesc(PassDesc const& desc_)
 {
 	pass = RenderPassTraits::PassNameToPassType(desc_.passName);
-//カラーバッファ
+	blendMode = desc_.isBlendModeKeyDependsOnDst ? BlendMode::kDependsModel : BlendMode::kDependsRenderPass;
+\
+	//カラーバッファ
 	{
 		auto const numColorBuffers = desc_.colorBuffersInfo.size();
 		colorBuffersInfo.resize(numColorBuffers);
@@ -32730,6 +32910,7 @@ struct RenderContext::RuntimePassInfo
 		BufferUniqueID bufferID;
 	};
 	auto const& WatchPass() const { return pass; }
+	auto const& WatchBlendMode() const { return blendMode; }
 	auto const& WatchColorBuffersInfo() const { return colorBuffersInfo; }
 	auto const& WatchDepthStencilBufferInfo() const { return depthStencilBufferInfo; }
 	auto const& WatchRootConstants() const { return rootConstants; }
@@ -32737,12 +32918,15 @@ struct RenderContext::RuntimePassInfo
 	std::vector<BufferUniqueID> const& WatchReferenceBufferIDs() const 
 	{
 		std::vector<BufferUniqueID> const& refIDContainer = refColorBuffersID;
-		if constexpr (std::is_same_v<BufferType, DepthStencilBuffer>) return refDepthStencilBuffersID;
+		if constexpr (std::is_same_v<BufferType, RuntimePassInfo::DepthStencilBuffer>) return refDepthStencilBuffersID;
 		return refIDContainer;
 	}
 private:
 	//Descから情報をピックする
 	RenderPassComponent::Pass pass;
+	//このパスのバッファの中に、描画対象のブレンドモードに依存しているものがいなければkDependsRenderPass
+	//いればkDependsModel
+	RenderStateComponent::BlendMode blendMode = RenderStateComponent::BlendMode::kDependsRenderPass;
 	std::vector<ColorBuffer> colorBuffersInfo;
 	std::optional<DepthStencilBuffer> depthStencilBufferInfo;
 	//こいつらは別機関から情報を埋めてもらう
@@ -32976,6 +33160,7 @@ void CreateSceneTexture::Run
 )
 {
 	CallPassUpdate<SceneOpaque>(modelContainer_,modelFillMode_,psoDispatcher_,cmdWrapper_,bufDispatcher_);
+	CallPassUpdate<SceneTransparent>(modelContainer_, modelFillMode_, psoDispatcher_, cmdWrapper_, bufDispatcher_);
 	CallPassUpdate<SceneCompositor>(modelContainer_, modelFillMode_, psoDispatcher_, cmdWrapper_, bufDispatcher_);
 }
 
@@ -33415,7 +33600,7 @@ private:
 	///プール本体
 	std::vector<ID3D12PipelineState*> graphicsPSO_pool;
 	//closedHashMapのキャパ。想定されるPSOの数がキャパの4割位未満を目安
-	const uint32_t kHashMapCapacity = 128;
+	const uint32_t kHashMapCapacity = 256;
 	//closedHashMapのビットレイアウトを定める
 	void DefinePackageLayout();
 };
@@ -33424,10 +33609,10 @@ private:
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphInitialization.cpp ===
 ========================================
 #include "StaticRenderGraph.h"
-#include "RenderGraphBuilder/GraphicsPSO_Builder/GraphicsPSO_Builder.h"
-#include "RenderGraphBuilder/GraphicsRootSigBuilder/GraphicsRootSigBuilder.h"
-#include "RenderGraphBuilder/RenderPathBuilder/RenderPathBuilder.h"
-#include "RenderGraphBuilder/PassSetUpper/PassSetUpper.h"
+#include "Builder/GraphicsPSO_Builder/GraphicsPSO_Builder.h"
+#include "Builder/GraphicsRootSigBuilder/GraphicsRootSigBuilder.h"
+#include "Builder/RenderPathBuilder/RenderPathBuilder.h"
+#include "Builder/PassSetUpper/PassSetUpper.h"
 RenderContext::StaticRenderGraph::BuildOutput RenderContext::StaticRenderGraph::Build
 (
 	NexusFieldProof proof_,
@@ -33469,9 +33654,9 @@ RenderContext::StaticRenderGraph::BuildOutput RenderContext::StaticRenderGraph::
 === FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphRun.cpp ===
 ========================================
 #include "StaticRenderGraph.h"
-#include "RenderGraphExecutor/CommonCmdExecutor/CommonCmdExecutor.h"
-#include "RenderGraphExecutor/PathOperator/PathOperator.h"
-#include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
+#include "Executor/CommonCmdExecutor/CommonCmdExecutor.h"
+#include "Executor/PathOperator/PathOperator.h"
+#include "Executor/FinalRenderer/FinalRenderer.h"
 #include "Debugger/RenderGraphDebugger.h"
 //外部
 #include "../../../../LowerLayer/Dx12/Command/CommandContextDiplomats.h"
@@ -33543,9 +33728,9 @@ void RenderContext::StaticRenderGraph::Run
 ========================================
 #include "PreCompileHeader.h"
 #include "StaticRenderGraph.h"
-#include "RenderGraphExecutor/PathOperator/PathOperator.h"
-#include "RenderGraphExecutor/CommonCmdExecutor/CommonCmdExecutor.h"
-#include "RenderGraphExecutor/FinalRenderer/FinalRenderer.h"
+#include "Executor/PathOperator/PathOperator.h"
+#include "Executor/CommonCmdExecutor/CommonCmdExecutor.h"
+#include "Executor/FinalRenderer/FinalRenderer.h"
 #include "Debugger/RenderGraphDebugger.h"
 namespace
 {
@@ -33726,278 +33911,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.cpp ===
-========================================
-#include "PreCompileHeader.h"
-#include "RenderGraphDebugger.h"
-#include "../RenderGraphExecutor/PathOperator/PathOperator.h"
-RenderContext::StaticRenderGraph::Debugger::Debugger(NexusFieldProof proof_)
-{
-}
-void RenderContext::StaticRenderGraph::Debugger::Debug
-(
-	PathOperator& pathOperator_,
-	RenderCmdWrapper& renderCmdWrapper_,
-	BufferContextDiplomat& bufferContextDiplomat_,
-	DebugContextDiplomat& debugContextDiplomat_
-)
-{
-	//ワークスペースウィンドウにツールを展開
-	workspaceWindow.ExpandToolsInWindow
-	(
-		pathOperator_,
-		renderCmdWrapper_,
-		bufferContextDiplomat_,
-		debugContextDiplomat_
-	);
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.h ===
-========================================
-#pragma once
-#include "../StaticRenderGraph.h"
-#include "../../../../../LowerLayer/RenderStateComponent.h"
-class RenderContext::StaticRenderGraph::Debugger
-{
-	class WorkspaceWindow
-	{
-	public:
-		void ExpandToolsInWindow
-		(
-			PathOperator& pathOperator_,
-			RenderCmdWrapper& renderCmdWrapper_,
-			BufferContextDiplomat& bufferContextDiplomat_,
-			DebugContextDiplomat& debugContextDiplomat_
-		);
-	private:
-		//書き込んだレンダーターゲット達のサムネを表示
-		void ShowRenderTargetsThumbnail
-		(
-			PathOperator& pathOperator_,
-			RenderCmdWrapper& renderCmdWrapper_,
-			BufferContextDiplomat& bufferContextDiplomat_,
-			DebugContextDiplomat& debugContextDiplomat_
-		);
-		//ワークスペースウィンドウでクリックしたレンダーターゲットのサムネを
-		//大きいウィンドウで出力する
-		void CreateAnotherViewWindow();
-		//レンダリングの設定を変更する
-		void ChangeRenderingSettings(PathOperator& pathOperator_);
-		//選択したサムネイルのレンダーターゲットのハンドルと名前をセットする
-		void SetRenderingHandle(std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_);
-		//selectedHandleCacheArrに格納されている情報をもとにウィンドウを作る
-		void ShowAnotherViewWindow();
-		void Select(std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_,UINT index_);
-		bool IsShowing(std::string const& passName_);
-		//同時に存在できるビューウィンドウの数
-		static constexpr UINT kNumAnotherViewWindowLimit = 2;
-		RenderStateComponent::FillMode curDebugFillMode = RenderStateComponent::FillMode::kSolid;
-		//選択したサムネイルのキャッシュ
-		std::array<std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE>, kNumAnotherViewWindowLimit> selectedHandleCacheArr;
-		//ウィンドウ作成・アクティブ検知用に選択したパスの名前とビューハンドルを記録しておく
-		std::unordered_map<std::string, bool> passNamesActiveFlagMap;
-	};
-public:
-	Debugger(NexusFieldProof proof_);
-	void Debug
-	(
-		PathOperator& pathOperator_,
-		RenderCmdWrapper& renderCmdWrapper_,
-		BufferContextDiplomat& bufferContextDiplomat_,
-		DebugContextDiplomat& debugContextDiplomat_
-	);
-private:
-	WorkspaceWindow workspaceWindow;
-};
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderWorkspaceWindow.cpp ===
-========================================
-#include "RenderGraphDebugger.h"
-#include "../RenderGraphExecutor/PathOperator/PathOperator.h"
-#include "../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
-using namespace RenderStateComponent;
-using namespace ProjectConfig::Debug;
-using namespace ProjectConfig;
-void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ExpandToolsInWindow
-(
-	PathOperator& pathOperator_,
-	RenderCmdWrapper& renderCmdWrapper_,
-	BufferContextDiplomat& bufferContextDiplomat_,
-	DebugContextDiplomat& debugContextDiplomat_
-)
-{
-	ImGuiInterface::Window workspaceWindow
-	(
-		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
-		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
-	);
-	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
-	{
-		if (ImGuiInterface::BeginTabItemBool("Render"))
-		{
-			if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
-			{
-				if (ImGuiInterface::BeginTabItemBool("RenderTargets"))
-				{
-					//各パスの描画結果一覧を表示して、選択する
-					ShowRenderTargetsThumbnail
-					(
-						pathOperator_,
-						renderCmdWrapper_,
-						bufferContextDiplomat_,
-						debugContextDiplomat_
-					);
-					ImGuiInterface::EndTabItem();
-				}
-				if (ImGuiInterface::BeginTabItemBool("Settings"))
-				{
-					//描画設定の変更
-					ChangeRenderingSettings(pathOperator_);
-					ImGuiInterface::EndTabItem();
-				}
-				ImGuiInterface::EndTabBar();
-			}
-			ImGuiInterface::EndTabItem();
-		}
-		ImGuiInterface::EndTabBar();
-	}
-	ShowAnotherViewWindow();
-}
-void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowAnotherViewWindow()
-{
-	static float const imageWidth = ImGuiLayout::kAnotherViewImageRateX * (float)Window::Width();
-	static float const imageHeight = ImGuiLayout::kAnotherViewImageRateY * (float)Window::Height();
-	//選択しているバッファのビューをテクスチャとしてウィンドウに描画
-	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
-	{
-		if (selectedHandleCacheArr[i].first.empty()) continue;
-		std::string windowName =
-			"View[" + std::to_string(i) + "]: " + selectedHandleCacheArr[i].first;
-		ImGuiInterface::SetNextWindowSize(ImGuiLayout::kAnotherViewWindowRateX, ImGuiLayout::kAnotherViewWindowRateY);
-		ImGuiInterface::Window window
-		(
-			windowName.c_str(),
-			ImGuiInterface::WindowAttach::kNoResize|
-			ImGuiInterface::WindowAttach::kNoScrollbar,
-			&passNamesActiveFlagMap[selectedHandleCacheArr[i].first]
-		);
-		ImGuiInterface::AlwaysFocus();
-		//最終描画結果をImGUiウィンドウで描画
-		ImGuiInterface::Image
-		(
-			selectedHandleCacheArr[i].second,
-			imageWidth,
-			imageHeight
-		);
-	}
-	//passNamesActiveFlagMapのファルスフラグが立っているやつの名前と
-	//selectedHandleCacheArrの名前が一致していたらそいつの名前を空にする
-	UINT cnt{};
-	for (auto const& [name, flag] : passNamesActiveFlagMap)
-	{
-		if (!flag)
-		{
-			for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
-			{
-				if (name == selectedHandleCacheArr[i].first)
-				{
-					selectedHandleCacheArr[i].first.clear();
-					cnt++;
-					break;
-				}
-			}
-		}
-		if (cnt >= kNumAnotherViewWindowLimit) break;
-	}
-}
-void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowRenderTargetsThumbnail
-(
-	PathOperator& pathOperator_,
-	RenderCmdWrapper& renderCmdWrapper_,
-	BufferContextDiplomat& bufferContextDiplomat_,
-	DebugContextDiplomat& debugContextDiplomat_
-)
-{
-	SetRenderingHandle
-	(
-		pathOperator_.RunPathDebug(bufferContextDiplomat_, renderCmdWrapper_)
-	);
-}
-void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ChangeRenderingSettings(PathOperator& pathOperator_)
-{
-	ImGuiInterface::TextDisabled("FillMode: ");
-	ImGuiInterface::SameLine();
-	for (UINT i{};i < (UINT)FillMode::kCount;++i)
-	{
-		if
-		(
-			ImGuiInterface::RadioButtonBool
-			(
-				FillModeToString(FillMode(i)).c_str(),
-				(UINT)curDebugFillMode,
-				i
-			)
-		)
-		{
-			curDebugFillMode = FillMode(i);
-		}
-		if(i == 0) ImGuiInterface::SameLine();
-	}
-	pathOperator_.ChangeDebugFillMode(curDebugFillMode);
-}
-void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::SetRenderingHandle
-(
-	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_
-)
-{
-	//選択していなかったならリターン
-	if (src_.first.empty()) return;
-	if (IsShowing(src_.first)) return;
-	//選択したビューを既に表示しているならリターン
-	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
-	{
-		if (selectedHandleCacheArr[i].first == src_.first) return;
-	}
-	//空いているウィンドウがあればそこにセットする
-	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
-	{
-		if (selectedHandleCacheArr[i].first.empty())
-		{
-			Select(src_, i);
-			selectedHandleCacheArr[i].second = src_.second;
-			return;
-		}
-	}
-	//ウィンドウが空いていなくて、新参者が来たらけつ番目のウィンドウに入れる
-	Select(src_, kNumAnotherViewWindowLimit - 1);
-}
-bool RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::IsShowing(std::string const& passName_)
-{
-	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
-	{
-		if (selectedHandleCacheArr[i].first == passName_) return true;
-	}
-	return false;
-}
-void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::Select
-(
-	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_, 
-	UINT index_
-)
-{
-	selectedHandleCacheArr[index_] = src_;
-	auto it = passNamesActiveFlagMap.find(src_.first);
-	if (it == passNamesActiveFlagMap.end())
-	{
-		passNamesActiveFlagMap[src_.first];
-	}
-	passNamesActiveFlagMap[src_.first] = true;
-}
-
-========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\GraphicsPSO_Builder\GraphicsPSO_Builder.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\GraphicsPSO_Builder\GraphicsPSO_Builder.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "GraphicsPSO_Builder.h"
@@ -34130,9 +34044,13 @@ std::vector<RenderContext::StaticRenderGraph::PSO_Builder::PsoDesc_Key> RenderCo
 		auto& passDesc = allPassPtrMap.at(Pass(i))->RefPassDesc(proof_);
 		//パスの中身をログ出力。頼りはログのみ
 		passDesc.DebugLog();
-		//FillModeの個数分作る。ただしオフスクPassはWireFrameを用意する必要はないんで、
-		//そこで分岐する
-		for (UINT k = 0u;k < (UINT)FillMode::kCount;++k)
+		//FillModeの個数分作る。ただしオフスクPassはWireFrameを用意する必要はないんで、そこで分岐する
+		//Releaseではデバッグ用ワイヤーフレームを作成する必要はない
+		UINT numFillMode = (UINT)FillMode::kCount;
+#ifdef NDEBUG
+		numFillMode = 0;
+#endif // NDEBUG
+		for (UINT k = 0u;k < numFillMode;++k)
 		{
 			//オフスクリーンパスでかつワイヤーフレームならスキップ
 			if
@@ -34216,9 +34134,16 @@ RenderContext::StaticRenderGraph::PSO_Builder::PsoDesc_Key RenderContext::Static
 			auto& tmp = psoCommon.first.renderTargetDescs[i];
 			tmp.bufferName = colorBuffersInfo[i].bufferName;
 			tmp.rtvFormat = colorBuffersInfo[i].format;
-			//モデル依存かどうか問わず入力する
+			//描画対象依存かどうか問わず入力する
+			//描画対象依存である場合は、後にその描画対象の希望するブレンドモードをセットする
 			tmp.blendMode = colorBuffersInfo[i].blendMode;
 		}		
+		//もし、そのパスのバッファの中に1つもブレンドモードを描画対象依存にしていなければ
+		//ここで、PsoKeyのブレンドモードをkDependsPassとして入力する
+		if (!passDesc_.isBlendModeKeyDependsOnDst)
+		{
+			psoCommon.second.blend = BlendMode::kDependsRenderPass;
+		}
 		psoCommon.first.psoName += passDesc_.passName + " X " + RenderStateComponent::FillModeToString(fillMode_);
 	}
 	return psoCommon;
@@ -34282,10 +34207,15 @@ void RenderContext::StaticRenderGraph::PSO_Builder::InputDependingModelsInfo
 					psoDesc.first.shaderSet.pixelShader = shaderLib->Export(*psFileName);
 					psoDesc.first.shaderSet.pixelShaderName = *psFileName;
 				}
-				//PSO_KeyにblendModeを入力
-				psoDesc.second.blend = blendMode;
-				//深度ステンシル関連
-				psoDesc.first.depthStencilDesc.blendMode = blendMode;
+				//もし、そのパスのバッファの中にブレンドモードを描画対象に依存する形にしていたら
+				//PSO_Keyにその描画対象が希望するblendModeを入力
+				if (passDesc_.isBlendModeKeyDependsOnDst)
+				{
+					//カラーバッファ
+					psoDesc.second.blend = blendMode;
+					//深度ステンシル
+					psoDesc.first.depthStencilDesc.blendMode = blendMode;
+				}
 				//レンダーターゲット関連
 				for (auto& renderTargetDesc : psoDesc.first.renderTargetDescs)
 				{
@@ -34331,10 +34261,6 @@ void RenderContext::StaticRenderGraph::PSO_Builder::InputPassOnlyInfo
 	offscreenPassPsoDesc.second.mesh = MeshType::kOffscreen;
 	offscreenPassPsoDesc.second.material = Material::Type::kOffscreen;
 	offscreenPassPsoDesc.second.cull = CullMode::kBack;
-	///ここは悪影響が出るか分からんが、実際の各レンダーターゲットのブレンドモードの値は、
-	///入力しているので恐らく問題ない。あくまでPSO_Keyのため
-	///大事なのは、キー ≠ 全カラーバッファのブレンドモード
-	offscreenPassPsoDesc.second.blend = BlendMode::kDependsRenderPass;
 	//使用するシェーダーファイルのバイナリデータのポインタ
 	offscreenPassPsoDesc.first.shaderSet.meshShader = shaderLib->Export(ms_psFile->first);
 	offscreenPassPsoDesc.first.shaderSet.meshShaderName = ms_psFile->first;
@@ -34441,7 +34367,7 @@ void RenderContext::StaticRenderGraph::PSO_Builder::DeletePassDesc
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\GraphicsPSO_Builder\GraphicsPSO_Builder.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\GraphicsPSO_Builder\GraphicsPSO_Builder.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
@@ -34532,7 +34458,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\GraphicsRootSigBuilder\GraphicsRootSigBuilder.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\GraphicsRootSigBuilder\GraphicsRootSigBuilder.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "GraphicsRootSigBuilder.h"
@@ -34568,7 +34494,7 @@ using namespace StaticSampler;
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\GraphicsRootSigBuilder\GraphicsRootSigBuilder.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\GraphicsRootSigBuilder\GraphicsRootSigBuilder.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
@@ -34586,7 +34512,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\PassSetUpper\PassSetUpper.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\PassSetUpper\PassSetUpper.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "PassSetUpper.h"
@@ -34845,7 +34771,7 @@ void RenderContext::StaticRenderGraph::PassSetUpper::CreateReferenceBufferSrvArr
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\PassSetUpper\PassSetUpper.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\PassSetUpper\PassSetUpper.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
@@ -34927,7 +34853,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\RenderPathBuilder\RenderPathBuilder.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\RenderPathBuilder\RenderPathBuilder.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "RenderPathBuilder.h"
@@ -34979,7 +34905,7 @@ std::vector<RenderContext::PathBehavior*> RenderContext::StaticRenderGraph::Path
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphBuilder\RenderPathBuilder\RenderPathBuilder.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Builder\RenderPathBuilder\RenderPathBuilder.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
@@ -35005,7 +34931,282 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\CommonCmdExecutor\CommonCmdExecutor.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.cpp ===
+========================================
+#include "PreCompileHeader.h"
+#include "RenderGraphDebugger.h"
+#include "../Executor/PathOperator/PathOperator.h"
+RenderContext::StaticRenderGraph::Debugger::Debugger(NexusFieldProof proof_)
+{
+}
+void RenderContext::StaticRenderGraph::Debugger::Debug
+(
+	PathOperator& pathOperator_,
+	RenderCmdWrapper& renderCmdWrapper_,
+	BufferContextDiplomat& bufferContextDiplomat_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+#ifndef NDEBUG
+	//ワークスペースウィンドウにツールを展開
+	workspaceWindow.ExpandToolsInWindow
+	(
+		pathOperator_,
+		renderCmdWrapper_,
+		bufferContextDiplomat_,
+		debugContextDiplomat_
+	);
+#endif
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderGraphDebugger.h ===
+========================================
+#pragma once
+#include "../StaticRenderGraph.h"
+#include "../../../../../LowerLayer/RenderStateComponent.h"
+class RenderContext::StaticRenderGraph::Debugger
+{
+	class WorkspaceWindow
+	{
+	public:
+		void ExpandToolsInWindow
+		(
+			PathOperator& pathOperator_,
+			RenderCmdWrapper& renderCmdWrapper_,
+			BufferContextDiplomat& bufferContextDiplomat_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+	private:
+		//書き込んだレンダーターゲット達のサムネを表示
+		void ShowRenderTargetsThumbnail
+		(
+			PathOperator& pathOperator_,
+			RenderCmdWrapper& renderCmdWrapper_,
+			BufferContextDiplomat& bufferContextDiplomat_,
+			DebugContextDiplomat& debugContextDiplomat_
+		);
+		//ワークスペースウィンドウでクリックしたレンダーターゲットのサムネを
+		//大きいウィンドウで出力する
+		void CreateAnotherViewWindow();
+		//レンダリングの設定を変更する
+		void ChangeRenderingSettings(PathOperator& pathOperator_);
+		//選択したサムネイルのレンダーターゲットのハンドルと名前をセットする
+		void SetRenderingHandle(std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_);
+		//selectedHandleCacheArrに格納されている情報をもとにウィンドウを作る
+		void ShowAnotherViewWindow();
+		void Select(std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_,UINT index_);
+		bool IsShowing(std::string const& passName_);
+		//同時に存在できるビューウィンドウの数
+		static constexpr UINT kNumAnotherViewWindowLimit = 2;
+		RenderStateComponent::FillMode curDebugFillMode = RenderStateComponent::FillMode::kSolid;
+		//選択したサムネイルのキャッシュ
+		std::array<std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE>, kNumAnotherViewWindowLimit> selectedHandleCacheArr;
+		//ウィンドウ作成・アクティブ検知用に選択したパスの名前とビューハンドルを記録しておく
+		std::unordered_map<std::string, bool> passNamesActiveFlagMap;
+	};
+public:
+	Debugger(NexusFieldProof proof_);
+	void Debug
+	(
+		PathOperator& pathOperator_,
+		RenderCmdWrapper& renderCmdWrapper_,
+		BufferContextDiplomat& bufferContextDiplomat_,
+		DebugContextDiplomat& debugContextDiplomat_
+	);
+private:
+	WorkspaceWindow workspaceWindow;
+};
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Debugger\RenderWorkspaceWindow.cpp ===
+========================================
+#include "RenderGraphDebugger.h"
+#include "../Executor/PathOperator/PathOperator.h"
+#include "../../../../../LowerLayer/DebugSystem/Runtime/ImGuiDebugger/WorkspaceWindow/WorkspaceWindow.h"
+using namespace RenderStateComponent;
+using namespace ProjectConfig::Debug;
+using namespace ProjectConfig;
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ExpandToolsInWindow
+(
+	PathOperator& pathOperator_,
+	RenderCmdWrapper& renderCmdWrapper_,
+	BufferContextDiplomat& bufferContextDiplomat_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	ImGuiInterface::Window workspaceWindow
+	(
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowName,
+		DebugContext::ImGuiDebugger::WorkspaceWindow::kWindowAttach
+	);
+	if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+	{
+		if (ImGuiInterface::BeginTabItemBool("Render"))
+		{
+			if (ImGuiInterface::BeginTabBarBool(DebugContext::ImGuiDebugger::WorkspaceWindow::kTabBarName))
+			{
+				if (ImGuiInterface::BeginTabItemBool("RenderTargets"))
+				{
+					//各パスの描画結果一覧を表示して、選択する
+					ShowRenderTargetsThumbnail
+					(
+						pathOperator_,
+						renderCmdWrapper_,
+						bufferContextDiplomat_,
+						debugContextDiplomat_
+					);
+					ImGuiInterface::EndTabItem();
+				}
+				if (ImGuiInterface::BeginTabItemBool("Settings"))
+				{
+					//描画設定の変更
+					ChangeRenderingSettings(pathOperator_);
+					ImGuiInterface::EndTabItem();
+				}
+				ImGuiInterface::EndTabBar();
+			}
+			ImGuiInterface::EndTabItem();
+		}
+		ImGuiInterface::EndTabBar();
+	}
+	ShowAnotherViewWindow();
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowAnotherViewWindow()
+{
+#ifndef NDEBUG
+	static float const imageWidth = ImGuiLayout::kAnotherViewImageRateX * (float)Window::Width();
+	static float const imageHeight = ImGuiLayout::kAnotherViewImageRateY * (float)Window::Height();
+	//選択しているバッファのビューをテクスチャとしてウィンドウに描画
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first.empty()) continue;
+		std::string windowName =
+			"View[" + std::to_string(i) + "]: " + selectedHandleCacheArr[i].first;
+		ImGuiInterface::SetNextWindowSize(ImGuiLayout::kAnotherViewWindowRateX, ImGuiLayout::kAnotherViewWindowRateY);
+		ImGuiInterface::Window window
+		(
+			windowName.c_str(),
+			ImGuiInterface::WindowAttach::kNoResize|
+			ImGuiInterface::WindowAttach::kNoScrollbar,
+			&passNamesActiveFlagMap[selectedHandleCacheArr[i].first]
+		);
+		ImGuiInterface::AlwaysFocus();
+		//最終描画結果をImGUiウィンドウで描画
+		ImGuiInterface::Image
+		(
+			selectedHandleCacheArr[i].second,
+			imageWidth,
+			imageHeight
+		);
+	}
+	//passNamesActiveFlagMapのファルスフラグが立っているやつの名前と
+	//selectedHandleCacheArrの名前が一致していたらそいつの名前を空にする
+	UINT cnt{};
+	for (auto const& [name, flag] : passNamesActiveFlagMap)
+	{
+		if (!flag)
+		{
+			for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+			{
+				if (name == selectedHandleCacheArr[i].first)
+				{
+					selectedHandleCacheArr[i].first.clear();
+					cnt++;
+					break;
+				}
+			}
+		}
+		if (cnt >= kNumAnotherViewWindowLimit) break;
+	}
+#endif // !NDEBUG
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ShowRenderTargetsThumbnail
+(
+	PathOperator& pathOperator_,
+	RenderCmdWrapper& renderCmdWrapper_,
+	BufferContextDiplomat& bufferContextDiplomat_,
+	DebugContextDiplomat& debugContextDiplomat_
+)
+{
+	SetRenderingHandle
+	(
+		pathOperator_.RunPathDebug(bufferContextDiplomat_, renderCmdWrapper_)
+	);
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::ChangeRenderingSettings(PathOperator& pathOperator_)
+{
+	ImGuiInterface::TextDisabled("FillMode: ");
+	ImGuiInterface::SameLine();
+	for (UINT i{};i < (UINT)FillMode::kCount;++i)
+	{
+		if
+		(
+			ImGuiInterface::RadioButtonBool
+			(
+				FillModeToString(FillMode(i)).c_str(),
+				(UINT)curDebugFillMode,
+				i
+			)
+		)
+		{
+			curDebugFillMode = FillMode(i);
+		}
+		if(i == 0) ImGuiInterface::SameLine();
+	}
+	pathOperator_.ChangeDebugFillMode(curDebugFillMode);
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::SetRenderingHandle
+(
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_
+)
+{
+	//選択していなかったならリターン
+	if (src_.first.empty()) return;
+	if (IsShowing(src_.first)) return;
+	//選択したビューを既に表示しているならリターン
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first == src_.first) return;
+	}
+	//空いているウィンドウがあればそこにセットする
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first.empty())
+		{
+			Select(src_, i);
+			selectedHandleCacheArr[i].second = src_.second;
+			return;
+		}
+	}
+	//ウィンドウが空いていなくて、新参者が来たらけつ番目のウィンドウに入れる
+	Select(src_, kNumAnotherViewWindowLimit - 1);
+}
+bool RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::IsShowing(std::string const& passName_)
+{
+	for (UINT i{};i < kNumAnotherViewWindowLimit;++i)
+	{
+		if (selectedHandleCacheArr[i].first == passName_) return true;
+	}
+	return false;
+}
+void RenderContext::StaticRenderGraph::Debugger::WorkspaceWindow::Select
+(
+	std::pair<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> const& src_, 
+	UINT index_
+)
+{
+	selectedHandleCacheArr[index_] = src_;
+	auto it = passNamesActiveFlagMap.find(src_.first);
+	if (it == passNamesActiveFlagMap.end())
+	{
+		passNamesActiveFlagMap[src_.first];
+	}
+	passNamesActiveFlagMap[src_.first] = true;
+}
+
+========================================
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Executor\CommonCmdExecutor\CommonCmdExecutor.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "CommonCmdExecutor.h"
@@ -35109,7 +35310,7 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetRootConstants
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\CommonCmdExecutor\CommonCmdExecutor.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Executor\CommonCmdExecutor\CommonCmdExecutor.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
@@ -35156,7 +35357,7 @@ void RenderContext::StaticRenderGraph::CommonCmdExecutor::SetRootConstants
 );
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\FinalRenderer\FinalRenderer.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Executor\FinalRenderer\FinalRenderer.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "FinalRenderer.h"
@@ -35258,7 +35459,7 @@ void RenderContext::StaticRenderGraph::FinalRenderer::DrawOnImGuiWindow
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\FinalRenderer\FinalRenderer.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Executor\FinalRenderer\FinalRenderer.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
@@ -35295,7 +35496,7 @@ private:
 };
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\PathOperator\PathOperator.cpp ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Executor\PathOperator\PathOperator.cpp ===
 ========================================
 #include "PreCompileHeader.h"
 #include "PathOperator.h"
@@ -35437,7 +35638,7 @@ void RenderContext::StaticRenderGraph::PathOperator::ChangeDebugFillMode(RenderS
 }
 
 ========================================
-=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\RenderGraphExecutor\PathOperator\PathOperator.h ===
+=== FILE: C:\Users\yakii\OneDrive\文件\allForOne\Fourth\Project\Engine\MiddleLayer\Render\Runtime\StaticRenderGraph\Executor\PathOperator\PathOperator.h ===
 ========================================
 #pragma once
 #include "../../StaticRenderGraph.h"
@@ -40923,5 +41124,5 @@ namespace StringProcessing
 ========================================
 === SUMMARY ===
 ========================================
-Total Files      : 782
-Effective Lines  : 30785
+Total Files      : 784
+Effective Lines  : 30961

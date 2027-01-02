@@ -5,6 +5,7 @@
 #include "../../HLSLI/MaterialCommon.hlsli"
 #include "../../HLSLI/SamplerCommon.hlsli"
 #include "../../HLSLI/LightCommon/LightCommon.hlsli"
+#include "../../HLSLI/PassCommon.hlsli"
 
 
 struct PixelShaderOutput
@@ -13,10 +14,9 @@ struct PixelShaderOutput
 };
 
 
-float3 CalcReflectedColor(MS_StandardOutput input_)
+float3 CalcReflectedColor(MS_StandardOutput input_, bool isFrontFace_)
 {
-    StructuredBuffer<CameraData> cameraDataContainer = ResourceDescriptorHeap[gCameraContainerSrv];
-    CameraData srcCameraData = cameraDataContainer[gPassConstants.cameraOffset];
+    CameraData srcCameraData = WatchCamera(0);
 
     MaterialStandard materialStandard = LoadMaterialStandard(gMaterialID);
 
@@ -26,6 +26,7 @@ float3 CalcReflectedColor(MS_StandardOutput input_)
     float3 baseColor = materialStandard.baseColor.rgb * albedoTextureCol.rgb;
     float roughnessSq = materialStandard.roughness * materialStandard.roughness;
     float3 normal = normalize(input_.normal);
+    normal = isFrontFace_ ? normal : normal * -1.0f;
     float3 toCamera = normalize(srcCameraData.worldPos.xyz - input_.worldPosition);
     float NV = saturate(dot(normal, toCamera));
     float3 Ks = CalcSpecularCoe(baseColor, materialStandard.metallic);
@@ -46,7 +47,7 @@ PixelShaderOutput main(MS_StandardOutput input_, bool isFrontFace_ : SV_IsFrontF
 
     float4 finalColor = float4(0, 0, 0, 1);
         
-    if (isFrontFace_) finalColor.rgb += CalcReflectedColor(input_);
+    finalColor.rgb += CalcReflectedColor(input_, isFrontFace_);
     
     output.color = finalColor;
 

@@ -11,6 +11,7 @@ MaterialContext::MaterialIndexDispatcher::MaterialIndexDispatcher(NexusFieldProo
 {
 	ReserveMaterialArrDispatchSize<Material::Type::kStandard>();
 	ReserveMaterialArrDispatchSize<Material::Type::kGridLine>();
+	ReserveMaterialArrDispatchSize<Material::Type::kTransparent>();
 
 	ErrorMessageOutput::Assert::DetectError
 	(

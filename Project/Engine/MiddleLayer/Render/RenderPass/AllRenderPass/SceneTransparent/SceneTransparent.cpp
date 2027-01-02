@@ -20,6 +20,6 @@ void SceneTransparent::Update
 )
 {
 	//モデルの描画はもちろんします。
-	//RenderModels(modelContainer_, modelFillMode_, psoDispatcher_, cmdWrapper_);
+	RenderModels(modelContainer_, modelFillMode_, psoDispatcher_, cmdWrapper_);
 
 }

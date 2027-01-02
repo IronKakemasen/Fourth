@@ -1,5 +1,5 @@
 #include "../../HLSLI/MaterialCommon.hlsli"
-#include "../../HLSLI/CameraCommon.hlsli"
+#include "../../HLSLI/PassCommon.hlsli"
 
 
 //ーーーシェーダートイで公開されていたグリッド描画コードをAIに再構築してもらいましたーーー
@@ -99,7 +99,7 @@ float4 main(PSInput input) : SV_Target
         float2(1e-6, 1e-6)
     );
 
-    CameraData srcCamera = AccessCamera(0);
+    CameraData srcCamera = WatchCamera(0);
 
     float cameraDistance = length(
         input.worldPosition - srcCamera.worldPos.xyz

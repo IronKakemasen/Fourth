@@ -16,17 +16,23 @@ Materials::Materials(UINT materialID_)
 	}
 }
 
+void Materials::Debug()
+{
+	DebugParams<Material::Type::kStandard>();
+	DebugParams<Material::Type::kGridLine>();
+	DebugParams<Material::Type::kTransparent>();
+}
+
+
 template<>
 void Materials::DebugParams<Material::Type::kStandard>()
 {
-	static constexpr float kMinRoughness = 0.045f;
-
 	auto* standardGPU = GetPtr<Material::Type::kStandard>();
 	if (!standardGPU) return;
 	
 	ImGuiInterface::BulletText("[StandardGPU]");
 	ImGuiInterface::ColorEdit4("BaseColor", standardGPU->baseColor);
-	ImGuiInterface::Slider("Roughness", standardGPU->roughness, kMinRoughness, 1.0f);
+	ImGuiInterface::Slider("Roughness", standardGPU->roughness, 0.045f, 1.0f);
 	ImGuiInterface::Slider("Metalic", standardGPU->metallic, 0.0f, 1.0f);
 }
 
@@ -41,8 +47,15 @@ void Materials::DebugParams<Material::Type::kGridLine>()
 	ImGuiInterface::ColorEdit4("BackGroundColor", gridLine->backgroundColor);
 }
 
-void Materials::Debug()
+template<>
+void Materials::DebugParams<Material::Type::kTransparent>()
 {
-	DebugParams<Material::Type::kStandard>();
-	DebugParams<Material::Type::kGridLine>();
+	auto* transparent = GetPtr<Material::Type::kTransparent>();
+	if (!transparent) return;
+
+	ImGuiInterface::BulletText("[StandardGPU]");
+	ImGuiInterface::ColorEdit4("BaseColor", transparent->baseColor);
+	ImGuiInterface::Slider("Roughness", transparent->roughness, 0.045f, 1.0f);
+	ImGuiInterface::Slider("Metalic", transparent->metallic, 0.0f, 1.0f);
 }
+

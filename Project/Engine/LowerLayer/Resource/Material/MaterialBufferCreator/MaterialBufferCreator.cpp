@@ -30,6 +30,7 @@ MaterialContext::MaterialBufferCreator::MaterialBufferCreator
 	//Material配列のバッファを作成
 	CreateMaterialArrBuffer<Material::Type::kStandard>(materialDataBatcher_, bufferContextDiplomat_);
 	CreateMaterialArrBuffer<Material::Type::kGridLine>(materialDataBatcher_, bufferContextDiplomat_);
+	CreateMaterialArrBuffer<Material::Type::kTransparent>(materialDataBatcher_, bufferContextDiplomat_);
 
 	//作成したマテリアル配列のsrvHeapIndexをキャッシュに登録してあるので、
 	//それをもとにマテリアル配列のsrvHeapIndex群のバッファを作成。
@@ -244,9 +245,14 @@ void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer<Material::T
 	MaterialDataBatcher& materialDataBatcher_,
 	BufferContextDiplomat& bufferContextDiplomat_
 );
-
 template
 void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer<Material::Type::kGridLine>
+(
+	MaterialDataBatcher& materialDataBatcher_,
+	BufferContextDiplomat& bufferContextDiplomat_
+);
+template
+void MaterialContext::MaterialBufferCreator::CreateMaterialArrBuffer<Material::Type::kTransparent>
 (
 	MaterialDataBatcher& materialDataBatcher_,
 	BufferContextDiplomat& bufferContextDiplomat_
@@ -260,7 +266,6 @@ void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers
 	std::string const& cBufferName_,
 	BufferContextDiplomat& bufferContextDiplomat_
 );
-
 template
 void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers::ConstantBufferBindSlots::kMaterialIDGroupArrBufferSrv>
 (
@@ -268,4 +273,3 @@ void MaterialContext::MaterialBufferCreator::CreateItsSrvCBuffer<ConstantBuffers
 	std::string const& cBufferName_,
 	BufferContextDiplomat& bufferContextDiplomat_
 );
-

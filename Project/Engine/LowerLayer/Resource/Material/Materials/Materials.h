@@ -27,9 +27,11 @@ public:
     {
         //データ型チェック  
         Material::CheckIsMaterialTypeAttachable<type>();
+        
         auto* paramPtr = GetMaterialPtr<type>();
         //ダーティカウントリセット
         if (paramPtr) dirtyArr[UINT(type)] = (UINT)ProjectConfig::Render::NumBuffer::kDoubleBuffer;
+      
         return paramPtr;
     }
 private:
@@ -76,6 +78,7 @@ private:
         if (dirtyArr[(UINT)type] == 0)
         {
             dstMaterial = nullptr;
+       
         }
         return dstMaterial;
     }
@@ -107,13 +110,16 @@ private:
     UINT materialID = kInvalid;
     
     //パラメーター群
-    std::tuple
-    <
-        std::unique_ptr<Material::StandardGPU>,
-        std::unique_ptr<Material::GridLineCPUGPU>
-    > params;
+    Material::MaterialUniqueTuple params;
     
     //バッファ書き込みダーティ判定用
     std::array<UINT, Material::kNumParamExists> dirtyArr;
 };
 
+
+template<>
+void Materials::DebugParams<Material::Type::kStandard>();
+template<>
+void Materials::DebugParams<Material::Type::kGridLine>();
+template<>
+void Materials::DebugParams<Material::Type::kTransparent>();
