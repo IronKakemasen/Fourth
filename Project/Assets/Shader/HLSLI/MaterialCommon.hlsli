@@ -4,20 +4,25 @@
 #include "../../Shared/ConstantBuffers.h"
 
 
+MaterialIndexGroup WatchIndexGroup(uint materialID_)
+{
+    StructuredBuffer<MaterialIndexGroup> indexGroupArr =
+        ResourceDescriptorHeap[gMaterialIDGroupArrBufferSrv];
+
+    return indexGroupArr[materialID_];
+}
+
 MaterialStandard LoadMaterialStandard(uint materialID_)
 {
     StructuredBuffer<MaterialArrBufferSrvIndexGroup> srvGroupBuffer =
         ResourceDescriptorHeap[gMaterialArrBufferSrvIndicesSrv];
 
-    StructuredBuffer<MaterialIndexGroup> indexGroupArr =
-        ResourceDescriptorHeap[gMaterialIDGroupArrBufferSrv];
+    MaterialIndexGroup indexGroup = WatchIndexGroup(materialID_);
 
-    StructuredBuffer<MaterialStandard> standardArr =
+    StructuredBuffer<MaterialStandard> materialArr =
         ResourceDescriptorHeap[srvGroupBuffer[0].standardSrv];
 
-    MaterialIndexGroup indexGroup = indexGroupArr[materialID_];
-
-    return standardArr[indexGroup.standardIndex];
+    return materialArr[indexGroup.standardIndex];
 }
 
 MaterialGridLine LoadMaterialGridLine(uint materialID_)
@@ -25,14 +30,25 @@ MaterialGridLine LoadMaterialGridLine(uint materialID_)
     StructuredBuffer<MaterialArrBufferSrvIndexGroup> srvGroupBuffer =
         ResourceDescriptorHeap[gMaterialArrBufferSrvIndicesSrv];
 
-    StructuredBuffer<MaterialIndexGroup> indexGroupArr =
-        ResourceDescriptorHeap[gMaterialIDGroupArrBufferSrv];
+    MaterialIndexGroup indexGroup = WatchIndexGroup(materialID_);
 
-    StructuredBuffer<MaterialGridLine> gridLineArr =
+    StructuredBuffer<MaterialGridLine> materialArr =
         ResourceDescriptorHeap[srvGroupBuffer[0].gridLineSrv];
 
-    MaterialIndexGroup indexGroup = indexGroupArr[materialID_];
+    return materialArr[indexGroup.gridLineIndex];
+}
 
-    return gridLineArr[indexGroup.gridLineIndex];
+MaterialTransparent LoadMaterialTransparent(uint materialID_)
+{
+    StructuredBuffer<MaterialArrBufferSrvIndexGroup> srvGroupBuffer =
+        ResourceDescriptorHeap[gMaterialArrBufferSrvIndicesSrv];
+
+    MaterialIndexGroup indexGroup = WatchIndexGroup(materialID_);
+
+    StructuredBuffer<MaterialTransparent> materialArr =
+        ResourceDescriptorHeap[srvGroupBuffer[0].transparentSrv];
+
+
+    return materialArr[indexGroup.transparentIndex];
 }
 

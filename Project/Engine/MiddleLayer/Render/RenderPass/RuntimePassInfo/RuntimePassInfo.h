@@ -51,7 +51,7 @@ struct RenderContext::RuntimePassInfo
 	{
 		std::vector<BufferUniqueID> const& refIDContainer = refColorBuffersID;
 
-		if constexpr (std::is_same_v<BufferType, DepthStencilBuffer>) return refDepthStencilBuffersID;
+		if constexpr (std::is_same_v<BufferType, RuntimePassInfo::DepthStencilBuffer>) return refDepthStencilBuffersID;
 
 		return refIDContainer;
 	}

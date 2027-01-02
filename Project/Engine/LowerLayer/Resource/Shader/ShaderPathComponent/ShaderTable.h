@@ -20,6 +20,13 @@ namespace ShaderTable
 
 			break;
 
+		case RenderPassComponent::Pass::kSceneTransparent:
+
+			if (meshType_ == ShaderPathComponent::MeshType::kStatic)meshShader = "StaticMS";
+
+			break;
+
+
 		default:
 
 			ErrorMessageOutput::Assert::OutputError
@@ -55,6 +62,12 @@ namespace ShaderTable
 
 			if (materialType_ == Material::Type::kStandard)pixelShader = "StandardPS";
 			else if (materialType_ == Material::Type::kGridLine) pixelShader = "FilteredGridPS";
+
+			break;
+
+		case RenderPassComponent::Pass::kSceneTransparent:
+
+			if (materialType_ == Material::Type::kTransparent) pixelShader = "TransparentStandardPS";
 
 			break;
 

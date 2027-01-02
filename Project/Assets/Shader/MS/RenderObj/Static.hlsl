@@ -3,9 +3,10 @@
 #include "../../../Shared/ConstantBuffers.h"
 
 #include "../../HLSLI/ModelDrawCommon.hlsli"
+#include "../../HLSLI/PassCommon.hlsli"
 
 
-//そのモデルを構築するまでに利用するwvp
+//そのメッシュを構築するまでに利用するwvp
 //groupThreadIDの0番が代表して更新する
 groupshared float4x4 groupSharedWvp;
 
@@ -23,15 +24,13 @@ void main
     StructuredBuffer<TransformMatrix> transformMatrixContainer = ResourceDescriptorHeap[gTransformMatrixContainerSrv];
     //メッシュデータのSrvIndex群配列(2段階参照)
     StructuredBuffer<MeshDataSRVHeapIndexGroup> meshDataSRVContainer = ResourceDescriptorHeap[gMeshDataIndexContainerSrv];
-    //カメラの実データ配列
-    StructuredBuffer<CameraData> cameraDataContainer = ResourceDescriptorHeap[gCameraContainerSrv];
 
     //トランスフォーム実データ配列から、モデルの指定するインデックスをもとに引っ張ってくる
     TransformMatrix thisTransformMatrix = transformMatrixContainer[gModelConstants.transformMatrixID];
     //メッシュデータのSrvIndex群配列から個々のMeshDataIDをもとに該当のSrvIndex群を引っ張る
     MeshDataSRVHeapIndexGroup srcMeshDataSrvGroup = meshDataSRVContainer[gModelConstants.meshDataID];
     //カメラの実データ配列からこのPassで使うものを指定する(数もどれかもPass依存)
-    CameraData srcCameraData = cameraDataContainer[gPassConstants.cameraOffset];
+    CameraData srcCameraData = WatchCamera(0);
     
     //引っ張ってきたSrvIndex群から、実データを引っ張る
     StructuredBuffer<StandardVertex> vertices = ResourceDescriptorHeap[srcMeshDataSrvGroup.vertices];

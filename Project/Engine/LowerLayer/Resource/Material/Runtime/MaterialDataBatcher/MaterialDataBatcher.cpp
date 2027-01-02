@@ -69,6 +69,14 @@ void MaterialContext::MaterialDataBatcher::WriteInAllMaterialData
 			bufferDispatcher
 		);
 
+		WriteInMaterialData<Material::Type::kTransparent>
+		(
+			dst,
+			callCheck,
+			frameIndex_,
+			bufferDispatcher
+		);
+
 
 #ifdef _DEBUG
 
@@ -164,6 +172,15 @@ void MaterialContext::MaterialDataBatcher::WriteInMaterialData<Material::Type::k
 
 template
 void MaterialContext::MaterialDataBatcher::WriteInMaterialData<Material::Type::kGridLine>
+(
+	MaterialBatchFormat const& src_,
+	Material::Type& callCheck_,
+	UINT frameIndex_,
+	BufferContext::BufferDispatcher& bufferDispatcher_
+);
+
+template
+void MaterialContext::MaterialDataBatcher::WriteInMaterialData<Material::Type::kTransparent>
 (
 	MaterialBatchFormat const& src_,
 	Material::Type& callCheck_,

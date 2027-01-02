@@ -181,8 +181,8 @@ void RenderContext::PassBehavior::TransitionRefBuffersReading
 )
 {
 	//カラーバッファのと深度ステンシルバッファの参照先バッファID
-	auto const& refBuffersIDColors = runtimePassInfo->WatchReferenceBufferIDs<ColorBuffer>();
-	auto const& refBuffersIDDepths = runtimePassInfo->WatchReferenceBufferIDs<DepthStencilBuffer>();
+	auto const& refBuffersIDColors = runtimePassInfo->WatchReferenceBufferIDs<RuntimePassInfo::ColorBuffer>();
+	auto const& refBuffersIDDepths = runtimePassInfo->WatchReferenceBufferIDs<RuntimePassInfo::DepthStencilBuffer>();
 
 	//すでに描画先の設定は終わっているので、全ての参照バッファのステートをReadへ遷移させる
 	for (auto const& id : refBuffersIDColors)
@@ -240,12 +240,13 @@ void RenderContext::PassBehavior::RenderModels
 	GraphicsPSO_Key psoKey;
 	psoKey.pass = runtimePassInfo->WatchPass();
 	psoKey.fill = fillMode_;
-	psoKey.blend = runtimePassInfo->WatchBlendMode();
 
 
 	//このPassで描画対象の全モデルの走査
 	for (auto const& [key, state_models] : modelContainer_)
 	{
+		psoKey.blend = runtimePassInfo->WatchBlendMode();
+
 		//レンダーステートキーからPSOキーの一部を入力
 		WritePsoKeyFromRenderStateKey(state_models.first, psoKey);
 		
@@ -263,7 +264,14 @@ void RenderContext::PassBehavior::RenderModels
 		for (auto const& model : state_models.second)
 		{
 			//そのモデルを描画するかどうか
-			if (!model->DoesDraw(psoKey.blend, psoKey.material)) continue;
+			if 
+			(
+				!model->DoesDraw
+				(
+					state_models.first.Get<RenderStateKey::Sequence::kBlendMode>(), 
+					psoKey.material
+				)
+			) continue;
 
 			//以下マルチメッシュ分も含めてドローコール
 			auto const& meshletSize = model->WatchMeshletSize();

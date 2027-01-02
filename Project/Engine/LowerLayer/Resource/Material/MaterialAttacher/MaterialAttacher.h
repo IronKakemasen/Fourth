@@ -64,6 +64,12 @@ public:
 			
 			break;
 
+		case Material::Type::kTransparent:
+
+			Attach<Material::Type::kTransparent>(dst_);
+
+			break;
+
 		default:
 
 			ErrorMessageOutput::Assert::OutputError

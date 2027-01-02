@@ -18,7 +18,7 @@ namespace Material
     {
         kStandard,
         kGridLine,
-        
+        kTransparent,
         
         
         
@@ -29,14 +29,15 @@ namespace Material
 
     };
 
-    static constexpr UINT kNumParamExists = 2;
+    static constexpr UINT kNumParamExists = 3;
 
     inline std::string const& MaterialString(Type type_)
     {
         static std::string typeStringTable[kNumParamExists] =
         {
             "Standard",
-            "GridLine"
+            "GridLine",
+            "Transparent"
         };
 
 #ifdef _DEBUG
@@ -71,6 +72,7 @@ namespace Material
     {
         UINT standardIndex = kInvalid;
         UINT gridLineIndex = kInvalid;
+        UINT transparentIndex = kInvalid;
 
     };
     static_assert
@@ -83,6 +85,7 @@ namespace Material
     {
         SRVHeapIndex standardSrv = kInvalid;
         SRVHeapIndex gridLineSrv = kInvalid;
+        SRVHeapIndex transparentLineSrv = kInvalid;
     };
     static_assert
     (
@@ -138,6 +141,29 @@ namespace Material
 
     };
 
+    struct TransparentCPUGPU
+    {
+        friend class ModelContext;
+        friend class Materials;
+
+    private:
+
+        SRVHeapIndex albedoTexture = kInvalid;
+        Vector4<float> baseColor = { 1.0f,1.0f,1.0f,0.25f};
+        float roughness = 0.72f;
+        float metallic = 0.9f;
+        StaticSampler::SamplerState albedoTexSamplerState = StaticSampler::SamplerState::kLinearClamp;
+
+    public:
+
+        void ChangeRoughness(float dst_) { roughness = dst_; }
+        void ChangeMetallic(float dst_) { metallic = dst_; }
+        void ChangeColor(Vector4<float> const& dst_) { baseColor = dst_; }
+        void ChangeAlbedoTexSamplerState(StaticSampler::SamplerState dst_) { albedoTexSamplerState = dst_; }
+        template<TextureComponent::TextureType textureType>
+        void ChangeAlbedoTexture(SRVHeapIndex dst_){albedoTexture = dst_;}
+    };
+
     struct GridLineCPUGPU
     {
         friend class Materials;
@@ -154,9 +180,12 @@ namespace Material
 
     };
 
-
-
-
+    using MaterialUniqueTuple = std::tuple
+    <
+        std::unique_ptr<StandardGPU>,
+        std::unique_ptr<GridLineCPUGPU>,
+        std::unique_ptr<TransparentCPUGPU>
+    >;
 
 }
 
@@ -175,6 +204,15 @@ struct Material::MaterialTypeTraits<Material::Type::kGridLine>
     static inline const std::string kName = "GridLine";
     using dataType = Material::GridLineCPUGPU;
 };
+
+template<>
+struct Material::MaterialTypeTraits<Material::Type::kTransparent>
+{
+    static constexpr UINT kReserveSize = 200;
+    static inline const std::string kName = "Transparent";
+    using dataType = Material::TransparentCPUGPU;
+};
+
 
 
 #else
@@ -196,17 +234,28 @@ struct MaterialGridLine
     float4 backgroundColor;
 };
 
+struct MaterialTransparent
+{
+    uint albedoIndex;
+    float4 baseColor;
+    float roughness;
+    float metallic;
+    uint samplerState;
+};
 
 struct MaterialIndexGroup
 {
     uint standardIndex;
     uint gridLineIndex;
+    uint transparentIndex;
 };
 
 struct MaterialArrBufferSrvIndexGroup
 {
     uint standardSrv;
     uint gridLineSrv;
+    uint transparentSrv;
+
 };
 
 
